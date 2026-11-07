@@ -25,6 +25,6 @@ Remote: `git@gitlab.rotthoff.home:advent-of-code/advent-of-code.git`.
 - Code is fully type-annotated (Ruff `ANN`). Tests use sample or made-up data only.
 
 ## Rules
-- Never commit tokens, puzzle text, or puzzle inputs (Advent of Code asks that they not be redistributed).
+- Never commit tokens, `.env` files, puzzle text, or puzzle inputs (Advent of Code asks that puzzle text and inputs not be redistributed). `.env` is gitignored.
 - Multiple Advent of Code users are a core requirement: tokens, inputs, and caches are per user.
 - Automation against adventofcode.com must cache responses, throttle requests, and send a descriptive User-Agent.
