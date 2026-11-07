@@ -5,6 +5,12 @@ The constitution (`.specify/memory/constitution.md`) governs; this file is runti
 Advent of Code solutions workspace. Not an installable package and not a CLI.
 Remote: `git@gitlab.rotthoff.home:advent-of-code/advent-of-code.git`.
 
+## Working agreements
+Details in `docs/`; these apply to every task.
+- Plan first, then approve: plan every task (read-only exploration, a written plan, explicit approval via ExitPlanMode) before editing any file; each commit and merge request is then approved separately. See `docs/working-agreements.md`.
+- On "shut down" / "prepare to shut down", write a restore snapshot to `local/session-state/<UTC timestamp>/` (no tokens or secrets; list what expires and must be reloaded). See `docs/session-handoff.md`.
+- Create branches only with `/gl-branch`. Update the user acceptance test record (`docs/user-acceptance-testing.md`) only from outcomes the owner reports; never mark a case Pass yourself.
+
 ## Git workflow
 - `main` is protected. Never commit or push to it; all changes reach `main` through merge/pull requests.
 - Branch names: `<feature#>-<NNN>-<descriptive-name>`.
@@ -33,6 +39,7 @@ GitLab settings (changed in the UI by the project owner, never by Claude): `main
 - `coverage/` – gitignored coverage reports (HTML, XML, data file), at the project root.
 - `aoc-data/` – gitignored runtime data (per-user tokens, cached pages, inputs), at the project root.
 - `local/` – gitignored machine-local scratch files, at the project root.
+- `docs/` – project documents: working agreements, session handoff, and user acceptance testing (see `docs/README.md`).
 
 ## Tooling
 - Python 3.15 managed by uv: `uv sync`, `uv run pytest`.

@@ -14,7 +14,7 @@ pyrefly check                    # secondary type check
 pre-commit install               # enable git hooks
 ```
 
-Layout: `src/aoc` (solutions in `yYYYY/day_NN.py` with `part1`/`part2`, plus common solution code), `src/framework` (local aocd enhancements: `users`, `cache`, `site`), `src/utils` (shared helpers for solving puzzles), tests in `tests/` mirroring `src/`.
+Layout: `src/aoc` (solutions in `yYYYY/day_NN.py` with `part1`/`part2`, plus common solution code), `src/framework` (local aocd enhancements: `users`, `cache`, `site`), `src/utils` (shared helpers for solving puzzles), tests in `tests/` mirroring `src/`, project documents in `docs/`.
 Runtime data (tokens, cached pages, puzzle inputs) lives in `aoc-data/` and is gitignored; never commit puzzle text or inputs.
 
 

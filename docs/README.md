@@ -1,0 +1,11 @@
+# Project documents
+
+Working documents for this workspace. The constitution (`.specify/memory/constitution.md`) governs; `CLAUDE.md` is the short runtime guidance read at the start of every session; the documents here say more.
+
+| Document | What it is |
+|----------|------------|
+| [working-agreements.md](working-agreements.md) | How work is done: plan first, then approve; how branches are created; what needs fresh approval. |
+| [session-handoff.md](session-handoff.md) | What happens when a session is told to shut down: the restore snapshot written to `local/session-state/`, and what expires and must be reloaded. |
+| [user-acceptance-testing.md](user-acceptance-testing.md) | The tests that need a person and a real Advent of Code account: detailed instructions and the record of every run. |
+
+Feature specifications live in `specs/<NNN>-<name>/`; runtime data lives in the gitignored `aoc-data/`; machine-local scratch and session snapshots live in the gitignored `local/`.
