@@ -1,0 +1,14 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# Tool caches
+.ruff_cache/
+.pytest_cache/
+.pyrefly/
+.coverage
+htmlcov/
+
+# Advent of Code runtime data: tokens, cached pages, puzzle inputs (never commit)
+/aoc-data/

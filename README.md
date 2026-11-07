@@ -1,5 +1,22 @@
 # Advent-of-Code
 
+Workspace for developing [Advent of Code](https://adventofcode.com) solutions. Not an installable package.
+
+## Development
+
+Python 3.15, managed with [uv](https://docs.astral.sh/uv/). Ruff, Pyrefly, Spec Kit (`specify`) and pre-commit are used from the global install.
+
+```bash
+uv sync                          # create .venv and install dependencies
+uv run pytest                    # tests (tests/)
+ruff check . && ruff format .    # lint + format
+pyrefly check                    # secondary type check
+pre-commit install               # enable git hooks
+```
+
+Layout: `src/aoc` (solutions in `yYYYY/day_NN.py` with `part1`/`part2`, plus common solution code), `src/framework` (local aocd enhancements: `users`, `cache`, `site`), `src/utils` (shared helpers for solving puzzles), tests in `tests/` mirroring `src/`.
+Runtime data (tokens, cached pages, puzzle inputs) lives in `aoc-data/` and is gitignored; never commit puzzle text or inputs.
+
 
 
 ## Getting started
