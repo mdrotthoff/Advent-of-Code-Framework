@@ -60,8 +60,11 @@ logged, or returned.
 
 | Function | Behaviour |
 |----------|-----------|
-| `configure_aocd(*, data_dir: Path \| None = None) -> Path` | Resolves the data directory (default: project `aoc-data/`), creates it with mode 0700, sets `AOCD_DIR`/`AOCD_CONFIG_DIR`, patches already-imported aocd modules, resets `User._token2id`, attaches the log-redaction filter; returns the directory. Idempotent |
-| `data_dir() -> Path` | The currently configured data directory |
+| `configure_aocd(*, data_dir: Path \| None = None, create: bool = True) -> Path` | Resolves the data directory (default: project `aoc-data/`), creates it with mode 0700 when `create` is true, sets `AOCD_DIR`/`AOCD_CONFIG_DIR`, patches already-imported aocd modules (`aocd.models`, `aocd.cookies`, `aocd.runner`), resets `User._token2id`, attaches the log-redaction filter; returns the directory. Idempotent. The `_aocd` gateway calls it with `create=False` so importing the package creates nothing |
+| `ensure_private_dir(*, path: Path) -> Path` | Creates `path` (and missing parents) with mode 0700, or tightens an existing looser directory to 0700; reused by the token store |
+| `resolve_data_dir(*, data_dir: Path \| None = None) -> Path` | The explicit folder, or `aoc-data/` in the project root; creates nothing |
+| `find_project_root(*, start: Path) -> Path` | Nearest ancestor containing `pyproject.toml`; `FileNotFoundError` if none |
+| `data_dir() -> Path` | The configured data directory: `AOCD_DIR` when set, otherwise the default (stateless) |
 
 ## Guarantees (testable)
 
