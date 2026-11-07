@@ -76,6 +76,8 @@ convention = "google"
 "tests/**" = [
     "INP001",  # no __init__.py in tests: tests/aoc and tests/utils would shadow src packages
     "S101",    # assert is the pytest idiom
+    "S105",    # made-up token values assigned in tests
+    "S106",    # made-up token values passed as arguments in tests
     "ANN",     # test functions need no annotations
     "D101",    # class docstrings (D100 module docstring stays required)
     "D102",    # method docstrings

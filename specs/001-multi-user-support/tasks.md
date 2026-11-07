@@ -70,7 +70,7 @@ Task IDs are in dependency order within a phase; commit order is fixed by the ta
 - [ ] T005 [P] Write unit tests in `tests/framework/users/redaction/unit/test_redaction.py` (`@pytest.mark.unit`): `mask_token` returns `...abcd` for long tokens and `...` for tokens of four characters or fewer; the logging filter masks every registered token in `record.getMessage()` and in `record.args`; adding and removing registered tokens takes effect immediately; multiple tokens in one message are all masked (FR-007, SC-002) {C7}
 - [ ] T006 [P] Write integration tests in `tests/framework/users/redaction/integration/test_redaction_logging.py` (`@pytest.mark.integration`): with the filter attached to the real `aocd` logger tree, a record logged by `aocd.utils` (for example "session <token> is dead") is captured by `caplog` with the token masked, at DEBUG, INFO, and WARNING levels (FR-007, SC-002) {C7}
 - [ ] T007 [P] Write integration tests in `tests/framework/users/errors/integration/test_errors_masking.py` (`@pytest.mark.integration`): raising and logging each error with a full token in the input produces text (message, `repr`, traceback via `logging.exception`) containing only the masked form once the redaction filter is attached (FR-007, SC-002) {C7}
-- [ ] T008 [P] Implement `src/framework/users/errors.py`: `UserError` base plus `InvalidUserNameError`, `UserExistsError`, `UnknownUserError`, `DuplicateTokenError`, `MissingTokenError`, `ExpiredTokenError`, `AccountNotRecordedError`, `AccountMismatchError`, `DamagedTokenFileError`, `LockTimeoutError`, `NotInteractiveError`, `NoDisplayError`, `LoginTimeoutError`, `BrowserStartError`, `BrowserClosedError`, `VerificationUnavailableError`, `AccountAlreadyRegisteredError` exactly as in `contracts/errors.md`; every message built through `mask_token`; module, class, and method docstrings {C7}
+- [ ] T008 Implement `src/framework/users/errors.py` after T009 (it imports `mask_token`): `UserError` base plus `InvalidUserNameError`, `UserExistsError`, `UnknownUserError`, `DuplicateTokenError`, `MissingTokenError`, `ExpiredTokenError`, `AccountNotRecordedError`, `AccountMismatchError`, `DamagedTokenFileError`, `LockTimeoutError`, `NotInteractiveError`, `NoDisplayError`, `LoginTimeoutError`, `BrowserStartError`, `BrowserClosedError`, `VerificationUnavailableError`, `AccountAlreadyRegisteredError` exactly as in `contracts/errors.md`; every message built through `mask_token`; module, class, and method docstrings {C7}
 - [ ] T009 [P] Implement `src/framework/users/redaction.py`: `mask_token(*, token)` and a `TokenRedactionFilter(logging.Filter)` holding the set of registered tokens with `register(*, token)` and `unregister(*, token)` (masks messages and args), plus a module-level helper to attach it to the `aocd` logger and its existing child loggers; docstrings {C7}
 
 ### aocd configuration {C8}
@@ -258,7 +258,7 @@ Task IDs are in dependency order within a phase; commit order is fixed by the ta
 ```text
 T001 -> T002 ----------------------------------------------> Phase 5 (selenium)
 T003 (fixtures) -> all tests that use them
-T004,T007 -> T008          T005,T006 -> T009        (errors, redaction: parallel)
+T004..T007 (tests) -> T009 (redaction) -> T008 (errors imports mask_token)
 T008,T009 -> T010..T014 (paths, gateway)
 T008 -> T015..T020 (store; independent of paths and the gateway)
 T014,T020 -> T021..T025 (US1 models, get_user) -> T026,T027
@@ -273,7 +273,7 @@ Test tasks (red) -> implementation (green) -> integration tests, all inside the 
 
 ### Parallel opportunities
 
-- T004, T005, T006, T007 (four test files), then T008 and T009 (different modules).
+- T004, T005, T006, T007 (four test files); T009 then T008 follow in order (T008 imports `mask_token` from T009).
 - T010, T011, T012 (three test files); T015 to T019 (five test files).
 - T021, T022, T023 (US1 unit tests); T028, T029 (US2 unit tests); T033 to T036 (US3 unit tests).
 - T026 and T027 together; T031 and T032 together.
