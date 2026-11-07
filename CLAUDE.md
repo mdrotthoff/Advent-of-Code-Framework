@@ -15,7 +15,7 @@ Remote: `git@gitlab.rotthoff.home:advent-of-code/advent-of-code.git`.
 - Old branches are retained and never automatically deleted: never delete a local or remote branch, and never use `--remove-source-branch` / "delete source branch", unless the user explicitly names the branch to delete.
 
 ## Layout
-- `src/aoc/` – puzzle solutions (`yYYYY/day_NN.py`, each with `part1(data)` / `part2(data)`) and common solution code.
+- `src/aoc/` – puzzle solutions (`yYYYY/day_NN.py`, each with `part1(*, data)` / `part2(*, data)`) and common solution code.
 - `src/framework/` – local enhancements to aocd (`users`, `cache`, `site`). Extend aocd here; never modify the upstream package.
 - `src/utils/` – shared local helper modules used to solve puzzles.
 - `tests/` – mirrors `src/` (`tests/aoc`, `tests/framework`, `tests/utils`).
