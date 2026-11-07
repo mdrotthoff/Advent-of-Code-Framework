@@ -107,6 +107,11 @@ pushes to `main` directly.
   pytest-bdd (Gherkin tests for the framework), pytest-socket (network blocking), pytest-mock
   (`mocker` fixture), time-machine (clock control), pytest-httpserver (loopback HTTP server),
   hypothesis (property tests), pytest-randomly (random order), pytest-html (on-demand reports).
+- Approved runtime dependencies: advent-of-code-data (the puzzle library this project extends,
+  Principle V), aocd-example-parser (its example-parser plugin), and selenium (assisted browser
+  login for obtaining Advent of Code session tokens; pure Python; declares Python 3.15 support;
+  Selenium Manager fetches the browser driver at run time, so the real-browser path needs network
+  access and a display and is never exercised by automated tests).
 
 ## Development Workflow
 
@@ -127,4 +132,4 @@ contradict it.
   principle or materially expanding guidance, PATCH for clarifications and wording.
 - **Compliance**: every merge request reviewer verifies compliance with this constitution.
 
-**Version**: 1.2.0 | **Ratified**: 2026-11-07 | **Last Amended**: 2026-11-07
+**Version**: 1.3.0 | **Ratified**: 2026-11-07 | **Last Amended**: 2026-11-07

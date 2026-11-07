@@ -1,0 +1,56 @@
+"""Unit tests for turning owner-lookup results and failures into our errors."""
+
+import pytest
+from urllib3.exceptions import ProtocolError
+
+from framework.users.errors import ExpiredTokenError, VerificationUnavailableError
+from framework.users.models import AccountDetails, verify_token
+
+TOKEN = "0123456789abcdef"
+
+
+@pytest.mark.unit
+def test_a_live_token_yields_parsed_account_details(fake_owner_of) -> None:
+    fake_owner_of.owners[TOKEN] = "github.octocat.123456"
+
+    details = verify_token(name="alex", token=TOKEN, owner_of=fake_owner_of)
+
+    assert details == AccountDetails.parse(owner="github.octocat.123456")
+    assert fake_owner_of.calls == [TOKEN]
+
+
+@pytest.mark.unit
+def test_a_dead_token_becomes_an_expired_token_error(fake_owner_of) -> None:
+    with pytest.raises(ExpiredTokenError) as raised:
+        verify_token(name="alex", token=TOKEN, owner_of=fake_owner_of)
+
+    message = str(raised.value)
+    assert "alex" in message
+    assert "...cdef" in message
+    assert TOKEN not in message
+    assert "refresh_token(name='alex')" in message
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    "failure",
+    [OSError("network down"), ProtocolError("connection aborted")],
+)
+def test_network_failures_become_verification_unavailable(
+    fake_owner_of, failure: Exception
+) -> None:
+    fake_owner_of.failure = failure
+
+    with pytest.raises(VerificationUnavailableError) as raised:
+        verify_token(name="alex", token=TOKEN, owner_of=fake_owner_of)
+
+    assert "alex" in str(raised.value)
+    assert TOKEN not in str(raised.value)
+
+
+@pytest.mark.unit
+def test_other_failures_are_not_disguised(fake_owner_of) -> None:
+    fake_owner_of.failure = KeyError("programming error")
+
+    with pytest.raises(KeyError):
+        verify_token(name="alex", token=TOKEN, owner_of=fake_owner_of)
