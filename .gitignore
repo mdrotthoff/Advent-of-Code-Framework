@@ -17,3 +17,6 @@ htmlcov/
 .env
 .env.*
 !.env.example
+
+# Machine-local scratch files (never commit)
+/local/
