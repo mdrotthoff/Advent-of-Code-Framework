@@ -11,8 +11,19 @@ Remote: `git@gitlab.rotthoff.home:advent-of-code/advent-of-code.git`.
   - Work before any feature starts is feature `000`.
   - `NNN` increments for each branch created within or after a feature (`000-001-…`, `000-002-…`).
   - A branch that develops a feature itself always uses `NNN` = `000` (e.g. `001-000-multi-user-support`).
-- Commit, push, and open merge requests only when asked.
+- Commit, push, and open merge requests only when asked, and present each commit message and each merge request (title, description, target branch) for approval before executing it. Approval of a plan does not carry over.
 - Old branches are retained and never automatically deleted: never delete a local or remote branch, and never use `--remove-source-branch` / "delete source branch", unless the user explicitly names the branch to delete.
+
+## GitLab skills
+Project skills in `.claude/skills/`, all user-invoked only (`disable-model-invocation: true`) and all bound by `.claude/gitlab-skill-rules.md` (approval first, branches retained, no settings changes):
+- `/gl-branch` – create the next `<feature#>-<NNN>-<name>` branch (local only).
+- `/gl-sync` – fast-forward `main` after a merge; lists merged branches, never deletes any.
+- `/gl-mr` – run checks, then push and open a merge request after you approve the text.
+- `/gl-ci` – lint, author, and inspect the GitLab pipeline (`.gitlab-ci.yml`).
+- `/gl-issue` – create, list, view, or comment on issues; feature numbers are independent of issue numbers.
+- `/gl-review` – read MR review threads and propose fixes.
+
+GitLab settings (changed in the UI by the project owner, never by Claude): `main` push access is "No one" (done, verified). Still open: enable "Pipelines must succeed" once a runner works; the project token cannot list runners (403), so check Settings > CI/CD > Runners.
 
 ## Layout
 - `src/aoc/` – puzzle solutions (`yYYYY/day_NN.py`, each with `part1(*, data)` / `part2(*, data)`) and common solution code.
