@@ -6,8 +6,8 @@ SAMPLE = "1\n2\n3\n"
 
 
 def test_part1() -> None:
-    assert day_01.part1(SAMPLE) == 6
+    assert day_01.part1(data=SAMPLE) == 6
 
 
 def test_part2() -> None:
-    assert day_01.part2(SAMPLE) == 3
+    assert day_01.part2(data=SAMPLE) == 3

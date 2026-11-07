@@ -27,10 +27,29 @@ target-version = "py315"
 line-length = 88
 
 [tool.ruff.lint]
-select = ["E", "F", "W", "I", "B", "UP", "SIM", "C4", "PL", "RUF", "ANN", "PT"]
+select = ["ALL"]
+ignore = [
+    "D203",   # conflicts with D211 (blank line before class docstring)
+    "D213",   # conflicts with D212 (multi-line docstring summary on first line)
+    "COM812", # conflicts with the Ruff formatter
+    "ISC001", # conflicts with the Ruff formatter
+    "CPY001", # personal workspace: no copyright header required
+]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
 
 [tool.ruff.lint.per-file-ignores]
-"tests/**" = ["ANN", "PLR2004"]
+"tests/**" = [
+    "INP001",  # no __init__.py in tests: tests/aoc and tests/utils would shadow src packages
+    "S101",    # assert is the pytest idiom
+    "ANN",     # test functions need no annotations
+    "D101",    # class docstrings (D100 module docstring stays required)
+    "D102",    # method docstrings
+    "D103",    # function docstrings
+    "PLR2004", # magic values are fine in expected results
+    "FBT",     # boolean positional args in tests
+]
 
 [tool.pyrefly]
 project-includes = ["src", "tests"]
