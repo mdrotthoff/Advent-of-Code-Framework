@@ -10,6 +10,9 @@ __pycache__/
 .coverage
 htmlcov/
 
+# Coverage reports (generated; never commit)
+/coverage/
+
 # Advent of Code runtime data: tokens, cached pages, puzzle inputs (never commit)
 /aoc-data/
 
@@ -17,3 +20,6 @@ htmlcov/
 .env
 .env.*
 !.env.example
+
+# Machine-local scratch files (never commit)
+/local/

@@ -1,50 +1,128 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+# Advent of Code Constitution
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. Workspace, Not a Package
+The project is a non-installable uv workspace (`package = false`) with no CLI. Source code MUST
+live under `src/` in exactly three packages:
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+- `aoc` – puzzle solutions (`yYYYY/day_NN.py`, each exposing `part1` and `part2`) and common
+  solution code.
+- `framework` – local enhancements to aocd.
+- `utils` – shared helper modules used to solve puzzles.
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+Tests live in `tests/` and MUST mirror the layout of `src/`.
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+### II. Pinned Toolchain
+Python 3.15 is managed with uv. Ruff (lint and format) is the primary checker and MUST run with
+all rules enabled by default (`select = ["ALL"]`) and a minimal, justified ignore list. Pyrefly is
+the secondary type checker and pytest is the test runner. Ruff, Pyrefly, pre-commit, and `specify`
+are used from the global install and MUST NOT be added as project dependencies. All checks MUST
+pass before a commit.
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+### III. Typed, Tested Code
+All code MUST carry full type annotations (Ruff `ANN`); testing is governed by Principle VIII.
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+### IV. Secrets and Puzzle Content Stay Out of Git
+Tokens, `.env` files, puzzle text, and puzzle inputs MUST NOT be committed; Advent of Code asks
+that puzzle text and inputs not be redistributed. Runtime data (per-user tokens, cached pages,
+inputs) lives in the gitignored root folder `aoc-data/`. Machine-local scratch files live in the
+gitignored root folder `local/`.
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+### V. Extend aocd, Don't Fork It
+The upstream `advent-of-code-data` and `aocd-example-parser` packages MUST remain unmodified. Local
+enhancements live in `src/framework` (`users`, `cache`, `site`). Multi-user support is mandatory:
+tokens, inputs, and caches are per user. Automation against the Advent of Code site MUST cache
+responses, throttle requests, and send a descriptive User-Agent.
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+### VI. Code Standards
+All Python MUST follow PEP 8 and general coding standards, enforced by Ruff with all rules enabled
+and by `ruff format` through pre-commit.
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+- Module, class, and method/function docstrings are REQUIRED (Google convention, Ruff `D`).
+- Short explanatory comments MUST be added for complex code; they explain why, not what.
+- Parameters MUST be passed as keyword arguments whenever possible. New functions declare
+  keyword-only parameters (`*`) where practical; positional use is limited to single obvious
+  arguments and well-known built-ins or library calls.
+- Code MUST follow DRY. Shared logic goes in `src/utils` (puzzle helpers) or `src/framework`
+  (site and aocd support) and is never copy-pasted across days or modules. Repeated logic is
+  extracted on its second use.
+
+### VII. Protected Main, Branch-and-MR Workflow, Branches Retained
+`main` is protected. All changes MUST reach it through merge (pull) requests; nobody commits or
+pushes to `main` directly.
+
+- Branch names follow `<feature#>-<NNN>-<descriptive-name>`. Work before any feature starts is
+  feature `000`. `NNN` increments for each branch created within or after a feature. A branch that
+  develops a feature itself always uses `NNN` = `000`. This convention overrides Spec Kit's default
+  branch naming (Spec Kit was initialized with `--no-git`).
+- Old branches are retained and MUST NEVER be deleted automatically. No agent, script, hook, or
+  tooling may delete a local or remote branch, and merge requests MUST NOT use "delete source
+  branch" or `--remove-source-branch`. A branch is deleted only on an explicit human instruction
+  naming that branch, each time.
+- Commits, pushes, and merge requests are made only when the user asks.
+
+### VIII. Testing Standards
+- Every non-empty module MUST have both unit and integration tests. They live in `unit/` and
+  `integration/` subfolders of a per-module test directory in a tree under `tests/` that mirrors
+  `src/` (e.g. `tests/utils/parsing/unit/test_parsing.py`). Every test carries
+  `@pytest.mark.unit`, `@pytest.mark.integration`, or (framework only) `@pytest.mark.bdd`,
+  matching its folder. Markers are registered and `--strict-markers` is on.
+- Tests MUST NOT use the network: no test may contact adventofcode.com or any non-loopback host.
+  HTTP is mocked, replayed from made-up fixtures, or served by a loopback test server. This is
+  enforced by pytest-socket (`--disable-socket --allow-hosts=127.0.0.1,::1`) in the pytest
+  configuration.
+- Coverage MUST be at least 90% (branch coverage over `src/`), enforced by `--cov-fail-under=90`
+  in the pytest configuration and therefore by pre-commit. Coverage reports (HTML, XML, data
+  file) are written to the gitignored root `coverage/` folder and are never committed.
+- Test-first: tests are written before the implementation, shown failing, then made to pass
+  (red-green-refactor). The commit history of a branch SHOULD show tests before or together with
+  the code.
+- BDD: `src/framework` modules MUST also have BDD tests (pytest-bdd, Gherkin `.feature` files in
+  a `bdd/features/` folder, marked `@pytest.mark.bdd`) tied to their Spec Kit acceptance
+  scenarios. `aoc` and `utils` do not use BDD.
+- Parallel, random, and async: tests MUST be independent and safe under pytest-xdist and
+  pytest-randomly (random order and seeds; no shared mutable state, per-test `tmp_path`,
+  ephemeral loopback ports). Async tests use pytest-asyncio in strict mode
+  (`@pytest.mark.asyncio` in addition to the unit/integration/bdd mark). Time-dependent code
+  (cache TTL, throttling, puzzle unlock) is tested with time-machine, never real sleeps.
+  Collaborators are mocked with pytest-mock; HTTP integration tests use a loopback
+  pytest-httpserver; hypothesis is used for property-based tests of parsing and cache-key logic.
+  HTML reports (pytest-html) are generated only on demand into the gitignored `local/reports/`
+  and are never committed.
+- Conventions: parametrize for sample cases; shared fixtures live in `conftest.py`; sample or
+  made-up data only (never real puzzle text or puzzle inputs); test names follow
+  `test_<unit>_<behavior>`; tests follow Principle VI (docstrings per the Ruff configuration,
+  keyword arguments).
+
+## Additional Constraints
+
+- Dependency additions MUST be justified and MUST support Python 3.15. If a dependency does not,
+  report it rather than lowering the Python version.
+- The Ruff target is `py315`; fall back to `py314` only if `py315` is unsupported.
+- Approved test plugins: pytest-cov (coverage), pytest-xdist (parallel runs), pytest-asyncio
+  (async tests in strict mode; pytest-aio is intentionally not used to avoid overlap),
+  pytest-bdd (Gherkin tests for the framework), pytest-socket (network blocking), pytest-mock
+  (`mocker` fixture), time-machine (clock control), pytest-httpserver (loopback HTTP server),
+  hypothesis (property tests), pytest-randomly (random order), pytest-html (on-demand reports).
+
+## Development Workflow
+
+- Features follow the Spec Kit sequence: `/speckit-specify`, `/speckit-plan`, `/speckit-tasks`,
+  `/speckit-implement`.
+- Tests are written first (Principle VIII).
+- Pre-commit hooks (ruff check, ruff format, pyrefly, pytest) MUST pass.
+- The 90% coverage gate MUST pass before a commit.
+- Each branch is reviewed through a merge request before it reaches `main`.
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+This constitution supersedes other practices. `CLAUDE.md` is runtime guidance only and MUST NOT
+contradict it.
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+- **Amendments** go through a branch and merge request and update the **Last Amended** date.
+- **Versioning** is semantic: MAJOR for removing or redefining a principle, MINOR for adding a
+  principle or materially expanding guidance, PATCH for clarifications and wording.
+- **Compliance**: every merge request reviewer verifies compliance with this constitution.
+
+**Version**: 1.1.0 | **Ratified**: 2026-11-07 | **Last Amended**: 2026-11-07

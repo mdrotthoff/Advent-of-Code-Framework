@@ -1,5 +1,7 @@
 # CLAUDE.md
 
+The constitution (`.specify/memory/constitution.md`) governs; this file is runtime guidance only.
+
 Advent of Code solutions workspace. Not an installable package and not a CLI.
 Remote: `git@gitlab.rotthoff.home:advent-of-code/advent-of-code.git`.
 
@@ -10,19 +12,37 @@ Remote: `git@gitlab.rotthoff.home:advent-of-code/advent-of-code.git`.
   - `NNN` increments for each branch created within or after a feature (`000-001-…`, `000-002-…`).
   - A branch that develops a feature itself always uses `NNN` = `000` (e.g. `001-000-multi-user-support`).
 - Commit, push, and open merge requests only when asked.
+- Old branches are retained and never automatically deleted: never delete a local or remote branch, and never use `--remove-source-branch` / "delete source branch", unless the user explicitly names the branch to delete.
 
 ## Layout
-- `src/aoc/` – puzzle solutions (`yYYYY/day_NN.py`, each with `part1(data)` / `part2(data)`) and common solution code.
+- `src/aoc/` – puzzle solutions (`yYYYY/day_NN.py`, each with `part1(*, data)` / `part2(*, data)`) and common solution code.
 - `src/framework/` – local enhancements to aocd (`users`, `cache`, `site`). Extend aocd here; never modify the upstream package.
 - `src/utils/` – shared local helper modules used to solve puzzles.
-- `tests/` – mirrors `src/` (`tests/aoc`, `tests/framework`, `tests/utils`).
+- `tests/` – mirrors `src/` (`tests/aoc`, `tests/framework`, `tests/utils`) plus `tests/infra` for the test tooling itself. See Testing.
+- `coverage/` – gitignored coverage reports (HTML, XML, data file), at the project root.
 - `aoc-data/` – gitignored runtime data (per-user tokens, cached pages, inputs), at the project root.
+- `local/` – gitignored machine-local scratch files, at the project root.
 
 ## Tooling
 - Python 3.15 managed by uv: `uv sync`, `uv run pytest`.
 - Ruff (primary lint/format/type-annotation checks) and Pyrefly (secondary type checker) are used from the global install: `ruff check .`, `ruff format .`, `pyrefly check`. Same for `pre-commit` and `specify` (Spec Kit, skills `/speckit-*`). Do not add them as project dependencies.
 - Imports resolve through `pythonpath = ["src"]` (e.g. `from utils.parsing import parse_ints`).
+- Ruff runs with `select = ["ALL"]` plus a minimal justified ignore list; keep it that way.
 - Code is fully type-annotated (Ruff `ANN`). Tests use sample or made-up data only.
+- PEP 8 and general coding standards. Module, class, and method/function docstrings are required (Google convention).
+- Add short comments for complex code (explain why, not what).
+- Pass parameters as keyword arguments whenever possible; declare keyword-only parameters (`*`) in new functions.
+- DRY: put shared logic in `src/utils` or `src/framework`; never copy-paste it across days or modules.
+
+## Testing
+- Layout: one folder per source module with `unit/` and `integration/` subfolders, e.g. `tests/utils/parsing/unit/test_parsing.py`. `bdd/` subfolders (Gherkin `.feature` files in `bdd/features/`, pytest-bdd) exist only for `src/framework` modules.
+- Every test carries exactly one mark matching its folder: `@pytest.mark.unit`, `@pytest.mark.integration`, or `@pytest.mark.bdd`. `tests/conftest.py` fails any test that breaks this. Async tests also get `@pytest.mark.asyncio` (pytest-asyncio, strict mode).
+- No network: pytest-socket blocks everything except loopback. Use mocks, made-up fixtures, or a loopback `pytest-httpserver`. Use time-machine for clocks, pytest-mock for mocking, hypothesis for property tests.
+- Coverage must be at least 90% (branch coverage over `src/`); the gate runs in pytest and pre-commit. Reports go to `coverage/`.
+- Write tests first (red, then green). Test data is made up, never real puzzle text or inputs.
+- Tests run in parallel (xdist) and in random order (pytest-randomly), so they must be independent.
+- Commands: `uv run pytest`, `uv run pytest -m unit`, `-m integration`, `-m bdd`; `--gherkin-terminal-reporter` for readable BDD output; `-n 0` for a serial run.
+- HTML report, on demand only: `uv run pytest --html=local/reports/report.html --self-contained-html` (never commit reports).
 
 ## Rules
 - Never commit tokens, `.env` files, puzzle text, or puzzle inputs (Advent of Code asks that puzzle text and inputs not be redistributed). `.env` is gitignored.
