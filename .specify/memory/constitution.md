@@ -21,8 +21,7 @@ are used from the global install and MUST NOT be added as project dependencies. 
 pass before a commit.
 
 ### III. Typed, Tested Code
-All code MUST carry full type annotations (Ruff `ANN`). Every solution and framework module MUST
-have tests. Tests MUST use sample or made-up data only, never real puzzle text or puzzle inputs.
+All code MUST carry full type annotations (Ruff `ANN`); testing is governed by Principle VIII.
 
 ### IV. Secrets and Puzzle Content Stay Out of Git
 Tokens, `.env` files, puzzle text, and puzzle inputs MUST NOT be committed; Advent of Code asks
@@ -63,17 +62,57 @@ pushes to `main` directly.
   naming that branch, each time.
 - Commits, pushes, and merge requests are made only when the user asks.
 
+### VIII. Testing Standards
+- Every non-empty module MUST have both unit and integration tests. They live in `unit/` and
+  `integration/` subfolders of a per-module test directory in a tree under `tests/` that mirrors
+  `src/` (e.g. `tests/utils/parsing/unit/test_parsing.py`). Every test carries
+  `@pytest.mark.unit`, `@pytest.mark.integration`, or (framework only) `@pytest.mark.bdd`,
+  matching its folder. Markers are registered and `--strict-markers` is on.
+- Tests MUST NOT use the network: no test may contact adventofcode.com or any non-loopback host.
+  HTTP is mocked, replayed from made-up fixtures, or served by a loopback test server. This is
+  enforced by pytest-socket (`--disable-socket --allow-hosts=127.0.0.1,::1`) in the pytest
+  configuration.
+- Coverage MUST be at least 90% (branch coverage over `src/`), enforced by `--cov-fail-under=90`
+  in the pytest configuration and therefore by pre-commit. Coverage reports (HTML, XML, data
+  file) are written to the gitignored root `coverage/` folder and are never committed.
+- Test-first: tests are written before the implementation, shown failing, then made to pass
+  (red-green-refactor). The commit history of a branch SHOULD show tests before or together with
+  the code.
+- BDD: `src/framework` modules MUST also have BDD tests (pytest-bdd, Gherkin `.feature` files in
+  a `bdd/features/` folder, marked `@pytest.mark.bdd`) tied to their Spec Kit acceptance
+  scenarios. `aoc` and `utils` do not use BDD.
+- Parallel, random, and async: tests MUST be independent and safe under pytest-xdist and
+  pytest-randomly (random order and seeds; no shared mutable state, per-test `tmp_path`,
+  ephemeral loopback ports). Async tests use pytest-asyncio in strict mode
+  (`@pytest.mark.asyncio` in addition to the unit/integration/bdd mark). Time-dependent code
+  (cache TTL, throttling, puzzle unlock) is tested with time-machine, never real sleeps.
+  Collaborators are mocked with pytest-mock; HTTP integration tests use a loopback
+  pytest-httpserver; hypothesis is used for property-based tests of parsing and cache-key logic.
+  HTML reports (pytest-html) are generated only on demand into the gitignored `local/reports/`
+  and are never committed.
+- Conventions: parametrize for sample cases; shared fixtures live in `conftest.py`; sample or
+  made-up data only (never real puzzle text or puzzle inputs); test names follow
+  `test_<unit>_<behavior>`; tests follow Principle VI (docstrings per the Ruff configuration,
+  keyword arguments).
+
 ## Additional Constraints
 
 - Dependency additions MUST be justified and MUST support Python 3.15. If a dependency does not,
   report it rather than lowering the Python version.
 - The Ruff target is `py315`; fall back to `py314` only if `py315` is unsupported.
+- Approved test plugins: pytest-cov (coverage), pytest-xdist (parallel runs), pytest-asyncio
+  (async tests in strict mode; pytest-aio is intentionally not used to avoid overlap),
+  pytest-bdd (Gherkin tests for the framework), pytest-socket (network blocking), pytest-mock
+  (`mocker` fixture), time-machine (clock control), pytest-httpserver (loopback HTTP server),
+  hypothesis (property tests), pytest-randomly (random order), pytest-html (on-demand reports).
 
 ## Development Workflow
 
 - Features follow the Spec Kit sequence: `/speckit-specify`, `/speckit-plan`, `/speckit-tasks`,
   `/speckit-implement`.
+- Tests are written first (Principle VIII).
 - Pre-commit hooks (ruff check, ruff format, pyrefly, pytest) MUST pass.
+- The 90% coverage gate MUST pass before a commit.
 - Each branch is reviewed through a merge request before it reaches `main`.
 
 ## Governance
@@ -86,4 +125,4 @@ contradict it.
   principle or materially expanding guidance, PATCH for clarifications and wording.
 - **Compliance**: every merge request reviewer verifies compliance with this constitution.
 
-**Version**: 1.0.0 | **Ratified**: 2026-11-07 | **Last Amended**: 2026-11-07
+**Version**: 1.1.0 | **Ratified**: 2026-11-07 | **Last Amended**: 2026-11-07
