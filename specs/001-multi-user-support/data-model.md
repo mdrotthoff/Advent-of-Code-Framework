@@ -62,7 +62,7 @@ files are mode 0600; none is ever committed.
 
 - `tokens.json` 1 : 1 `users.json` entry per name, joined by name (the account entry may be absent).
 - `AccountDetails.account_id` 1 : 1 data area folder `aoc-data/<account_id>/` (aocd-managed).
-- Many names may not map to one account: a token already registered under another name is refused, and an account id already recorded for another name is reported when verifying (the second name is not silently merged).
+- Many names may not map to one account: a token already registered under another name is refused, and an account id already recorded for another name is refused when verifying with `AccountAlreadyRegisteredError`, naming the existing user (the second name is never silently merged).
 
 ## Validation rules (traceable to requirements)
 

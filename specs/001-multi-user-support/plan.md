@@ -96,7 +96,9 @@ tests/framework/users/
 ├── models/        {unit,integration,bdd}/
 ├── registry/      {unit,integration,bdd}/
 ├── acquire/       {unit,integration,bdd}/
-└── (bdd/features/*.feature beside the step modules, one feature per user story)
+├── _aocd/         {unit,integration,bdd}/
+├── public_api/    {unit,integration}/       # __init__.py re-exports; no behaviour, no BDD
+└── (bdd/features/*.feature beside the step modules, one feature per module's spec scenarios)
 ```
 
 **Structure Decision**: One package, `framework.users`, one concern per module, matching the layout

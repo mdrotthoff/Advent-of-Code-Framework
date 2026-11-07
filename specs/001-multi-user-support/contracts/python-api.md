@@ -13,8 +13,8 @@ none falls back to a default user (FR-002).
 | `replace_token(*, name: str, token: str) -> None` | No | Name must exist (`UnknownUserError`); non-empty token; same duplicate-token rule; does not change recorded account details |
 | `remove_user(*, name: str, purge_data: bool = False) -> None` | No | Removes the token and account entries only; leaves every other user's data untouched; deletes the user's data area only when `purge_data=True` and the account id is recorded |
 | `list_users() -> list[UserSummary]` | No | Name plus recorded `AccountDetails` or `None` ("not yet verified"); never a token; sorted by name |
-| `get_user(*, name: str) -> AocUser` | No | Name required; `UnknownUserError` lists known names; raises `MissingTokenError` if the name has no token |
-| `check_token(*, name: str, owner_of: OwnerLookup = ...) -> AccountDetails` | **Yes** (one owner lookup) | Verifies the stored token, records or updates the account details, returns them; dead token raises `ExpiredTokenError` |
+| `get_user(*, name: str, owner_of: OwnerLookup = aocd_get_owner) -> AocUser` | No | The lookup is kept on the returned `AocUser` for later verification (tests inject a fake); name required; `UnknownUserError` lists known names; raises `MissingTokenError` if the name has no token |
+| `check_token(*, name: str, owner_of: OwnerLookup = ...) -> AccountDetails` | **Yes** (one owner lookup) | Verifies the stored token, records or updates the account details, returns them; dead token raises `ExpiredTokenError`; Advent of Code unreachable raises `VerificationUnavailableError` (nothing recorded); an account id already recorded for a different name raises `AccountAlreadyRegisteredError` |
 | `guard_dead_token(*, user: AocUser) -> ContextManager[None]` | n/a | Maps aocd `DeadTokenError` raised inside the block to `ExpiredTokenError` naming the user and the refresh step |
 
 `UserSummary` is a frozen dataclass: `name: str`, `account: AccountDetails | None`.
@@ -25,7 +25,7 @@ none falls back to a default user (FR-002).
 |--------|-----------|
 | `AocUser.name` | The local name |
 | `AocUser.account` | `AccountDetails` or `None` |
-| `AocUser.puzzle(*, year: int, day: int) -> aocd.models.Puzzle` | Ensures the account is recorded (one `owner_of` lookup if not), primes aocd's id memo (research R-03), then returns `Puzzle(year, day, user=aocd User(token))`; never calls `default_user()` |
+| `AocUser.puzzle(*, year: int, day: int) -> aocd.models.Puzzle` | Ensures the account is recorded (one lookup through the `owner_of` given to `get_user` if not), primes aocd's id memo (research R-03), then returns `Puzzle(year, day, user=aocd User(token))`; never calls `default_user()` |
 | `AocUser.data_dir -> pathlib.Path` | `aoc-data/<account_id>/`; raises `AccountNotRecordedError` if the account has not been recorded yet (not yet verified) |
 | `repr(AocUser)` | `AocUser(name='alex')`, never the token |
 
@@ -47,8 +47,8 @@ def refresh_token(
 Preconditions: interactive terminal (else `NotInteractiveError`) and a display (else
 `NoDisplayError`); the user must exist (`UnknownUserError`). Effects: opens a fresh temporary
 Firefox profile at the Advent of Code login page, waits up to `login_timeout` for the `session`
-cookie (`LoginTimeoutError`), verifies it (`ExpiredTokenError`), enforces the account rule
-(`AccountMismatchError` unless `allow_owner_change=True`), stores the token and account details,
+cookie (`LoginTimeoutError`; `BrowserClosedError` if the owner closes the window), verifies it (`ExpiredTokenError`; `VerificationUnavailableError` if Advent of Code cannot be reached), enforces the account rule
+(`AccountMismatchError` unless `allow_owner_change=True`; `AccountAlreadyRegisteredError` if the account belongs to another local user), stores the token and account details,
 and always closes the browser. Returns the recorded `AccountDetails`. The token is never printed,
 logged, or returned.
 

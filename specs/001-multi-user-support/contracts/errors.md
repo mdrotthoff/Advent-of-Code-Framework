@@ -21,6 +21,9 @@ content (names, fix, masking), not exact prose.
 | `NoDisplayError` | `refresh_token` without a display | run it from a desktop session |
 | `LoginTimeoutError` | No `session` cookie within `login_timeout` | nothing was stored; run it again |
 | `BrowserStartError` | The driver factory could not start the browser | what failed and how to check Firefox/geckodriver (never partial tokens) |
+| `BrowserClosedError` | The owner closed the browser window before signing in | nothing was stored; run the refresh again |
+| `VerificationUnavailableError` | Advent of Code could not be reached while verifying a token | nothing was stored or recorded; check the connection and retry |
+| `AccountAlreadyRegisteredError` | The verified account id is already recorded for a different local name | the existing local name; nothing was stored |
 
 ## Mapping from aocd
 
