@@ -18,6 +18,34 @@ Layout: `src/aoc` (solutions in `yYYYY/day_NN.py` with `part1`/`part2`, plus com
 Runtime data (tokens, cached pages, puzzle inputs) lives in `aoc-data/` and is gitignored; never commit puzzle text or inputs.
 
 
+## Multi-user support
+
+Several Advent of Code accounts can be managed side by side; each user has a short local name (`^[a-z][a-z0-9_-]{0,31}$`), its own token, and its own cached puzzle data. Every call names its user: there is no default user, and `AOC_SESSION` and aocd's own token file are never used. Tokens are never printed or logged (at most the last four characters appear in messages), and the owner always signs in themselves in a real browser window.
+
+Run these from the project root (`PYTHONPATH=src` is needed because this workspace is not an installable package):
+
+```bash
+# register a user without a token (no network, nothing secret typed)
+PYTHONPATH=src uv run python -c "from framework.users import add_user; add_user(name='me')"
+# explicit assisted login: needs an interactive terminal and a display; a Firefox window opens
+PYTHONPATH=src uv run python -c "from framework.users import refresh_token; print(refresh_token(name='me'))"
+PYTHONPATH=src uv run python -c "from framework.users import list_users; print(list_users())"
+```
+
+In solution or framework code:
+
+```python
+from framework.users import get_user, guard_dead_token
+
+user = get_user(name="me")  # name is required
+puzzle = user.puzzle(year=2025, day=1)  # an aocd Puzzle bound to this user only
+with guard_dead_token(user=user):  # an expired token names refresh_token(name='me')
+    data = puzzle.input_data
+```
+
+Also available: `replace_token`, `remove_user(name=..., purge_data=False)` (removing a user never deletes another user's data), `check_token`, and `configure_aocd`. Runtime data lives in the private, gitignored `aoc-data/` folder: `tokens.json` (mode 0600), `users.json` (recorded accounts) and one `<account id>/` folder of cached data per user. See [the quickstart](specs/001-multi-user-support/quickstart.md) for the checks that prove it works.
+
+
 
 ## Getting started
 
