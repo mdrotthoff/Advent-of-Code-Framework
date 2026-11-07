@@ -1,0 +1,78 @@
+"""Unit tests for the public API of ``framework.users`` (FR-002, contract)."""
+
+import annotationlib
+import inspect
+
+import pytest
+
+from framework import users
+from framework.users import errors
+
+EXPECTED_PARAMETERS = {
+    "add_user": ["name", "token"],
+    "replace_token": ["name", "token"],
+    "remove_user": ["name", "purge_data"],
+    "list_users": [],
+    "get_user": ["name", "owner_of"],
+    "check_token": ["name", "owner_of", "allow_owner_change"],
+    "guard_dead_token": ["user"],
+    "refresh_token": [
+        "name",
+        "allow_owner_change",
+        "login_timeout",
+        "poll_interval",
+        "driver_factory",
+        "sleep",
+        "owner_of",
+    ],
+    "configure_aocd": ["data_dir", "create"],
+}
+
+
+def signature_of(function_name: str) -> inspect.Signature:
+    """Return a public function's signature without resolving type-only names."""
+    return inspect.signature(
+        getattr(users, function_name),
+        annotation_format=annotationlib.Format.FORWARDREF,
+    )
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("function_name", sorted(EXPECTED_PARAMETERS))
+def test_every_public_function_takes_only_keyword_parameters(
+    function_name: str,
+) -> None:
+    signature = signature_of(function_name)
+
+    kinds = {parameter.kind for parameter in signature.parameters.values()}
+    assert kinds <= {inspect.Parameter.KEYWORD_ONLY}
+    assert list(signature.parameters) == EXPECTED_PARAMETERS[function_name]
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("function_name", sorted(EXPECTED_PARAMETERS))
+def test_no_public_function_has_an_implicit_default_user(function_name: str) -> None:
+    parameters = signature_of(function_name).parameters
+
+    for required in ("name", "user"):
+        if required in parameters:
+            assert parameters[required].default is inspect.Parameter.empty
+
+
+@pytest.mark.unit
+def test_every_user_error_is_exported() -> None:
+    declared = {
+        name
+        for name, value in vars(errors).items()
+        if inspect.isclass(value) and issubclass(value, errors.UserError)
+    }
+
+    assert declared <= set(users.__all__)
+    assert all(getattr(users, name) is getattr(errors, name) for name in declared)
+
+
+@pytest.mark.unit
+def test_all_names_resolve_and_the_expected_types_are_exported() -> None:
+    assert all(hasattr(users, name) for name in users.__all__)
+    assert {"AocUser", "AccountDetails", "UserSummary"} <= set(users.__all__)
+    assert set(EXPECTED_PARAMETERS) <= set(users.__all__)

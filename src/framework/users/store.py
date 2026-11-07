@@ -348,6 +348,18 @@ class TokenStore(JsonStore[str]):
             tokens[name] = token
             self.write(tokens)
 
+    def check_available(self, *, name: str, token: str) -> None:
+        """Check that no other user holds ``token``, without changing anything.
+
+        Args:
+            name: The user the token is meant for.
+            token: The token to check; an empty token is always available.
+
+        Raises:
+            DuplicateTokenError: If the token belongs to another user.
+        """
+        self._require_unused(tokens=self.read(), name=name, token=token)
+
     def remove(self, *, name: str) -> None:
         """Unregister a user's token entry.
 

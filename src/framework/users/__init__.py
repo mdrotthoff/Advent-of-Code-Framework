@@ -1,1 +1,72 @@
-"""Multi-user account support (extension layer over aocd)."""
+"""Multi-user account support (extension layer over aocd).
+
+The public API: every function takes the user's name explicitly, there is no default
+or ambient user, and tokens are never shown. This module has no behaviour of its own.
+"""
+
+from framework.users.acquire import refresh_token
+from framework.users.errors import (
+    AccountAlreadyRegisteredError,
+    AccountMismatchError,
+    AccountNotRecordedError,
+    BrowserClosedError,
+    BrowserStartError,
+    DamagedTokenFileError,
+    DuplicateTokenError,
+    ExpiredTokenError,
+    InvalidUserNameError,
+    LockTimeoutError,
+    LoginTimeoutError,
+    MissingTokenError,
+    NoDisplayError,
+    NotInteractiveError,
+    UnknownUserError,
+    UserError,
+    UserExistsError,
+    VerificationUnavailableError,
+)
+from framework.users.models import AccountDetails, AocUser
+from framework.users.paths import configure_aocd
+from framework.users.registry import (
+    UserSummary,
+    add_user,
+    check_token,
+    get_user,
+    guard_dead_token,
+    list_users,
+    remove_user,
+    replace_token,
+)
+
+__all__ = [
+    "AccountAlreadyRegisteredError",
+    "AccountDetails",
+    "AccountMismatchError",
+    "AccountNotRecordedError",
+    "AocUser",
+    "BrowserClosedError",
+    "BrowserStartError",
+    "DamagedTokenFileError",
+    "DuplicateTokenError",
+    "ExpiredTokenError",
+    "InvalidUserNameError",
+    "LockTimeoutError",
+    "LoginTimeoutError",
+    "MissingTokenError",
+    "NoDisplayError",
+    "NotInteractiveError",
+    "UnknownUserError",
+    "UserError",
+    "UserExistsError",
+    "UserSummary",
+    "VerificationUnavailableError",
+    "add_user",
+    "check_token",
+    "configure_aocd",
+    "get_user",
+    "guard_dead_token",
+    "list_users",
+    "refresh_token",
+    "remove_user",
+    "replace_token",
+]

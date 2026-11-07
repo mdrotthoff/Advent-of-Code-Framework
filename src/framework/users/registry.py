@@ -42,12 +42,12 @@ class UserSummary:
     account: AccountDetails | None
 
 
-def _tokens() -> TokenStore:
+def token_store() -> TokenStore:
     """Open the token store in the configured data folder."""
     return TokenStore(directory=paths.data_dir(), lock=LOCK_SETTINGS)
 
 
-def _accounts() -> AccountStore:
+def account_store() -> AccountStore:
     """Open the account store in the configured data folder."""
     return AccountStore(directory=paths.data_dir(), lock=LOCK_SETTINGS)
 
@@ -67,14 +67,14 @@ def get_user(*, name: str, owner_of: OwnerLookup = aocd_get_owner) -> AocUser:
         InvalidUserNameError: If the name is not allowed.
         MissingTokenError: If the user has no token yet.
     """
-    tokens = _tokens()
+    tokens = token_store()
     if not name:
         raise UnknownUserError(name=None, known=tokens.names())
     validate_name(name=name)
     token = tokens.token_for(name=name)
     if not token:
         raise MissingTokenError(name=name)
-    return AocUser(name=name, token=token, accounts=_accounts(), owner_of=owner_of)
+    return AocUser(name=name, token=token, accounts=account_store(), owner_of=owner_of)
 
 
 @contextlib.contextmanager
@@ -108,7 +108,7 @@ def add_user(*, name: str, token: str | None = None) -> None:
         UserExistsError: If the name is already registered.
         DuplicateTokenError: If the token belongs to another user.
     """
-    _tokens().add(name=name, token=token or "")
+    token_store().add(name=name, token=token or "")
 
 
 def replace_token(*, name: str, token: str) -> None:
@@ -123,7 +123,7 @@ def replace_token(*, name: str, token: str) -> None:
         UnknownUserError: If the user is not registered.
         DuplicateTokenError: If the token belongs to another user.
     """
-    _tokens().replace(name=name, token=token)
+    token_store().replace(name=name, token=token)
 
 
 def _purge_account_folder(*, account_id: str) -> None:
@@ -154,9 +154,9 @@ def remove_user(*, name: str, purge_data: bool = False) -> None:
     Raises:
         UnknownUserError: If the user is not registered (nothing is deleted).
     """
-    accounts = _accounts()
-    record = accounts.get(name=name) if name in _tokens().names() else None
-    _tokens().remove(name=name)
+    accounts = account_store()
+    record = accounts.get(name=name) if name in token_store().names() else None
+    token_store().remove(name=name)
     accounts.remove(name=name)
     if purge_data and record is not None:
         _purge_account_folder(account_id=record["account_id"])
@@ -164,9 +164,9 @@ def remove_user(*, name: str, purge_data: bool = False) -> None:
 
 def list_users() -> list[UserSummary]:
     """List the registered users, sorted by name, with recorded account details."""
-    accounts = _accounts()
+    accounts = account_store()
     summaries: list[UserSummary] = []
-    for name in _tokens().names():
+    for name in token_store().names():
         record = accounts.get(name=name)
         details = None if record is None else AccountDetails.from_record(record)
         summaries.append(UserSummary(name=name, account=details))
@@ -198,12 +198,12 @@ def check_token(
         AccountMismatchError: If the account differs from the recorded one.
         AccountAlreadyRegisteredError: If another user already holds the account.
     """
-    token = _tokens().token_for(name=name)
+    token = token_store().token_for(name=name)
     if not token:
         raise MissingTokenError(name=name)
     details = verify_token(name=name, token=token, owner_of=owner_of)
     if details.is_determinable:
-        _accounts().record_verified(
+        account_store().record_verified(
             name=name, record=details.to_record(), allow_owner_change=allow_owner_change
         )
     return details

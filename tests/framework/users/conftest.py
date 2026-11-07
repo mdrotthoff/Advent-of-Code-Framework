@@ -11,6 +11,7 @@ import sys
 from typing import TYPE_CHECKING
 
 import pytest
+import urllib3
 from aocd.exceptions import DeadTokenError
 from werkzeug.wrappers import Response
 
@@ -19,7 +20,7 @@ from framework.users.paths import configure_aocd
 from framework.users.redaction import TOKEN_FILTER
 
 if TYPE_CHECKING:
-    from collections.abc import Iterator
+    from collections.abc import Callable, Iterator
     from pathlib import Path
 
     from pytest_httpserver import HTTPServer
@@ -31,6 +32,7 @@ AOCD_MODULE_CONSTANTS = {
     "aocd.cookies": ("AOCD_CONFIG_DIR",),
     "aocd.runner": ("AOCD_CONFIG_DIR",),
 }
+HTTP_OK = 200
 FULL_TOKEN = "53616c7465645f5f0123456789abcdef"  # made-up value, not a real token
 
 
@@ -207,11 +209,34 @@ class LoopbackAdvent:
     def __init__(self, *, server: HTTPServer) -> None:
         """Serve every ``/<year>/day/<day>/input`` page from ``server``."""
         self.inputs: dict[str, str] = {}
+        self.owners: dict[str, str] = {}
         self.cookies: list[str | None] = []
         self.requests: list[Request] = []
+        self.settings_url = server.url_for("/settings")
         server.expect_request(re.compile(r"/\d+/day/\d+/input")).respond_with_handler(
             self._respond
         )
+        server.expect_request("/settings").respond_with_handler(self._settings)
+
+    def _settings(self, request: Request) -> Response:
+        """Answer the account page like Advent of Code: the owner, or a dead token."""
+        cookie = request.cookies.get("session")
+        if cookie in self.owners:
+            return Response(self.owners[cookie], status=200)
+        return Response("", status=302)
+
+    def owner_of(self, token: str) -> str:
+        """Look a token's owner up on the loopback server, like aocd's ``get_owner``."""
+        response = urllib3.request(
+            "GET",
+            self.settings_url,
+            headers={"Cookie": f"session={token}"},
+            redirect=False,
+        )
+        if response.status != HTTP_OK:
+            message = f"the auth token ...{token[-4:]} is dead"
+            raise DeadTokenError(message)
+        return response.data.decode()
 
     def _respond(self, request: Request) -> Response:
         """Answer with the input registered for the request's session cookie."""
@@ -230,3 +255,142 @@ def loopback_advent(
     """Point aocd's puzzle URLs at a loopback server and return its control object."""
     monkeypatch.setattr("aocd.models.URL", httpserver.url_for("/") + "{year}/day/{day}")
     return LoopbackAdvent(server=httpserver)
+
+
+class FakeStdin:
+    """A stand-in for ``sys.stdin`` that says whether it is a terminal."""
+
+    def __init__(self, *, tty: bool) -> None:
+        """Remember whether this input is an interactive terminal."""
+        self.tty = tty
+
+    def isatty(self) -> bool:
+        """Report whether the input is an interactive terminal."""
+        return self.tty
+
+
+@pytest.fixture
+def set_tty(monkeypatch: pytest.MonkeyPatch) -> Callable[[bool], None]:
+    """Return a function that makes ``sys.stdin`` a terminal (or not)."""
+
+    def apply(tty: bool) -> None:  # a tiny test helper
+        monkeypatch.setattr(sys, "stdin", FakeStdin(tty=tty))
+
+    return apply
+
+
+@pytest.fixture
+def terminal(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Make the process look interactive, with a display, as an owner session would."""
+    monkeypatch.setattr(sys, "stdin", FakeStdin(tty=True))
+    monkeypatch.setenv("DISPLAY", ":99")
+    monkeypatch.delenv("WAYLAND_DISPLAY", raising=False)
+
+
+class FakeDriver:
+    """A browser stand-in that records what is done and never opens a window.
+
+    The ``session`` cookie appears after ``polls_before_cookie`` empty polls (never
+    when ``token`` is ``None``). ``gone`` makes ``get_cookie`` fail like a closed
+    window. Reading every cookie at once is a test failure.
+    """
+
+    def __init__(
+        self,
+        *,
+        token: str | None,
+        polls_before_cookie: int = 0,
+        gone: bool = False,
+        quit_error: Exception | None = None,
+    ) -> None:
+        """Describe the sign-in this browser will show."""
+        self.token = token
+        self.polls_before_cookie = polls_before_cookie
+        self.gone = gone
+        self.quit_error = quit_error
+        self.visited: list[str] = []
+        self.cookie_requests: list[str] = []
+        self.quit_calls = 0
+
+    def get(self, url: str) -> None:
+        """Record the page being opened."""
+        self.visited.append(url)
+
+    def get_cookie(self, name: str) -> dict[str, str] | None:
+        """Return the session cookie once the owner has "signed in"."""
+        from framework.users.acquire import BrowserGoneError  # noqa: PLC0415
+
+        self.cookie_requests.append(name)
+        if self.gone:
+            message = "the window was closed"
+            raise BrowserGoneError(message)
+        signed_in = len(self.cookie_requests) > self.polls_before_cookie
+        if self.token is None or not signed_in:
+            return None
+        return {"name": name, "value": self.token}
+
+    def get_cookies(self) -> list[dict[str, str]]:
+        """Fail: reading every cookie would expose cookies other than ``session``."""
+        message = "get_cookies() must never be called"
+        raise AssertionError(message)
+
+    def quit(self) -> None:
+        """Record that the browser was closed."""
+        self.quit_calls += 1
+        if self.quit_error is not None:
+            raise self.quit_error
+
+
+class FakeDriverFactory:
+    """A driver factory that hands out one :class:`FakeDriver` and counts the calls."""
+
+    def __init__(self) -> None:
+        """Start with a browser that never signs in."""
+        self.driver = FakeDriver(token=None)
+        self.calls = 0
+
+    def sign_in(
+        self,
+        *,
+        token: str | None,
+        polls_before_cookie: int = 0,
+        gone: bool = False,
+        quit_error: Exception | None = None,
+    ) -> FakeDriver:
+        """Prepare the browser the owner will "use" and return it."""
+        self.driver = FakeDriver(
+            token=token,
+            polls_before_cookie=polls_before_cookie,
+            gone=gone,
+            quit_error=quit_error,
+        )
+        return self.driver
+
+    def __call__(self) -> FakeDriver:
+        """Return the prepared fake browser."""
+        self.calls += 1
+        return self.driver
+
+
+@pytest.fixture
+def fake_driver_factory() -> FakeDriverFactory:
+    """Return a driver factory whose browser the test configures via ``.driver``."""
+    return FakeDriverFactory()
+
+
+class FakeSleep:
+    """A ``sleep`` that records the waits and returns at once."""
+
+    def __init__(self) -> None:
+        """Start with no waits recorded."""
+        self.waits: list[float] = []
+
+    def __call__(self, seconds: float) -> None:
+        """Record a wait."""
+        self.waits.append(seconds)
+
+
+@pytest.fixture
+def fake_sleep() -> FakeSleep:
+    """Return a recording ``sleep`` that never waits."""
+    return FakeSleep()

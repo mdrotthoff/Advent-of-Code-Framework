@@ -48,12 +48,15 @@ Preconditions: interactive terminal (else `NotInteractiveError`) and a display (
 `NoDisplayError`); the user must exist (`UnknownUserError`). Effects: opens a fresh temporary
 Firefox profile at the Advent of Code login page, waits up to `login_timeout` for the `session`
 cookie (`LoginTimeoutError`; `BrowserClosedError` if the owner closes the window), verifies it (`ExpiredTokenError`; `VerificationUnavailableError` if Advent of Code cannot be reached), enforces the account rule
-(`AccountMismatchError` unless `allow_owner_change=True`; `AccountAlreadyRegisteredError` if the account belongs to another local user), stores the token and account details,
+(`DuplicateTokenError` if another user holds the token; `AccountMismatchError` unless `allow_owner_change=True`; `AccountAlreadyRegisteredError` if the account belongs to another local user), stores the token and account details,
 and always closes the browser. Returns the recorded `AccountDetails`. The token is never printed,
 logged, or returned.
 
-`DriverFactory = Callable[[], WebDriverProtocol]` where the protocol needs only `get(url)`,
-`get_cookie(name) -> dict | None`, and `quit()`. `OwnerLookup = Callable[[str], str]` returns aocd's
+`DriverFactory = Callable[[], DriverSession]` where the protocol needs only `get(url)`,
+`get_cookie(name) -> Mapping | None`, and `quit()`. A driver signals that the browser window is gone by
+raising `acquire.BrowserGoneError` (the default factory's adapter translates Selenium's errors), which
+`refresh_token` reports as `BrowserClosedError`. A live token whose account cannot be determined
+is refused with `AccountNotRecordedError`; every refusal happens before anything is stored. `OwnerLookup = Callable[[str], str]` returns aocd's
 `"<provider>.<name>.<id>"` string and raises aocd's `DeadTokenError` for a dead token.
 
 ## Configuration (`paths.py`)
