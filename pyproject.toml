@@ -12,14 +12,46 @@ package = false
 
 [dependency-groups]
 dev = [
+    "hypothesis>=6.170.15",
     "pytest>=9.2.0",
+    "pytest-asyncio>=1.4.1.post1",
+    "pytest-bdd>=9.0.1",
     "pytest-cov>=7.1.0",
+    "pytest-html>=4.2.0",
+    "pytest-httpserver>=1.2.0",
+    "pytest-mock>=3.17.0",
+    "pytest-randomly>=5.0.0",
+    "pytest-socket>=0.8.1",
+    "pytest-xdist>=3.8.0",
+    "time-machine>=3.6.0",
 ]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src"]
-addopts = "-ra --strict-markers"
+addopts = """\
+-ra --strict-markers --import-mode=importlib -n auto \
+--disable-socket --allow-hosts=127.0.0.1,::1 \
+--cov=src --cov-branch --cov-report=term-missing \
+--cov-report=html:coverage/html --cov-report=xml:coverage/coverage.xml \
+--cov-fail-under=90"""
+asyncio_mode = "strict"
+asyncio_default_fixture_loop_scope = "function"
+markers = [
+    "unit: tests of a single unit in isolation",
+    "integration: tests of real collaborating modules",
+    "bdd: Gherkin behavior tests (src/framework only)",
+]
+
+[tool.coverage.run]
+data_file = "coverage/.coverage"
+branch = true
+source = ["src"]
+parallel = true
+
+[tool.coverage.report]
+show_missing = true
+exclude_also = ["if TYPE_CHECKING:"]
 
 [tool.ruff]
 src = ["src", "tests"]
