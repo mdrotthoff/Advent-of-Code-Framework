@@ -60,7 +60,9 @@ pushes to `main` directly.
   tooling may delete a local or remote branch, and merge requests MUST NOT use "delete source
   branch" or `--remove-source-branch`. A branch is deleted only on an explicit human instruction
   naming that branch, each time.
-- Commits, pushes, and merge requests are made only when the user asks.
+- Commits, pushes, and merge requests are made only when the user asks, and each commit message
+  and each merge request (title, description, and target branch) MUST be presented for approval
+  before it is executed. Approval of a plan or of a different action does not carry over.
 
 ### VIII. Testing Standards
 - Every non-empty module MUST have both unit and integration tests. They live in `unit/` and
@@ -125,4 +127,4 @@ contradict it.
   principle or materially expanding guidance, PATCH for clarifications and wording.
 - **Compliance**: every merge request reviewer verifies compliance with this constitution.
 
-**Version**: 1.1.0 | **Ratified**: 2026-11-07 | **Last Amended**: 2026-11-07
+**Version**: 1.2.0 | **Ratified**: 2026-11-07 | **Last Amended**: 2026-11-07
