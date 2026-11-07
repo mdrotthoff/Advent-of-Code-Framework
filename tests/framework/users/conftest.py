@@ -10,8 +10,10 @@ import sys
 from typing import TYPE_CHECKING
 
 import pytest
+from aocd.exceptions import DeadTokenError
 
 from framework.users import errors
+from framework.users.paths import configure_aocd
 from framework.users.redaction import TOKEN_FILTER
 
 if TYPE_CHECKING:
@@ -152,3 +154,39 @@ def error_cases() -> list[tuple[type[errors.UserError], dict[str, object], list[
             ["sam", "alex", "nothing was stored"],
         ),
     ]
+
+
+class OwnerFake:
+    """A stand-in for aocd's owner lookup that never touches the network.
+
+    ``owners`` maps tokens to ``"<provider>.<name>.<id>"`` strings. Unknown tokens raise
+    aocd's ``DeadTokenError`` and ``failure`` (when set) is raised for every call.
+    """
+
+    def __init__(self) -> None:
+        """Start with no known tokens, no failure, and no recorded calls."""
+        self.owners: dict[str, str] = {}
+        self.failure: Exception | None = None
+        self.calls: list[str] = []
+
+    def __call__(self, token: str) -> str:
+        """Return the owner string for ``token``, recording the call."""
+        self.calls.append(token)
+        if self.failure is not None:
+            raise self.failure
+        if token not in self.owners:
+            message = f"the auth token ...{token[-4:]} is dead"
+            raise DeadTokenError(message)
+        return self.owners[token]
+
+
+@pytest.fixture
+def fake_owner_of() -> OwnerFake:
+    """Return an owner lookup that answers from a dictionary the test fills in."""
+    return OwnerFake()
+
+
+@pytest.fixture
+def configured_data_dir(aoc_data_dir: Path) -> Path:
+    """Point aocd at the temporary ``aoc-data`` folder and return it."""
+    return configure_aocd(data_dir=aoc_data_dir)

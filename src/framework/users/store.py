@@ -19,6 +19,8 @@ from pathlib import Path
 from typing import TYPE_CHECKING, TypedDict, cast
 
 from framework.users.errors import (
+    AccountAlreadyRegisteredError,
+    AccountMismatchError,
     DamagedTokenFileError,
     DuplicateTokenError,
     InvalidUserNameError,
@@ -380,6 +382,18 @@ class AccountRecord(TypedDict):
     account_id: str
 
 
+def describe_record(*, record: AccountRecord) -> str:
+    """Return a short human description of an account, never including a token.
+
+    Args:
+        record: The account details.
+
+    Returns:
+        The provider and account name, such as ``github/octocat``.
+    """
+    return f"{record['provider']}/{record['account_name']}"
+
+
 def _check_record(*, record: object) -> AccountRecord | None:
     """Return ``record`` as an :class:`AccountRecord`, or ``None`` if it is invalid."""
     if not isinstance(record, dict) or set(record) != RECORD_FIELDS:
@@ -459,6 +473,56 @@ class AccountStore(JsonStore[AccountRecord]):
             raise ValueError(message)
         with self.locked():
             records = self.read()
+            records[name] = checked
+            self.write(records)
+
+    def record_verified(
+        self,
+        *,
+        name: str,
+        record: AccountRecord,
+        allow_owner_change: bool = False,
+    ) -> None:
+        """Record the account a verified token belongs to, applying the account rules.
+
+        The whole check-and-write runs under one lock, so two processes can never both
+        claim the same account. Recording the same account again (even under a new
+        account name) just updates the details.
+
+        Args:
+            name: The user the verified token belongs to.
+            record: The verified account details.
+            allow_owner_change: Permit replacing a different, previously recorded
+                account for this user.
+
+        Raises:
+            InvalidUserNameError: If the name is not allowed (nothing is touched).
+            ValueError: If ``record`` is not a well-formed account record.
+            AccountAlreadyRegisteredError: If another user already holds the account.
+            AccountMismatchError: If the user has a different recorded account and
+                ``allow_owner_change`` is false.
+        """
+        validate_name(name=name)
+        checked = _check_record(record=record)
+        if checked is None:
+            message = f"invalid account record for {name!r}"
+            raise ValueError(message)
+        with self.locked():
+            records = self.read()
+            for other, existing in sorted(records.items()):
+                if other != name and existing["account_id"] == checked["account_id"]:
+                    raise AccountAlreadyRegisteredError(name=name, existing=other)
+            recorded = records.get(name)
+            if (
+                recorded is not None
+                and recorded["account_id"] != checked["account_id"]
+                and not allow_owner_change
+            ):
+                raise AccountMismatchError(
+                    name=name,
+                    recorded=describe_record(record=recorded),
+                    found=describe_record(record=checked),
+                )
             records[name] = checked
             self.write(records)
 
