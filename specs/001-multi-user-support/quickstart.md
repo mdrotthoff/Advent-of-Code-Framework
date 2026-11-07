@@ -37,6 +37,8 @@ Expected: all pass; `coverage/html/index.html` is written; no test opens a non-l
 
 ## 3. Manual check with your own account (optional, never automated, never committed; task T053)
 
+The detailed, numbered test cases and the record of each run are in [docs/user-acceptance-testing.md](../../docs/user-acceptance-testing.md); the steps below are the short form.
+
 1. Register a name without a token (no network, nothing secret typed): `PYTHONPATH=src uv run python -c "from framework.users import add_user; add_user(name='me')"`.
 2. From a terminal in a graphical session run: `PYTHONPATH=src uv run python -c "from framework.users import refresh_token; print(refresh_token(name='me'))"`. A Firefox window opens at the Advent of Code login page; sign in. The window closes and the recorded account (provider, name, id; no token) is printed.
 3. `PYTHONPATH=src uv run python -c "from framework.users import list_users; print(list_users())"` shows the account details and no token.
