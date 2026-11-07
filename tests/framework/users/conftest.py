@@ -6,11 +6,13 @@ state, so the tests are safe under pytest-xdist and in random order.
 
 import logging
 import os
+import re
 import sys
 from typing import TYPE_CHECKING
 
 import pytest
 from aocd.exceptions import DeadTokenError
+from werkzeug.wrappers import Response
 
 from framework.users import errors
 from framework.users.paths import configure_aocd
@@ -19,6 +21,9 @@ from framework.users.redaction import TOKEN_FILTER
 if TYPE_CHECKING:
     from collections.abc import Iterator
     from pathlib import Path
+
+    from pytest_httpserver import HTTPServer
+    from werkzeug.wrappers import Request
 
 AOCD_ENV_VARS = ("AOCD_DIR", "AOCD_CONFIG_DIR")
 AOCD_MODULE_CONSTANTS = {
@@ -190,3 +195,38 @@ def fake_owner_of() -> OwnerFake:
 def configured_data_dir(aoc_data_dir: Path) -> Path:
     """Point aocd at the temporary ``aoc-data`` folder and return it."""
     return configure_aocd(data_dir=aoc_data_dir)
+
+
+class LoopbackAdvent:
+    """A loopback server standing in for adventofcode.com puzzle-input pages.
+
+    The reply to an input request is chosen by the ``session`` cookie it carries, so a
+    test can prove which token each request used. Every request's cookie is recorded.
+    """
+
+    def __init__(self, *, server: HTTPServer) -> None:
+        """Serve every ``/<year>/day/<day>/input`` page from ``server``."""
+        self.inputs: dict[str, str] = {}
+        self.cookies: list[str | None] = []
+        self.requests: list[Request] = []
+        server.expect_request(re.compile(r"/\d+/day/\d+/input")).respond_with_handler(
+            self._respond
+        )
+
+    def _respond(self, request: Request) -> Response:
+        """Answer with the input registered for the request's session cookie."""
+        cookie = request.cookies.get("session")
+        self.cookies.append(cookie)
+        self.requests.append(request)
+        if cookie in self.inputs:
+            return Response(self.inputs[cookie], status=200)
+        return Response("Please log in", status=400)
+
+
+@pytest.fixture
+def loopback_advent(
+    httpserver: HTTPServer, monkeypatch: pytest.MonkeyPatch
+) -> LoopbackAdvent:
+    """Point aocd's puzzle URLs at a loopback server and return its control object."""
+    monkeypatch.setattr("aocd.models.URL", httpserver.url_for("/") + "{year}/day/{day}")
+    return LoopbackAdvent(server=httpserver)
