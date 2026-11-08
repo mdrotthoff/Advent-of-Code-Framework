@@ -9,11 +9,13 @@ from framework.cache.errors import (
     PageNotRecognisedError,
 )
 from framework.cache.layout import CacheLayout, PuzzlePaths
+from framework.cache.puzzle import CachedPuzzle
 
 __all__ = [
     "CacheDirectoryError",
     "CacheError",
     "CacheLayout",
+    "CachedPuzzle",
     "InitialPageUnavailableError",
     "InvalidAccountIdError",
     "InvalidPuzzleDateError",

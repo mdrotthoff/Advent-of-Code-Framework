@@ -45,10 +45,10 @@ def test_two_users_get_separate_cached_inputs_for_the_same_puzzle(
 
     assert alex_input == "alex-input"
     assert sam_input == "sam-input"
-    assert (configured_data_dir / "111" / "2025_01_input.txt").read_text(
+    assert (configured_data_dir / "111" / "2025" / "2025_01_input.txt").read_text(
         encoding="utf-8"
     ) == "alex-input\n"
-    assert (configured_data_dir / "222" / "2025_01_input.txt").read_text(
+    assert (configured_data_dir / "222" / "2025" / "2025_01_input.txt").read_text(
         encoding="utf-8"
     ) == "sam-input\n"
     assert alex.data_dir == configured_data_dir / "111"
@@ -107,7 +107,8 @@ def test_aocd_never_writes_the_token_to_id_memo_and_users_stay_apart(
         "tokens.json",
         "users.json",
     ]
-    assert [path.name for path in (configured_data_dir / "111").iterdir()] == [
+    assert [path.name for path in (configured_data_dir / "111").iterdir()] == ["2025"]
+    assert [path.name for path in (configured_data_dir / "111" / "2025").iterdir()] == [
         "2025_01_input.txt"
     ]
 
