@@ -20,7 +20,12 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 from framework.users import browser
-from framework.users.browser import BrowserGoneError, Which, is_snap_executable
+from framework.users.browser import (
+    BrowserGoneError,
+    Which,
+    is_snap_executable,
+    summarize_start_failure,
+)
 from framework.users.errors import BrowserStartError
 
 if TYPE_CHECKING:
@@ -32,6 +37,8 @@ SESSION_COOKIE = "session"
 COOKIE_FILE = "cookies.sqlite"
 COOKIE_HOSTS = ("adventofcode.com", ".adventofcode.com")
 DEFAULT_GRACE_SECONDS = 60.0
+START_FAILURE_SECONDS = 2.0  # an exit sooner than this means Firefox never started
+START_LOG = "firefox-start.log"  # Firefox's error output, kept inside the profile
 CLOSE_POLL_SECONDS = 1.0
 SQLITE_TIMEOUT_SECONDS = 0.5
 PROFILE_PREFIX = "aoc-firefox-"
@@ -138,7 +145,7 @@ class PlainFirefoxSession:
 
     automated = False
 
-    def __init__(  # every collaborator is injectable for tests
+    def __init__(  # noqa: PLR0913  # every collaborator is injectable for tests
         self,
         *,
         firefox: str,
@@ -146,8 +153,13 @@ class PlainFirefoxSession:
         grace_seconds: float,
         popen: Popen,
         sleep: Callable[[float], None],
+        monotonic: Callable[[], float],
+        start_failure_seconds: float,
     ) -> None:
         """Remember how to start Firefox; nothing is started yet."""
+        self._monotonic = monotonic
+        self._start_failure_seconds = start_failure_seconds
+        self._started = 0.0
         self._firefox = firefox
         self._parent = parent
         self._grace_seconds = grace_seconds
@@ -168,12 +180,16 @@ class PlainFirefoxSession:
         profile = Path(tempfile.mkdtemp(prefix=PROFILE_PREFIX, dir=self._parent))
         self._profile = profile
         try:
-            self._process = self._popen(
-                build_command(firefox=self._firefox, profile=profile, url=url),
-                stdin=subprocess.DEVNULL,
-                stdout=subprocess.DEVNULL,
-                stderr=subprocess.DEVNULL,
-            )
+            # Firefox's error output goes to a file in the (owner-only) profile, so a
+            # failure to start can be explained; it is deleted with the profile.
+            with (profile / START_LOG).open("wb") as log:
+                self._started = self._monotonic()
+                self._process = self._popen(
+                    build_command(firefox=self._firefox, profile=profile, url=url),
+                    stdin=subprocess.DEVNULL,
+                    stdout=subprocess.DEVNULL,
+                    stderr=log,
+                )
         except OSError as error:
             shutil.rmtree(profile, ignore_errors=True)
             self._profile = None
@@ -184,6 +200,7 @@ class PlainFirefoxSession:
 
         Raises:
             BrowserGoneError: If Firefox has exited and there is no cookie.
+            BrowserStartError: If Firefox exited right after it was started.
         """
         if name != SESSION_COOKIE or self._profile is None or self._process is None:
             return None
@@ -193,9 +210,34 @@ class PlainFirefoxSession:
         if value is not None:
             return {"name": name, "value": value}
         if exited:
+            if self._monotonic() - self._started < self._start_failure_seconds:
+                raise BrowserStartError(
+                    detail=self._start_failure_detail(
+                        process=self._process, profile=self._profile
+                    ),
+                    automated=False,
+                )
             message = "the Firefox window was closed"
             raise BrowserGoneError(message)
         return None
+
+    def _start_failure_detail(
+        self, *, process: subprocess.Popen[bytes], profile: Path
+    ) -> str:
+        """Describe an immediate exit: its status and Firefox's last message."""
+        detail = f"Firefox exited right after starting (status {process.poll()})"
+        last = self._last_log_line(profile=profile)
+        return f"{detail}: {summarize_start_failure(text=last)}" if last else detail
+
+    @staticmethod
+    def _last_log_line(*, profile: Path) -> str:
+        """Return the last non-empty line Firefox wrote to its start log."""
+        try:
+            text = (profile / START_LOG).read_text(errors="replace")
+        except OSError:
+            return ""
+        lines = [line for line in text.splitlines() if line.strip()]
+        return lines[-1] if lines else ""
 
     def quit(self) -> None:
         """Ask the owner to close the window, then delete the temporary profile.
@@ -250,6 +292,8 @@ def plain_firefox_factory(  # noqa: PLR0913  # every collaborator is injectable 
     popen: Popen = subprocess.Popen,
     sleep: Callable[[float], None] = time.sleep,
     which: Which = shutil.which,
+    monotonic: Callable[[], float] = time.monotonic,
+    start_failure_seconds: float = START_FAILURE_SECONDS,
 ) -> PlainFirefoxSession:
     """Prepare a plain Firefox sign-in (the default ``driver_factory``).
 
@@ -261,6 +305,9 @@ def plain_firefox_factory(  # noqa: PLR0913  # every collaborator is injectable 
         popen: Starts the process (replaced by a fake in tests).
         sleep: Waits while the window closes (replaced by a fake in tests).
         which: Finds a program on the ``PATH`` (replaced in tests).
+        monotonic: The clock used to tell a failed start from a closed window.
+        start_failure_seconds: An exit sooner than this after the start counts as
+            a failure to start Firefox (``BrowserStartError``).
 
     Returns:
         A session that opens Firefox when it is asked to ``get`` the login page.
@@ -283,6 +330,8 @@ def plain_firefox_factory(  # noqa: PLR0913  # every collaborator is injectable 
         grace_seconds=grace_seconds,
         popen=popen,
         sleep=sleep,
+        monotonic=monotonic,
+        start_failure_seconds=start_failure_seconds,
     )
 
 

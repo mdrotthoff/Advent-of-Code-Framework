@@ -1,6 +1,7 @@
 """Unit tests: starting, reading, and cleaning up the plain Firefox window."""
 
 import stat
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -11,6 +12,22 @@ from framework.users.plain_browser import plain_firefox_factory
 
 SESSION = "5e55105e55105e55"  # made-up value
 URL = "https://example.invalid/auth/login"
+
+
+def write_log(text: str):
+    """Return a start hook that writes ``text`` to the profile's start log."""
+
+    def hook(command: list[str]) -> None:
+        profile = Path(command[command.index("--profile") + 1])
+        (profile / "firefox-start.log").write_text(text)
+
+    return hook
+
+
+def remove_log(command: list[str]) -> None:
+    """Start hook: make sure the start log does not exist."""
+    profile = Path(command[command.index("--profile") + 1])
+    (profile / "firefox-start.log").unlink(missing_ok=True)
 
 
 class Sleeps:
@@ -25,7 +42,7 @@ class Sleeps:
         self.waits.append(seconds)
 
 
-def start(*, tmp_path: Path, popen, sleep=None, grace: float = 3.0):
+def start(*, tmp_path: Path, popen, sleep=None, grace: float = 3.0, clock=None):
     """Create a session on a fake ``firefox`` with its profile under ``tmp_path``."""
     return plain_firefox_factory(
         firefox=Path("firefox"),
@@ -33,7 +50,20 @@ def start(*, tmp_path: Path, popen, sleep=None, grace: float = 3.0):
         grace_seconds=grace,
         popen=popen,
         sleep=sleep or Sleeps(),
+        monotonic=clock or FakeClockAt(10.0),
     )
+
+
+class FakeClockAt:
+    """A clock that always reports the same time (a long time after the start)."""
+
+    def __init__(self, now: float) -> None:
+        """Remember the time to report."""
+        self.now = now
+
+    def __call__(self) -> float:
+        """Return the fixed time."""
+        return self.now
 
 
 @pytest.mark.unit
@@ -113,9 +143,12 @@ def test_only_the_session_cookie_can_be_asked_for(
 
 
 @pytest.mark.unit
-def test_an_exited_browser_without_a_cookie_is_gone(tmp_path: Path, fake_popen):
-    session = start(tmp_path=tmp_path, popen=fake_popen)
+def test_an_exited_browser_without_a_cookie_is_gone(
+    tmp_path: Path, fake_popen, fake_clock
+):
+    session = start(tmp_path=tmp_path, popen=fake_popen, clock=fake_clock)
     session.get(URL)
+    fake_clock.now = 10.0  # the window was open for a while, then closed
     fake_popen.process.exit()
 
     with pytest.raises(BrowserGoneError):
@@ -334,3 +367,108 @@ def test_a_launcher_script_on_the_path_puts_the_profile_in_the_snap_folder(
 
     profile = Path(fake_popen.commands[0][3])
     assert profile.parent == tmp_path / "home" / "snap" / "firefox" / "common"
+
+
+@pytest.mark.unit
+def test_firefox_exiting_at_once_is_a_start_failure_with_its_last_message(
+    tmp_path: Path, fake_popen, fake_clock
+):
+    session = start(tmp_path=tmp_path, popen=fake_popen, clock=fake_clock)
+    fake_popen.on_start = write_log(
+        "first line\n\nCannot open the profile folder: permission denied\n\n"
+    )
+    fake_popen.process.exit_status = 3
+    session.get(URL)
+    fake_clock.now = 0.5
+    fake_popen.process.exit()
+
+    with pytest.raises(BrowserStartError) as caught:
+        session.get_cookie("session")
+
+    message = str(caught.value)
+    assert "exited right after starting" in message
+    assert "status 3" in message
+    assert "Cannot open the profile folder: permission denied" in message
+    assert "first line" not in message
+
+
+@pytest.mark.unit
+def test_a_start_failure_without_any_log_text_gives_the_status_only(
+    tmp_path: Path, fake_popen, fake_clock
+):
+    session = start(tmp_path=tmp_path, popen=fake_popen, clock=fake_clock)
+    session.get(URL)
+    fake_popen.process.exit()
+
+    with pytest.raises(BrowserStartError) as caught:
+        session.get_cookie("session")
+
+    assert "status 0" in str(caught.value)
+    assert "exited right after starting (status 0):" not in str(caught.value)
+
+
+@pytest.mark.unit
+def test_a_missing_log_file_is_not_an_error(tmp_path: Path, fake_popen, fake_clock):
+    session = start(tmp_path=tmp_path, popen=fake_popen, clock=fake_clock)
+    fake_popen.on_start = remove_log
+    session.get(URL)
+    fake_popen.process.exit()
+
+    with pytest.raises(BrowserStartError):
+        session.get_cookie("session")
+
+
+@pytest.mark.unit
+def test_the_start_log_is_given_to_firefox_and_deleted_with_the_profile(
+    tmp_path: Path, fake_popen, fake_clock
+):
+    fake_popen.process.exits_on_terminate = True
+    session = start(tmp_path=tmp_path, popen=fake_popen, clock=fake_clock)
+
+    session.get(URL)
+
+    profile = Path(fake_popen.commands[0][3])
+    assert (profile / "firefox-start.log").is_file()
+    assert fake_popen.options[0]["stderr"] != subprocess.DEVNULL
+    session.quit()
+    assert not profile.exists()
+
+
+@pytest.mark.unit
+def test_an_exit_just_inside_the_start_window_counts_as_a_start_failure(
+    tmp_path: Path, fake_popen, fake_clock
+):
+    session = plain_firefox_factory(
+        firefox=Path("firefox"),
+        profile_parent=tmp_path,
+        popen=fake_popen,
+        sleep=Sleeps(),
+        monotonic=fake_clock,
+        start_failure_seconds=2.0,
+    )
+    session.get(URL)
+    fake_clock.now = 1.9
+    fake_popen.process.exit()
+
+    with pytest.raises(BrowserStartError):
+        session.get_cookie("session")
+
+
+@pytest.mark.unit
+def test_an_exit_at_the_start_window_limit_is_a_closed_window(
+    tmp_path: Path, fake_popen, fake_clock
+):
+    session = plain_firefox_factory(
+        firefox=Path("firefox"),
+        profile_parent=tmp_path,
+        popen=fake_popen,
+        sleep=Sleeps(),
+        monotonic=fake_clock,
+        start_failure_seconds=2.0,
+    )
+    session.get(URL)
+    fake_clock.now = 2.0
+    fake_popen.process.exit()
+
+    with pytest.raises(BrowserGoneError):
+        session.get_cookie("session")

@@ -47,7 +47,7 @@ Also available: `replace_token`, `remove_user(name=..., purge_data=False)` (remo
 
 ### The two browser logins
 
-`refresh_token(name=...)` opens an **ordinary Firefox window** (no automation, a new temporary profile) at the Advent of Code login page. Sign in with any provider, Google included, then close the window. Only the `session` cookie of that temporary profile is read, as soon as it appears; the profile is deleted afterwards, or, if Firefox is still running after about 60 seconds, kept (owner-only) and its path printed. Your own Firefox profile is never opened. To choose the program or folder: `partial(plain_firefox_factory, firefox=Path(...))`.
+`refresh_token(name=...)` opens an **ordinary Firefox window** (no automation, a new temporary profile) at the Advent of Code login page. Sign in with any provider, Google included, then close the window. Only the `session` cookie of that temporary profile is read, as soon as it appears; the profile is deleted afterwards, or, if Firefox is still running after about 60 seconds, kept (owner-only) and its path printed. Your own Firefox profile is never opened. If Firefox exits within about two seconds of starting, the error says so, with its exit status and its last error message (`BrowserStartError`); with a snap Firefox the profile is placed under `~/snap/firefox/common/` because a snap cannot use `/tmp`. To choose the program or folder: `partial(plain_firefox_factory, firefox=Path(...))`.
 
 The **automated** login (`driver_factory=default_driver_factory`, Selenium) is an explicit opt-in; Google refuses it.
 

@@ -58,7 +58,10 @@ def wait_for_cookie(*, session, seconds: float = 20.0):
 def test_a_real_process_signs_in_and_the_profile_is_removed(tmp_path: Path):
     firefox = make_fake_firefox(directory=tmp_path, signs_in=True)
     session = plain_firefox_factory(
-        firefox=firefox, profile_parent=tmp_path / "profiles", grace_seconds=20.0
+        firefox=firefox,
+        profile_parent=tmp_path / "profiles",
+        grace_seconds=20.0,
+        start_failure_seconds=0.2,
     )
 
     session.get("https://example.invalid/login")
@@ -73,7 +76,10 @@ def test_a_real_process_signs_in_and_the_profile_is_removed(tmp_path: Path):
 def test_a_real_process_that_exits_without_signing_in_is_gone(tmp_path: Path):
     firefox = make_fake_firefox(directory=tmp_path, signs_in=False)
     session = plain_firefox_factory(
-        firefox=firefox, profile_parent=tmp_path / "profiles", grace_seconds=20.0
+        firefox=firefox,
+        profile_parent=tmp_path / "profiles",
+        grace_seconds=20.0,
+        start_failure_seconds=0.2,
     )
     session.get("https://example.invalid/login")
 

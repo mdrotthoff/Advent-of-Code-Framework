@@ -58,6 +58,7 @@ class FakeProcess:
         exits_after_polls: int | None = None,
         terminate_error: OSError | None = None,
         exits_on_terminate: bool = False,
+        exit_status: int = 0,
     ) -> None:
         """Describe how the process behaves.
 
@@ -66,7 +67,9 @@ class FakeProcess:
                 (``None`` means it keeps running).
             terminate_error: Raised by ``terminate`` (such as a refused signal).
             exits_on_terminate: ``terminate`` makes it exit.
+            exit_status: The status it reports once it has exited.
         """
+        self.exit_status = exit_status
         self.exits_after_polls = exits_after_polls
         self.terminate_error = terminate_error
         self.exits_on_terminate = exits_on_terminate
@@ -81,7 +84,7 @@ class FakeProcess:
         limit = self.exits_after_polls
         if limit is not None and self.polls > limit:
             self.exit()
-        return 0 if self.exited else None
+        return self.exit_status if self.exited else None
 
     def exit(self) -> None:
         """Make the process exit (and run the optional exit hook once)."""
@@ -130,3 +133,24 @@ class FakePopen:
 def fake_popen() -> FakePopen:
     """Return a ``Popen`` stand-in whose process the test configures."""
     return FakePopen()
+
+
+class FakeClock:
+    """A ``monotonic`` clock the test moves by hand (or by a step on every read)."""
+
+    def __init__(self, *, step: float = 0.0) -> None:
+        """Start at zero; every read then advances the time by ``step`` seconds."""
+        self.now = 0.0
+        self.step = step
+
+    def __call__(self) -> float:
+        """Return the current time, then advance it by the step."""
+        current = self.now
+        self.now += self.step
+        return current
+
+
+@pytest.fixture
+def fake_clock() -> FakeClock:
+    """Return a clock that stands still until the test advances it."""
+    return FakeClock()

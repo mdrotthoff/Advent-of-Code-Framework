@@ -45,6 +45,21 @@ def the_owner_closes_the_window(fake_popen) -> None:
     fake_popen.process.exits_after_polls = 0
 
 
+@given(
+    parsers.parse('Firefox exits as soon as it is started with the message "{message}"')
+)
+def firefox_exits_at_start(fake_popen, context, message: str) -> None:
+    context["clock_step"] = 0.0  # no time passes: the exit is at the start
+    fake_popen.process.exit_status = 1
+    fake_popen.process.exits_after_polls = 0
+
+    def log(command: list[str]) -> None:
+        profile = Path(command[command.index("--profile") + 1])
+        (profile / "firefox-start.log").write_text(message + "\n")
+
+    fake_popen.on_start = log
+
+
 @given("the plain window ignores the request to close")
 def the_window_ignores_the_request(fake_popen) -> None:
     fake_popen.process.exits_on_terminate = False
@@ -57,12 +72,15 @@ def the_owner_refreshes(  # noqa: PLR0913, PLR0917  # steps take many fixtures
     fake_popen,
     fake_sleep,
     fake_owner_of,
+    fake_clock,
     tmp_path,
     request,
     name: str,
 ) -> None:
     capsys = request.getfixturevalue("capsys")
     context["parent"] = tmp_path / "profiles"
+    # By default every clock read is 10 s later: an exit is "after a while".
+    fake_clock.step = context.get("clock_step", 10.0)
 
     def factory():  # the session type is test-internal
         return plain_firefox_factory(
@@ -71,6 +89,7 @@ def the_owner_refreshes(  # noqa: PLR0913, PLR0917  # steps take many fixtures
             grace_seconds=3.0,
             popen=fake_popen,
             sleep=fake_sleep,
+            monotonic=fake_clock,
         )
 
     capture(

@@ -34,3 +34,14 @@ Feature: Sign in with an ordinary Firefox window
     When the owner refreshes the token for "alex" with the plain window
     Then the token of "alex" is now "n3wn3wn3wn3wn3wn"
     And the owner was told where the kept profile is
+
+  # Covers: edge case "browser cannot start", FR-011
+  Scenario: Firefox that exits at once is reported as a start failure
+    Given Firefox exits as soon as it is started with the message "Cannot open the profile folder"
+    When the owner refreshes the token for "alex" with the plain window
+    Then it fails with a message containing "exited right after starting"
+    And the message does not contain "closed before sign-in finished"
+    And the message does not contain "Google"
+    And it fails with a message containing "Cannot open the profile folder"
+    And the token of "alex" is still "0ld0ld0ld0ld0ld0"
+    And the temporary profile is gone
