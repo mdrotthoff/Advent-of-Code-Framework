@@ -11,11 +11,11 @@ import os
 import sys
 from pathlib import Path
 
+from framework.private_files import ensure_private_dir
 from framework.users.redaction import attach_to_aocd_loggers
 
 DATA_DIR_NAME = "aoc-data"
 PROJECT_MARKER = "pyproject.toml"
-PRIVATE_DIR_MODE = 0o700
 ENV_DATA_DIR = "AOCD_DIR"
 ENV_CONFIG_DIR = "AOCD_CONFIG_DIR"
 AOCD_MODULE_CONSTANTS = {
@@ -58,20 +58,6 @@ def resolve_data_dir(*, data_dir: Path | None = None) -> Path:
     if data_dir is not None:
         return data_dir
     return find_project_root(start=Path(__file__)) / DATA_DIR_NAME
-
-
-def ensure_private_dir(*, path: Path) -> Path:
-    """Create ``path`` owner-only (mode 0700), or tighten it if it is looser.
-
-    Args:
-        path: The directory to create or tighten; missing parents are created.
-
-    Returns:
-        ``path``, for chaining.
-    """
-    path.mkdir(mode=PRIVATE_DIR_MODE, parents=True, exist_ok=True)
-    path.chmod(PRIVATE_DIR_MODE)
-    return path
 
 
 def _patch_imported_aocd(*, directory: Path) -> None:
