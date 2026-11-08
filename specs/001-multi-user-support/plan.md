@@ -12,8 +12,8 @@ area that aocd already keys by account id. Every call names the user explicitly;
 user and no use of `AOC_SESSION` or aocd's token file. Tokens live in an owner-only
 `aoc-data/tokens.json` guarded by an exclusive lock and atomic replacement. A missing or expired
 token raises an error naming `refresh_token(name=...)`, an explicit, interactive-only assisted login
-that drives a real Firefox window (Selenium) while the owner signs in, reading only the `session`
-cookie. Upstream `advent-of-code-data` stays unmodified: we configure it (data directory, memo
+that opens an ordinary Firefox window (originally driven by Selenium, see the note below) while
+the owner signs in, reading only the `session` cookie. Upstream `advent-of-code-data` stays unmodified: we configure it (data directory, memo
 priming, log redaction) and wrap its `Puzzle` and `User` classes. See [research.md](research.md) for
 the verified library facts and decisions.
 
@@ -21,7 +21,7 @@ the verified library facts and decisions.
 
 **Language/Version**: Python 3.15 (uv-managed, non-installable workspace)
 
-**Primary Dependencies**: `advent-of-code-data` 2.2.0 (aocd, extended not modified); `selenium` 4.52.x (new, assisted login only; declares Python 3.15 support, pure Python)
+**Primary Dependencies**: `advent-of-code-data` 2.2.0 (aocd, extended not modified); `selenium` 4.52.x (originally added for the assisted login; removed in 001-007, see the note at the end of this plan)
 
 **Storage**: Local files under the gitignored `aoc-data/`: `tokens.json` (name to token), `users.json` (name to recorded account details), `.tokens.lock`; aocd's per-account data folders (`<account id>/`)
 
@@ -121,3 +121,7 @@ implements a spec scenario (Principle VIII).
 - **T-CONST**: constitution amendment to v1.3.0 via `/speckit-constitution`: add `selenium` to the approved dependencies in Additional Constraints with its justification. Separate commit, presented for approval first.
 - **T-DEP**: `uv add selenium` (`pyproject.toml`, `uv.lock`); verify it resolves on Python 3.15 or stop and report. Separate commit.
 - **T-DOC**: short usage note in `README.md` and `CLAUDE.md` (explicit user, refresh flow, no default user). Last commit.
+
+## Update 2026-11-08 (branch 001-007-remove-selenium)
+
+The Selenium automated login was removed: Google refuses automated browsers (issue #2), the plain Firefox window works with every provider, and the automated path needed a downloaded third-party driver and could not be tested automatically. The constitution was amended to v1.4.0 (no approved `selenium` dependency), the dependency left `pyproject.toml` and `uv.lock`, and `acquire.py` no longer has a default driver factory beyond `plain_firefox_factory`. The Technical Context, Constitution Check and Complexity Tracking lines above describe the original design and are kept as history; `tasks.md` is likewise the record of what was built at the time.

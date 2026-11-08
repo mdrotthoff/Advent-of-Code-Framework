@@ -38,7 +38,7 @@ The conversation transcript (`~/.claude/projects/<project>/<session>.jsonl`) is 
 |--------------------|-------------------|
 | GitLab login (`glab`) | `glab auth status`; the owner logs in again if it fails. The token is never copied. |
 | Advent of Code session tokens | Never copied. Run `refresh_token(name=...)` interactively (see [user-acceptance-testing.md](user-acceptance-testing.md) for the exact command); tokens expire and are replaced the same way. |
-| An open browser or Selenium session | Gone. A new `refresh_token` call opens a fresh window. |
+| An open browser window | Gone. A new `refresh_token` call opens a fresh window. |
 | Plan mode and tool permissions | Re-enter plan mode and re-grant permissions as asked. |
 | Approvals ("yes" to a plan, commit, push, or merge request) | Void. Every approval is asked again; approval never carries over. |
 | The session scratchpad and files in `/tmp` | The scratchpad is session-specific and disappears. Anything that matters is copied into the snapshot; the rest is gone. |
