@@ -320,6 +320,8 @@ def refresh_token(  # noqa: PLR0913  # every collaborator is injectable for test
             sleep=sleep,
         )
         TOKEN_FILTER.register(token=token)  # before aocd could log it
+        if not driver.automated:
+            sys.stderr.write("Signed in; closing the window.\n")
         details = verify_token(name=name, token=token, owner_of=owner_of)
         if not details.is_determinable:
             raise AccountNotRecordedError(name=name)

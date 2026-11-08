@@ -14,6 +14,7 @@ Feature: Sign in with an ordinary Firefox window
     When the owner refreshes the token for "alex" with the plain window
     Then the token of "alex" is now "n3wn3wn3wn3wn3wn"
     And the owner was told the window is not automated and any provider works
+    And the owner was told the window is closing and was not asked to close it
     And Firefox was started without any automation option
     And the temporary profile is gone
     And the token was never printed

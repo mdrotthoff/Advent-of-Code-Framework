@@ -42,12 +42,21 @@ class Sleeps:
         self.waits.append(seconds)
 
 
-def start(*, tmp_path: Path, popen, sleep=None, grace: float = 3.0, clock=None):
+def start(  # noqa: PLR0913  # a test helper that exposes every knob
+    *,
+    tmp_path: Path,
+    popen,
+    sleep=None,
+    grace: float = 3.0,
+    clock=None,
+    quick: float = 1.0,
+):
     """Create a session on a fake ``firefox`` with its profile under ``tmp_path``."""
     return plain_firefox_factory(
         firefox=Path("firefox"),
         profile_parent=tmp_path,
         grace_seconds=grace,
+        terminate_wait_seconds=quick,
         popen=popen,
         sleep=sleep or Sleeps(),
         monotonic=clock or FakeClockAt(10.0),
@@ -226,7 +235,7 @@ def test_a_refused_terminate_is_ignored_and_the_owner_is_asked_to_close_the_wind
 ):
     process = fake_popen.process
     process.terminate_error = PermissionError("AppArmor refused the signal")
-    process.exits_after_polls = 2
+    process.exits_after_polls = 6  # outlasts the quick wait
     sleeps = Sleeps()
     session = start(tmp_path=tmp_path, popen=fake_popen, sleep=sleeps)
     session.get(URL)
@@ -250,7 +259,7 @@ def test_the_wait_is_bounded_and_the_profile_is_kept_owner_only(
 
     session.quit()  # Firefox never exits
 
-    assert sum(sleeps.waits) == pytest.approx(3.0)
+    assert sum(sleeps.waits) == pytest.approx(1.0 + 3.0)  # quick wait + grace
     assert profile.is_dir()
     assert stat.S_IMODE(profile.stat().st_mode) == 0o700
     assert str(profile) in capsys.readouterr().err
@@ -472,3 +481,49 @@ def test_an_exit_at_the_start_window_limit_is_a_closed_window(
 
     with pytest.raises(BrowserGoneError):
         session.get_cookie("session")
+
+
+@pytest.mark.unit
+def test_a_terminate_that_works_closes_the_window_without_asking_the_owner(
+    tmp_path: Path, fake_popen, capsys: pytest.CaptureFixture[str]
+):
+    fake_popen.process.exits_on_terminate = True
+    sleeps = Sleeps()
+    session = start(tmp_path=tmp_path, popen=fake_popen, sleep=sleeps)
+    session.get(URL)
+
+    session.quit()
+
+    assert capsys.readouterr().err == ""
+    assert sleeps.waits == []
+
+
+@pytest.mark.unit
+def test_firefox_that_exits_during_the_quick_wait_is_not_a_reason_to_ask(
+    tmp_path: Path, fake_popen, capsys: pytest.CaptureFixture[str]
+):
+    # terminate was refused, yet Firefox closes within the quick wait on its own
+    fake_popen.process.terminate_error = PermissionError("refused")
+    fake_popen.process.exits_after_polls = 2
+    session = start(tmp_path=tmp_path, popen=fake_popen, quick=3.0)
+    session.get(URL)
+
+    session.quit()
+
+    assert capsys.readouterr().err == ""
+
+
+@pytest.mark.unit
+def test_the_owner_is_asked_only_after_the_quick_wait_fails(
+    tmp_path: Path, fake_popen, capsys: pytest.CaptureFixture[str]
+):
+    fake_popen.process.terminate_error = PermissionError("refused")
+    fake_popen.process.exits_after_polls = 5  # exits during the long wait
+    sleeps = Sleeps()
+    session = start(tmp_path=tmp_path, popen=fake_popen, sleep=sleeps, quick=1.0)
+    session.get(URL)
+
+    session.quit()
+
+    assert "close the firefox window" in capsys.readouterr().err.lower()
+    assert len(sleeps.waits) > 1  # it went on waiting after asking

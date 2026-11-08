@@ -1,14 +1,13 @@
 """Unit tests: only the Advent of Code session cookie is ever read (FR-014, FR-021)."""
 
 import sqlite3
-from typing import TYPE_CHECKING
+import stat
+import tempfile
+from pathlib import Path
 
 import pytest
 
 from framework.users.plain_browser import read_session_cookie
-
-if TYPE_CHECKING:
-    from pathlib import Path
 
 SESSION = "5e55105e55105e55"  # made-up value
 OTHER = "0th3r0th3r0th3r0"  # made-up value of a cookie that must stay unread
@@ -99,26 +98,107 @@ def test_a_damaged_file_gives_none(tmp_path: Path):
 
 
 @pytest.mark.unit
-def test_a_locked_database_gives_none(tmp_path: Path, cookie_db):
+def test_a_database_locked_exclusively_by_firefox_is_still_read(
+    tmp_path: Path, cookie_db
+):
+    # Firefox keeps its cookie database in exclusive mode while it runs, so a direct
+    # read fails with "database is locked" (UAT-21); a copy has no such lock.
     path = cookie_db.write(
         profile=tmp_path, cookies=[("session", SESSION, ".adventofcode.com", 1)]
     )
-    writer = sqlite3.connect(path, isolation_level=None)
-    writer.execute("BEGIN EXCLUSIVE")
+    holder = sqlite3.connect(path, isolation_level=None)
+    holder.execute("PRAGMA locking_mode=EXCLUSIVE")
+    holder.execute("BEGIN EXCLUSIVE")
     try:
-        assert read_session_cookie(profile=tmp_path) is None
+        direct = sqlite3.connect(f"{path.as_uri()}?mode=ro", uri=True)
+        try:
+            with pytest.raises(sqlite3.OperationalError, match="locked"):
+                direct.execute("SELECT 1 FROM moz_cookies")
+        finally:
+            direct.close()
+        assert read_session_cookie(profile=tmp_path) == SESSION
     finally:
-        writer.execute("ROLLBACK")
+        holder.execute("ROLLBACK")
+        holder.close()
+
+
+@pytest.mark.unit
+def test_a_cookie_that_only_the_write_ahead_log_holds_is_found(tmp_path: Path):
+    path = tmp_path / "cookies.sqlite"
+    writer = sqlite3.connect(path, isolation_level=None)
+    writer.execute("PRAGMA journal_mode=WAL")
+    writer.execute("PRAGMA wal_autocheckpoint=0")  # keep everything in the log
+    writer.execute(
+        "CREATE TABLE moz_cookies "
+        "(name TEXT, value TEXT, host TEXT, lastAccessed INTEGER)"
+    )
+    writer.execute(
+        "INSERT INTO moz_cookies VALUES ('session', ?, '.adventofcode.com', 1)",
+        (SESSION,),
+    )
+    try:
+        assert (tmp_path / "cookies.sqlite-wal").stat().st_size > 0
+        assert read_session_cookie(profile=tmp_path) == SESSION
+    finally:
         writer.close()
 
 
 @pytest.mark.unit
-def test_reading_never_changes_the_file(tmp_path: Path, cookie_db):
-    path = cookie_db.write(
+def test_the_snapshot_folder_is_removed_after_a_read(tmp_path: Path, cookie_db):
+    cookie_db.write(
         profile=tmp_path, cookies=[("session", SESSION, ".adventofcode.com", 1)]
     )
-    before = path.read_bytes()
+    before = set(Path(tempfile.gettempdir()).iterdir())
 
     read_session_cookie(profile=tmp_path)
 
-    assert path.read_bytes() == before
+    assert set(Path(tempfile.gettempdir()).iterdir()) == before
+
+
+@pytest.mark.unit
+def test_the_snapshot_folder_is_removed_after_a_failed_read(tmp_path: Path):
+    (tmp_path / "cookies.sqlite").write_bytes(b"this is not a database" * 100)
+    before = set(Path(tempfile.gettempdir()).iterdir())
+
+    assert read_session_cookie(profile=tmp_path) is None
+
+    assert set(Path(tempfile.gettempdir()).iterdir()) == before
+
+
+@pytest.mark.unit
+def test_the_snapshot_is_private(
+    tmp_path: Path, cookie_db, monkeypatch: pytest.MonkeyPatch
+):
+    cookie_db.write(
+        profile=tmp_path, cookies=[("session", SESSION, ".adventofcode.com", 1)]
+    )
+    modes: list[int] = []
+    real_connect = sqlite3.connect
+
+    def spy(database, *args, **kwargs):
+        modes.append(stat.S_IMODE(Path(database).parent.stat().st_mode))
+        return real_connect(database, *args, **kwargs)
+
+    monkeypatch.setattr(sqlite3, "connect", spy)
+
+    read_session_cookie(profile=tmp_path)
+
+    assert modes == [0o700]
+
+
+@pytest.mark.unit
+def test_reading_never_changes_the_files(tmp_path: Path, cookie_db):
+    path = cookie_db.write(
+        profile=tmp_path, cookies=[("session", SESSION, ".adventofcode.com", 1)]
+    )
+    wal = tmp_path / "cookies.sqlite-wal"
+    wal.write_bytes(b"")  # a log file next to the database, as Firefox leaves one
+    before = (path.read_bytes(), wal.read_bytes())
+
+    read_session_cookie(profile=tmp_path)
+
+    assert (path.read_bytes(), wal.read_bytes()) == before
+    assert sorted(item.name for item in tmp_path.iterdir()) == [
+        "cookies.sqlite",
+        "cookies.sqlite-wal",
+    ]

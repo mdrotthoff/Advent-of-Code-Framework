@@ -37,11 +37,13 @@ SESSION_COOKIE = "session"
 COOKIE_FILE = "cookies.sqlite"
 COOKIE_HOSTS = ("adventofcode.com", ".adventofcode.com")
 DEFAULT_GRACE_SECONDS = 60.0
+TERMINATE_WAIT_SECONDS = 3.0  # how long Firefox gets to close before we ask the owner
 START_FAILURE_SECONDS = 2.0  # an exit sooner than this means Firefox never started
 START_LOG = "firefox-start.log"  # Firefox's error output, kept inside the profile
 CLOSE_POLL_SECONDS = 1.0
 SQLITE_TIMEOUT_SECONDS = 0.5
 PROFILE_PREFIX = "aoc-firefox-"
+SNAPSHOT_PREFIX = "aoc-cookies-"
 # One fixed statement: nothing but the value of the session cookie is ever selected.
 COOKIE_QUERY = (
     "SELECT value FROM moz_cookies WHERE name = ? "  # noqa: S608  # constant text
@@ -55,8 +57,13 @@ log = logging.getLogger(__name__)
 def read_session_cookie(*, profile: Path) -> str | None:
     """Read the Advent of Code session cookie from a profile's cookie file.
 
-    The file is opened read-only. Anything that goes wrong (no file yet, no table,
-    a database Firefox has locked, a damaged file) means "not signed in yet".
+    Firefox keeps its cookie database locked while it runs (every direct read fails
+    with "database is locked", UAT-21), so the files are copied into a private
+    scratch folder and the copy is read. The copy includes the write-ahead log, which
+    is where a new cookie sits until Firefox shuts down. The profile's own files are
+    only read, never written, and the copy is always deleted. Anything that goes wrong
+    (no file yet, a copy taken in the middle of a write, a damaged file) means "not
+    signed in yet": the caller simply asks again.
 
     Args:
         profile: The Firefox profile folder created for this sign-in.
@@ -64,21 +71,31 @@ def read_session_cookie(*, profile: Path) -> str | None:
     Returns:
         The cookie value, or ``None`` when it is not available (yet).
     """
-    path = profile / COOKIE_FILE
-    if not path.is_file():
+    source = profile / COOKIE_FILE
+    if not source.is_file():
         return None
+    # ``mkdtemp`` creates the folder readable by its owner only (mode 0700).
+    scratch = Path(tempfile.mkdtemp(prefix=SNAPSHOT_PREFIX))
     try:
-        connection = sqlite3.connect(
-            f"{path.as_uri()}?mode=ro", uri=True, timeout=SQLITE_TIMEOUT_SECONDS
-        )
-        try:
-            row = connection.execute(
-                COOKIE_QUERY, (SESSION_COOKIE, *COOKIE_HOSTS)
-            ).fetchone()
-        finally:
-            connection.close()
-    except sqlite3.Error:
+        for name in (COOKIE_FILE, f"{COOKIE_FILE}-wal"):
+            if (profile / name).is_file():
+                shutil.copyfile(profile / name, scratch / name)
+        return _query_cookie(database=scratch / COOKIE_FILE)
+    except OSError, sqlite3.Error:
         return None
+    finally:
+        shutil.rmtree(scratch, ignore_errors=True)
+
+
+def _query_cookie(*, database: Path) -> str | None:
+    """Run the one fixed cookie query against a snapshot of the database."""
+    connection = sqlite3.connect(database, timeout=SQLITE_TIMEOUT_SECONDS)
+    try:
+        row = connection.execute(
+            COOKIE_QUERY, (SESSION_COOKIE, *COOKIE_HOSTS)
+        ).fetchone()
+    finally:
+        connection.close()
     value = None if row is None else row[0]
     return value if isinstance(value, str) and value else None
 
@@ -151,6 +168,7 @@ class PlainFirefoxSession:
         firefox: str,
         parent: Path | None,
         grace_seconds: float,
+        terminate_wait_seconds: float,
         popen: Popen,
         sleep: Callable[[float], None],
         monotonic: Callable[[], float],
@@ -163,6 +181,7 @@ class PlainFirefoxSession:
         self._firefox = firefox
         self._parent = parent
         self._grace_seconds = grace_seconds
+        self._terminate_wait_seconds = terminate_wait_seconds
         self._popen = popen
         self._sleep = sleep
         self._profile: Path | None = None
@@ -253,11 +272,15 @@ class PlainFirefoxSession:
             # A snap Firefox started from a confined terminal may refuse the signal.
             with contextlib.suppress(OSError):
                 process.terminate()
-            sys.stderr.write(
-                "Close the Firefox window to finish; waiting up to "
-                f"{self._grace_seconds:g} seconds.\n"
-            )
-            self._wait_for_exit(process=process)
+            # Normally Firefox closes within a second; only if it does not is the
+            # owner asked to close the window.
+            self._wait_for_exit(process=process, seconds=self._terminate_wait_seconds)
+            if process.poll() is None:
+                sys.stderr.write(
+                    "Close the Firefox window to finish; waiting up to "
+                    f"{self._grace_seconds:g} seconds.\n"
+                )
+                self._wait_for_exit(process=process, seconds=self._grace_seconds)
         if process.poll() is None:
             self._report_kept(profile=profile, reason="Firefox is still running")
             return
@@ -267,10 +290,12 @@ class PlainFirefoxSession:
             log.debug("could not delete the temporary profile")
             self._report_kept(profile=profile, reason="it could not be deleted")
 
-    def _wait_for_exit(self, *, process: subprocess.Popen[bytes]) -> None:
-        """Wait up to the grace period for Firefox to exit (counted, not timed)."""
+    def _wait_for_exit(
+        self, *, process: subprocess.Popen[bytes], seconds: float
+    ) -> None:
+        """Wait up to ``seconds`` for Firefox to exit (counted, not timed)."""
         waited = 0.0
-        while process.poll() is None and waited < self._grace_seconds:
+        while process.poll() is None and waited < seconds:
             self._sleep(CLOSE_POLL_SECONDS)
             waited += CLOSE_POLL_SECONDS
 
@@ -289,6 +314,7 @@ def plain_firefox_factory(  # noqa: PLR0913  # every collaborator is injectable 
     firefox: Path | None = None,
     profile_parent: Path | None = None,
     grace_seconds: float = DEFAULT_GRACE_SECONDS,
+    terminate_wait_seconds: float = TERMINATE_WAIT_SECONDS,
     popen: Popen = subprocess.Popen,
     sleep: Callable[[float], None] = time.sleep,
     which: Which = shutil.which,
@@ -302,6 +328,8 @@ def plain_firefox_factory(  # noqa: PLR0913  # every collaborator is injectable 
         profile_parent: The folder for the temporary profile; chosen automatically
             (inside ``~/snap/firefox/common`` for a snap Firefox) when omitted.
         grace_seconds: How long to wait for the owner to close the window.
+        terminate_wait_seconds: How long Firefox gets to close after the request to
+            close it, before the owner is asked to close the window.
         popen: Starts the process (replaced by a fake in tests).
         sleep: Waits while the window closes (replaced by a fake in tests).
         which: Finds a program on the ``PATH`` (replaced in tests).
@@ -328,6 +356,7 @@ def plain_firefox_factory(  # noqa: PLR0913  # every collaborator is injectable 
         firefox=found,
         parent=parent,
         grace_seconds=grace_seconds,
+        terminate_wait_seconds=terminate_wait_seconds,
         popen=popen,
         sleep=sleep,
         monotonic=monotonic,

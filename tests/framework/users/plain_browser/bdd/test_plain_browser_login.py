@@ -125,6 +125,12 @@ def the_owner_was_told(context) -> None:
     assert "any provider" in context["stderr"]
 
 
+@then("the owner was told the window is closing and was not asked to close it")
+def the_window_closed_itself(context) -> None:
+    assert "Signed in; closing the window." in context["stderr"]
+    assert "Close the Firefox window" not in context["stderr"]
+
+
 @then("Firefox was started without any automation option")
 def firefox_without_automation(fake_popen) -> None:
     (command,) = fake_popen.commands

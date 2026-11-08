@@ -362,3 +362,23 @@ def test_the_default_browser_is_the_plain_window() -> None:
     default = signature.parameters["driver_factory"].default
 
     assert default is plain_firefox_factory
+
+
+@pytest.mark.unit
+@pytest.mark.usefixtures("alex")
+@pytest.mark.parametrize("automated", [False, True])
+def test_the_plain_window_says_when_it_is_closing_itself(
+    fake_driver_factory,
+    fake_sleep,
+    fake_owner_of,
+    capsys: pytest.CaptureFixture[str],
+    *,
+    automated: bool,
+) -> None:
+    fake_driver_factory.sign_in(token=NEW_TOKEN, automated=automated)
+
+    run(factory=fake_driver_factory, sleep=fake_sleep, owner_of=fake_owner_of)
+
+    message = capsys.readouterr().err
+    assert ("Signed in; closing the window." in message) is (not automated)
+    assert NEW_TOKEN not in message

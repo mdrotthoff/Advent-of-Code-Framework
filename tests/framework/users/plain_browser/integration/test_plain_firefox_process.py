@@ -30,6 +30,35 @@ time.sleep(1.0)
 """
 
 
+# Like the real Firefox: the cookie database is in write-ahead-log mode and locked
+# exclusively for as long as the program runs, so the cookie is only readable from a
+# copy (UAT-21); the program ends only when it is told to stop.
+LOCKING_PROGRAM = """#!@PYTHON@
+import sqlite3, sys, time
+args = sys.argv[1:]
+profile = args[args.index('--profile') + 1]
+c = sqlite3.connect(profile + '/cookies.sqlite', isolation_level=None)
+c.execute('PRAGMA journal_mode=WAL')
+c.execute('PRAGMA wal_autocheckpoint=0')
+c.execute('PRAGMA locking_mode=EXCLUSIVE')
+c.execute('CREATE TABLE moz_cookies '
+          '(name TEXT, value TEXT, host TEXT, lastAccessed INTEGER)')
+c.execute('INSERT INTO moz_cookies VALUES (?, ?, ?, ?)',
+          ('session', '@COOKIE@', '.adventofcode.com', 1))
+time.sleep(60)
+"""
+
+
+def make_locking_firefox(*, directory: Path) -> Path:
+    """Write the fake program that keeps its cookie database locked."""
+    script = directory / "firefox"
+    script.write_text(
+        LOCKING_PROGRAM.replace("@PYTHON@", sys.executable).replace("@COOKIE@", SESSION)
+    )
+    script.chmod(0o755)
+    return script
+
+
 def make_fake_firefox(*, directory: Path, signs_in: bool) -> Path:
     """Write the fake program into ``directory`` and return its path."""
     script = directory / "firefox"
@@ -87,4 +116,24 @@ def test_a_real_process_that_exits_without_signing_in_is_gone(tmp_path: Path):
         wait_for_cookie(session=session)
     session.quit()
 
+    assert list((tmp_path / "profiles").iterdir()) == []
+
+
+@pytest.mark.integration
+def test_a_locked_database_is_read_and_the_window_is_closed_by_the_tool(
+    tmp_path: Path,
+):
+    firefox = make_locking_firefox(directory=tmp_path)
+    session = plain_firefox_factory(
+        firefox=firefox, profile_parent=tmp_path / "profiles", grace_seconds=20.0
+    )
+
+    session.get("https://example.invalid/login")
+    cookie = wait_for_cookie(session=session)
+    started = time.monotonic()
+    session.quit()  # a plain terminate request ends the fake program
+    elapsed = time.monotonic() - started
+
+    assert cookie == {"name": "session", "value": SESSION}
+    assert elapsed < 10  # far below the 60 s the program would run
     assert list((tmp_path / "profiles").iterdir()) == []
