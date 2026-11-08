@@ -19,6 +19,7 @@ import time
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from framework.users import browser
 from framework.users.browser import BrowserGoneError, Which, is_snap_executable
 from framework.users.errors import BrowserStartError
 
@@ -98,22 +99,31 @@ def choose_profile_parent(
     home: Path | None = None,
     snap_root: Path | None = None,
     snapd: Path | None = None,
+    snap_binary: Path | None = None,
 ) -> Path | None:
     """Choose the folder that will hold the temporary profile.
 
     A snap Firefox can only read folders under its own ``common`` folder, so the
-    profile goes there; any other Firefox uses the system temporary folder.
+    profile goes there; any other Firefox uses the system temporary folder. The
+    ``firefox`` on the ``PATH`` of a snap installation is a launcher script outside
+    the snap folder, so a script counts as the snap when the snap's own program
+    exists (UAT-21: a profile in ``/tmp`` made the confined Firefox exit at once).
 
     Args:
         firefox: The Firefox program that will be started.
         home: The home folder; defaults to the current user's.
         snap_root: The snap folder; defaults to ``/snap``.
         snapd: The snap launcher; defaults to ``/usr/lib/snapd/snapd``.
+        snap_binary: The real snap Firefox; defaults to the standard snap location.
 
     Returns:
         The parent folder, or ``None`` for the system temporary folder.
     """
-    if not is_snap_executable(path=firefox, snap_root=snap_root, snapd=snapd):
+    snap = browser.SNAP_FIREFOX_BINARY if snap_binary is None else snap_binary
+    is_snap = is_snap_executable(path=firefox, snap_root=snap_root, snapd=snapd) or (
+        browser.is_launcher_script(path=firefox) and snap.is_file()
+    )
+    if not is_snap:
         return None
     base = Path.home() if home is None else home
     return base / "snap" / "firefox" / "common"

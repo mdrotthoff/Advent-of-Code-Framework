@@ -66,3 +66,54 @@ def test_another_firefox_uses_the_default_temporary_folder(tmp_path: Path, files
     )
 
     assert parent is None
+
+
+@pytest.mark.unit
+def test_a_launcher_script_for_the_snap_gets_the_snap_common_folder(
+    tmp_path: Path, files
+):
+    # The real layout: /usr/bin/firefox is a script outside the snap folder, and the
+    # snap's own program exists (UAT-21 attempt 1: the profile landed in /tmp and
+    # the confined Firefox exited at once).
+    launcher = files.script(tmp_path / "usr" / "bin" / "firefox")
+    snap_binary = files.binary(tmp_path / "snap" / "firefox" / "current" / "firefox")
+
+    parent = choose_profile_parent(
+        firefox=launcher,
+        home=tmp_path / "home",
+        snap_root=tmp_path / "other-snap-root",
+        snap_binary=snap_binary,
+    )
+
+    assert parent == tmp_path / "home" / "snap" / "firefox" / "common"
+
+
+@pytest.mark.unit
+def test_a_launcher_script_without_a_snap_firefox_uses_the_temporary_folder(
+    tmp_path: Path, files
+):
+    launcher = files.script(tmp_path / "usr" / "bin" / "firefox")
+
+    parent = choose_profile_parent(
+        firefox=launcher,
+        home=tmp_path / "home",
+        snap_root=tmp_path / "other-snap-root",
+        snap_binary=tmp_path / "missing" / "firefox",
+    )
+
+    assert parent is None
+
+
+@pytest.mark.unit
+def test_an_ordinary_program_ignores_an_installed_snap(tmp_path: Path, files):
+    program = files.binary(tmp_path / "usr" / "bin" / "firefox")
+    snap_binary = files.binary(tmp_path / "snap" / "firefox" / "current" / "firefox")
+
+    parent = choose_profile_parent(
+        firefox=program,
+        home=tmp_path / "home",
+        snap_root=tmp_path / "other-snap-root",
+        snap_binary=snap_binary,
+    )
+
+    assert parent is None

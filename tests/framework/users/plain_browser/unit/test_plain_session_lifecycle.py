@@ -273,6 +273,10 @@ def test_an_explicit_firefox_name_is_looked_up_for_the_profile_folder(
     tmp_path: Path, fake_popen, monkeypatch: pytest.MonkeyPatch
 ):
     monkeypatch.setattr("tempfile.tempdir", str(tmp_path))
+    # No snap Firefox here, whatever this machine has installed.
+    monkeypatch.setattr(
+        "framework.users.browser.SNAP_FIREFOX_BINARY", tmp_path / "no-snap"
+    )
     looked_up: list[str] = []
 
     def which(name: str) -> str | None:
@@ -312,3 +316,21 @@ def test_the_profile_parent_is_created_when_missing(tmp_path: Path, fake_popen):
     session.get(URL)
 
     assert (tmp_path / "deep" / "common").is_dir()
+
+
+@pytest.mark.unit
+def test_a_launcher_script_on_the_path_puts_the_profile_in_the_snap_folder(
+    tmp_path: Path, fake_popen, files, monkeypatch: pytest.MonkeyPatch
+):
+    launcher = files.script(tmp_path / "usr" / "bin" / "firefox")
+    snap_binary = files.binary(tmp_path / "snap" / "firefox" / "current" / "firefox")
+    monkeypatch.setattr("framework.users.browser.SNAP_FIREFOX_BINARY", snap_binary)
+    monkeypatch.setattr(Path, "home", lambda: tmp_path / "home")
+
+    session = plain_firefox_factory(
+        which=lambda _name: str(launcher), popen=fake_popen, sleep=Sleeps()
+    )
+    session.get(URL)
+
+    profile = Path(fake_popen.commands[0][3])
+    assert profile.parent == tmp_path / "home" / "snap" / "firefox" / "common"
