@@ -2,10 +2,12 @@
 
 Firefox installed as a snap puts two traps on the ``PATH``: ``firefox`` is a
 shell-script launcher that geckodriver refuses as a browser binary, and ``geckodriver``
-is confined so Selenium cannot stop it afterwards, leaving a process behind per login
-(issue #1). The functions here recognise both cases. They use no browser library, so
-they can be tested with plain files; ``default_driver_factory`` in
-:mod:`framework.users.acquire` is the only code that talks to Selenium.
+is confined by AppArmor, which refuses signals from other confined programs such as a
+VS Code terminal (profile ``vscode``). A login started from there cannot stop it
+afterwards, so a process is left behind (issue #1). The functions here recognise both
+cases. They use no browser library, so they can be tested with plain files;
+``default_driver_factory`` in :mod:`framework.users.acquire` is the only code that
+talks to Selenium.
 """
 
 import shutil
@@ -73,7 +75,8 @@ def snap_driver_in_path(
         snapd: The snap launcher; defaults to ``/usr/lib/snapd/snapd``.
 
     Returns:
-        ``True`` when a snap geckodriver would be used, which cannot be stopped.
+        ``True`` when a snap geckodriver would be used; from a confined terminal it
+        may be left running after a login.
     """
     found = which("geckodriver")
     return found is not None and is_snap_executable(

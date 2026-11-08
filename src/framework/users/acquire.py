@@ -104,8 +104,10 @@ def _regular_driver(
 ) -> Path | None:
     """Obtain a regular geckodriver when the one on the ``PATH`` is a snap.
 
-    A snap driver cannot be stopped by Selenium and would be left running after each
-    login (issue #1), so Selenium Manager is asked for a regular one instead.
+    A snap driver can be left running after a login when it is started from a
+    confined terminal (for example VS Code's): AppArmor refuses the signal Selenium
+    sends to stop it (issue #1). A regular driver has no such restriction, so Selenium
+    Manager is asked for one instead.
 
     Args:
         binary_paths: Selenium Manager's ``binary_paths`` (passed in so this module
@@ -118,8 +120,8 @@ def _regular_driver(
     if not snap_driver_in_path():
         return None
     sys.stderr.write(
-        "Obtaining a regular geckodriver because the one on the PATH is a snap and "
-        "cannot be stopped.\n"
+        "Obtaining a regular geckodriver because the geckodriver on the PATH is a "
+        "snap, which this terminal may not be allowed to stop.\n"
     )
     return Path(binary_paths(driver_manager_arguments(firefox=firefox))["driver_path"])
 

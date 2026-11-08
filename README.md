@@ -66,4 +66,6 @@ refresh_token(
 )
 ```
 
-If earlier runs left `geckodriver` processes behind (the snap driver cannot be stopped by Selenium), stop them with `pkill -f '^/snap/firefox/[0-9]+/usr/lib/firefox/geckodriver '`; this does not touch your Firefox.
+Why: the snap `geckodriver` runs under the AppArmor profile `snap.firefox.geckodriver`, which refuses signals from processes labelled `vscode` (VS Code terminals and anything started from them, including with `sudo`). The kernel log records it: `apparmor="DENIED" operation="signal" profile="snap.firefox.geckodriver" ... peer="vscode"` (`journalctl -k | grep 'operation="signal"'`). So a snap driver can be left running after a login that was started from such a terminal.
+
+If earlier runs left `geckodriver` processes behind, run it from a terminal that VS Code did not start (check with `cat /proc/self/attr/current`, which should print `unconfined`): `pgrep -af '^/snap/firefox/[0-9]+/usr/lib/firefox/geckodriver '` to list them and `pkill -f '^/snap/firefox/[0-9]+/usr/lib/firefox/geckodriver '` to stop them; logging out or rebooting also clears them. This does not touch your Firefox.

@@ -83,7 +83,9 @@ def a_regular_driver_is_obtained_and_used(fake_selenium) -> None:
 
 @then("the owner is told that a driver is being obtained")
 def the_owner_is_told(capsys) -> None:
-    assert "regular geckodriver" in capsys.readouterr().err
+    told = capsys.readouterr().err
+    assert "regular geckodriver" in told
+    assert "may not be allowed to stop" in told
 
 
 @then("the browser is started with the chosen binary and driver")

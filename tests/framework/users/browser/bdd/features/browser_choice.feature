@@ -1,6 +1,7 @@
 Feature: The assisted login starts a browser that works with a snap Firefox
   Firefox installed as a snap puts a launcher script on the PATH and a geckodriver
-  that cannot be stopped. The login must use the real browser and a regular driver.
+  that a confined terminal (such as VS Code's) may not be allowed to stop. The login
+  must use the real browser and a regular driver.
 
   # Covers: issue #1, FR-011
   Scenario: A launcher script is not used as the browser

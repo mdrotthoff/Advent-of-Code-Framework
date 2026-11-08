@@ -85,7 +85,11 @@ def test_a_snap_driver_on_the_path_is_replaced_by_a_regular_one(
     assert call[call.index("--browser-path") + 1] == str(real)
     (started,) = world.started
     assert started.keywords["service"].executable_path == world.manager_driver
-    assert "regular geckodriver" in capsys.readouterr().err
+    told = capsys.readouterr().err
+    assert "regular geckodriver" in told
+    assert "is a snap" in told
+    assert "may not be allowed to stop" in told
+    assert "cannot be stopped" not in told
 
 
 @pytest.mark.unit
