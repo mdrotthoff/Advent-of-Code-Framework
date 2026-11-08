@@ -1,30 +1,17 @@
 """Integration tests: no default or ambient user exists (FR-002, SC-003)."""
 
-import os
-import subprocess
-import sys
-from pathlib import Path
-from typing import cast
+from typing import TYPE_CHECKING, cast
 
 import pytest
 
 from framework.users.errors import InvalidUserNameError, UnknownUserError
 from framework.users.registry import add_user, check_token, get_user
 
-REPO_ROOT = Path(__file__).resolve().parents[5]
+if TYPE_CHECKING:
+    from pathlib import Path
+
 AMBIENT_TOKEN = "ambient0ambient0"
 USER_TOKEN = "cccc3333cccc3333"
-SCRIPT = """
-import sys
-from framework.users.paths import configure_aocd
-from framework.users.registry import add_user, get_user
-from framework.users.errors import ExpiredTokenError
-
-configure_aocd(data_dir=__import__("pathlib").Path(sys.argv[1]))
-add_user(name="alex", token="cccc3333cccc3333")
-user = get_user(name="alex", owner_of=lambda token: 1 / 0 if False else "")
-print("selenium" in sys.modules)
-"""
 
 
 @pytest.fixture
@@ -100,27 +87,3 @@ def test_the_default_user_function_is_never_called_and_cache_is_not_read(
     assert calls == []
     assert data.user.token == USER_TOKEN
     assert AMBIENT_TOKEN not in loopback_advent.cookies
-
-
-@pytest.mark.integration
-def test_using_the_registry_never_imports_the_browser_library(tmp_path: Path) -> None:
-    environment = {
-        "PATH": os.environ["PATH"],
-        "HOME": str(tmp_path),
-        "PYTHONPATH": str(REPO_ROOT / "src"),
-    }
-    script = SCRIPT.replace(
-        'owner_of=lambda token: 1 / 0 if False else ""', 'owner_of=lambda token: ""'
-    )
-
-    completed = subprocess.run(  # noqa: S603  # fixed script run with our own interpreter
-        [sys.executable, "-c", script, str(tmp_path / "aoc-data")],
-        env=environment,
-        cwd=tmp_path,
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-
-    assert completed.returncode == 0, completed.stderr
-    assert completed.stdout.split() == ["False"]

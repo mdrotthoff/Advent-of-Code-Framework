@@ -76,13 +76,6 @@ class FakeClockAt:
 
 
 @pytest.mark.unit
-def test_the_window_is_the_plain_kind(tmp_path: Path, fake_popen):
-    session = start(tmp_path=tmp_path, popen=fake_popen)
-
-    assert session.automated is False
-
-
-@pytest.mark.unit
 def test_get_starts_firefox_with_a_new_owner_only_profile(tmp_path: Path, fake_popen):
     session = start(tmp_path=tmp_path, popen=fake_popen)
 

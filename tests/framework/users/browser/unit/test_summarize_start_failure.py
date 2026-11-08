@@ -1,4 +1,4 @@
-"""Unit tests for reducing a browser start failure to its cause (issue #3)."""
+"""Unit tests for reducing a browser start failure to one short line (issue #3)."""
 
 import pytest
 from hypothesis import given
@@ -8,38 +8,19 @@ from framework.users.browser import summarize_start_failure
 
 
 @pytest.mark.unit
-def test_a_selenium_manager_failure_is_reduced_to_its_message(
-    selenium_manager_blob: str,
-) -> None:
-    result = summarize_start_failure(text=selenium_manager_blob)
-
-    assert result == "Browser path does not exist: /nonexistent/firefox"
-
-
-@pytest.mark.unit
-def test_a_double_quoted_message_with_an_apostrophe_is_kept_whole() -> None:
-    text = 'x {"code": 65, "message": "Can\'t find the browser", "driver_path": ""}'
-
-    assert summarize_start_failure(text=text) == "Can't find the browser"
-
-
-@pytest.mark.unit
 @pytest.mark.parametrize(
     ("text", "expected"),
     [
-        (
-            "Message: binary is not a Firefox executable\n",
-            "binary is not a Firefox executable",
-        ),
-        ("Message: first line\nStacktrace:\n  at foo\nmore", "first line"),
-        ("plain text without a prefix", "plain text without a prefix"),
-        ("\n\n  Message:   spaced    out  \n  second", "spaced out"),
+        ("Cannot open the profile folder", "Cannot open the profile folder"),
+        ("\n\n  spaced    out  \n  second", "spaced out second"),
+        ("tab\tseparated\r\nlines", "tab separated lines"),
         ("", "unknown error"),
         ("  \n \t \n", "unknown error"),
-        ("Message: \nStacktrace:\nabc", "unknown error"),
     ],
 )
-def test_other_failures_keep_only_their_first_line(text: str, expected: str) -> None:
+def test_the_text_becomes_one_line_of_single_spaced_words(
+    text: str, expected: str
+) -> None:
     assert summarize_start_failure(text=text) == expected
 
 

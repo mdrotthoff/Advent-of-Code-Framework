@@ -283,21 +283,20 @@ def test_the_owner_is_told_what_to_do_without_any_token(
     message = capsys.readouterr().err
     assert "alex" in message
     assert "sign in" in message.lower()
-    assert "GitHub, Reddit, or Twitter/X" in message
-    assert "Google refuses automated browsers" in message
+    assert "any provider" in message
     assert "300 seconds" in message
     assert NEW_TOKEN not in message
 
 
 @pytest.mark.unit
 @pytest.mark.usefixtures("alex")
-def test_a_plain_window_is_described_as_not_automated_and_any_provider_works(
+def test_the_window_is_described_as_not_automated_and_any_provider_works(
     fake_driver_factory,
     fake_sleep,
     fake_owner_of,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    fake_driver_factory.sign_in(token=NEW_TOKEN, automated=False)
+    fake_driver_factory.sign_in(token=NEW_TOKEN)
 
     run(factory=fake_driver_factory, sleep=fake_sleep, owner_of=fake_owner_of)
 
@@ -306,38 +305,19 @@ def test_a_plain_window_is_described_as_not_automated_and_any_provider_works(
     assert "any provider" in message
     assert "the window closes by itself" in message
     assert "then close the window" not in message
-    assert "Google refuses automated browsers" not in message
+    assert "Google refuses" not in message
     assert NEW_TOKEN not in message
 
 
 @pytest.mark.unit
 @pytest.mark.usefixtures("alex")
-def test_the_automated_window_points_to_the_default_plain_window(
-    fake_driver_factory,
-    fake_sleep,
-    fake_owner_of,
-    capsys: pytest.CaptureFixture[str],
+def test_the_failures_carry_no_provider_advice(
+    fake_driver_factory, fake_sleep, fake_owner_of
 ) -> None:
-    fake_driver_factory.sign_in(token=NEW_TOKEN, automated=True)
-
-    run(factory=fake_driver_factory, sleep=fake_sleep, owner_of=fake_owner_of)
-
-    message = capsys.readouterr().err
-    assert "Google refuses automated browsers" in message
-    assert "plain_firefox_factory" in message
-
-
-@pytest.mark.unit
-@pytest.mark.usefixtures("alex")
-@pytest.mark.parametrize("automated", [True, False])
-def test_the_google_hint_follows_the_mode_in_failures(
-    fake_driver_factory, fake_sleep, fake_owner_of, *, automated: bool
-) -> None:
-    fake_driver_factory.sign_in(token=None, gone=True, automated=automated)
-
+    fake_driver_factory.sign_in(token=None, gone=True)
     with pytest.raises(BrowserClosedError) as closed:
         run(factory=fake_driver_factory, sleep=fake_sleep, owner_of=fake_owner_of)
-    fake_driver_factory.sign_in(token=None, automated=automated)
+    fake_driver_factory.sign_in(token=None)
     with pytest.raises(LoginTimeoutError) as timed_out:
         run(
             factory=fake_driver_factory,
@@ -347,7 +327,7 @@ def test_the_google_hint_follows_the_mode_in_failures(
         )
 
     for error in (closed.value, timed_out.value):
-        assert ("Google refuses automated browsers" in str(error)) is automated
+        assert "Google" not in str(error)
 
 
 @pytest.mark.unit
@@ -367,19 +347,16 @@ def test_the_default_browser_is_the_plain_window() -> None:
 
 @pytest.mark.unit
 @pytest.mark.usefixtures("alex")
-@pytest.mark.parametrize("automated", [False, True])
-def test_the_plain_window_says_when_it_is_closing_itself(
+def test_the_owner_is_told_when_the_window_is_closing_itself(
     fake_driver_factory,
     fake_sleep,
     fake_owner_of,
     capsys: pytest.CaptureFixture[str],
-    *,
-    automated: bool,
 ) -> None:
-    fake_driver_factory.sign_in(token=NEW_TOKEN, automated=automated)
+    fake_driver_factory.sign_in(token=NEW_TOKEN)
 
     run(factory=fake_driver_factory, sleep=fake_sleep, owner_of=fake_owner_of)
 
     message = capsys.readouterr().err
-    assert ("Signed in; closing the window." in message) is (not automated)
+    assert "Signed in; closing the window." in message
     assert NEW_TOKEN not in message

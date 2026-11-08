@@ -13,12 +13,11 @@ The automated suite (375 tests: unit, integration, and BDD, at 100% branch cover
 ## Prerequisites
 
 - Branch `main` (or the branch under test) with `uv sync` done; record the commit below.
-- Firefox installed and a graphical session (`DISPLAY` or `WAYLAND_DISPLAY`); geckodriver is fetched at run time by Selenium Manager, so the machine needs network access for the real login.
+- Firefox installed and a graphical session (`DISPLAY` or `WAYLAND_DISPLAY`). No driver or other download is needed.
 - An interactive terminal inside that graphical session.
-- Two Advent of Code accounts, A and B, and a clean `aoc-data/` (or one with none of the users above). Use accounts that sign in with GitHub, Reddit, or Twitter/X: Google refuses automated browsers (issue #2).
-- **Process check:** before and after every case that opens a browser, run `pgrep -af 'geckodriver --port' | wc -l`. The count must be the same after the window closes (no driver left running).
-- The first login may download a regular geckodriver (needs network access; it is cached in `~/.cache/selenium`) and prints `Obtaining a regular geckodriver ...` on standard error. This happens because the `geckodriver` on this machine's PATH is a snap (issue #1).
-- Snap `geckodriver` processes left over from older runs can only be stopped from a terminal that VS Code did not start (AppArmor refuses the signal otherwise): `pkill -f '^/snap/firefox/[0-9]+/usr/lib/firefox/geckodriver '`.
+- Two Advent of Code accounts, A and B, and a clean `aoc-data/` (or one with none of the users above). Any sign-in provider works, Google included.
+- **Leftover check:** before and after every case that opens a browser, run `ls -d "$HOME"/snap/firefox/common/aoc-* /tmp/aoc-* 2>&1`. It must show nothing (no temporary profile or snapshot left behind), and your own Firefox must stay untouched.
+- Run 1 (before issue #2) used a Selenium login: its cases refer to a geckodriver process count and to a downloaded geckodriver. That login was removed in feature branch 001-007; those records are history.
 
 ## How to record a run
 
@@ -412,7 +411,7 @@ Run them in order; later cases depend on earlier ones.
 
 **Traces:** US3-11, FR-016, FR-021
 
-**Steps:** After UAT-21, run `ls -d ~/snap/firefox/common/aoc-firefox-* /tmp/aoc-firefox-* 2>&1` and `pgrep -af 'aoc-firefox-'`. Also confirm your own Firefox window (used for GitLab) is still open and unchanged.
+**Steps:** After UAT-21, run `ls -d "$HOME"/snap/firefox/common/aoc-firefox-* /tmp/aoc-firefox-* 2>&1` and `pgrep -af 'aoc-firefox-'`. Also confirm your own Firefox window (used for GitLab) is still open and unchanged.
 
 **Expected:** No profile folder and no Firefox started by the tool remain; your own Firefox is untouched. If the tool printed a "kept" message instead (Firefox did not close within about 60 seconds), the path it printed was owner-only (mode 700) and you removed it after closing the window.
 
@@ -448,9 +447,9 @@ Run them in order; later cases depend on earlier ones.
 
 **Traces:** FR-011, FR-013 to FR-016; cases UAT-02, 07, 08, 10, 11, 13, 14, 15, 16 of Run 1
 
-**Steps:** Repeat those cases with the default plain window where the browser is involved (UAT-02, 07, 08, 10, 11, 13, 14). UAT-15 (no terminal or display) must still start no browser. For UAT-16 (start failure) use `partial(plain_firefox_factory, firefox=Path('/nonexistent/firefox'))`; also run one automated-mode check with `driver_factory=default_driver_factory`.
+**Steps:** Repeat those cases with the default plain window where the browser is involved (UAT-02, 07, 08, 10, 11, 13, 14). UAT-15 (no terminal or display) must still start no browser. For UAT-16 (start failure) use `partial(plain_firefox_factory, firefox=Path('/nonexistent/firefox'))`.
 
-**Expected:** The documented outcome of each case still holds; messages name the plain window (no Google hint) except in the automated check.
+**Expected:** The documented outcome of each case still holds; messages name the plain window and carry no provider advice.
 
 | Actual result | Outcome | Date | Tester | Evidence | Notes |
 |---------------|---------|------|--------|----------|-------|
@@ -464,7 +463,7 @@ Run them in order; later cases depend on earlier ones.
 
 **Steps:**
 
-1. Before-check: `ls -d ~/snap/firefox/common/aoc-* /tmp/aoc-* 2>&1` shows nothing.
+1. Before-check: `ls -d "$HOME"/snap/firefox/common/aoc-* /tmp/aoc-* 2>&1` shows nothing.
 2. Run the UAT-21 command; sign in with Google and do **not** close the window.
 3. Note how many seconds pass between finishing the sign-in and the line `Signed in; closing the window.`, whether the window closes by itself, and what the command prints.
 4. After-check: the same `ls` shows nothing.
@@ -474,6 +473,25 @@ Run them in order; later cases depend on earlier ones.
 | Actual result | Outcome | Date | Tester | Evidence | Notes |
 |---------------|---------|------|--------|----------|-------|
 | Before-check: no `aoc-*` folder in `~/snap/firefox/common/` or `/tmp`. The command printed the opening line, then `Signed in; closing the window.`, then the account line (provider google; no token). The "Close the Firefox window to finish" line did not appear. The tester signed in with Google and left the window open; it closed by itself within about 5 seconds of the sign-in finishing. After-check: no `aoc-*` folder in either location. | Pass | 2026-11-08 | David Rotthoff | Terminal output as described, run from a terminal outside VS Code. Code under test: branch `001-006-plain-browser-signin` at `a3cf883`. | At the time of this test the opening line still said "then close the window", which is no longer what the owner has to do; fixed afterwards in `6f0017f` (the line now says the window closes by itself once the owner is signed in). That wording change is not covered by this run. The "about 5 seconds" is the tester's estimate, not a timed measurement. |
+
+### UAT-28 Smoke test after the Selenium removal (Run 2)
+
+**Traces:** FR-011, FR-016, FR-021; constitution v1.4.0
+
+**Preconditions:** The branch that removes Selenium is checked out and `uv sync` has been run; `uat-a` is registered.
+
+**Steps:**
+
+1. `uv run python -c "import selenium"` and note the result.
+2. Leftover check: `ls -d "$HOME"/snap/firefox/common/aoc-* /tmp/aoc-* 2>&1` shows nothing.
+3. Run the UAT-21 command; sign in with Google and leave the window open.
+4. Leftover check again.
+
+**Expected:** Step 1 fails with `ModuleNotFoundError: No module named 'selenium'`. In step 3 the opening line says the window is not automated and closes by itself, `Signed in; closing the window.` appears, the window closes by itself within a few seconds, and the account line (no token) is printed. Both leftover checks show nothing.
+
+| Actual result | Outcome | Date | Tester | Evidence | Notes |
+|---------------|---------|------|--------|----------|-------|
+| `uv sync` reported nothing to change; `uv run python -c "import selenium"` failed with `ModuleNotFoundError: No module named 'selenium'`. The first leftover check printed no `aoc-*` folder in `/tmp`; in the snap folder it was not valid (the tester's shell did not expand `~`). The command printed the opening line ("... not automated ... the window closes by itself once you are signed in. Waiting up to 300 seconds."), then `Signed in; closing the window.`, then the account line (provider google; no token). The tester reports the window closed by itself. The second leftover check, repeated with `"$HOME"` after the run, found no `aoc-*` folder in `~/snap/firefox/common/` or `/tmp`. | Pass | 2026-11-08 | David Rotthoff | Terminal output as described. Code under test: branch `001-007-remove-selenium` at `ebdcf90`. | The snap-folder check before the run was not valid because `~` was not expanded; the repeated check after the run was, and the run's own cleanup is what matters. The commands in this record now use `"$HOME"`. The time the window took to close was not measured. |
 
 ## Run record
 

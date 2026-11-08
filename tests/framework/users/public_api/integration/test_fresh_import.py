@@ -18,12 +18,11 @@ import aocd.models
 missing = [name for name in users.__all__ if not hasattr(users, name)]
 print(missing)
 print(aocd.models.AOCD_DATA_DIR)
-print("selenium" in sys.modules)
 """
 
 
 @pytest.mark.integration
-def test_importing_the_package_configures_aocd_and_loads_no_browser_library(
+def test_importing_the_package_configures_aocd(
     tmp_path: Path,
 ) -> None:
     environment = {
@@ -43,8 +42,7 @@ def test_importing_the_package_configures_aocd_and_loads_no_browser_library(
     )
 
     assert completed.returncode == 0, completed.stderr
-    missing, data_dir, selenium_loaded = completed.stdout.splitlines()
+    missing, data_dir = completed.stdout.splitlines()
     assert missing == "[]"
     assert data_dir == str(REPO_ROOT / "aoc-data")
-    assert selenium_loaded == "False"
     assert (REPO_ROOT / "aoc-data").exists() == existed

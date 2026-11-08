@@ -1,6 +1,5 @@
 """Integration tests: two users, one loopback server, separate data (FR-001, SC-001)."""
 
-import sys
 from typing import TYPE_CHECKING
 
 import pytest
@@ -128,4 +127,3 @@ def test_an_expired_token_is_reported_without_a_request_or_a_browser(
     assert "...0000" in str(raised.value)
     assert "dead0000dead0000" not in str(raised.value)
     assert loopback_advent.cookies == []
-    assert "selenium" not in sys.modules

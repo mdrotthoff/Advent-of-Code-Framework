@@ -8,7 +8,6 @@ import logging
 import os
 import re
 import sys
-import types
 from typing import TYPE_CHECKING
 
 import pytest
@@ -146,15 +145,12 @@ def error_cases() -> list[tuple[type[errors.UserError], dict[str, object], list[
                 "300",
                 "nothing was stored",
                 "refresh_token(name='alex')",
-                "Google refuses automated browsers",
-                "may not be secure",
-                "GitHub, Reddit, or Twitter/X",
             ],
         ),
         (
             errors.BrowserStartError,
-            {"detail": "geckodriver missing"},
-            ["geckodriver missing", "nothing was stored", "binary="],
+            {"detail": "Firefox exited"},
+            ["Firefox exited", "nothing was stored", "plain_firefox_factory"],
         ),
         (
             errors.BrowserClosedError,
@@ -163,9 +159,6 @@ def error_cases() -> list[tuple[type[errors.UserError], dict[str, object], list[
                 "alex",
                 "nothing was stored",
                 "refresh_token(name='alex')",
-                "Google refuses automated browsers",
-                "may not be secure",
-                "GitHub, Reddit, or Twitter/X",
             ],
         ),
         (
@@ -320,10 +313,8 @@ class FakeDriver:
         polls_before_cookie: int = 0,
         gone: bool = False,
         quit_error: Exception | None = None,
-        automated: bool = True,
     ) -> None:
         """Describe the sign-in this browser will show."""
-        self.automated = automated
         self.token = token
         self.polls_before_cookie = polls_before_cookie
         self.gone = gone
@@ -376,7 +367,6 @@ class FakeDriverFactory:
         polls_before_cookie: int = 0,
         gone: bool = False,
         quit_error: Exception | None = None,
-        automated: bool = True,
     ) -> FakeDriver:
         """Prepare the browser the owner will "use" and return it."""
         self.driver = FakeDriver(
@@ -384,7 +374,6 @@ class FakeDriverFactory:
             polls_before_cookie=polls_before_cookie,
             gone=gone,
             quit_error=quit_error,
-            automated=automated,
         )
         return self.driver
 
@@ -492,11 +481,11 @@ def an_operation_is_attempted(capture, fake_owner_of, name: str) -> None:
     )
 
 
-# --- Fake Selenium and a controlled PATH (used by the browser and driver tests) ---
+# --- Small files that stand in for Firefox (used by the browser tests) ---
 
 
 class FileMaker:
-    """Creates the small files that stand in for Firefox and geckodriver."""
+    """Creates the small files that stand in for Firefox."""
 
     @staticmethod
     def script(path: Path) -> Path:
@@ -523,159 +512,6 @@ class FileMaker:
 
 
 @pytest.fixture
-def selenium_manager_blob() -> str:
-    """Return the long text Selenium raises when its manager rejects a browser path."""
-    return (
-        "Message: Unsuccessful command executed: "
-        "/home/me/.venv/lib/python3.15/site-packages/selenium/webdriver/common/"
-        "linux-x86_64/selenium-manager --browser firefox --driver geckodriver "
-        "--skip-driver-in-path --avoid-browser-download --avoid-stats "
-        "--browser-path /nonexistent/firefox --language-binding python "
-        "--output json; code: 65\n"
-        "{'code': 65, 'message': 'Browser path does not exist: /nonexistent/firefox', "
-        "'driver_path': '', 'browser_path': ''}\n\n"
-    )
-
-
-@pytest.fixture
 def files() -> FileMaker:
     """Return a helper that creates launcher scripts, binaries, and links."""
     return FileMaker()
-
-
-@pytest.fixture
-def isolated_path(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
-    """Make an empty ``bin`` folder the only ``PATH`` entry, and return it.
-
-    Tests then see no ``firefox`` or ``geckodriver`` unless they create one, whatever
-    is installed on the machine running them.
-    """
-    folder = tmp_path / "bin"
-    folder.mkdir()
-    monkeypatch.setenv("PATH", str(folder))
-    return folder
-
-
-def make_module(name: str, **attributes: object) -> types.ModuleType:
-    """Build a module object holding ``attributes``."""
-    module = types.ModuleType(name)
-    vars(module).update(attributes)
-    return module
-
-
-class FakeSelenium:
-    """A stand-in for the parts of ``selenium`` that the browser factory imports.
-
-    It records how the browser was started and what Selenium Manager was asked, and
-    never opens a window, starts a driver, or touches the network.
-    """
-
-    def __init__(self) -> None:  # noqa: C901  # builds several tiny stand-in classes
-        """Start with nothing started, no failure, and no manager calls."""
-        self.started: list[object] = []
-        self.manager_calls: list[list[str]] = []
-        self.manager_driver = "/made-up/regular/geckodriver"
-        self.manager_error: Exception | None = None
-        self.start_error: Exception | None = None
-        world = self
-
-        class WebDriverException(Exception):  # noqa: N818  # mirrors Selenium's name
-            """Stands in for Selenium's ``WebDriverException``."""
-
-        class Options:
-            """Firefox options with nothing set: no flags, no profile, no binary."""
-
-            def __init__(self) -> None:
-                self.arguments: list[str] = []
-                self.profile = None
-                self.binary_location: str | None = None
-
-        class Service:
-            """The driver service; ``executable_path`` is ``None`` for the default."""
-
-            def __init__(self, executable_path: str | None = None) -> None:
-                self.executable_path = executable_path
-
-        class Firefox:
-            """The browser driver."""
-
-            def __init__(self, **keywords: object) -> None:
-                if world.start_error is not None:
-                    raise WebDriverException(str(world.start_error))
-                self.keywords = keywords
-                self.visited: list[str] = []
-                self.quit_calls = 0
-                self.cookie_error: Exception | None = None
-                world.started.append(self)
-
-            def get(self, url: str) -> None:
-                self.visited.append(url)
-
-            def get_cookie(self, name: str) -> dict[str, str] | None:
-                if self.cookie_error is not None:
-                    raise self.cookie_error
-                return {"name": name, "value": "made-up"}
-
-            def quit(self) -> None:
-                self.quit_calls += 1
-
-        class SeleniumManager:
-            """Selenium Manager: records the arguments and returns a driver path."""
-
-            def binary_paths(self, args: list[str]) -> dict[str, str]:
-                world.manager_calls.append(list(args))
-                if world.manager_error is not None:
-                    raise world.manager_error
-                return {"driver_path": world.manager_driver, "browser_path": ""}
-
-        self.WebDriverException = WebDriverException
-        self.Options = Options
-        self.Service = Service
-        self.Firefox = Firefox
-        self.SeleniumManager = SeleniumManager
-
-    def modules(self) -> list[types.ModuleType]:
-        """Return the fake modules in the order they must be registered."""
-        exceptions = make_module(
-            "selenium.common.exceptions", WebDriverException=self.WebDriverException
-        )
-        common = make_module("selenium.common", exceptions=exceptions)
-        manager = make_module(
-            "selenium.webdriver.common.selenium_manager",
-            SeleniumManager=self.SeleniumManager,
-        )
-        wd_common = make_module("selenium.webdriver.common", selenium_manager=manager)
-        service = make_module(
-            "selenium.webdriver.firefox.service", Service=self.Service
-        )
-        firefox = make_module("selenium.webdriver.firefox", service=service)
-        webdriver = make_module(
-            "selenium.webdriver",
-            Firefox=self.Firefox,
-            FirefoxOptions=self.Options,
-            common=wd_common,
-            firefox=firefox,
-        )
-        selenium = make_module("selenium", webdriver=webdriver, common=common)
-        return [
-            selenium,
-            webdriver,
-            wd_common,
-            manager,
-            firefox,
-            service,
-            common,
-            exceptions,
-        ]
-
-
-@pytest.fixture
-def fake_selenium(
-    monkeypatch: pytest.MonkeyPatch, request: pytest.FixtureRequest
-) -> FakeSelenium:
-    """Install a fake ``selenium`` and an empty ``PATH``; return the recorder."""
-    request.getfixturevalue("isolated_path")
-    fake = FakeSelenium()
-    for module in fake.modules():
-        monkeypatch.setitem(sys.modules, module.__name__, module)
-    return fake
