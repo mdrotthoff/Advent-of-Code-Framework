@@ -1,0 +1,73 @@
+# Contract: Python API of `framework.cache`
+
+Library functions only; no command line (constitution I). Parameters are keyword-only. Types are
+illustrative; the signatures are what the tests pin. Related: [layout.md](layout.md),
+[data-model.md](data-model.md).
+
+## Layout (`framework.cache.layout`)
+
+- `CacheLayout(root: Path, account_id: str)` (frozen). Raises `InvalidAccountIdError` for a non-digit id.
+- `CacheLayout.for_puzzle(*, year: int, day: int) -> PuzzlePaths`. Raises `InvalidPuzzleDateError` for a year
+  below 2015 or not an `int`, a day outside 1 to 25 or not an `int`, or a `bool`. Pure: it performs no
+  I/O and creates nothing.
+- `PuzzlePaths` (frozen): `year_dir`, `input`, `answer_a`, `answer_b`, `submit_result`, `solved_page_1`,
+  `solved_page_2`, `initial_page_staging`, `shared_initial_page`, `shared_examples`.
+- `shared_initial_page_path(*, root, year, day)` and `shared_examples_path(*, root, year, day)` for code that
+  has no account.
+
+## `CachedPuzzle` (`framework.cache.puzzle`)
+
+A subclass of `aocd.models.Puzzle`; callers normally get it from `AocUser.puzzle(year=, day=)` (signature
+unchanged, FR-013) and use it exactly as an aocd `Puzzle`.
+
+- `CachedPuzzle(*, year, day, user, layout)`: validates year and day, creates the account's year folder
+  owner-only, reassigns the aocd path attributes (R-01), and discards empty or non-text private files
+  (R-08).
+- Inherited and unchanged: `input_data`, `answer_a`, `answer_b`, `submit`, `title`, `easter_eggs`, and the
+  rest of the aocd surface. Throttling and submission behaviour are not changed (feature 003).
+- `examples -> list[Example]`: the shared example data, rebuilt as aocd `Example` tuples (R-05). Fetches
+  and extracts only for parts not stored yet; makes no request when a usable page is cached.
+- `refresh_initial_page() -> None`: re-fetches the initial page and replaces the shared copy. Raises
+  `InitialPageUnavailableError` when this account has already solved part one (the site then shows a solved
+  page), leaving the shared copy untouched.
+- `refresh_examples() -> list[Example]`: re-extracts from this account's best sanitised page and replaces the
+  stored parts it supplies; other parts stay.
+- Private overrides (documented here because tests and the version pin guard them, R-03): `_get_prose`,
+  `_request_puzzle_page`, `_get_examples`, `_save_correct_answer`, `_save_submit_result` (the last two only tighten file modes).
+
+## Shared helpers
+
+- `framework.cache.pages.clean_initial_page(*, html: str) -> str` and
+  `sanitise_solved_page(*, html: str) -> str` (pure). Both raise `PageNotRecognisedError` when
+  `aocd.examples.Page.from_raw` cannot read the page.
+- `framework.cache.examples`: `read_shared_examples(*, path) -> SharedExamples | None` (None for missing or
+  damaged), `merge_parts(*, stored, extracted) -> SharedExamples` (adds missing parts only),
+  `replace_parts(*, stored, extracted) -> SharedExamples` (for refresh), `to_examples(*, data) ->
+  list[Example]`, `write_shared_examples(*, path, data) -> None` (atomic, owner-only).
+- `framework.private_files` (moved from feature 001): `ensure_private_dir(*, path)`,
+  `write_private_atomic(*, path, text)`, `fsync_directory(*, path)`, `PRIVATE_DIR_MODE`, `PRIVATE_FILE_MODE`.
+
+## Errors (`framework.cache.errors`)
+
+All derive from `CacheError(Exception)`. Messages state the cause and the fix, quote no page text and no
+token, and survive pickling.
+
+| Error | Raised when |
+|-------|-------------|
+| `InvalidPuzzleDateError` | Year or day outside the valid range or not an integer |
+| `InvalidAccountIdError` | The account id is not digits only |
+| `PageNotRecognisedError` | A page cannot be parsed into title and articles |
+| `InitialPageUnavailableError` | Refreshing the initial page with an account that already solved part one |
+
+Logging: damaged or discarded items are reported with `logging` at WARNING, naming the file and never its
+contents; the token redaction filter of feature 001 stays attached to the aocd loggers.
+
+## Behaviour guarantees (all asserted by tests)
+
+1. No path used by a `CachedPuzzle` lies outside `DATA/<account id>/<year>/`, `DATA/prose/<year>/`, or
+   `DATA/examples/<year>/`.
+2. No file of another account is ever opened for a `CachedPuzzle`, and no page request is made when a usable
+   cached page exists.
+3. Shared files never contain text that came from a private page beyond the cleaned articles and the
+   extracted example data.
+4. Every cache write is all-or-nothing and owner-only.
