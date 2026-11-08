@@ -59,6 +59,10 @@ raising `acquire.BrowserGoneError` (the default factory's adapter translates Sel
 is refused with `AccountNotRecordedError`; every refusal happens before anything is stored. `OwnerLookup = Callable[[str], str]` returns aocd's
 `"<provider>.<name>.<id>"` string and raises aocd's `DeadTokenError` for a dead token.
 
+### Browser choice (`acquire.default_driver_factory`, `browser.py`; issue #1)
+
+`default_driver_factory(*, binary: Path | None = None, driver: Path | None = None) -> DriverSession`. `binary` is the Firefox program and `driver` the geckodriver program; both are detected when omitted. A `firefox` on the `PATH` that is a launcher script (starts with `#!`, as for the snap package) is never used as the browser: the real snap binary is used instead when it exists. When the `geckodriver` on the `PATH` is a snap (it cannot be stopped by Selenium and would be left running after each login), a regular geckodriver is obtained through Selenium Manager (`--skip-driver-in-path`, no browser download, no usage statistics) and a line saying so is written to standard error. To choose yourself: `refresh_token(name=..., driver_factory=functools.partial(default_driver_factory, binary=Path(...), driver=Path(...)))`. `browser.py` (no Selenium import) holds the pure helpers `is_launcher_script`, `is_snap_executable`, `snap_driver_in_path`, `resolve_firefox_binary`, and `driver_manager_arguments`. Any start failure, including a failure to obtain a driver, is a `BrowserStartError` and nothing is stored.
+
 ## Configuration (`paths.py`)
 
 | Function | Behaviour |

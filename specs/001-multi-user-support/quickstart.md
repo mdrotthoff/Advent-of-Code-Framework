@@ -44,6 +44,6 @@ The detailed, numbered test cases and the record of each run are in [docs/user-a
 3. `PYTHONPATH=src uv run python -c "from framework.users import list_users; print(list_users())"` shows the account details and no token.
 4. Fetch one input for the user and confirm it lands under `aoc-data/<account id>/`, that `aoc-data/` is mode 0700 and `aoc-data/tokens.json` mode 0600 (`stat -c '%a %n' aoc-data aoc-data/tokens.json`), and that `git status` shows nothing from `aoc-data/`.
 5. Repeat with a second account; confirm each account's folder and token stay separate.
-6. If Firefox or geckodriver fails to start (snap packaging), the error message says so and nothing is stored.
+6. If Firefox or geckodriver fails to start, the error message says so and nothing is stored. With the snap-packaged Firefox the tool now uses the real browser binary and a regular geckodriver automatically (issue #1); to choose them yourself pass `driver_factory=functools.partial(default_driver_factory, binary=Path('...'), driver=Path('...'))` to `refresh_token`. If older runs left `geckodriver` processes behind, list them with `pgrep -af '^/snap/firefox/[0-9]+/usr/lib/firefox/geckodriver '` and stop them with `pkill -f` and the same pattern.
 
 Never paste a token into a shared place; rotate it if one is exposed.
