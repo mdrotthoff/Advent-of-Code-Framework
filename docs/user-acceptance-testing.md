@@ -42,7 +42,7 @@ Run them in order; later cases depend on earlier ones.
 
 | Actual result | Outcome | Date | Tester | Evidence | Notes |
 |---------------|---------|------|--------|----------|-------|
-|  | Not run |  |  |  |  |
+| Terminal printed `[UserSummary(name='uat-a', account=None)]`; no Firefox window opened; `aoc-data/tokens.json` was created with one entry for `uat-a` and no token. | Pass | 2026-11-08 | David Rotthoff | Terminal output as quoted; no browser launched; `tokens.json` has one token-less entry (contents described by the tester, not read by the assistant). | "No network access" was not independently observed; `add_user` makes no request by design. Clean `aoc-data/` before this run (folder removed and recreated by the command). |
 
 ### UAT-02 Assisted login for account A
 
@@ -60,7 +60,7 @@ Run them in order; later cases depend on earlier ones.
 
 | Actual result | Outcome | Date | Tester | Evidence | Notes |
 |---------------|---------|------|--------|----------|-------|
-|  | Not run |  |  |  |  |
+| No Firefox window opened. The command ended with `framework.users.errors.BrowserStartError: The browser could not be started: Message: binary is not a Firefox executable ... Check that Firefox is installed and a display is available; nothing was stored.` (raised from `default_driver_factory`; the underlying Selenium error is `InvalidArgumentException: binary is not a Firefox executable`). Selenium also logged `Error terminating service process` with `PermissionError: [Errno 13] Permission denied` several times. | Fail | 2026-11-08 | David Rotthoff | Terminal traceback as described (no token in it). Read-only checks afterwards: no `geckodriver` process was left running; `/usr/bin/firefox` is a POSIX shell script (launcher), the real browser is the snap `firefox 158.0-2`; `/snap/bin/geckodriver` is a snap-confined binary; Selenium 4.52.0. | Environment-related defect, not yet fixed: the default factory starts Firefox with default options, and on this machine Selenium ends up pointing geckodriver at the shell-script launcher rather than the real Firefox binary (suspected, not yet confirmed). The failure behaved as designed in two respects: a clear `BrowserStartError` and nothing stored (tester to confirm `tokens.json` is unchanged). Issue to be raised with `/gl-issue`; blocks UAT-03 to UAT-11 until fixed. Also relevant to UAT-16. |
 
 ### UAT-03 Listing shows details and no token
 
@@ -375,8 +375,8 @@ Run them in order; later cases depend on earlier ones.
 
 | Case | Title | Outcome | Evidence |
 |------|-------|---------|----------|
-| UAT-01 | Register a user without a token | Not run |  |
-| UAT-02 | Assisted login for account A | Not run |  |
+| UAT-01 | Register a user without a token | Pass | Output `account=None`, no browser, token-less entry in `tokens.json`. |
+| UAT-02 | Assisted login for account A | Fail | `BrowserStartError`: "binary is not a Firefox executable"; no window; nothing stored. Snap-packaged Firefox/geckodriver environment. |
 | UAT-03 | Listing shows details and no token | Not run |  |
 | UAT-04 | A real input lands only in A's folder | Not run |  |
 | UAT-05 | Private modes and nothing leaks into git | Not run |  |
