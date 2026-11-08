@@ -16,6 +16,9 @@ The automated suite (375 tests: unit, integration, and BDD, at 100% branch cover
 - Firefox installed and a graphical session (`DISPLAY` or `WAYLAND_DISPLAY`); geckodriver is fetched at run time by Selenium Manager, so the machine needs network access for the real login.
 - An interactive terminal inside that graphical session.
 - Two Advent of Code accounts, A and B, and a clean `aoc-data/` (or one with none of the users above).
+- **Process check:** before and after every case that opens a browser, run `pgrep -af 'geckodriver --port' | wc -l`. The count must be the same after the window closes (no driver left running).
+- The first login may download a regular geckodriver (needs network access; it is cached in `~/.cache/selenium`) and prints `Obtaining a regular geckodriver ...` on standard error. This happens because the `geckodriver` on this machine's PATH is a snap (issue #1).
+- Snap `geckodriver` processes left over from older runs can only be stopped from a terminal that VS Code did not start (AppArmor refuses the signal otherwise): `pkill -f '^/snap/firefox/[0-9]+/usr/lib/firefox/geckodriver '`.
 
 ## How to record a run
 
@@ -56,11 +59,12 @@ Run them in order; later cases depend on earlier ones.
 2. A Firefox window opens at the Advent of Code login page with a fresh profile (none of your saved sign-ins). Sign in with account A yourself.
 3. Watch the terminal: it prints the provider, account name, and account id, and no token. The window closes by itself.
 
-**Expected:** The recorded account for `uat-a` is printed (provider, account name, id); the browser window is closed; no token is shown anywhere.
+**Expected:** The recorded account for `uat-a` is printed (provider, account name, id); the browser window is closed; no token is shown anywhere. The line `Obtaining a regular geckodriver ...` may appear on standard error. No `PermissionError` messages, and the `geckodriver` process count is the same afterwards (see the process check). Attempt 1 failed before the fix (issue #1); attempt 2 is the re-test on the fixed code.
 
 | Actual result | Outcome | Date | Tester | Evidence | Notes |
 |---------------|---------|------|--------|----------|-------|
 | No Firefox window opened. The command ended with `framework.users.errors.BrowserStartError: The browser could not be started: Message: binary is not a Firefox executable ... Check that Firefox is installed and a display is available; nothing was stored.` (raised from `default_driver_factory`; the underlying Selenium error is `InvalidArgumentException: binary is not a Firefox executable`). Selenium also logged `Error terminating service process` with `PermissionError: [Errno 13] Permission denied` several times. | Fail | 2026-11-08 | David Rotthoff | Terminal traceback as described (no token in it). Read-only checks afterwards: no `geckodriver` process was left running; `/usr/bin/firefox` is a POSIX shell script (launcher), the real browser is the snap `firefox 158.0-2`; `/snap/bin/geckodriver` is a snap-confined binary; Selenium 4.52.0. | Environment-related defect, not yet fixed: the default factory starts Firefox with default options, and on this machine Selenium ends up pointing geckodriver at the shell-script launcher rather than the real Firefox binary (suspected, not yet confirmed). The failure behaved as designed in two respects: a clear `BrowserStartError` and nothing stored (tester to confirm `tokens.json` is unchanged). Issue to be raised with `/gl-issue`; blocks UAT-03 to UAT-11 until fixed. Also relevant to UAT-16. |
+| (attempt 2, after the fix: not run yet) | Not run |  |  |  |  |
 
 ### UAT-03 Listing shows details and no token
 
@@ -279,17 +283,18 @@ Run them in order; later cases depend on earlier ones.
 |---------------|---------|------|--------|----------|-------|
 |  | Not run |  |  |  |  |
 
-### UAT-16 Browser start failure is reported clearly (if reproducible)
+### UAT-16 Browser start failure is reported clearly
 
 **Traces:** FR-011, R-09
 
-**Preconditions:** Only if you can make Firefox or geckodriver fail to start (for example a snap-packaged Firefox). Otherwise mark **Blocked** with the reason.
+**Preconditions:** UAT-02 passed on the fixed code (so a start failure can be told apart from a real problem); `uat-a` registered.
 
 **Steps:**
 
-1. Run the UAT-02 command in the failing environment.
+1. Ask for a Firefox binary that does not exist: `PYTHONPATH=src uv run python -c "from functools import partial; from pathlib import Path; from framework.users import refresh_token; from framework.users.acquire import default_driver_factory; refresh_token(name='uat-a', driver_factory=partial(default_driver_factory, binary=Path('/nonexistent/firefox')))"`
+2. Run the process check from the prerequisites before and after.
 
-**Expected:** A clear browser-start error naming the cause; nothing is stored; no window or process is left behind.
+**Expected:** A `BrowserStartError` that repeats the cause reported by geckodriver or Selenium (Selenium Manager only warns that the path does not exist; the failure comes when the browser is started) and says how to choose the browser or driver (`binary=` / `driver=`); nothing is stored (`uat-a`'s token and account are unchanged); no window appears; the `geckodriver` process count is unchanged.
 
 | Actual result | Outcome | Date | Tester | Evidence | Notes |
 |---------------|---------|------|--------|----------|-------|
@@ -369,14 +374,14 @@ Run them in order; later cases depend on earlier ones.
 
 | Run | Date | Tester | Branch / commit | Environment | Summary |
 |-----|------|--------|-----------------|-------------|---------|
-| 1 | 2026-11-08 | David Rotthoff | `main` at `c50db54` (feature 001 and the docs merged; features tested as merged in `42510eb` and `c50db54`) | Linux 6.8.0-149-generic; Mozilla Firefox 158.0; geckodriver `/snap/bin/geckodriver` (snap-packaged); X session (`DISPLAY=:0`) | In progress: UAT-20 Pass from CI evidence; UAT-01 to UAT-19 Not run |
+| 1 | 2026-11-08 | David Rotthoff | `main` at `fe281dd` (feature 001, the docs, and the snap-Firefox fix from merge request !7 merged; first attempt of UAT-02 ran on `c50db54`, before the fix) | Linux 6.8.0-149-generic; Mozilla Firefox 158.0 (snap); geckodriver `/snap/bin/geckodriver` (snap-packaged) on PATH; X session (`DISPLAY=:0`); terminal: VS Code integrated terminal (AppArmor label `vscode`) | In progress: UAT-01 Pass; UAT-02 Fail on the first attempt (issue #1, fixed in !7), re-test pending; UAT-20 Pass from CI evidence; the rest Not run |
 
 ### Run 1 results
 
 | Case | Title | Outcome | Evidence |
 |------|-------|---------|----------|
 | UAT-01 | Register a user without a token | Pass | Output `account=None`, no browser, token-less entry in `tokens.json`. |
-| UAT-02 | Assisted login for account A | Fail | `BrowserStartError`: "binary is not a Firefox executable"; no window; nothing stored. Snap-packaged Firefox/geckodriver environment. |
+| UAT-02 | Assisted login for account A | Fail | Attempt 1 (before the fix): `BrowserStartError` "binary is not a Firefox executable"; no window; nothing stored; issue #1, fixed in merge request !7. Re-test (attempt 2) pending. |
 | UAT-03 | Listing shows details and no token | Not run |  |
 | UAT-04 | A real input lands only in A's folder | Not run |  |
 | UAT-05 | Private modes and nothing leaks into git | Not run |  |
