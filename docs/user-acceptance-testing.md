@@ -170,7 +170,7 @@ Run them in order; later cases depend on earlier ones.
 |---------------|---------|------|--------|----------|-------|
 | Not run: blocked. | Blocked | 2026-11-08 | David Rotthoff | None. | No second Advent of Code account that can sign in through the automated Firefox is available (the tester's second account is Google-based, and Google sign-in is unusable in the automated browser). To be raised as an issue; re-run when an account B exists. |
 | Original roles (sign in as the Reddit account B for `uat-a`): Reddit showed an error or block page; the run was abandoned. | Blocked | 2026-11-08 | David Rotthoff | None (no sign-in completed; no driver process or extra Firefox was left, checked read-only by the assistant). | Details of the page and of the terminal output were not reported. Likely cause reported by the tester: signing in too often with automation. Not a product failure; the roles were swapped (see the note under Test cases). |
-| (re-planned, roles swapped) | Not run |  |  |  |  |
+| (roles swapped) `refresh_token(name='uat-b')`, signing in with the GitHub account A (held by `uat-a`), was refused: `framework.users.errors.AccountAlreadyRegisteredError: That account is already registered as user 'uat-a'; nothing was stored for 'uat-b'.` The raise came from `record_verified` in `store.py`, called from `refresh_token`. The Firefox window closed by itself. | Pass | 2026-11-08 | David Rotthoff | Terminal output as described (no token in the message or the traceback). Process check (tester): anchored geckodriver count 0 before and 0 after. Code under test: `main` at `fe281dd`. | `uat-b`'s token itself was not inspected (the assistant does not read `aoc-data/`); the message states that nothing was stored. The GitHub sign-in worked again from the automated Firefox. |
 
 ### UAT-09 Removing a user keeps the data
 
@@ -188,7 +188,7 @@ Run them in order; later cases depend on earlier ones.
 | Actual result | Outcome | Date | Tester | Evidence | Notes |
 |---------------|---------|------|--------|----------|-------|
 | Not run: blocked. | Blocked | 2026-11-08 | David Rotthoff | None. | No second Advent of Code account that can sign in through the automated Firefox is available (the tester's second account is Google-based, and Google sign-in is unusable in the automated browser). To be raised as an issue; re-run when an account B exists. |
-| (re-planned, roles swapped) | Not run |  |  |  |  |
+| (roles swapped) `remove_user(name='uat-a')` then `list_users()` printed exactly one user: `UserSummary(name='uat-b', account=AccountDetails(provider='reddit', account_name='drotthoff', ...))` (id omitted; optional). `ls aoc-data` still listed both account folders (one per account), `tokens.json`, and `users.json`. | Pass | 2026-11-08 | David Rotthoff | Terminal output as described. Code under test: `main` at `fe281dd`. | The removed user's cached data was kept (its folder is still present), as the case requires. The contents of the folders were not inspected (the assistant does not read `aoc-data/`). |
 
 ### UAT-10 A different account is refused naming both
 
@@ -205,7 +205,7 @@ Run them in order; later cases depend on earlier ones.
 | Actual result | Outcome | Date | Tester | Evidence | Notes |
 |---------------|---------|------|--------|----------|-------|
 | Not run: blocked. | Blocked | 2026-11-08 | David Rotthoff | None. | No second Advent of Code account that can sign in through the automated Firefox is available (the tester's second account is Google-based, and Google sign-in is unusable in the automated browser). To be raised as an issue; re-run when an account B exists. |
-| (re-planned, roles swapped) | Not run |  |  |  |  |
+| (roles swapped) `refresh_token(name='uat-b')`, signing in with the GitHub account A (no longer held by any local user), was refused: `framework.users.errors.AccountMismatchError: The new token belongs to github/mdrotthoff but user 'uat-b' is recorded as reddit/drotthoff; nothing was stored. Pass allow_owner_change=True to switch accounts.` The Firefox window closed by itself. | Pass | 2026-11-08 | David Rotthoff | Terminal output as described: the stderr lines `Obtaining a regular geckodriver ...` and `Opening Firefox for user 'uat-b' ...`, then the traceback ending in the message above; no token in the message or traceback. Process check (tester): anchored geckodriver count 0 before and 0 after. Code under test: `main` at `fe281dd`. | Both accounts are named by provider and account name, as the case requires. `uat-b`'s stored token and account were not inspected (the assistant does not read `aoc-data/`); the message states that nothing was stored. |
 
 ### UAT-11 A different account is accepted only when allowed
 
@@ -223,7 +223,7 @@ Run them in order; later cases depend on earlier ones.
 | Actual result | Outcome | Date | Tester | Evidence | Notes |
 |---------------|---------|------|--------|----------|-------|
 | Not run: blocked. | Blocked | 2026-11-08 | David Rotthoff | None. | No second Advent of Code account that can sign in through the automated Firefox is available (the tester's second account is Google-based, and Google sign-in is unusable in the automated browser). To be raised as an issue; re-run when an account B exists. |
-| (re-planned, roles swapped) | Not run |  |  |  |  |
+| (roles swapped) `refresh_token(name='uat-b', allow_owner_change=True)`, signing in with the GitHub account A, succeeded and printed `AccountDetails(provider='github', account_name='mdrotthoff', ...)` (id omitted; optional). The Firefox window closed by itself. The recorded account for `uat-b` is now github/mdrotthoff (shown from `users.json`, which holds account details only). | Pass | 2026-11-08 | David Rotthoff | Terminal output as described: stderr lines `Obtaining a regular geckodriver ...` and `Opening Firefox for user 'uat-b' ...`, then the account line. Process check (tester): anchored geckodriver count 0 before and 0 after. Code under test: `main` at `fe281dd`. | Step 2 was shown by the tester pasting `users.json` (one entry, `uat-b`, github/mdrotthoff, no token) instead of `list_users()`; same facts. No restore step (by design after the role swap): `uat-b` now holds the GitHub account for UAT-12 to UAT-19. |
 
 ### UAT-12 An expired token is reported masked
 
@@ -395,10 +395,10 @@ Run them in order; later cases depend on earlier ones.
 | UAT-05 | Private modes and nothing leaks into git | Pass | `aoc-data` 700, `tokens.json` and `users.json` 600; `git status` shows nothing from `aoc-data/`. |
 | UAT-06 | A second account stays separate | Pass | `uat-b` (reddit) signed in; two users with different accounts listed; two account folders; A's entry unchanged; driver count 0 before and after. |
 | UAT-07 | Refreshing with the same account succeeds | Pass | Same GitHub account (same id as UAT-02); window closed by itself; no error messages; geckodriver count 0 before and after. |
-| UAT-08 | An account held by another local user is refused | Not run | Was Blocked (no second account); account B created 2026-11-08; roles swapped after Reddit blocked repeated sign-ins; not run yet. |
-| UAT-09 | Removing a user keeps the data | Not run | Was Blocked (no second account); account B created 2026-11-08; roles swapped after Reddit blocked repeated sign-ins; not run yet. |
-| UAT-10 | A different account is refused naming both | Not run | Was Blocked (no second account); account B created 2026-11-08; roles swapped after Reddit blocked repeated sign-ins; not run yet. |
-| UAT-11 | A different account is accepted only when allowed | Not run | Was Blocked (no second account); account B created 2026-11-08; roles swapped after Reddit blocked repeated sign-ins; not run yet. |
+| UAT-08 | An account held by another local user is refused | Pass | Roles swapped: `uat-b` refresh with GitHub account A refused, naming `uat-a`; nothing stored; window closed by itself; driver count 0 before and after. |
+| UAT-09 | Removing a user keeps the data | Pass | `uat-a` removed; only `uat-b` (reddit) listed; both account folders still present. |
+| UAT-10 | A different account is refused naming both | Pass | `uat-b` (reddit/drotthoff) refused a GitHub (github/mdrotthoff) sign-in with `AccountMismatchError` naming both; nothing stored; window closed by itself; driver count 0 before and after. |
+| UAT-11 | A different account is accepted only when allowed | Pass | `allow_owner_change=True` accepted the GitHub account for `uat-b`; `uat-b` now recorded as github/mdrotthoff; window closed by itself; driver count 0 before and after. |
 | UAT-12 | An expired token is reported masked | Not run |  |
 | UAT-13 | Login timeout stores nothing | Not run |  |
 | UAT-14 | Closing the window early | Not run |  |
