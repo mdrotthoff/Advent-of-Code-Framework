@@ -64,7 +64,7 @@ Run them in order; later cases depend on earlier ones.
 | Actual result | Outcome | Date | Tester | Evidence | Notes |
 |---------------|---------|------|--------|----------|-------|
 | No Firefox window opened. The command ended with `framework.users.errors.BrowserStartError: The browser could not be started: Message: binary is not a Firefox executable ... Check that Firefox is installed and a display is available; nothing was stored.` (raised from `default_driver_factory`; the underlying Selenium error is `InvalidArgumentException: binary is not a Firefox executable`). Selenium also logged `Error terminating service process` with `PermissionError: [Errno 13] Permission denied` several times. | Fail | 2026-11-08 | David Rotthoff | Terminal traceback as described (no token in it). Read-only checks afterwards: no `geckodriver` process was left running; `/usr/bin/firefox` is a POSIX shell script (launcher), the real browser is the snap `firefox 158.0-2`; `/snap/bin/geckodriver` is a snap-confined binary; Selenium 4.52.0. | Environment-related defect, not yet fixed: the default factory starts Firefox with default options, and on this machine Selenium ends up pointing geckodriver at the shell-script launcher rather than the real Firefox binary (suspected, not yet confirmed). The failure behaved as designed in two respects: a clear `BrowserStartError` and nothing stored (tester to confirm `tokens.json` is unchanged). Issue to be raised with `/gl-issue`; blocks UAT-03 to UAT-11 until fixed. Also relevant to UAT-16. |
-| (attempt 2, after the fix: not run yet) | Not run |  |  |  |  |
+| (attempt 2, after the fix) Sign-in with account A succeeded. The terminal printed `AccountDetails(provider='github', account_name='mdrotthoff', ...)` (account id omitted here; optional). The Firefox window opened with a fresh profile and closed by itself. No `PermissionError` or `Error terminating service process` messages appeared. The line `Obtaining a regular geckodriver ...` appeared on standard error, as designed for a snap `geckodriver` on the PATH. | Pass | 2026-11-08 | David Rotthoff | Terminal output as described (no token shown). Process check: tester did not run it; the assistant checked read-only afterwards: 0 geckodriver processes remained and the tester's own Firefox (PID 8008) was untouched. Code under test: `main` at `fe281dd`. | **Separate finding, not a failure of this case:** Google sign-in could not be used in the automated Firefox (tester reported the page needed JavaScript); GitHub worked. Not yet investigated; may need an issue. Consequence: account B for UAT-06 must be an account that can sign in with a provider that works here (GitHub or another). |
 
 ### UAT-03 Listing shows details and no token
 
@@ -80,7 +80,7 @@ Run them in order; later cases depend on earlier ones.
 
 | Actual result | Outcome | Date | Tester | Evidence | Notes |
 |---------------|---------|------|--------|----------|-------|
-|  | Not run |  |  |  |  |
+| `list_users()` printed one entry: `UserSummary(name='uat-a', account=AccountDetails(provider='github', account_name='mdrotthoff', ...))` (account id shown by the tool; omitted here, it is optional). | Pass | 2026-11-08 | David Rotthoff | Terminal output as described; the tester found no token-like string anywhere in the output. | The tester's pasted line lacked the leading `[` of the list; taken as a copy artifact. |
 
 ### UAT-04 A real input lands only in A's folder
 
@@ -97,7 +97,7 @@ Run them in order; later cases depend on earlier ones.
 
 | Actual result | Outcome | Date | Tester | Evidence | Notes |
 |---------------|---------|------|--------|----------|-------|
-|  | Not run |  |  |  |  |
+| The command printed `7000` (the length of the input; the input itself was never printed). `ls aoc-data` listed exactly: a folder named after A's account id, `tokens.json`, and `users.json`; no other user's folder. | Pass | 2026-11-08 | David Rotthoff | Terminal output as described. The tester reports the cached file is the expected size. | The file name inside the account folder was not listed in the report, so `2015_01_input.txt` is not independently confirmed (the assistant does not read `aoc-data/`). The account id folder name is omitted here (optional). |
 
 ### UAT-05 Private modes and nothing leaks into git
 
@@ -114,7 +114,7 @@ Run them in order; later cases depend on earlier ones.
 
 | Actual result | Outcome | Date | Tester | Evidence | Notes |
 |---------------|---------|------|--------|----------|-------|
-|  | Not run |  |  |  |  |
+| `stat` printed `700 aoc-data`, `600 aoc-data/tokens.json`, `600 aoc-data/users.json`. `git status --short` showed only the modified UAT document (an uncommitted edit by the assistant); nothing from `aoc-data/`. | Pass | 2026-11-08 | David Rotthoff | Terminal output as described. | The modified UAT document in `git status` is the record itself, not a leak. |
 
 ### UAT-06 A second account stays separate
 
@@ -133,13 +133,13 @@ Run them in order; later cases depend on earlier ones.
 
 | Actual result | Outcome | Date | Tester | Evidence | Notes |
 |---------------|---------|------|--------|----------|-------|
-|  | Not run |  |  |  |  |
+| Not run: blocked. | Blocked | 2026-11-08 | David Rotthoff | None. | No second Advent of Code account that can sign in through the automated Firefox is available (the tester's second account is Google-based, and Google sign-in is unusable in the automated browser). To be raised as an issue; re-run when an account B exists. |
 
 ### UAT-07 Refreshing with the same account succeeds
 
 **Traces:** US3-3, US3-4a, FR-015
 
-**Preconditions:** UAT-06 passed.
+**Preconditions:** UAT-02 passed (this case needs only account A; it does not depend on UAT-06).
 
 **Steps:**
 
@@ -165,7 +165,7 @@ Run them in order; later cases depend on earlier ones.
 
 | Actual result | Outcome | Date | Tester | Evidence | Notes |
 |---------------|---------|------|--------|----------|-------|
-|  | Not run |  |  |  |  |
+| Not run: blocked. | Blocked | 2026-11-08 | David Rotthoff | None. | No second Advent of Code account that can sign in through the automated Firefox is available (the tester's second account is Google-based, and Google sign-in is unusable in the automated browser). To be raised as an issue; re-run when an account B exists. |
 
 ### UAT-09 Removing a user keeps the data
 
@@ -182,7 +182,7 @@ Run them in order; later cases depend on earlier ones.
 
 | Actual result | Outcome | Date | Tester | Evidence | Notes |
 |---------------|---------|------|--------|----------|-------|
-|  | Not run |  |  |  |  |
+| Not run: blocked. | Blocked | 2026-11-08 | David Rotthoff | None. | No second Advent of Code account that can sign in through the automated Firefox is available (the tester's second account is Google-based, and Google sign-in is unusable in the automated browser). To be raised as an issue; re-run when an account B exists. |
 
 ### UAT-10 A different account is refused naming both
 
@@ -198,7 +198,7 @@ Run them in order; later cases depend on earlier ones.
 
 | Actual result | Outcome | Date | Tester | Evidence | Notes |
 |---------------|---------|------|--------|----------|-------|
-|  | Not run |  |  |  |  |
+| Not run: blocked. | Blocked | 2026-11-08 | David Rotthoff | None. | No second Advent of Code account that can sign in through the automated Firefox is available (the tester's second account is Google-based, and Google sign-in is unusable in the automated browser). To be raised as an issue; re-run when an account B exists. |
 
 ### UAT-11 A different account is accepted only when allowed
 
@@ -215,7 +215,7 @@ Run them in order; later cases depend on earlier ones.
 
 | Actual result | Outcome | Date | Tester | Evidence | Notes |
 |---------------|---------|------|--------|----------|-------|
-|  | Not run |  |  |  |  |
+| Not run: blocked. | Blocked | 2026-11-08 | David Rotthoff | None. | No second Advent of Code account that can sign in through the automated Firefox is available (the tester's second account is Google-based, and Google sign-in is unusable in the automated browser). To be raised as an issue; re-run when an account B exists. |
 
 ### UAT-12 An expired token is reported masked
 
@@ -322,14 +322,14 @@ Run them in order; later cases depend on earlier ones.
 
 **Traces:** US2-3, SC-006
 
-**Preconditions:** `uat-a` registered and verified; B's folder still present from UAT-09.
+**Preconditions:** `uat-a` registered and verified. If UAT-09 ran, B's folder is still present from it; if UAT-06 to UAT-11 are Blocked (no account B), the B-related checks are Not applicable.
 
 **Steps:**
 
 1. `PYTHONPATH=src uv run python -c "from framework.users import remove_user; remove_user(name='uat-a', purge_data=True)"`
 2. `ls aoc-data`
 
-**Expected:** A's account folder is gone; B's folder is still there; no other file is removed except A's entries in `tokens.json` and `users.json`.
+**Expected:** A's account folder is gone; B's folder is still there (if B exists); no other file is removed except A's entries in `tokens.json` and `users.json`.
 
 | Actual result | Outcome | Date | Tester | Evidence | Notes |
 |---------------|---------|------|--------|----------|-------|
@@ -374,23 +374,23 @@ Run them in order; later cases depend on earlier ones.
 
 | Run | Date | Tester | Branch / commit | Environment | Summary |
 |-----|------|--------|-----------------|-------------|---------|
-| 1 | 2026-11-08 | David Rotthoff | `main` at `fe281dd` (feature 001, the docs, and the snap-Firefox fix from merge request !7 merged; first attempt of UAT-02 ran on `c50db54`, before the fix) | Linux 6.8.0-149-generic; Mozilla Firefox 158.0 (snap); geckodriver `/snap/bin/geckodriver` (snap-packaged) on PATH; X session (`DISPLAY=:0`); terminal: VS Code integrated terminal (AppArmor label `vscode`) | In progress: UAT-01 Pass; UAT-02 Fail on the first attempt (issue #1, fixed in !7), re-test pending; UAT-20 Pass from CI evidence; the rest Not run |
+| 1 | 2026-11-08 | David Rotthoff | `main` at `fe281dd` (feature 001, the docs, and the snap-Firefox fix from merge request !7 merged; first attempt of UAT-02 ran on `c50db54`, before the fix) | Linux 6.8.0-149-generic; Mozilla Firefox 158.0 (snap); geckodriver `/snap/bin/geckodriver` (snap-packaged) on PATH; X session (`DISPLAY=:0`); terminal: VS Code integrated terminal (AppArmor label `vscode`) | In progress: UAT-01 Pass; UAT-02 Pass on the re-test (first attempt failed, issue #1, fixed in !7); UAT-20 Pass from CI evidence; the rest Not run |
 
 ### Run 1 results
 
 | Case | Title | Outcome | Evidence |
 |------|-------|---------|----------|
 | UAT-01 | Register a user without a token | Pass | Output `account=None`, no browser, token-less entry in `tokens.json`. |
-| UAT-02 | Assisted login for account A | Fail | Attempt 1 (before the fix): `BrowserStartError` "binary is not a Firefox executable"; no window; nothing stored; issue #1, fixed in merge request !7. Re-test (attempt 2) pending. |
-| UAT-03 | Listing shows details and no token | Not run |  |
-| UAT-04 | A real input lands only in A's folder | Not run |  |
-| UAT-05 | Private modes and nothing leaks into git | Not run |  |
-| UAT-06 | A second account stays separate | Not run |  |
+| UAT-02 | Assisted login for account A | Pass (attempt 2) | Attempt 1 (before the fix) failed: `BrowserStartError` "binary is not a Firefox executable", issue #1, fixed in !7. Attempt 2 on `fe281dd`: GitHub sign-in succeeded, the `Obtaining a regular geckodriver ...` line appeared, window closed by itself, no error noise, 0 driver processes left (assistant check). Google sign-in unusable in the automated browser (separate finding). |
+| UAT-03 | Listing shows details and no token | Pass | One user `uat-a` with provider github and account name mdrotthoff; no token-like string in the output. |
+| UAT-04 | A real input lands only in A's folder | Pass | Length 7000 printed; one account folder plus `tokens.json` and `users.json`; file reported as the expected size; file name not listed. |
+| UAT-05 | Private modes and nothing leaks into git | Pass | `aoc-data` 700, `tokens.json` and `users.json` 600; `git status` shows nothing from `aoc-data/`. |
+| UAT-06 | A second account stays separate | Blocked | No second account that can sign in through the automated Firefox (Google-only); issue to be raised. |
 | UAT-07 | Refreshing with the same account succeeds | Not run |  |
-| UAT-08 | An account held by another local user is refused | Not run |  |
-| UAT-09 | Removing a user keeps the data | Not run |  |
-| UAT-10 | A different account is refused naming both | Not run |  |
-| UAT-11 | A different account is accepted only when allowed | Not run |  |
+| UAT-08 | An account held by another local user is refused | Blocked | No second account that can sign in through the automated Firefox (Google-only); issue to be raised. |
+| UAT-09 | Removing a user keeps the data | Blocked | No second account that can sign in through the automated Firefox (Google-only); issue to be raised. |
+| UAT-10 | A different account is refused naming both | Blocked | No second account that can sign in through the automated Firefox (Google-only); issue to be raised. |
+| UAT-11 | A different account is accepted only when allowed | Blocked | No second account that can sign in through the automated Firefox (Google-only); issue to be raised. |
 | UAT-12 | An expired token is reported masked | Not run |  |
 | UAT-13 | Login timeout stores nothing | Not run |  |
 | UAT-14 | Closing the window early | Not run |  |
