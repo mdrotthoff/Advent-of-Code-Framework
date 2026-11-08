@@ -16,7 +16,7 @@ The automated suite (375 tests: unit, integration, and BDD, at 100% branch cover
 - Firefox installed and a graphical session (`DISPLAY` or `WAYLAND_DISPLAY`). No driver or other download is needed.
 - An interactive terminal inside that graphical session.
 - Two Advent of Code accounts, A and B, and a clean `aoc-data/` (or one with none of the users above). Any sign-in provider works, Google included.
-- **Leftover check:** before and after every case that opens a browser, run `ls -d ~/snap/firefox/common/aoc-* /tmp/aoc-* 2>&1`. It must show nothing (no temporary profile or snapshot left behind), and your own Firefox must stay untouched.
+- **Leftover check:** before and after every case that opens a browser, run `ls -d "$HOME"/snap/firefox/common/aoc-* /tmp/aoc-* 2>&1`. It must show nothing (no temporary profile or snapshot left behind), and your own Firefox must stay untouched.
 - Run 1 (before issue #2) used a Selenium login: its cases refer to a geckodriver process count and to a downloaded geckodriver. That login was removed in feature branch 001-007; those records are history.
 
 ## How to record a run
@@ -411,7 +411,7 @@ Run them in order; later cases depend on earlier ones.
 
 **Traces:** US3-11, FR-016, FR-021
 
-**Steps:** After UAT-21, run `ls -d ~/snap/firefox/common/aoc-firefox-* /tmp/aoc-firefox-* 2>&1` and `pgrep -af 'aoc-firefox-'`. Also confirm your own Firefox window (used for GitLab) is still open and unchanged.
+**Steps:** After UAT-21, run `ls -d "$HOME"/snap/firefox/common/aoc-firefox-* /tmp/aoc-firefox-* 2>&1` and `pgrep -af 'aoc-firefox-'`. Also confirm your own Firefox window (used for GitLab) is still open and unchanged.
 
 **Expected:** No profile folder and no Firefox started by the tool remain; your own Firefox is untouched. If the tool printed a "kept" message instead (Firefox did not close within about 60 seconds), the path it printed was owner-only (mode 700) and you removed it after closing the window.
 
@@ -463,7 +463,7 @@ Run them in order; later cases depend on earlier ones.
 
 **Steps:**
 
-1. Before-check: `ls -d ~/snap/firefox/common/aoc-* /tmp/aoc-* 2>&1` shows nothing.
+1. Before-check: `ls -d "$HOME"/snap/firefox/common/aoc-* /tmp/aoc-* 2>&1` shows nothing.
 2. Run the UAT-21 command; sign in with Google and do **not** close the window.
 3. Note how many seconds pass between finishing the sign-in and the line `Signed in; closing the window.`, whether the window closes by itself, and what the command prints.
 4. After-check: the same `ls` shows nothing.
@@ -483,7 +483,7 @@ Run them in order; later cases depend on earlier ones.
 **Steps:**
 
 1. `uv run python -c "import selenium"` and note the result.
-2. Leftover check: `ls -d ~/snap/firefox/common/aoc-* /tmp/aoc-* 2>&1` shows nothing.
+2. Leftover check: `ls -d "$HOME"/snap/firefox/common/aoc-* /tmp/aoc-* 2>&1` shows nothing.
 3. Run the UAT-21 command; sign in with Google and leave the window open.
 4. Leftover check again.
 
@@ -491,7 +491,7 @@ Run them in order; later cases depend on earlier ones.
 
 | Actual result | Outcome | Date | Tester | Evidence | Notes |
 |---------------|---------|------|--------|----------|-------|
-| _not run_ | Not run | | | | |
+| `uv sync` reported nothing to change; `uv run python -c "import selenium"` failed with `ModuleNotFoundError: No module named 'selenium'`. The first leftover check printed no `aoc-*` folder in `/tmp`; in the snap folder it was not valid (the tester's shell did not expand `~`). The command printed the opening line ("... not automated ... the window closes by itself once you are signed in. Waiting up to 300 seconds."), then `Signed in; closing the window.`, then the account line (provider google; no token). The tester reports the window closed by itself. The second leftover check, repeated with `"$HOME"` after the run, found no `aoc-*` folder in `~/snap/firefox/common/` or `/tmp`. | Pass | 2026-11-08 | David Rotthoff | Terminal output as described. Code under test: branch `001-007-remove-selenium` at `ebdcf90`. | The snap-folder check before the run was not valid because `~` was not expanded; the repeated check after the run was, and the run's own cleanup is what matters. The commands in this record now use `"$HOME"`. The time the window took to close was not measured. |
 
 ## Run record
 
