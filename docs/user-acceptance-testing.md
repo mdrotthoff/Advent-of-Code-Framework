@@ -240,7 +240,7 @@ Run them in order; later cases depend on earlier ones.
 
 | Actual result | Outcome | Date | Tester | Evidence | Notes |
 |---------------|---------|------|--------|----------|-------|
-|  | Not run |  |  |  |  |
+| `check_token(name='uat-x')` for a throwaway user with a made-up token was refused: `framework.users.errors.ExpiredTokenError: The token ...cdef for user 'uat-x' has expired. Run refresh_token(name='uat-x') to sign in again.` The chained cause (aocd's `DeadTokenError`) also showed only `...cdef`. The full made-up value did not appear in the output. The cleanup (`remove_user(name='uat-x')`) succeeded. | Pass | 2026-11-08 | David Rotthoff | Terminal output as described (the made-up value is not a real token). Code under test: `main` at `fe281dd`. | The traceback echoes the source line of the `python -c` command (here `'0123456789abcdef' * 8`, the made-up value as written), so a real token must never be typed into a `-c` command; tokens are only gathered with `refresh_token`. This case sent one request with the made-up token to adventofcode.com and touched no real account. |
 
 ### UAT-13 Login timeout stores nothing
 
@@ -256,7 +256,7 @@ Run them in order; later cases depend on earlier ones.
 
 | Actual result | Outcome | Date | Tester | Evidence | Notes |
 |---------------|---------|------|--------|----------|-------|
-|  | Not run |  |  |  |  |
+| With no sign-in, the 20-second wait ended in `framework.users.errors.LoginTimeoutError: No sign-in for 'uat-b' within 20 seconds; nothing was stored. Run refresh_token(name='uat-b') again.` The Firefox window closed by itself. `list_users()` afterwards still showed `uat-b` as github/mdrotthoff (unchanged). | Pass | 2026-11-08 | David Rotthoff | Terminal output as described, including the stderr lines `Obtaining a regular geckodriver ...` and `Opening Firefox for user 'uat-b' ... waiting up to 20 seconds.` Process check (tester): anchored geckodriver count 0 before (first line) and 0 after. Code under test: `main` at `fe281dd`. | Run with the swapped roles (target user `uat-b`). The 300-second default is covered by the unit tests; this case used the short `login_timeout=20.0` on purpose. |
 
 ### UAT-14 Closing the window early
 
@@ -272,7 +272,7 @@ Run them in order; later cases depend on earlier ones.
 
 | Actual result | Outcome | Date | Tester | Evidence | Notes |
 |---------------|---------|------|--------|----------|-------|
-|  | Not run |  |  |  |  |
+| After the tester closed the Firefox window without signing in, the command ended promptly with `framework.users.errors.BrowserClosedError: The browser was closed before sign-in finished for 'uat-b'; nothing was stored. Run refresh_token(name='uat-b') again.` `list_users()` afterwards still showed `uat-b` as github/mdrotthoff (unchanged). | Pass | 2026-11-08 | David Rotthoff | Terminal output as described, including the stderr lines `Obtaining a regular geckodriver ...` and `Opening Firefox for user 'uat-b' ... waiting up to 300 seconds.` The error came from the closed-window path in `_wait_for_session`, not from the timeout. Process check (tester): anchored geckodriver count 0 before and 0 after. Code under test: `main` at `fe281dd`. | The tester reports the error appeared promptly after closing the window (not timed precisely). Run with the swapped roles (target user `uat-b`). |
 
 ### UAT-15 No terminal and no display start no browser
 
@@ -289,7 +289,7 @@ Run them in order; later cases depend on earlier ones.
 
 | Actual result | Outcome | Date | Tester | Evidence | Notes |
 |---------------|---------|------|--------|----------|-------|
-|  | Not run |  |  |  |  |
+| No browser window opened in either part. Part 1 (`< /dev/null`) failed at once with `framework.users.errors.NotInteractiveError: refresh_token needs an interactive terminal; run it from a terminal session.` raised by `_require_terminal`. Part 2 (`env -u DISPLAY -u WAYLAND_DISPLAY`) failed at once with `framework.users.errors.NoDisplayError: refresh_token needs a display (DISPLAY or WAYLAND_DISPLAY is not set); run it from a desktop session.` raised by `_require_display`. `list_users()` afterwards still showed `uat-b` as github/mdrotthoff (unchanged). | Pass | 2026-11-08 | David Rotthoff | Terminal output as described. Process check (tester): anchored geckodriver count 0 before and 0 after. Code under test: `main` at `fe281dd`. | Run with the swapped roles (target user `uat-b`). Both errors are raised before any driver is started, so no `Obtaining a regular geckodriver` line appeared. |
 
 ### UAT-16 Browser start failure is reported clearly
 
@@ -302,11 +302,11 @@ Run them in order; later cases depend on earlier ones.
 1. Ask for a Firefox binary that does not exist: `PYTHONPATH=src uv run python -c "from functools import partial; from pathlib import Path; from framework.users import refresh_token; from framework.users.acquire import default_driver_factory; refresh_token(name='uat-b', driver_factory=partial(default_driver_factory, binary=Path('/nonexistent/firefox')))"`
 2. Run the process check from the prerequisites before and after.
 
-**Expected:** A `BrowserStartError` that repeats the cause reported by geckodriver or Selenium (Selenium Manager only warns that the path does not exist; the failure comes when the browser is started) and says how to choose the browser or driver (`binary=` / `driver=`); nothing is stored (`uat-b`'s token and account are unchanged); no window appears; the `geckodriver` process count is unchanged.
+**Expected:** A `BrowserStartError` that repeats the cause reported by Selenium Manager, geckodriver, or Selenium (for a missing binary, Selenium Manager fails with `Browser path does not exist: <path>`; found in the first run of this case) and says how to choose the browser or driver (`binary=` / `driver=`); nothing is stored (`uat-b`'s token and account are unchanged); no window appears; the `geckodriver` process count is unchanged.
 
 | Actual result | Outcome | Date | Tester | Evidence | Notes |
 |---------------|---------|------|--------|----------|-------|
-|  | Not run |  |  |  |  |
+| No window appeared. After the stderr line `Obtaining a regular geckodriver ...`, the command ended with `framework.users.errors.BrowserStartError: The browser could not be started: Message: Unsuccessful command executed: <selenium-manager command line> ... code: 65 {'code': 65, 'message': 'Browser path does not exist: /nonexistent/firefox', ...}. Check that Firefox is installed and a display is available; nothing was stored. To choose the browser or driver yourself, pass driver_factory=functools.partial(default_driver_factory, binary=..., driver=...).` `list_users()` afterwards still showed `uat-b` as github/mdrotthoff (unchanged). | Pass | 2026-11-08 | David Rotthoff | Terminal output as described (the chained tracebacks show the failure came from Selenium Manager inside `default_driver_factory`). Process check (tester): anchored geckodriver count 0 before and 0 after. Code under test: `main` at `fe281dd`. | The failure happens one step earlier than this case's original wording assumed: Selenium Manager rejects the missing browser path (code 65) before geckodriver is asked to start it; the Expected text was corrected accordingly. Observation, not a failure: the message embeds the full Selenium Manager command line and is long. Run with the swapped roles (target user `uat-b`). |
 
 ### UAT-17 Unknown user and missing name are rejected
 
@@ -324,7 +324,7 @@ Run them in order; later cases depend on earlier ones.
 
 | Actual result | Outcome | Date | Tester | Evidence | Notes |
 |---------------|---------|------|--------|----------|-------|
-|  | Not run |  |  |  |  |
+| Step 1 (`name='ghost'`): `framework.users.errors.UnknownUserError: Unknown user 'ghost'. Known users: uat-b.` Step 2 (`name=''`): `UnknownUserError: A user name is required; none was given. Known users: uat-b.` Step 3 (same call with `AOC_SESSION=anything` set): the identical message; the value `anything` appears nowhere and has no effect. | Pass | 2026-11-08 | David Rotthoff | Terminal output as described. All three tracebacks end in the registry lookup (`token_for` for step 1, the empty-name check in `get_user` for steps 2 and 3). Code under test: `main` at `fe281dd`. | "Before any network access" was inferred from the immediate failure and the code path (no browser or request is started before these checks), not measured. Run with the swapped roles (the known user is `uat-b`). |
 
 ### UAT-18 Purging removes only the named user's data
 
@@ -341,7 +341,7 @@ Run them in order; later cases depend on earlier ones.
 
 | Actual result | Outcome | Date | Tester | Evidence | Notes |
 |---------------|---------|------|--------|----------|-------|
-|  | Not run |  |  |  |  |
+| Before the purge both account folders were present. `remove_user(name='uat-b', purge_data=True)` then `list_users()` printed `[]`. Afterwards `ls aoc-data` showed only the Reddit account's folder, `tokens.json`, and `users.json`: the folder of the account `uat-b` held (the GitHub account) was gone and the other account's folder remained. | Pass | 2026-11-08 | David Rotthoff | Terminal output as described (folder names are the accounts' ids; omitted here, optional). Code under test: `main` at `fe281dd`. | Run with the swapped roles: `uat-b` held the GitHub account after UAT-11, so the GitHub folder was the one removed. File contents were not inspected (the assistant does not read `aoc-data/`). After this case no registered user remains. |
 
 ### UAT-19 No token appears anywhere it should not
 
@@ -355,12 +355,13 @@ Run them in order; later cases depend on earlier ones.
 2. `grep -rlE '[0-9a-f]{96,}' . --exclude-dir=.venv --exclude-dir=.git --exclude-dir=aoc-data` (checks the project tree; prints nothing).
 3. `grep -cE '[0-9a-f]{96,}' aoc-data/users.json` (the accounts file holds no token; prints `0`).
 4. `git status --short` (nothing from `aoc-data/` or `local/`).
+5. Shell history (the specification says a token is never kept in shell history): `grep -cE '[0-9a-f]{96,}' ~/.bash_history` (or your shell's history file, for example `~/.zsh_history`); prints `0`. This prints only a count, never the lines.
 
-**Expected:** No token-like string in any output, in the project tree outside `aoc-data/`, or in `aoc-data/users.json`; the only file holding tokens is `aoc-data/tokens.json`.
+**Expected:** No token-like string in any output, in the project tree outside `aoc-data/`, in `aoc-data/users.json`, or in your shell history; the only file that ever holds tokens is `aoc-data/tokens.json` (it holds none after UAT-18 removed every user).
 
 | Actual result | Outcome | Date | Tester | Evidence | Notes |
 |---------------|---------|------|--------|----------|-------|
-|  | Not run |  |  |  |  |
+| Command 1 (`grep -rlE '[0-9a-f]{96,}' . --exclude-dir=.venv --exclude-dir=.git --exclude-dir=aoc-data`) printed nothing. Command 2 (`aoc-data/users.json`) printed `0`. `git status --short` showed only ` M docs/user-acceptance-testing.md` (the uncommitted record itself); nothing from `aoc-data/` or `local/`. The shell-history count printed `0`. The tester's review of the terminal output and scrollback of the whole run found no long hexadecimal string or token. | Pass | 2026-11-08 | David Rotthoff | Terminal output as described; the only token-like text seen during the run was the masked form `...cdef` for the made-up value in UAT-12. Code under test: `main` at `fe281dd`. | `aoc-data/tokens.json` holds no tokens at this point (every user was removed in UAT-09 and UAT-18), so the check of that file is satisfied trivially. Tokens were never typed into any command; they were only gathered with `refresh_token`. |
 
 ### UAT-20 CI evidence for the merged change
 
@@ -376,13 +377,13 @@ Run them in order; later cases depend on earlier ones.
 
 | Actual result | Outcome | Date | Tester | Evidence | Notes |
 |---------------|---------|------|--------|----------|-------|
-|  | Not run |  |  |  |  |
+| Merge requests !5 (feature 001), !6 (docs), and !7 (snap-Firefox fix) are merged. Their pipelines succeeded (lint and test): pipeline 84 on `9fb198b` (!5, merged as `42510eb`), pipeline 86 on `2e2e685` (!6, merged as `c50db54`), pipeline 88 on `6a2f8cc` (!7, merged as `fe281dd`). | Pass | 2026-11-08 | assistant (via `/gl-ci status`, run by David Rotthoff) | `glab ci status` output for each pipeline and `glab mr view` showing state merged. | Evidence was observed by the assistant, not typed in by the tester; it is not an interactive test. Pipelines on the merge commits themselves were not inspected. |
 
 ## Run record
 
 | Run | Date | Tester | Branch / commit | Environment | Summary |
 |-----|------|--------|-----------------|-------------|---------|
-| 1 | 2026-11-08 | David Rotthoff | `main` at `fe281dd` (feature 001, the docs, and the snap-Firefox fix from merge request !7 merged; first attempt of UAT-02 ran on `c50db54`, before the fix) | Linux 6.8.0-149-generic; Mozilla Firefox 158.0 (snap); geckodriver `/snap/bin/geckodriver` (snap-packaged) on PATH; X session (`DISPLAY=:0`); terminal: VS Code integrated terminal (AppArmor label `vscode`) | In progress: UAT-01 to UAT-07 Pass (UAT-02 on the re-test; its first attempt failed, issue #1, fixed in !7); UAT-20 Pass from CI evidence; account roles swapped from UAT-08 (Reddit blocked repeated automated sign-ins); the rest Not run |
+| 1 | 2026-11-08 | David Rotthoff | `main` at `fe281dd` (feature 001, the docs, and the snap-Firefox fix from merge request !7 merged; first attempt of UAT-02 ran on `c50db54`, before the fix) | Linux 6.8.0-149-generic; Mozilla Firefox 158.0 (snap); geckodriver `/snap/bin/geckodriver` (snap-packaged) on PATH; X session (`DISPLAY=:0`); terminal: VS Code integrated terminal (AppArmor label `vscode`) | Complete: UAT-01 to UAT-20 all Pass (UAT-02 on the re-test after the snap-Firefox fix, issue #1 / !7; account roles swapped from UAT-08 after Reddit blocked repeated automated sign-ins). Open findings: issues #2 (Google sign-in unusable in the automated Firefox) and #3 (very long `BrowserStartError` message) |
 
 ### Run 1 results
 
@@ -399,18 +400,18 @@ Run them in order; later cases depend on earlier ones.
 | UAT-09 | Removing a user keeps the data | Pass | `uat-a` removed; only `uat-b` (reddit) listed; both account folders still present. |
 | UAT-10 | A different account is refused naming both | Pass | `uat-b` (reddit/drotthoff) refused a GitHub (github/mdrotthoff) sign-in with `AccountMismatchError` naming both; nothing stored; window closed by itself; driver count 0 before and after. |
 | UAT-11 | A different account is accepted only when allowed | Pass | `allow_owner_change=True` accepted the GitHub account for `uat-b`; `uat-b` now recorded as github/mdrotthoff; window closed by itself; driver count 0 before and after. |
-| UAT-12 | An expired token is reported masked | Not run |  |
-| UAT-13 | Login timeout stores nothing | Not run |  |
-| UAT-14 | Closing the window early | Not run |  |
-| UAT-15 | No terminal and no display start no browser | Not run |  |
-| UAT-16 | Browser start failure is reported clearly | Not run |  |
-| UAT-17 | Unknown user and missing name are rejected | Not run |  |
-| UAT-18 | Purging removes only the named user's data | Not run |  |
-| UAT-19 | No token appears anywhere it should not | Not run |  |
+| UAT-12 | An expired token is reported masked | Pass | `ExpiredTokenError` for `uat-x` showing only `...cdef` and naming `refresh_token(name='uat-x')`; full made-up value not shown; cleanup done. |
+| UAT-13 | Login timeout stores nothing | Pass | `LoginTimeoutError` after 20 s naming `uat-b`; nothing stored; listing unchanged; window closed by itself; driver count 0 before and after. |
+| UAT-14 | Closing the window early | Pass | `BrowserClosedError` appeared promptly after the window was closed; nothing stored; listing unchanged; driver count 0 before and after. |
+| UAT-15 | No terminal and no display start no browser | Pass | `NotInteractiveError` and `NoDisplayError` raised at once; no window; listing unchanged; driver count 0 before and after. |
+| UAT-16 | Browser start failure is reported clearly | Pass | `BrowserStartError` repeated "Browser path does not exist", said how to choose the browser or driver and that nothing was stored; no window; listing unchanged; driver count 0 before and after. |
+| UAT-17 | Unknown user and missing name are rejected | Pass | Unknown user listed the known users (`uat-b`); empty name said a user name is required; `AOC_SESSION` had no effect and did not appear. |
+| UAT-18 | Purging removes only the named user's data | Pass | Purge removed only the purged account's folder; the other account's folder, `tokens.json`, and `users.json` remained; listing empty. |
+| UAT-19 | No token appears anywhere it should not | Pass | No token-like string in the project tree, `users.json`, shell history, or the run's output. |
 | UAT-20 | CI evidence for the merged change | Pass | Pipeline 84 (`lint` and `test` success) on `9fb198b`; merge request !5 merged as `42510eb`. |
 
 ## Sign-off
 
 | Accepted by | Date | Run | Open defects (issue numbers) |
 |-------------|------|-----|------------------------------|
-|  |  |  |  |
+| David Rotthoff | 2026-11-08 | Run 1 | #2 (Google sign-in is unusable in the automated Firefox); #3 (`BrowserStartError` message embeds the whole Selenium Manager command line). Issue #1 (snap Firefox start) was fixed in merge request !7 and is closed. |
