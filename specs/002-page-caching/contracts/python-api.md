@@ -21,19 +21,24 @@ A subclass of `aocd.models.Puzzle`; callers normally get it from `AocUser.puzzle
 unchanged, FR-013) and use it exactly as an aocd `Puzzle`.
 
 - `CachedPuzzle(*, year, day, user, layout)`: validates year and day, creates the account's year folder
-  owner-only, reassigns the aocd path attributes (R-01), and discards empty or non-text private files
+  owner-only (raising `CacheDirectoryError` if it cannot), reassigns the aocd path attributes (R-01), and discards empty or non-text private files
   (R-08).
 - Inherited and unchanged: `input_data`, `answer_a`, `answer_b`, `submit`, `title`, `easter_eggs`, and the
   rest of the aocd surface. Throttling and submission behaviour are not changed (feature 003).
 - `examples -> list[Example]`: the shared example data, rebuilt as aocd `Example` tuples (R-05). Fetches
-  and extracts only for parts not stored yet; makes no request when a usable page is cached.
+  and extracts only for parts not stored yet; makes no request when a usable page is cached; no real input
+  of any account is passed to a parser.
 - `refresh_initial_page() -> None`: re-fetches the initial page and replaces the shared copy. Raises
   `InitialPageUnavailableError` when this account has already solved part one (the site then shows a solved
   page), leaving the shared copy untouched.
-- `refresh_examples() -> list[Example]`: re-extracts from this account's best sanitised page and replaces the
-  stored parts it supplies; other parts stay.
+- `refresh_examples() -> list[Example]`: first requests the account's current puzzle page (one authenticated
+  request, so a part solved on the website is saved as a solved page), then re-extracts from this account's
+  best sanitised page and replaces the stored parts it supplies; other parts stay. If the request fails the
+  stored data is unchanged.
 - Private overrides (documented here because tests and the version pin guard them, R-03): `_get_prose`,
-  `_request_puzzle_page`, `_get_examples`, `_save_correct_answer`, `_save_submit_result` (the last two only tighten file modes).
+  `_request_puzzle_page` (publish step only), `_get_examples` (a full replacement, as is `_get_prose`).
+  aocd's own writes into the account's folders are made atomic and owner-only by the `PrivatePath`
+  objects assigned to the path attributes, not by overriding its writer methods.
 
 ## Shared helpers
 
@@ -45,7 +50,9 @@ unchanged, FR-013) and use it exactly as an aocd `Puzzle`.
   `replace_parts(*, stored, extracted) -> SharedExamples` (for refresh), `to_examples(*, data) ->
   list[Example]`, `write_shared_examples(*, path, data) -> None` (atomic, owner-only).
 - `framework.private_files` (moved from feature 001): `ensure_private_dir(*, path)`,
-  `write_private_atomic(*, path, text)`, `fsync_directory(*, path)`, `PRIVATE_DIR_MODE`, `PRIVATE_FILE_MODE`.
+  `write_private_atomic(*, path, text)`, `fsync_directory(*, path)`, `PRIVATE_DIR_MODE`, `PRIVATE_FILE_MODE`,
+  and `PrivatePath(Path)`, whose `write_text(...)` is `write_private_atomic` (assigned to the aocd path
+  attributes).
 
 ## Errors (`framework.cache.errors`)
 
@@ -56,6 +63,7 @@ token, and survive pickling.
 |-------|-------------|
 | `InvalidPuzzleDateError` | Year or day outside the valid range or not an integer |
 | `InvalidAccountIdError` | The account id is not digits only |
+| `CacheDirectoryError` | A cache folder cannot be created (permissions, full disk); the message names the folder and the fix, nothing partial is left |
 | `PageNotRecognisedError` | A page cannot be parsed into title and articles |
 | `InitialPageUnavailableError` | Refreshing the initial page with an account that already solved part one |
 

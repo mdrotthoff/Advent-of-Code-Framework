@@ -14,6 +14,8 @@
 
 - Q: The initial puzzle page that the site sends to a signed-in account also contains parts that belong to that account alone (typically its display name in the page header). What is kept in the shared copy of the initial page? → A: Only the puzzle's own text. The page header and footer, and anything else that belongs to the fetching account, are dropped before the page is stored for everyone, so the shared copy holds nothing about any account.
 - Q: When shared example data already exists for a puzzle and a later page provides data for a part that is not stored yet, what happens? → A: Example data is kept per part. A later page may add a part that is missing (for example part two, which appears only after part one is solved) and never replaces a part that is already stored; only an explicit refresh replaces stored data.
+- Q: How does an account whose part one was solved on the website get its part-two examples shared? → A: Explicit refresh of the examples first requests the current page, so a newly solved page is saved; reading the account's answer does the same through the upstream library. No page is fetched automatically.
+- Q: What standard applies to cached puzzle pages? → A: They remain valid HTML; cleaning serialises parsed markup, and pages saved as received are never altered.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -70,7 +72,8 @@ The initial puzzle page (the page before any part is solved) is the same for eve
 4. **Given** example data for part two, which appears only after part one is solved, **When** it is extracted from the solving account's page, **Then** only the extracted example data is saved for everyone, never the page.
 5. **Given** a shared example file that is damaged or incomplete, **When** it is read, **Then** it is treated as missing and rebuilt, and a partial file is never trusted.
 6. **Given** an initial page fetched for an account whose page header shows that account's display name, **When** the page is stored for everyone, **Then** the shared copy contains the puzzle text only and no part of the header or footer.
-7. **Given** shared example data that holds part one only, **When** an account that has solved part one provides a page with part-two examples, **Then** part two is added and the stored part one is unchanged.
+7. **Given** shared example data that holds part one only, **When** an account that has solved part one has its solved page saved (when it reads its answer, or when the examples are explicitly refreshed) and its examples are then requested, **Then** part two is added and the stored part one is unchanged.
+8. **Given** a shared initial page, **When** it is opened in a browser or read by a strict HTML parser, **Then** it is a valid document with the puzzle text intact.
 
 ---
 
@@ -118,7 +121,7 @@ The owner can remove an account's cached data completely without touching anyone
 - **FR-010**: The owner MUST be able to explicitly refresh a shared item (the initial page or the example data), which replaces only that item.
 - **FR-011**: Items that change over time (statistics, leaderboards, and similar pages) MUST NOT be cached.
 - **FR-012**: When a user's token is replaced by a token of a different account, the data MUST follow the account id: the new account's folders are used and the previous account's folders MUST be left untouched.
-- **FR-013**: Building a puzzle for a user (by year and day) MUST keep the same inputs and the same result as in feature 001, and MUST NOT make the account lookup, the token handling, or the dead-token handling behave differently.
+- **FR-013**: Building a puzzle for a user (by year and day) MUST keep the same signature, account lookup, token verification, dead-token handling, and errors as in feature 001; only where the files are stored changes.
 - **FR-014**: Files left in the old flat layout of feature 001 MUST be ignored, never read, moved, or deleted, and no migration MUST be performed.
 - **FR-015**: Cache folders MUST be created readable only by their owner and cache files MUST be written readable only by their owner; every write MUST be all-or-nothing so that a crash or a simultaneous write never leaves a partial file.
 - **FR-016**: A damaged, empty, or unreadable cached item MUST be treated as missing, with a clear message in the log, and MUST NOT be trusted or stop other puzzles.
@@ -126,6 +129,7 @@ The owner can remove an account's cached data completely without touching anyone
 - **FR-018**: No token, session value, or cookie MUST be stored in any cached file or used in any cache file or folder name.
 - **FR-019**: Removing a user together with its data MUST remove all of that account's year folders and MUST leave other accounts' folders and the shared items untouched; removing a user without its data MUST leave the data in place.
 - **FR-020**: All behaviour of this feature MUST be verifiable without network access; request rate limiting, request headers, and answer submission remain out of scope (feature 003).
+- **FR-021**: Every cached puzzle page MUST remain valid HTML. Pages saved as received MUST be stored unchanged; the shared initial page MUST be a complete, well-formed HTML document (document type, `html`, `head` with a character set and a title, and `body`), produced by serialising the parsed page and never by cutting text, so no tag is left unclosed or orphaned.
 
 ### Key Entities
 
@@ -144,15 +148,16 @@ The owner can remove an account's cached data completely without touching anyone
 - **SC-003**: When a second account asks for an initial page or example data that is already cached, zero additional requests for them reach the site.
 - **SC-004**: In tests built from pages that contain each account's answers and inputs, zero occurrences of any account's answer, real input, id, or display name appear in any shared file.
 - **SC-005**: Zero tokens, cookies, or session values appear in any cache file or file name in all tested scenarios.
-- **SC-006**: The owner can locate any puzzle's files from the account id, year, and day alone, in a single folder.
+- **SC-006**: Given an account id, year, and day, the owner can name the folder and the file names of that puzzle's files without searching (`<account id>/<year>/<year>_<DD>_...`), and every path used by the feature follows that rule in 100% of tested cases.
 - **SC-007**: The complete automated verification runs without network access with project coverage at or above 90%.
+- **SC-008**: In 100% of tested cases every cached page, including each shared initial page after cleaning and after a refresh, passes a strict well-formedness check (one document, balanced and properly nested elements, quoted attributes).
 
 ## Assumptions
 
 - Feature 001 (multi-user support) provides the account id and the named users; this feature changes where their puzzle data is stored, not who the users are.
 - Advent of Code years start in 2015 and each year has at most 25 days; whether a given day has been released is decided by the site, not by the cache.
 - The shared example data is the same for every account, so what is stored for a part is kept; a different later extraction does not replace it unless an explicit refresh is requested, while parts that are not stored yet can still be added.
-- Part-two example data is only available from a page saved after solving part one, and only its extracted example data is shared.
+- Part-two example data is only available from a page saved after solving part one, and only its extracted example data is shared. That page is saved when the account reads its answer for the solved part or explicitly refreshes the examples.
 - Nothing expires automatically because inputs and answers do not change for an account and the site rarely edits a puzzle page; the owner refreshes a shared item explicitly when needed.
 - No migration is needed because the only data in the old flat layout comes from acceptance testing and can be deleted by the owner.
 - The shared folders are split by year, like the private folders, for the same manageability reason.

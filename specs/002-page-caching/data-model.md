@@ -36,7 +36,7 @@ are removed when the puzzle is built so aocd fetches them again (FR-016).
 
 ## Shared initial page
 
-Cleaned HTML document: `<title>Day N - Advent of Code YYYY</title>` and `<main>` containing the page's
+Cleaned, valid HTML document: `<title>Day N - Advent of Code YYYY</title>` and `<main>` containing the page's
 `<article>` elements, with every "Your puzzle answer was ..." paragraph removed. Contains no header,
 footer, display name, or account id. Created once, from the first account's initial page; replaced only by
 `refresh_initial_page()`.
@@ -86,3 +86,4 @@ answer of any account, display name, account id, or token (FR-006).
 | FR-017, FR-018 | Layout validation; no token handling in the cache code, tested by scanning written files |
 | FR-019 | Unchanged `remove_user(purge_data=True)` on the account folder |
 | FR-020 | Offline fake site (R-10); throttling and submission untouched |
+| FR-021 | Cleaned page built by serialising parsed tags into a fixed template (R-04); `assert_valid_html` in tests (R-10) |

@@ -18,7 +18,8 @@ aoc-data/                                 mode 0700
 - `<year>` is four digits (2015 or later), `<DD>` the day with two digits (01 to 25), `<account id>` digits
   only.
 - Every folder is created owner-only (0700) and every file written owner-only (0600) by this feature's
-  code; shared and JSON files are written all-or-nothing (temporary file, flush, rename, folder sync).
+  code; shared and JSON files are written all-or-nothing (temporary file, flush, rename, folder sync), and
+  private files written by aocd are written all-or-nothing and owner-only through the same helper.
 - Files from the old flat layout of feature 001 (`aoc-data/<account id>/<year>_<DD>_*`) are ignored: never
   read, moved, or deleted.
 - Nothing in this tree contains a token, cookie, or session value, in a file or in a path.
@@ -34,7 +35,8 @@ A complete HTML document of the form
 ```
 
 holding the page's articles only. No header, footer, sidebar, form, display name, star count, account id, or
-"Your puzzle answer was" paragraph.
+"Your puzzle answer was" paragraph. It is a valid HTML5 document: balanced elements, quoted attributes, UTF-8
+declared (FR-021).
 
 ## Shared example data (`..._examples.json`)
 

@@ -28,6 +28,12 @@ upstream is modified. No open clarification marker remained after `/speckit-clar
   `year`, `day`. The signed-in header (with the account's display name) and footer are outside the
   articles; the account's real answers are in `<p>Your puzzle answer was <code>...</code>.</p>` paragraphs
   inside the articles of solved pages.
+- **Reads** (every `read_text`, `is_file`, and `glob` in `aocd/models.py`, `aocd/examples.py`, and
+  `aocd/cookies.py`): the input, the answers, the submit record, and the page-copy existence checks read
+  only the path attributes that `CachedPuzzle` reassigns, so they cannot leave the account's year folder.
+  Cross-account reads exist at exactly two places: the globs inside `_get_prose` and
+  `examples._get_unique_real_inputs` (reached only from aocd's `_get_examples`). The cookie helpers read
+  token files and are never used by this project.
 
 **Consequences.** (1) Splitting the folders by year makes both cross-account globs match nothing: the
 privacy leak closes, but with `force_precheck=True` aocd would then issue a **network request on every
@@ -57,8 +63,14 @@ all.
   the same lookups, else raise aocd's `AocdError`. `force_precheck` is accepted and ignored. The year-split
   layout additionally makes aocd's remaining cross-account glob (`_get_unique_real_inputs`) match nothing,
   so no other account's real input can reach an example parser; no real inputs are passed at all.
+  `_get_examples` is **replaced, not wrapped**: it parses the sanitised page with `Page.from_raw`, loads the
+  parser through the gateway (`load_example_parser`, aocd's `_load_example_parser`), calls it with an empty
+  list of real inputs, and returns `[]` with a warning on any parser error, as aocd does. No aocd code path
+  used by this feature then reaches either cross-account lookup.
 - **Guard tests** (failing tests are the alarm): (a) a test pins the installed `advent-of-code-data` version
-  (`importlib.metadata.version`; aocd has no `__version__`) to the verified version and fails with an instruction to re-verify R-01 on upgrade; (b) behaviour tests build account B's
+  (`importlib.metadata.version`; aocd has no `__version__`) to the verified version and fails with an instruction to re-verify R-01 on upgrade; (a2) a scan of the installed aocd source for `.glob(` and `glob.glob(` call sites against an allow-list
+  (`_get_prose`, `_get_unique_real_inputs`, and the cookie helper that is never called) fails if a new
+  cross-account lookup appears; (b) behaviour tests build account B's
   solved page and input with recognisable text in the new layout and in a deliberately mis-placed
   upstream-style location (`aoc-data/<B id>/<year>_<day>_prose.1.html`), then show account A never reads or
   returns it, never gives it to a parser, and makes no extra network request; (c) a test calls aocd's own
@@ -81,11 +93,15 @@ all.
 - **Cleaning rule** (`framework.cache.pages`): parse with aocd's `Page.from_raw`, keep only the `<title>`
   (rebuilt from the page's year and day) and the `<article>` elements; remove every paragraph that starts
   with "Your puzzle answer was"; emit a minimal HTML document (`<title>` plus `<main>` with the articles).
-  The same function without the "initial" assumption is used to sanitise the account's own solved pages
-  when they are read (R-03), so example parsing never sees real answers.
+  The document is built by serialising the kept `<article>` tags from the parsed tree into a fixed template
+  (`<!DOCTYPE html>`, `<html lang="en-us">`, `<head>` with `<meta charset="utf-8"/>` and `<title>`,
+  `<body><main>`), so the result is well-formed by construction (FR-021); string slicing and regular
+  expressions are not used. "Clean" is used for the initial page (header, footer, and forms dropped);
+  "sanitise" for an account's own solved page when it is read (R-03; the answer paragraphs dropped, so
+  example parsing never sees real answers); both yield the same document shape.
 - **Failure**: a page that `Page.from_raw` cannot parse raises `PageNotRecognisedError`; nothing is
-  published, the staging file is kept for the account's own use, and the error message names the puzzle but
-  quotes no page text.
+  published, the private staging file is left in place and is not read by `_get_prose` (a page that cannot
+  be cleaned cannot be used), and the error message names the puzzle but quotes no page text.
 - **A solved account cannot publish an initial page.** aocd writes `prose0_path` only when the fetched
   page is in the initial state. An account that already solved part one therefore adds nothing to the
   shared initial pages; this also bounds explicit refresh (R-09).
@@ -99,8 +115,8 @@ all.
 
 - **Decision**: `CachedPuzzle._get_examples` is overridden. Steps: read the shared example file (a damaged
   or unreadable file counts as missing, with a warning that quotes no content); if both parts are stored,
-  rebuild and return `Example` tuples; otherwise call aocd's `_get_examples` (which now works on the
-  sanitised page from R-03 and passes no real inputs), split the result by part, **add only the parts that
+  rebuild and return `Example` tuples; otherwise run the example parser on the sanitised page with no
+  real inputs (our own `_get_examples`, R-03), split the result by part, **add only the parts that
   are not stored yet**, write the merged file atomically if it changed, and return the rebuilt list.
 - **Format** (details in [contracts/layout.md](contracts/layout.md)): JSON with `"version": 1` and a `parts`
   object whose optional keys `a` and `b` each hold a list of `{"input_data": str, "answer": str | null}`.
@@ -120,7 +136,8 @@ all.
 - **Decision**: new module `framework/private_files.py` with `PRIVATE_DIR_MODE`, `PRIVATE_FILE_MODE`,
   `ensure_private_dir(path)`, `fsync_directory(path)`, and `write_private_atomic(path, text)` (temporary
   owner-only file in the same folder, flush and `fsync`, rename over the target, fsync the folder, remove
-  the temporary file on any error). `framework.users.paths` and `framework.users.store` import from it
+  the temporary file on any error), and `PrivatePath(Path)`, a path class whose `write_text(...)` calls
+  `write_private_atomic`. `framework.users.paths` and `framework.users.store` import from it
   (existing names stay importable); behaviour and tests of feature 001 are unchanged.
 - **Rationale**: DRY (principle VI); the cache needs exactly what `JsonStore.write` already does, and the
   helper must not live in `framework.users` (R-07).
@@ -146,16 +163,20 @@ all.
   only. aocd then treats them as missing and fetches again. Shared items: invalid JSON, wrong version, or
   wrong shape counts as missing (R-05); a shared page that cannot be parsed is ignored and replaced on the
   next publish.
-- **Permissions.** The account's year folder is created owner-only (`ensure_private_dir`) when the puzzle is
-  built, after year and day validation. Files that aocd writes with `write_text` get the default process
-  mode, so `CachedPuzzle` tightens the known private paths to owner-only after each overridden write method
-  (`_request_puzzle_page`, `_save_correct_answer`, and `_save_submit_result`). Files that aocd writes
-  through its atomic helper are already owner-only. Shared files and folders are written with
-  `write_private_atomic` and `ensure_private_dir`.
+- **Permissions and atomic writes.** The account's year folder is created owner-only (`ensure_private_dir`)
+  when the puzzle is built, after year and day validation. Files that aocd writes with `write_text` (the
+  three page copies, the answers, the submit record) go through the path attributes that `CachedPuzzle`
+  assigns. Those are `PrivatePath` objects (R-06), so each write is all-or-nothing and the file owner-only,
+  with no override of the aocd methods that perform it. aocd's own `atomic_write_file` (the input) is already
+  atomic and owner-only. Residual: if the process is killed during aocd's `atomic_write_file`, its
+  temporary file can remain (upstream behaviour). A guard test (T017) spies that aocd's write sites call
+  `PrivatePath.write_text` and fails if an upstream change uses another writer. Shared files and folders
+  are written with `write_private_atomic` and `ensure_private_dir`.
 - **Rationale**: the aoc-data root is already owner-only, so other accounts cannot traverse into it, but the
   spec asks for owner-only items throughout (FR-015); tests assert the modes.
-- **Alternatives**: changing the process umask (process-wide and unsafe with threads); leaving aocd's
-  modes (does not meet FR-015).
+- **Alternatives**: changing the process umask (process-wide and unsafe with threads); overriding each aocd
+  writer method (copies aocd logic and grows the private-method surface); leaving aocd's modes and write
+  calls (does not meet FR-015).
 
 ## R-09: Explicit refresh (FR-010)
 
@@ -163,8 +184,11 @@ all.
   `refresh_initial_page()` requests the page and, only if the account's page is in the initial state
   (staging file produced), replaces the shared initial page atomically; if the account has already solved
   part one it raises `InitialPageUnavailableError` and leaves the shared page as it was.
-  `refresh_examples()` re-extracts from this account's best sanitised page and replaces the stored parts
-  that the extraction supplies; parts the page does not supply stay as they are. Nothing else changes.
+  `refresh_examples()` first requests the account's current puzzle page (one authenticated request;
+  throttling remains feature 003), so a part solved on the website is saved as a solved page, then
+  re-extracts from this account's best sanitised page and replaces the stored parts that the extraction
+  supplies; parts the page does not supply stay as they are, and if the request fails the stored data is
+  unchanged. Nothing else changes.
 - **Rationale**: the refresh needs a signed-in request, so it belongs to a puzzle object that has an
   account; replacing only after a successful fetch means a failed refresh never destroys the old item.
 - **Alternatives**: a module-level function taking a user (more plumbing for the same effect); deleting the
@@ -183,6 +207,10 @@ all.
   citing FR numbers) cover every acceptance scenario. Negative mutation checks (each run alone, restored with
   `cmp`): read another account's folder; keep the raw initial page; store page text or `extra` in the shared
   file; replace a stored part; skip the cleaning of answer paragraphs; write a shared file non-atomically;
-  accept an invalid year or day; leave a token-bearing string in a cached file.
+  accept an invalid year or day; leave a token-bearing string in a cached file; assign a plain `Path` instead
+  of `PrivatePath`; write a private file non-atomically; pass another account's real input to the parser;
+  build the cleaned page by cutting the raw text. A stdlib `html.parser` based `assert_valid_html` helper
+  (document type, one `html`/`head`/`title`/`body`, balanced and properly nested elements) checks every
+  shared page (FR-021).
 - **Rationale**: this proves isolation and sharing by observation (what was read, what was requested, what
   the shared files contain) rather than by reading the code.

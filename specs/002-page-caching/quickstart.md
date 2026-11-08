@@ -40,8 +40,9 @@ Do not paste file contents anywhere.
    it yourself and look at the first lines, do not paste it).
 3. Ask both accounts for `puzzle.examples`; the second call must not contact the site (watch the log or
    `ls -l --time-style=full-iso aoc-data/examples/<year>/` to see the file was written once).
-4. Solve part one on the site with account A, request the puzzle again for A so the solved page is saved,
-   then read `puzzle.examples`: part-two examples appear in the shared file and part one is unchanged.
+4. Solve part one on the site with account A, then call `puzzle.refresh_examples()` for A (or read
+   `puzzle.answer_a`) so the solved page is saved: part-two examples appear in the shared file and part one
+   is unchanged.
 5. Confirm account B's folders contain nothing derived from A (no A answer, no A page).
 6. Replace B's token with a token of a different account only if you want to test the account change: the old
    folder stays as it was and a new `<account id>` folder is used.
