@@ -1,100 +1,113 @@
-"""Unit tests for the real-browser factory with a fake ``selenium`` (FR-011, FR-014)."""
+"""Unit tests for the real-browser factory with a fake ``selenium`` (FR-011, #1)."""
 
 import ast
-import sys
-import types
 from pathlib import Path
 
 import pytest
 
-from framework.users import acquire
+from framework.users import acquire, browser
 from framework.users.acquire import BrowserGoneError, default_driver_factory
 from framework.users.errors import BrowserStartError
 
 
-class FakeWebDriverError(Exception):
-    """Stands in for Selenium's ``WebDriverException``."""
-
-
-class FakeOptions:
-    """Stands in for Selenium's Firefox options: nothing set, so no profile or flags."""
-
-    def __init__(self) -> None:
-        """Start with no arguments and no profile."""
-        self.arguments: list[str] = []
-        self.profile = None
-
-
-class FakeFirefox:
-    """Stands in for Selenium's Firefox driver."""
-
-    started: list[FakeFirefox] = []  # noqa: RUF012  # reset by the fixture
-    fail_with: Exception | None = None
-
-    def __init__(self, **keywords: object) -> None:
-        """Record how the browser was started, or fail like a missing browser."""
-        if FakeFirefox.fail_with is not None:
-            raise FakeWebDriverError(str(FakeFirefox.fail_with))
-        self.keywords = keywords
-        self.visited: list[str] = []
-        self.quit_calls = 0
-        self.cookie_error: Exception | None = None
-        FakeFirefox.started.append(self)
-
-    def get(self, url: str) -> None:
-        """Record a page load."""
-        self.visited.append(url)
-
-    def get_cookie(self, name: str) -> dict[str, str] | None:
-        """Return a cookie, or fail like a closed window."""
-        if self.cookie_error is not None:
-            raise self.cookie_error
-        return {"name": name, "value": "made-up"}
-
-    def quit(self) -> None:
-        """Record that the browser was closed."""
-        self.quit_calls += 1
-
-
-def make_module(name: str, **attributes: object) -> types.ModuleType:
-    """Build a module object holding ``attributes``."""
-    module = types.ModuleType(name)
-    vars(module).update(attributes)
-    return module
-
-
 @pytest.fixture(autouse=True)
-def fake_selenium(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Install a fake ``selenium`` so no real browser or driver is ever needed."""
-    FakeFirefox.started = []
-    FakeFirefox.fail_with = None
-    exceptions = make_module(
-        "selenium.common.exceptions", WebDriverException=FakeWebDriverError
-    )
-    common = make_module("selenium.common", exceptions=exceptions)
-    webdriver = make_module(
-        "selenium.webdriver", Firefox=FakeFirefox, FirefoxOptions=FakeOptions
-    )
-    selenium = make_module("selenium", webdriver=webdriver, common=common)
-    for module in (selenium, webdriver, common, exceptions):
-        monkeypatch.setitem(sys.modules, module.__name__, module)
+def world(fake_selenium):
+    """Every test here runs against the fake Selenium and an empty PATH."""
+    return fake_selenium
+
+
+@pytest.fixture
+def snap_folder(tmp_path, monkeypatch):
+    """Point the module's snap locations at a temporary folder."""
+    root = tmp_path / "snap"
+    monkeypatch.setattr(browser, "SNAP_ROOT", root)
+    monkeypatch.setattr(browser, "SNAP_FIREFOX_BINARY", root / "firefox" / "firefox")
+    monkeypatch.setattr(browser, "SNAPD", tmp_path / "snapd")
+    return root
 
 
 @pytest.mark.unit
-def test_firefox_starts_with_default_options_so_the_profile_is_fresh() -> None:
+@pytest.mark.usefixtures("snap_folder")
+def test_firefox_starts_with_default_options_so_the_profile_is_fresh(world) -> None:
     default_driver_factory()
 
-    (browser,) = FakeFirefox.started
-    assert list(browser.keywords) == ["options"]
-    options = browser.keywords["options"]
-    assert isinstance(options, FakeOptions)
+    (started,) = world.started
+    assert sorted(started.keywords) == ["options", "service"]
+    options = started.keywords["options"]
     assert options.profile is None
     assert options.arguments == []  # not headless, no profile directory
+    assert options.binary_location is None
+    assert started.keywords["service"].executable_path is None
+    assert world.manager_calls == []
 
 
 @pytest.mark.unit
-def test_a_start_failure_is_a_clear_browser_start_error() -> None:
-    FakeFirefox.fail_with = RuntimeError("geckodriver not found")
+def test_an_explicit_binary_and_driver_are_used_without_asking_selenium_manager(
+    world, snap_folder, files, isolated_path
+) -> None:
+    target = files.binary(snap_folder / "firefox" / "geckodriver")
+    files.link(isolated_path / "geckodriver", target=target)
+
+    default_driver_factory(binary=Path("/my/firefox"), driver=Path("/my/geckodriver"))
+
+    (started,) = world.started
+    assert started.keywords["options"].binary_location == "/my/firefox"
+    assert started.keywords["service"].executable_path == "/my/geckodriver"
+    assert world.manager_calls == []
+
+
+@pytest.mark.unit
+def test_a_launcher_script_on_the_path_is_replaced_by_the_snap_binary(
+    world, snap_folder, files, isolated_path
+) -> None:
+    files.script(isolated_path / "firefox")
+    real = files.binary(snap_folder / "firefox" / "firefox")
+
+    default_driver_factory()
+
+    (started,) = world.started
+    assert started.keywords["options"].binary_location == str(real)
+
+
+@pytest.mark.unit
+def test_a_snap_driver_on_the_path_is_replaced_by_a_regular_one(
+    world, snap_folder, files, isolated_path, capsys
+) -> None:
+    files.script(isolated_path / "firefox")
+    real = files.binary(snap_folder / "firefox" / "firefox")
+    target = files.binary(snap_folder / "firefox" / "geckodriver")
+    files.link(isolated_path / "geckodriver", target=target)
+
+    default_driver_factory()
+
+    (call,) = world.manager_calls
+    assert "--skip-driver-in-path" in call
+    assert call[call.index("--browser-path") + 1] == str(real)
+    (started,) = world.started
+    assert started.keywords["service"].executable_path == world.manager_driver
+    told = capsys.readouterr().err
+    assert "regular geckodriver" in told
+    assert "is a snap" in told
+    assert "may not be allowed to stop" in told
+    assert "cannot be stopped" not in told
+
+
+@pytest.mark.unit
+def test_a_regular_driver_on_the_path_is_left_alone(
+    world, files, isolated_path
+) -> None:
+    files.binary(isolated_path / "geckodriver")
+
+    default_driver_factory()
+
+    assert world.manager_calls == []
+    (started,) = world.started
+    assert started.keywords["service"].executable_path is None
+
+
+@pytest.mark.unit
+def test_a_start_failure_is_a_clear_browser_start_error(world) -> None:
+    world.start_error = RuntimeError("geckodriver not found")
 
     with pytest.raises(BrowserStartError) as raised:
         default_driver_factory()
@@ -103,34 +116,51 @@ def test_a_start_failure_is_a_clear_browser_start_error() -> None:
 
 
 @pytest.mark.unit
-def test_the_session_passes_calls_through() -> None:
+def test_a_failure_to_obtain_a_driver_is_a_browser_start_error(
+    world, snap_folder, files, isolated_path
+) -> None:
+    target = files.binary(snap_folder / "firefox" / "geckodriver")
+    files.link(isolated_path / "geckodriver", target=target)
+    world.manager_error = world.WebDriverException("no network")
+
+    with pytest.raises(BrowserStartError) as raised:
+        default_driver_factory()
+
+    assert "no network" in str(raised.value)
+    assert world.started == []
+
+
+@pytest.mark.unit
+def test_the_session_passes_calls_through(world) -> None:
     session = default_driver_factory()
 
     session.get("https://example.invalid/login")
     cookie = session.get_cookie("session")
     session.quit()
 
-    (browser,) = FakeFirefox.started
-    assert browser.visited == ["https://example.invalid/login"]
+    (started,) = world.started
+    assert started.visited == ["https://example.invalid/login"]
     assert cookie == {"name": "session", "value": "made-up"}
-    assert browser.quit_calls == 1
+    assert started.quit_calls == 1
 
 
 @pytest.mark.unit
-def test_a_browser_error_while_reading_the_cookie_means_the_window_is_gone() -> None:
+def test_a_browser_error_while_reading_the_cookie_means_the_window_is_gone(
+    world,
+) -> None:
     session = default_driver_factory()
-    (browser,) = FakeFirefox.started
-    browser.cookie_error = FakeWebDriverError("no such window")
+    (started,) = world.started
+    started.cookie_error = world.WebDriverException("no such window")
 
     with pytest.raises(BrowserGoneError):
         session.get_cookie("session")
 
 
 @pytest.mark.unit
-def test_other_errors_while_reading_the_cookie_are_not_hidden() -> None:
+def test_other_errors_while_reading_the_cookie_are_not_hidden(world) -> None:
     session = default_driver_factory()
-    (browser,) = FakeFirefox.started
-    browser.cookie_error = KeyError("unrelated")
+    (started,) = world.started
+    started.cookie_error = KeyError("unrelated")
 
     with pytest.raises(KeyError):
         session.get_cookie("session")

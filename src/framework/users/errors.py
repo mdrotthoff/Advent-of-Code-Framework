@@ -269,7 +269,9 @@ class BrowserStartError(UserError):
         """
         super().__init__(
             f"The browser could not be started: {detail}. Check that Firefox is "
-            "installed and a display is available; nothing was stored.",
+            "installed and a display is available; nothing was stored. To choose the "
+            "browser or driver yourself, pass driver_factory=functools.partial("
+            "default_driver_factory, binary=..., driver=...).",
             details={"detail": detail},
         )
 

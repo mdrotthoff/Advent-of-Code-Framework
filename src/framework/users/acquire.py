@@ -11,9 +11,15 @@ import logging
 import os
 import sys
 import time
+from pathlib import Path
 from typing import TYPE_CHECKING, Protocol
 
 from framework.users._aocd import aocd_get_owner
+from framework.users.browser import (
+    driver_manager_arguments,
+    resolve_firefox_binary,
+    snap_driver_in_path,
+)
 from framework.users.errors import (
     AccountNotRecordedError,
     BrowserClosedError,
@@ -93,11 +99,48 @@ class _SeleniumSession:
         self._driver.quit()
 
 
-def default_driver_factory() -> DriverSession:
+def _regular_driver(
+    *, binary_paths: Callable[[list[str]], dict[str, str]], firefox: Path | None
+) -> Path | None:
+    """Obtain a regular geckodriver when the one on the ``PATH`` is a snap.
+
+    A snap driver can be left running after a login when it is started from a
+    confined terminal (for example VS Code's): AppArmor refuses the signal Selenium
+    sends to stop it (issue #1). A regular driver has no such restriction, so Selenium
+    Manager is asked for one instead.
+
+    Args:
+        binary_paths: Selenium Manager's ``binary_paths`` (passed in so this module
+            never imports Selenium).
+        firefox: The browser binary the driver must match, if known.
+
+    Returns:
+        The path of a regular driver, or ``None`` when the default driver is fine.
+    """
+    if not snap_driver_in_path():
+        return None
+    sys.stderr.write(
+        "Obtaining a regular geckodriver because the geckodriver on the PATH is a "
+        "snap, which this terminal may not be allowed to stop.\n"
+    )
+    return Path(binary_paths(driver_manager_arguments(firefox=firefox))["driver_path"])
+
+
+def default_driver_factory(
+    *, binary: Path | None = None, driver: Path | None = None
+) -> DriverSession:
     """Start Firefox with a fresh temporary profile (the only Selenium import).
 
     Default options give a new throw-away profile, so none of the owner's saved
-    sign-ins are present, and a visible window, so the owner can sign in.
+    sign-ins are present, and a visible window, so the owner can sign in. A launcher
+    script is never used as the browser, and a snap geckodriver is replaced by a
+    regular one (see :mod:`framework.users.browser`). To choose yourself, pass this
+    function through ``functools.partial(default_driver_factory, ...)`` with ``binary=``
+    and ``driver=``.
+
+    Args:
+        binary: The Firefox program to start; detected when omitted.
+        driver: The geckodriver program to use; detected or obtained when omitted.
 
     Returns:
         A session wrapping the running browser.
@@ -108,9 +151,23 @@ def default_driver_factory() -> DriverSession:
     # Imported here so only a real login ever loads the browser library.
     from selenium import webdriver  # noqa: PLC0415
     from selenium.common.exceptions import WebDriverException  # noqa: PLC0415
+    from selenium.webdriver.common.selenium_manager import (  # noqa: PLC0415
+        SeleniumManager,
+    )
+    from selenium.webdriver.firefox.service import Service  # noqa: PLC0415
 
+    firefox = resolve_firefox_binary(binary=binary)
+    options = webdriver.FirefoxOptions()
+    if firefox is not None:
+        options.binary_location = str(firefox)
     try:
-        browser = webdriver.Firefox(options=webdriver.FirefoxOptions())
+        driver_path = driver or _regular_driver(
+            binary_paths=SeleniumManager().binary_paths, firefox=firefox
+        )
+        service = Service(
+            executable_path=None if driver_path is None else str(driver_path)
+        )
+        browser = webdriver.Firefox(options=options, service=service)
     except WebDriverException as error:
         raise BrowserStartError(detail=str(error)) from error
     return _SeleniumSession(driver=browser, closed_errors=(WebDriverException,))

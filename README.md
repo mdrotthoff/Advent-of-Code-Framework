@@ -44,3 +44,28 @@ with guard_dead_token(user=user):  # an expired token names refresh_token(name='
 ```
 
 Also available: `replace_token`, `remove_user(name=..., purge_data=False)` (removing a user never deletes another user's data), `check_token`, and `configure_aocd`. Runtime data lives in the private, gitignored `aoc-data/` folder: `tokens.json` (mode 0600), `users.json` (recorded accounts) and one `<account id>/` folder of cached data per user. See [the quickstart](specs/001-multi-user-support/quickstart.md) for the checks that prove it works.
+
+### Troubleshooting the browser login
+
+`refresh_token` starts Firefox through Selenium. With Firefox installed as a snap it uses the real browser binary and a regular geckodriver automatically, and says so on standard error. To choose them yourself:
+
+```python
+from functools import partial
+from pathlib import Path
+
+from framework.users import refresh_token
+from framework.users.acquire import default_driver_factory
+
+refresh_token(
+    name="me",
+    driver_factory=partial(
+        default_driver_factory,
+        binary=Path("/path/to/firefox"),
+        driver=Path("/path/to/geckodriver"),
+    ),
+)
+```
+
+Why: the snap `geckodriver` runs under the AppArmor profile `snap.firefox.geckodriver`, which refuses signals from processes labelled `vscode` (VS Code terminals and anything started from them, including with `sudo`). The kernel log records it: `apparmor="DENIED" operation="signal" profile="snap.firefox.geckodriver" ... peer="vscode"` (`journalctl -k | grep 'operation="signal"'`). So a snap driver can be left running after a login that was started from such a terminal.
+
+If earlier runs left `geckodriver` processes behind, run it from a terminal that VS Code did not start (check with `cat /proc/self/attr/current`, which should print `unconfined`): `pgrep -af '^/snap/firefox/[0-9]+/usr/lib/firefox/geckodriver '` to list them and `pkill -f '^/snap/firefox/[0-9]+/usr/lib/firefox/geckodriver '` to stop them; logging out or rebooting also clears them. This does not touch your Firefox.
