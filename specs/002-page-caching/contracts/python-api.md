@@ -6,7 +6,10 @@ illustrative; the signatures are what the tests pin. Related: [layout.md](layout
 
 ## Layout (`framework.cache.layout`)
 
-- `CacheLayout(root: Path, account_id: str)` (frozen). Raises `InvalidAccountIdError` for a non-digit id.
+- `CacheLayout(*, root: Path, account_id: str)` (frozen, keyword-only). Raises `InvalidAccountIdError` for an
+  id that is not ASCII digits only (it uses the account-id pattern of `framework.users.store`).
+- `validate_puzzle_date(*, year, day) -> tuple[int, int]`: the year is checked first; raises
+  `InvalidPuzzleDateError`. Used by the layout, the shared-path helpers, and `CachedPuzzle`.
 - `CacheLayout.for_puzzle(*, year: int, day: int) -> PuzzlePaths`. Raises `InvalidPuzzleDateError` for a year
   below 2015 or not an `int`, a day outside 1 to 25 or not an `int`, or a `bool`. Pure: it performs no
   I/O and creates nothing.
@@ -56,8 +59,9 @@ unchanged, FR-013) and use it exactly as an aocd `Puzzle`.
 
 ## Errors (`framework.cache.errors`)
 
-All derive from `CacheError(Exception)`. Messages state the cause and the fix, quote no page text and no
-token, and survive pickling.
+All derive from `CacheError`, which is a `UserError` (so the keyword arguments are kept and pickling works
+the same way as in feature 001). Messages state the cause and the fix, quote no page text and no token (an
+account id longer than 24 characters is shown cut to 24 plus `...`), and survive pickling.
 
 | Error | Raised when |
 |-------|-------------|
