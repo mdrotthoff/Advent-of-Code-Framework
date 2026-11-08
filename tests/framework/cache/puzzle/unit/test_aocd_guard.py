@@ -1,0 +1,134 @@
+"""Guard tests: an aocd upgrade that reopens a cross-account path fails here (R-03)."""
+
+import ast
+import importlib.metadata
+import inspect
+from pathlib import Path
+
+import aocd
+import pytest
+from aocd import examples as aocd_examples
+from aocd.models import Puzzle
+
+from framework.cache.puzzle import CachedPuzzle
+from framework.private_files import PrivatePath
+
+VERIFIED_VERSION = "2.2.0"
+OVERRIDDEN = {"_get_prose", "_get_examples"}
+GLOB_SITES = {
+    ("models", "_get_prose"),
+    ("examples", "_get_unique_real_inputs"),
+    ("cookies", "get_working_tokens"),
+}
+YEAR = 2016
+DAY = 6
+
+
+@pytest.mark.unit
+def test_the_installed_aocd_is_the_version_the_design_was_verified_against() -> None:
+    installed = importlib.metadata.version("advent-of-code-data")
+
+    assert installed == VERIFIED_VERSION, (
+        f"advent-of-code-data is {installed}, verified against {VERIFIED_VERSION}: "
+        "re-verify research R-01 and R-03 (the cross-account lookups) before upgrading"
+    )
+
+
+@pytest.mark.unit
+def test_the_methods_this_feature_redefines_are_exactly_the_expected_ones() -> None:
+    redefined = {
+        name
+        for name, value in vars(CachedPuzzle).items()
+        if name in vars(Puzzle) and not name.startswith("__") and callable(value)
+    }
+
+    assert redefined == OVERRIDDEN
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("name", sorted(OVERRIDDEN))
+def test_each_override_keeps_the_upstream_signature(name: str) -> None:
+    ours = inspect.signature(getattr(CachedPuzzle, name))
+    upstream = inspect.signature(getattr(Puzzle, name))
+
+    assert [(p.name, p.default) for p in ours.parameters.values()] == [
+        (p.name, p.default) for p in upstream.parameters.values()
+    ]
+
+
+@pytest.mark.unit
+def test_upstream_prose_lookup_finds_nothing_of_another_account_in_the_layout(
+    build_puzzle, account_a, account_b, pages, mocker
+) -> None:
+    puzzle = build_puzzle(account_a, year=YEAR, day=DAY)
+    other = build_puzzle(account_b, year=YEAR, day=DAY)
+    other.prose2_path.write_text(pages.solved(account_b, year=YEAR, day=DAY))
+    other.prose1_path.write_text(pages.solved(account_b, year=YEAR, day=DAY))
+    request = mocker.patch.object(CachedPuzzle, "_request_puzzle_page")
+
+    with pytest.raises(aocd.exceptions.AocdError):
+        Puzzle._get_prose(puzzle, force_precheck=True)  # noqa: SLF001
+
+    request.assert_called()  # nothing was found, so upstream had to ask the site
+
+
+@pytest.mark.unit
+def test_upstream_real_input_lookup_finds_nothing_in_the_layout(
+    build_puzzle, account_b
+) -> None:
+    other = build_puzzle(account_b, year=YEAR, day=DAY)
+    other.input_data_path.write_text("real input of b")
+
+    assert aocd_examples._get_unique_real_inputs(YEAR, DAY) == []  # noqa: SLF001
+
+
+@pytest.mark.unit
+def test_aocds_write_sites_all_go_through_private_path_write_text(
+    build_puzzle, account_a, fake_advent, mocker
+) -> None:
+    fake_advent.register(account_a)
+    fake_advent.set_state(account_a, year=YEAR, day=DAY, state="solved")
+    puzzle = build_puzzle(account_a, year=YEAR, day=DAY)
+    written: list[Path] = []
+    real = PrivatePath.write_text
+
+    def spy(self, data, *args, **kwargs):
+        written.append(Path(self))
+        return real(self, data, *args, **kwargs)
+
+    mocker.patch.object(PrivatePath, "write_text", spy)
+
+    Puzzle._request_puzzle_page(puzzle)  # noqa: SLF001
+    puzzle._save_submit_result("1", "a", "message", "now")  # noqa: SLF001
+
+    assert {path.name for path in written} == {
+        "2016_06_prose.2.html",
+        "2016_06a_answer.txt",
+        "2016_06b_answer.txt",
+        "2016_06_post.json",
+    }
+
+
+def glob_sites(*, package: Path) -> set[tuple[str, str]]:
+    """Return ``(module, function)`` for every ``.glob(`` call in the aocd source."""
+    found: set[tuple[str, str]] = set()
+    for source in package.glob("*.py"):
+        tree = ast.parse(source.read_text(encoding="utf-8"))
+        for function in ast.walk(tree):
+            if not isinstance(function, ast.FunctionDef | ast.AsyncFunctionDef):
+                continue
+            for node in ast.walk(function):
+                if (
+                    isinstance(node, ast.Call)
+                    and isinstance(node.func, ast.Attribute)
+                    and node.func.attr in {"glob", "rglob"}
+                ):
+                    found.add((source.stem, function.name))
+    return found
+
+
+@pytest.mark.unit
+def test_aocd_has_no_new_filesystem_search_that_could_cross_accounts() -> None:
+    package = Path(inspect.getfile(aocd)).parent
+
+    assert glob_sites(package=package) == GLOB_SITES

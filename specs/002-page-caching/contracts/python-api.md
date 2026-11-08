@@ -28,7 +28,7 @@ unchanged, FR-013) and use it exactly as an aocd `Puzzle`.
   (R-08).
 - Inherited and unchanged: `input_data`, `answer_a`, `answer_b`, `submit`, `title`, `easter_eggs`, and the
   rest of the aocd surface. Throttling and submission behaviour are not changed (feature 003).
-- `examples -> list[Example]`: the shared example data, rebuilt as aocd `Example` tuples (R-05). Fetches
+- `examples -> list[Example]` (`_get_examples` is introduced in the isolation slice with no real inputs passed to the parser, and extended with the shared example data in the sharing slice): the shared example data, rebuilt as aocd `Example` tuples (R-05). Fetches
   and extracts only for parts not stored yet; makes no request when a usable page is cached; no real input
   of any account is passed to a parser.
 - `refresh_initial_page() -> None`: re-fetches the initial page and replaces the shared copy. Raises

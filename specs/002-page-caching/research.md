@@ -60,7 +60,7 @@ all.
 - **Decision**: `CachedPuzzle` **overrides `_get_prose`** with a version that never looks at another
   account's folder and never requests a page when any usable copy exists. Order: own `prose2`, own `prose1`
   (both with answer paragraphs removed, R-04), the shared initial page, then request the page and repeat
-  the same lookups, else raise aocd's `AocdError`. `force_precheck` is accepted and ignored. The year-split
+  the same lookups, else raise aocd's `AocdError`. Until the publish step (C7) exists, the account's staged initial page is a source too, read through `clean_initial_page`. `force_precheck` is accepted and ignored. The year-split
   layout additionally makes aocd's remaining cross-account glob (`_get_unique_real_inputs`) match nothing,
   so no other account's real input can reach an example parser; no real inputs are passed at all.
   `_get_examples` is **replaced, not wrapped**: it parses the sanitised page with `Page.from_raw`, loads the

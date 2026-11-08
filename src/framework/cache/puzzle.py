@@ -16,10 +16,19 @@ import logging
 from typing import TYPE_CHECKING
 
 from framework.cache.errors import CacheDirectoryError
+from framework.cache.pages import clean_initial_page, sanitise_solved_page
 from framework.private_files import PrivatePath, ensure_private_dir
-from framework.users._aocd import Puzzle, User
+from framework.users._aocd import (
+    AocdError,
+    Example,
+    Page,
+    Puzzle,
+    User,
+    load_example_parser,
+)
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
     from pathlib import Path
 
     from framework.cache.layout import CacheLayout
@@ -69,6 +78,7 @@ class CachedPuzzle(Puzzle):
         """
         # for_puzzle validates the date, so an invalid one fails before any I/O.
         paths = layout.for_puzzle(year=year, day=day)
+        self._paths = paths
         super().__init__(year, day, user=user)
         try:
             ensure_private_dir(path=paths.year_dir)
@@ -96,3 +106,80 @@ class CachedPuzzle(Puzzle):
             if path.is_file() and _is_damaged(path=path):
                 log.warning("removing the damaged cache file %s", path.name)
                 path.unlink()
+
+    def _first_page(self) -> str | None:
+        """Return the best page this account may use, or ``None`` if there is none.
+
+        Only this account's own year folder and the shared folder are read; another
+        account's folder is never opened. Pages of the account's own solved states are
+        sanitised (their answer paragraphs removed), the shared initial page is already
+        clean, and a page still staged from a request is cleaned before it is returned.
+        """
+        year, day = self.year, self.day
+        sanitise: Callable[..., str] = sanitise_solved_page
+        for path, convert in (
+            (self.prose2_path, sanitise),
+            (self.prose1_path, sanitise),
+            (self._paths.shared_initial_page, None),
+            (self.prose0_path, clean_initial_page),
+        ):
+            if path.is_file():
+                log.debug("_get_prose cache hit %s", path.name)
+                text = path.read_text(encoding="utf-8")
+                return (
+                    text if convert is None else convert(html=text, year=year, day=day)
+                )
+        return None
+
+    def _get_prose(self, force_precheck: bool = False) -> str:  # noqa: ARG002, FBT001, FBT002
+        """Return the puzzle prose without ever reading another account's files.
+
+        aocd's version searches every account's folder for solved pages and, with
+        ``force_precheck``, asks the site whenever nothing is found; here the lookup
+        order is this account's part-two page, its part-one page, the shared initial
+        page, then a staged copy, and the site is asked only when none exists.
+
+        Args:
+            force_precheck: Accepted for compatibility with aocd and ignored.
+
+        Returns:
+            The puzzle page, with no account-specific content.
+
+        Raises:
+            PageNotRecognisedError: If a cached page cannot be read as this puzzle.
+            AocdError: If no page could be found even after asking the site.
+        """
+        page = self._first_page()
+        if page is None:
+            log.debug("_get_prose cache miss year=%d day=%02d", self.year, self.day)
+            self._request_puzzle_page()
+            page = self._first_page()
+        if page is None:
+            msg = f"Could not get prose for {self.year}/{self.day:02d}"
+            raise AocdError(msg)
+        return page
+
+    def _get_examples(self, parser_name: str = "reference") -> list[Example]:
+        """Extract the examples from the puzzle prose, giving the parser no real input.
+
+        aocd would hand every account's real input to a parser that asks for them; this
+        replacement passes an empty list. Like aocd, any failure gives an empty list and
+        a warning, here naming only the kind of error, never page text.
+
+        Args:
+            parser_name: The example parser plugin to use.
+
+        Returns:
+            The examples found, possibly none.
+        """
+        try:
+            page = Page.from_raw(self._get_prose(force_precheck=True))
+            return list(load_example_parser(name=parser_name)(page, []))
+        except Exception as error:  # noqa: BLE001  # a parser may fail in any way
+            log.warning(
+                "unable to find example data for %d/%02d (%s)",
+                self.year,
+                self.day,
+                type(error).__name__,
+            )
+            return []
