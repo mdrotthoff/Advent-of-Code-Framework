@@ -31,6 +31,8 @@ The automated suite (375 tests: unit, integration, and BDD, at 100% branch cover
 
 Run them in order; later cases depend on earlier ones.
 
+**Role swap (decided 2026-11-08):** Reddit blocked repeated automated sign-ins during the first attempt of UAT-08. From UAT-08 on, the user under test is `uat-b` (the Reddit account) and the other account is signed in through GitHub (account A). UAT-01 to UAT-07 used the original roles and remain valid. UAT-13 to UAT-18 use `uat-b` as their target user. The product rules covered are the same; only the providers are reversed.
+
 ### UAT-01 Register a user without a token
 
 **Traces:** US2-1, FR-008
@@ -134,6 +136,7 @@ Run them in order; later cases depend on earlier ones.
 | Actual result | Outcome | Date | Tester | Evidence | Notes |
 |---------------|---------|------|--------|----------|-------|
 | Not run: blocked. | Blocked | 2026-11-08 | David Rotthoff | None. | No second Advent of Code account that can sign in through the automated Firefox is available (the tester's second account is Google-based, and Google sign-in is unusable in the automated browser). To be raised as an issue; re-run when an account B exists. |
+| (re-planned, account B exists) `uat-b` was added without a token, then `refresh_token(name='uat-b')` printed `AccountDetails(provider='reddit', account_name='drotthoff', ...)` (id omitted; optional): the Reddit sign-in worked in the automated Firefox, the window closed by itself, and the geckodriver count was 0 before and after. B's input fetch printed `7000`. `list_users()` showed two users with different accounts: `uat-a` (github, mdrotthoff) and `uat-b` (reddit, drotthoff). `ls aoc-data` showed exactly two account folders (one per account), `tokens.json`, and `users.json`. | Pass | 2026-11-08 | David Rotthoff | Terminal output as described; the `Obtaining a regular geckodriver ...` line appeared. Code under test: `main` at `fe281dd`. | A's account folder is still present and A's entry in the listing is unchanged; A's token itself was not inspected (the assistant does not read `aoc-data/`). Reddit sign-in works here, unlike Google. |
 
 ### UAT-07 Refreshing with the same account succeeds
 
@@ -149,23 +152,25 @@ Run them in order; later cases depend on earlier ones.
 
 | Actual result | Outcome | Date | Tester | Evidence | Notes |
 |---------------|---------|------|--------|----------|-------|
-|  | Not run |  |  |  |  |
+| Refresh with the same GitHub account succeeded. The terminal printed `AccountDetails(provider='github', account_name='mdrotthoff', ...)` with the same account id as in UAT-02 (id omitted here; optional). The window closed by itself and no `PermissionError` or `Error terminating service process` messages appeared. | Pass | 2026-11-08 | David Rotthoff | Terminal output: `Obtaining a regular geckodriver ...` line appeared, then `Opening Firefox for user 'uat-a' ...`, then the account line. Process check (tester): anchored geckodriver count 0 before and 0 after. Code under test: `main` at `fe281dd`. | Needs only account A (does not depend on UAT-06). |
 
 ### UAT-08 An account held by another local user is refused
 
 **Traces:** FR-015
 
-**Preconditions:** UAT-07 passed; `uat-b` is still registered.
+**Preconditions:** UAT-07 passed; `uat-a` and `uat-b` are both registered.
 
 **Steps:**
 
-1. `PYTHONPATH=src uv run python -c "from framework.users import refresh_token; refresh_token(name='uat-a')"` and sign in with account **B**.
+1. `PYTHONPATH=src uv run python -c "from framework.users import refresh_token; refresh_token(name='uat-b')"` and sign in with the **GitHub** account A (which `uat-a` already holds).
 
-**Expected:** The refresh is refused with a message naming `uat-b` as the user that holds the account; `uat-a`'s token is unchanged; the window closes.
+**Expected:** The refresh is refused with a message naming `uat-a` as the user that holds the account; `uat-b`'s token is unchanged; the window closes; the geckodriver count is unchanged.
 
 | Actual result | Outcome | Date | Tester | Evidence | Notes |
 |---------------|---------|------|--------|----------|-------|
 | Not run: blocked. | Blocked | 2026-11-08 | David Rotthoff | None. | No second Advent of Code account that can sign in through the automated Firefox is available (the tester's second account is Google-based, and Google sign-in is unusable in the automated browser). To be raised as an issue; re-run when an account B exists. |
+| Original roles (sign in as the Reddit account B for `uat-a`): Reddit showed an error or block page; the run was abandoned. | Blocked | 2026-11-08 | David Rotthoff | None (no sign-in completed; no driver process or extra Firefox was left, checked read-only by the assistant). | Details of the page and of the terminal output were not reported. Likely cause reported by the tester: signing in too often with automation. Not a product failure; the roles were swapped (see the note under Test cases). |
+| (re-planned, roles swapped) | Not run |  |  |  |  |
 
 ### UAT-09 Removing a user keeps the data
 
@@ -175,30 +180,32 @@ Run them in order; later cases depend on earlier ones.
 
 **Steps:**
 
-1. `PYTHONPATH=src uv run python -c "from framework.users import remove_user, list_users; remove_user(name='uat-b'); print(list_users())"`
+1. `PYTHONPATH=src uv run python -c "from framework.users import remove_user, list_users; remove_user(name='uat-a'); print(list_users())"`
 2. `ls aoc-data`
 
-**Expected:** Only `uat-a` is listed; B's account folder is still there; A's folder and token are untouched.
+**Expected:** Only `uat-b` is listed; A's account folder is still there; B's folder and token are untouched.
 
 | Actual result | Outcome | Date | Tester | Evidence | Notes |
 |---------------|---------|------|--------|----------|-------|
 | Not run: blocked. | Blocked | 2026-11-08 | David Rotthoff | None. | No second Advent of Code account that can sign in through the automated Firefox is available (the tester's second account is Google-based, and Google sign-in is unusable in the automated browser). To be raised as an issue; re-run when an account B exists. |
+| (re-planned, roles swapped) | Not run |  |  |  |  |
 
 ### UAT-10 A different account is refused naming both
 
 **Traces:** US3-4, FR-015, SC-004
 
-**Preconditions:** UAT-09 passed (B is now unregistered).
+**Preconditions:** UAT-09 passed (account A is now unregistered).
 
 **Steps:**
 
-1. `PYTHONPATH=src uv run python -c "from framework.users import refresh_token; refresh_token(name='uat-a')"` and sign in with account **B**.
+1. `PYTHONPATH=src uv run python -c "from framework.users import refresh_token; refresh_token(name='uat-b')"` and sign in with the **GitHub** account A.
 
-**Expected:** The refresh is refused; the message names both accounts (provider and account name, expected and found) and no token; nothing is stored; the window closes.
+**Expected:** The refresh is refused; the message names both accounts (expected reddit and its account name, found github and its account name) and no token; nothing is stored; the window closes.
 
 | Actual result | Outcome | Date | Tester | Evidence | Notes |
 |---------------|---------|------|--------|----------|-------|
 | Not run: blocked. | Blocked | 2026-11-08 | David Rotthoff | None. | No second Advent of Code account that can sign in through the automated Firefox is available (the tester's second account is Google-based, and Google sign-in is unusable in the automated browser). To be raised as an issue; re-run when an account B exists. |
+| (re-planned, roles swapped) | Not run |  |  |  |  |
 
 ### UAT-11 A different account is accepted only when allowed
 
@@ -208,14 +215,15 @@ Run them in order; later cases depend on earlier ones.
 
 **Steps:**
 
-1. `PYTHONPATH=src uv run python -c "from framework.users import refresh_token; print(refresh_token(name='uat-a', allow_owner_change=True))"` and sign in with account **B**.
-2. Restore: `PYTHONPATH=src uv run python -c "from framework.users import refresh_token; print(refresh_token(name='uat-a', allow_owner_change=True))"` and sign in with account **A**.
+1. `PYTHONPATH=src uv run python -c "from framework.users import refresh_token; print(refresh_token(name='uat-b', allow_owner_change=True))"` and sign in with the **GitHub** account A.
+2. `PYTHONPATH=src uv run python -c "from framework.users import list_users; print(list_users())"` (no restore: UAT-12 to UAT-19 only need a registered user with a token).
 
-**Expected:** Step 1 succeeds and `uat-a` now shows B's account; step 2 succeeds and `uat-a` shows A's account again.
+**Expected:** Step 1 succeeds and prints the GitHub account; step 2 shows `uat-b` with the github account (it no longer shows reddit).
 
 | Actual result | Outcome | Date | Tester | Evidence | Notes |
 |---------------|---------|------|--------|----------|-------|
 | Not run: blocked. | Blocked | 2026-11-08 | David Rotthoff | None. | No second Advent of Code account that can sign in through the automated Firefox is available (the tester's second account is Google-based, and Google sign-in is unusable in the automated browser). To be raised as an issue; re-run when an account B exists. |
+| (re-planned, roles swapped) | Not run |  |  |  |  |
 
 ### UAT-12 An expired token is reported masked
 
@@ -242,9 +250,9 @@ Run them in order; later cases depend on earlier ones.
 
 **Steps:**
 
-1. `PYTHONPATH=src uv run python -c "from framework.users import refresh_token; refresh_token(name='uat-a', login_timeout=20.0, poll_interval=1.0)"`; when the window opens, do **not** sign in; wait about 20 seconds.
+1. `PYTHONPATH=src uv run python -c "from framework.users import refresh_token; refresh_token(name='uat-b', login_timeout=20.0, poll_interval=1.0)"`; when the window opens, do **not** sign in; wait about 20 seconds.
 
-**Expected:** A login-timeout error naming `uat-a` appears; the window closes; `uat-a`'s token and account are unchanged (`list_users()` as in UAT-03).
+**Expected:** A login-timeout error naming `uat-b` appears; the window closes; `uat-b`'s token and account are unchanged (`list_users()` as in UAT-03).
 
 | Actual result | Outcome | Date | Tester | Evidence | Notes |
 |---------------|---------|------|--------|----------|-------|
@@ -258,9 +266,9 @@ Run them in order; later cases depend on earlier ones.
 
 **Steps:**
 
-1. `PYTHONPATH=src uv run python -c "from framework.users import refresh_token; refresh_token(name='uat-a')"`; when the window opens, close it yourself without signing in.
+1. `PYTHONPATH=src uv run python -c "from framework.users import refresh_token; refresh_token(name='uat-b')"`; when the window opens, close it yourself without signing in.
 
-**Expected:** A browser-closed error appears promptly (well before 300 seconds); nothing is stored; `uat-a` is unchanged.
+**Expected:** A browser-closed error appears promptly (well before 300 seconds); nothing is stored; `uat-b` is unchanged.
 
 | Actual result | Outcome | Date | Tester | Evidence | Notes |
 |---------------|---------|------|--------|----------|-------|
@@ -274,10 +282,10 @@ Run them in order; later cases depend on earlier ones.
 
 **Steps:**
 
-1. No terminal: `PYTHONPATH=src uv run python -c "from framework.users import refresh_token; refresh_token(name='uat-a')" < /dev/null`
-2. No display (from a terminal): `env -u DISPLAY -u WAYLAND_DISPLAY PYTHONPATH=src uv run python -c "from framework.users import refresh_token; refresh_token(name='uat-a')"`
+1. No terminal: `PYTHONPATH=src uv run python -c "from framework.users import refresh_token; refresh_token(name='uat-b')" < /dev/null`
+2. No display (from a terminal): `env -u DISPLAY -u WAYLAND_DISPLAY PYTHONPATH=src uv run python -c "from framework.users import refresh_token; refresh_token(name='uat-b')"`
 
-**Expected:** Step 1 fails with a not-interactive error; step 2 fails with a no-display error; in both cases no browser window appears and `uat-a` is unchanged.
+**Expected:** Step 1 fails with a not-interactive error; step 2 fails with a no-display error; in both cases no browser window appears and `uat-b` is unchanged.
 
 | Actual result | Outcome | Date | Tester | Evidence | Notes |
 |---------------|---------|------|--------|----------|-------|
@@ -287,14 +295,14 @@ Run them in order; later cases depend on earlier ones.
 
 **Traces:** FR-011, R-09
 
-**Preconditions:** UAT-02 passed on the fixed code (so a start failure can be told apart from a real problem); `uat-a` registered.
+**Preconditions:** UAT-02 passed on the fixed code (so a start failure can be told apart from a real problem); `uat-b` registered.
 
 **Steps:**
 
-1. Ask for a Firefox binary that does not exist: `PYTHONPATH=src uv run python -c "from functools import partial; from pathlib import Path; from framework.users import refresh_token; from framework.users.acquire import default_driver_factory; refresh_token(name='uat-a', driver_factory=partial(default_driver_factory, binary=Path('/nonexistent/firefox')))"`
+1. Ask for a Firefox binary that does not exist: `PYTHONPATH=src uv run python -c "from functools import partial; from pathlib import Path; from framework.users import refresh_token; from framework.users.acquire import default_driver_factory; refresh_token(name='uat-b', driver_factory=partial(default_driver_factory, binary=Path('/nonexistent/firefox')))"`
 2. Run the process check from the prerequisites before and after.
 
-**Expected:** A `BrowserStartError` that repeats the cause reported by geckodriver or Selenium (Selenium Manager only warns that the path does not exist; the failure comes when the browser is started) and says how to choose the browser or driver (`binary=` / `driver=`); nothing is stored (`uat-a`'s token and account are unchanged); no window appears; the `geckodriver` process count is unchanged.
+**Expected:** A `BrowserStartError` that repeats the cause reported by geckodriver or Selenium (Selenium Manager only warns that the path does not exist; the failure comes when the browser is started) and says how to choose the browser or driver (`binary=` / `driver=`); nothing is stored (`uat-b`'s token and account are unchanged); no window appears; the `geckodriver` process count is unchanged.
 
 | Actual result | Outcome | Date | Tester | Evidence | Notes |
 |---------------|---------|------|--------|----------|-------|
@@ -304,7 +312,7 @@ Run them in order; later cases depend on earlier ones.
 
 **Traces:** US1-3, US1-4, FR-002
 
-**Preconditions:** `uat-a` registered.
+**Preconditions:** `uat-b` registered.
 
 **Steps:**
 
@@ -312,7 +320,7 @@ Run them in order; later cases depend on earlier ones.
 2. `PYTHONPATH=src uv run python -c "from framework.users import get_user; get_user(name='')"`
 3. With `AOC_SESSION=anything` set in the environment: `AOC_SESSION=anything PYTHONPATH=src uv run python -c "from framework.users import get_user; get_user(name='')"`
 
-**Expected:** Each fails before any network access; step 1 lists the known users (`uat-a`); steps 2 and 3 say a user name is required; the environment variable has no effect.
+**Expected:** Each fails before any network access; step 1 lists the known users (`uat-b`); steps 2 and 3 say a user name is required; the environment variable has no effect.
 
 | Actual result | Outcome | Date | Tester | Evidence | Notes |
 |---------------|---------|------|--------|----------|-------|
@@ -322,14 +330,14 @@ Run them in order; later cases depend on earlier ones.
 
 **Traces:** US2-3, SC-006
 
-**Preconditions:** `uat-a` registered and verified. If UAT-09 ran, B's folder is still present from it; if UAT-06 to UAT-11 are Blocked (no account B), the B-related checks are Not applicable.
+**Preconditions:** `uat-b` registered and verified (after UAT-11 it holds the GitHub account A). The other (Reddit) account's folder is still present from UAT-06.
 
 **Steps:**
 
-1. `PYTHONPATH=src uv run python -c "from framework.users import remove_user; remove_user(name='uat-a', purge_data=True)"`
+1. `PYTHONPATH=src uv run python -c "from framework.users import remove_user; remove_user(name='uat-b', purge_data=True)"`
 2. `ls aoc-data`
 
-**Expected:** A's account folder is gone; B's folder is still there (if B exists); no other file is removed except A's entries in `tokens.json` and `users.json`.
+**Expected:** The folder of the account `uat-b` holds (the GitHub account) is gone; the Reddit account's folder is still there; no other file is removed except `uat-b`'s entries in `tokens.json` and `users.json`.
 
 | Actual result | Outcome | Date | Tester | Evidence | Notes |
 |---------------|---------|------|--------|----------|-------|
@@ -374,7 +382,7 @@ Run them in order; later cases depend on earlier ones.
 
 | Run | Date | Tester | Branch / commit | Environment | Summary |
 |-----|------|--------|-----------------|-------------|---------|
-| 1 | 2026-11-08 | David Rotthoff | `main` at `fe281dd` (feature 001, the docs, and the snap-Firefox fix from merge request !7 merged; first attempt of UAT-02 ran on `c50db54`, before the fix) | Linux 6.8.0-149-generic; Mozilla Firefox 158.0 (snap); geckodriver `/snap/bin/geckodriver` (snap-packaged) on PATH; X session (`DISPLAY=:0`); terminal: VS Code integrated terminal (AppArmor label `vscode`) | In progress: UAT-01 Pass; UAT-02 Pass on the re-test (first attempt failed, issue #1, fixed in !7); UAT-20 Pass from CI evidence; the rest Not run |
+| 1 | 2026-11-08 | David Rotthoff | `main` at `fe281dd` (feature 001, the docs, and the snap-Firefox fix from merge request !7 merged; first attempt of UAT-02 ran on `c50db54`, before the fix) | Linux 6.8.0-149-generic; Mozilla Firefox 158.0 (snap); geckodriver `/snap/bin/geckodriver` (snap-packaged) on PATH; X session (`DISPLAY=:0`); terminal: VS Code integrated terminal (AppArmor label `vscode`) | In progress: UAT-01 to UAT-07 Pass (UAT-02 on the re-test; its first attempt failed, issue #1, fixed in !7); UAT-20 Pass from CI evidence; account roles swapped from UAT-08 (Reddit blocked repeated automated sign-ins); the rest Not run |
 
 ### Run 1 results
 
@@ -385,12 +393,12 @@ Run them in order; later cases depend on earlier ones.
 | UAT-03 | Listing shows details and no token | Pass | One user `uat-a` with provider github and account name mdrotthoff; no token-like string in the output. |
 | UAT-04 | A real input lands only in A's folder | Pass | Length 7000 printed; one account folder plus `tokens.json` and `users.json`; file reported as the expected size; file name not listed. |
 | UAT-05 | Private modes and nothing leaks into git | Pass | `aoc-data` 700, `tokens.json` and `users.json` 600; `git status` shows nothing from `aoc-data/`. |
-| UAT-06 | A second account stays separate | Blocked | No second account that can sign in through the automated Firefox (Google-only); issue to be raised. |
-| UAT-07 | Refreshing with the same account succeeds | Not run |  |
-| UAT-08 | An account held by another local user is refused | Blocked | No second account that can sign in through the automated Firefox (Google-only); issue to be raised. |
-| UAT-09 | Removing a user keeps the data | Blocked | No second account that can sign in through the automated Firefox (Google-only); issue to be raised. |
-| UAT-10 | A different account is refused naming both | Blocked | No second account that can sign in through the automated Firefox (Google-only); issue to be raised. |
-| UAT-11 | A different account is accepted only when allowed | Blocked | No second account that can sign in through the automated Firefox (Google-only); issue to be raised. |
+| UAT-06 | A second account stays separate | Pass | `uat-b` (reddit) signed in; two users with different accounts listed; two account folders; A's entry unchanged; driver count 0 before and after. |
+| UAT-07 | Refreshing with the same account succeeds | Pass | Same GitHub account (same id as UAT-02); window closed by itself; no error messages; geckodriver count 0 before and after. |
+| UAT-08 | An account held by another local user is refused | Not run | Was Blocked (no second account); account B created 2026-11-08; roles swapped after Reddit blocked repeated sign-ins; not run yet. |
+| UAT-09 | Removing a user keeps the data | Not run | Was Blocked (no second account); account B created 2026-11-08; roles swapped after Reddit blocked repeated sign-ins; not run yet. |
+| UAT-10 | A different account is refused naming both | Not run | Was Blocked (no second account); account B created 2026-11-08; roles swapped after Reddit blocked repeated sign-ins; not run yet. |
+| UAT-11 | A different account is accepted only when allowed | Not run | Was Blocked (no second account); account B created 2026-11-08; roles swapped after Reddit blocked repeated sign-ins; not run yet. |
 | UAT-12 | An expired token is reported masked | Not run |  |
 | UAT-13 | Login timeout stores nothing | Not run |  |
 | UAT-14 | Closing the window early | Not run |  |
