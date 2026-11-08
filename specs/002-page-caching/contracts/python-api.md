@@ -45,9 +45,12 @@ unchanged, FR-013) and use it exactly as an aocd `Puzzle`.
 
 ## Shared helpers
 
-- `framework.cache.pages.clean_initial_page(*, html: str) -> str` and
-  `sanitise_solved_page(*, html: str) -> str` (pure). Both raise `PageNotRecognisedError` when
-  `aocd.examples.Page.from_raw` cannot read the page.
+- `framework.cache.pages.clean_initial_page(*, html: str, year: int, day: int) -> str` and
+  `sanitise_solved_page(*, html: str, year: int, day: int) -> str` (pure). Both raise
+  `PageNotRecognisedError(year, day)` when `aocd.examples.Page.from_raw` cannot read the page (including
+  a page with no `<title>`, which aocd reports as a bare `AttributeError`), when the page's own title
+  names another puzzle, or when it has no or more than two articles. The gateway therefore also exports
+  `ExampleParserError`.
 - `framework.cache.examples`: `read_shared_examples(*, path) -> SharedExamples | None` (None for missing or
   damaged), `merge_parts(*, stored, extracted) -> SharedExamples` (adds missing parts only),
   `replace_parts(*, stored, extracted) -> SharedExamples` (for refresh), `to_examples(*, data) ->

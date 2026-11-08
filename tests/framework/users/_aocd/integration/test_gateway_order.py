@@ -13,7 +13,7 @@ import logging
 import sys
 
 assert "aocd" not in sys.modules, "aocd was imported before the gateway"
-import framework.users._aocd  # noqa: F401
+import {module}  # noqa: F401
 import aocd.models
 
 from framework.users.redaction import TOKEN_FILTER
@@ -25,8 +25,9 @@ print(TOKEN_FILTER in logging.getLogger("aocd.utils").filters)
 
 
 @pytest.mark.integration
+@pytest.mark.parametrize("module", ["framework.users._aocd", "framework.cache.pages"])
 def test_a_fresh_interpreter_gets_aocd_configured_before_it_is_imported(
-    tmp_path: Path,
+    tmp_path: Path, module: str
 ) -> None:
     environment = {
         "PATH": os.environ["PATH"],
@@ -36,7 +37,7 @@ def test_a_fresh_interpreter_gets_aocd_configured_before_it_is_imported(
     data_existed = (REPO_ROOT / "aoc-data").exists()
 
     completed = subprocess.run(  # noqa: S603  # fixed script run with our own interpreter
-        [sys.executable, "-c", SCRIPT],
+        [sys.executable, "-c", SCRIPT.replace("{module}", module)],
         env=environment,
         cwd=tmp_path,
         capture_output=True,

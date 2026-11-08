@@ -91,7 +91,7 @@ src/
     │   └── puzzle.py           # CachedPuzzle (subclass of aocd Puzzle)
     └── users/
         ├── models.py           # AocUser.puzzle() returns CachedPuzzle (lazy import)
-        ├── _aocd.py            # gateway also exports Page, Example, AocdError, load_example_parser
+        ├── _aocd.py            # gateway also exports Page, Example, AocdError, ExampleParserError, load_example_parser
         ├── paths.py            # uses framework.private_files (re-exports kept)
         └── store.py            # JsonStore.write uses framework.private_files
 

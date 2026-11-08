@@ -89,7 +89,9 @@ all.
   calls the aocd implementation and then, if the staging file exists: cleans it
   (`pages.clean_initial_page`), writes the cleaned text to the shared path with an atomic private write if
   no shared copy exists yet, and **deletes the staging file**. The raw page, with its header, therefore
-  never exists outside the account's own folder and never for longer than the request.
+  never exists outside the account's own folder and never for longer than the request. The cleaned
+  page's title is rebuilt from the requested year and day, and the page's own title must agree with
+  them, so a page for another puzzle is never published under this one.
 - **Cleaning rule** (`framework.cache.pages`): parse with aocd's `Page.from_raw`, keep only the `<title>`
   (rebuilt from the page's year and day) and the `<article>` elements; remove every paragraph that starts
   with "Your puzzle answer was"; emit a minimal HTML document (`<title>` plus `<main>` with the articles).
@@ -147,7 +149,7 @@ all.
 ## R-07: Package dependency direction
 
 - **Decision**: `framework.cache` may import from `framework.users` (the aocd gateway `_aocd` for `Puzzle`,
-  `Page`, `Example`, `AocdError`, and `load_example_parser`, `paths` for the data folder, `redaction` for token filtering). `AocUser.puzzle()` imports
+  `Page`, `Example`, `AocdError`, `ExampleParserError`, and `load_example_parser`, `paths` for the data folder, `redaction` for token filtering). `AocUser.puzzle()` imports
   `CachedPuzzle` **lazily at call time** to avoid an import cycle at start-up. `framework.users` imports
   nothing else from `framework.cache`.
 - **Rationale**: the gateway must configure aocd before it is imported (feature 001, R-02); moving it, the
