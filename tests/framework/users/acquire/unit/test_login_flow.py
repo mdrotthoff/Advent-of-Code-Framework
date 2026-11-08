@@ -283,3 +283,7 @@ def test_the_owner_is_told_what_to_do_without_any_token(
     message = capsys.readouterr().err
     assert "alex" in message
     assert "sign in" in message.lower()
+    assert "GitHub, Reddit, or Twitter/X" in message
+    assert "Google refuses automated browsers" in message
+    assert "300 seconds" in message
+    assert NEW_TOKEN not in message

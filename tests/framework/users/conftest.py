@@ -141,7 +141,15 @@ def error_cases() -> list[tuple[type[errors.UserError], dict[str, object], list[
         (
             errors.LoginTimeoutError,
             {"name": "alex", "seconds": 300.0},
-            ["alex", "300", "nothing was stored", "refresh_token(name='alex')"],
+            [
+                "alex",
+                "300",
+                "nothing was stored",
+                "refresh_token(name='alex')",
+                "Google refuses automated browsers",
+                "may not be secure",
+                "GitHub, Reddit, or Twitter/X",
+            ],
         ),
         (
             errors.BrowserStartError,
@@ -151,7 +159,14 @@ def error_cases() -> list[tuple[type[errors.UserError], dict[str, object], list[
         (
             errors.BrowserClosedError,
             {"name": "alex"},
-            ["alex", "nothing was stored", "refresh_token(name='alex')"],
+            [
+                "alex",
+                "nothing was stored",
+                "refresh_token(name='alex')",
+                "Google refuses automated browsers",
+                "may not be secure",
+                "GitHub, Reddit, or Twitter/X",
+            ],
         ),
         (
             errors.VerificationUnavailableError,

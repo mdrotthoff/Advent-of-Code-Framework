@@ -64,9 +64,10 @@ def was_previously_verified(configured_data_dir, name: str, owner: str) -> None:
 
 
 @when(parsers.parse('the owner refreshes the token for "{name}"'))
-def the_owner_refreshes(
-    capture, fake_driver_factory, fake_sleep, fake_owner_of, name: str
+def the_owner_refreshes(  # noqa: PLR0913, PLR0917  # steps take many fixtures
+    capture, fake_driver_factory, fake_sleep, fake_owner_of, request, name: str
 ) -> None:
+    capsys = request.getfixturevalue("capsys")
     capture(
         lambda: refresh_token(
             name=name,
@@ -75,6 +76,10 @@ def the_owner_refreshes(
             owner_of=fake_owner_of,
         )
     )
+    # Read the output once here: reading empties the buffer, and several steps use it.
+    captured = capsys.readouterr()
+    request.getfixturevalue("context")["stderr"] = captured.err
+    request.getfixturevalue("context")["output"] = captured.out + captured.err
 
 
 @when(
@@ -124,7 +129,16 @@ def no_browser_was_started(fake_driver_factory) -> None:
     assert fake_driver_factory.calls == 0
 
 
+@then("the owner was told to sign in with GitHub, Reddit, or Twitter/X")
+def the_owner_was_told_the_providers(context) -> None:
+    assert "GitHub, Reddit, or Twitter/X" in context["stderr"]
+
+
+@then("the owner was told that Google refuses automated browsers")
+def the_owner_was_told_about_google(context) -> None:
+    assert "Google refuses automated browsers" in context["stderr"]
+
+
 @then("the token was never printed")
-def the_token_was_never_printed(capsys) -> None:
-    captured = capsys.readouterr()
-    assert "n3wn3wn3wn3wn3wn" not in captured.out + captured.err
+def the_token_was_never_printed(context) -> None:
+    assert "n3wn3wn3wn3wn3wn" not in context["output"]

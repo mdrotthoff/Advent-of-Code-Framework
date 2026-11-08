@@ -21,6 +21,7 @@ from framework.users.browser import (
     snap_driver_in_path,
 )
 from framework.users.errors import (
+    WORKING_PROVIDERS,
     AccountNotRecordedError,
     BrowserClosedError,
     BrowserStartError,
@@ -270,7 +271,8 @@ def refresh_token(  # noqa: PLR0913  # every collaborator is injectable for test
     try:
         sys.stderr.write(
             f"Opening Firefox for user {name!r}. Sign in to Advent of Code in that "
-            f"window; waiting up to {login_timeout:g} seconds.\n"
+            f"window with {WORKING_PROVIDERS} (Google refuses automated browsers); "
+            f"waiting up to {login_timeout:g} seconds.\n"
         )
         driver.get(LOGIN_URL)
         token = _wait_for_session(
