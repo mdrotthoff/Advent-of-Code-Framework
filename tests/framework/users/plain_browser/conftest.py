@@ -1,6 +1,7 @@
 """Fixtures for the plain-browser tests: made-up cookie files and a fake process."""
 
 import sqlite3
+import tempfile
 from typing import TYPE_CHECKING
 
 import pytest
@@ -8,6 +9,24 @@ import pytest
 if TYPE_CHECKING:
     from collections.abc import Callable
     from pathlib import Path
+
+
+@pytest.fixture(autouse=True)
+def isolated_places(
+    tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Point the home folder and the system temp folder at throwaway folders.
+
+    A test that fails after starting a session never reaches its cleanup. Without
+    this, the profile it created would stay in the real ``/tmp`` or
+    ``~/snap/firefox/common``.
+    """
+    base = tmp_path_factory.mktemp("isolated")
+    (base / "home").mkdir()
+    (base / "system-temp").mkdir()
+    monkeypatch.setenv("HOME", str(base / "home"))
+    monkeypatch.setattr(tempfile, "tempdir", str(base / "system-temp"))
+
 
 MADE_UP_SESSION = "5e55105e55105e55"  # made-up value, not a real token
 OTHER_VALUE = "0th3r0th3r0th3r0"  # made-up value for a cookie that must stay unread
