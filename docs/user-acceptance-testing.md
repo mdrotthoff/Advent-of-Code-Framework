@@ -369,7 +369,7 @@ Run them in order; later cases depend on earlier ones.
 
 | Run | Date | Tester | Branch / commit | Environment | Summary |
 |-----|------|--------|-----------------|-------------|---------|
-| 1 | 2026-11-07 | (owner to complete) | `main` at `42510eb` (feature merged; branch `001-000-multi-user-support` at `9fb198b`) | (owner to complete: OS, Firefox version) | UAT-20 Pass from CI evidence; UAT-01 to UAT-19 Not run |
+| 1 | 2026-11-08 | David Rotthoff | `main` at `c50db54` (feature 001 and the docs merged; features tested as merged in `42510eb` and `c50db54`) | Linux 6.8.0-149-generic; Mozilla Firefox 158.0; geckodriver `/snap/bin/geckodriver` (snap-packaged); X session (`DISPLAY=:0`) | In progress: UAT-20 Pass from CI evidence; UAT-01 to UAT-19 Not run |
 
 ### Run 1 results
 
