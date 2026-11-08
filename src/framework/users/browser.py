@@ -10,6 +10,7 @@ cases. They use no browser library, so they can be tested with plain files;
 talks to Selenium.
 """
 
+import re
 import shutil
 from collections.abc import Callable
 from pathlib import Path
@@ -18,6 +19,13 @@ SNAP_ROOT = Path("/snap")
 SNAPD = Path("/usr/lib/snapd/snapd")  # where /snap/bin/<program> links resolve to
 SNAP_FIREFOX_BINARY = Path("/snap/firefox/current/usr/lib/firefox/firefox")
 LAUNCHER_HEADER = b"#!"
+START_FAILURE_LIMIT = 200
+# Selenium Manager reports failures as a Python-style dictionary inside the error text.
+# A regular expression is used on purpose: the text comes from Selenium and may be
+# malformed, which would make ``ast.literal_eval`` fail.
+MANAGER_MESSAGE = re.compile(
+    r"""['"]message['"]:\s*(?P<quote>['"])(?P<text>.*?)(?P=quote)""", re.DOTALL
+)
 
 type Which = Callable[[str], str | None]
 
@@ -137,3 +145,34 @@ def driver_manager_arguments(*, firefox: Path | None) -> list[str]:
     if firefox is not None:
         arguments += ["--browser-path", str(firefox)]
     return arguments
+
+
+def summarize_start_failure(*, text: str, limit: int = START_FAILURE_LIMIT) -> str:
+    """Reduce the text of a browser start failure to one short line (issue #3).
+
+    Selenium's own text can be a long block: the whole Selenium Manager command line,
+    a dictionary, and a stack trace. The useful part is the cause, so this keeps the
+    ``message`` entry of a Selenium Manager result when there is one, and otherwise the
+    first line before any stack trace. The full text is not lost: the caller keeps it on
+    the exception chain.
+
+    Args:
+        text: The text of Selenium's error.
+        limit: The longest summary to return, counting a trailing ``...``.
+
+    Returns:
+        A single line of at most ``limit`` characters; ``unknown error`` when the text
+        holds nothing readable.
+    """
+    found = MANAGER_MESSAGE.search(text)
+    if found is not None:
+        candidate = found["text"]
+    else:
+        head = text.split("Stacktrace:", 1)[0].strip().removeprefix("Message:")
+        candidate = next((line for line in head.splitlines() if line.strip()), "")
+    summary = " ".join(candidate.split())
+    if not summary:
+        return "unknown error"
+    if len(summary) > limit:
+        return summary[: limit - len("...")] + "..."
+    return summary

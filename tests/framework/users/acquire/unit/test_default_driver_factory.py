@@ -131,6 +131,44 @@ def test_a_failure_to_obtain_a_driver_is_a_browser_start_error(
 
 
 @pytest.mark.unit
+def test_a_long_selenium_manager_failure_is_reduced_to_its_cause(  # noqa: PLR0913, PLR0917  # fixtures
+    world, snap_folder, files, isolated_path, selenium_manager_blob, caplog
+) -> None:
+    target = files.binary(snap_folder / "firefox" / "geckodriver")
+    files.link(isolated_path / "geckodriver", target=target)
+    world.manager_error = world.WebDriverException(selenium_manager_blob)
+    caplog.set_level("DEBUG", logger="framework.users.acquire")
+
+    with pytest.raises(BrowserStartError) as raised:
+        default_driver_factory()
+
+    message = str(raised.value)
+    assert "Browser path does not exist: /nonexistent/firefox" in message
+    assert "\n" not in message
+    for noise in ("Unsuccessful command executed", "--skip-driver-in-path", "code: 65"):
+        assert noise not in message
+    assert "nothing was stored" in message
+    assert "binary=" in message
+    assert "Unsuccessful command executed" in str(raised.value.__cause__)
+    assert "Unsuccessful command executed" in caplog.text
+
+
+@pytest.mark.unit
+def test_a_multi_line_start_error_is_reduced_to_one_line(world) -> None:
+    world.start_error = RuntimeError(
+        "Message: binary is not a Firefox executable\nStacktrace:\n  at x\n  at y\n"
+    )
+
+    with pytest.raises(BrowserStartError) as raised:
+        default_driver_factory()
+
+    message = str(raised.value)
+    assert "binary is not a Firefox executable" in message
+    assert "Stacktrace" not in message
+    assert "\n" not in message
+
+
+@pytest.mark.unit
 def test_the_session_passes_calls_through(world) -> None:
     session = default_driver_factory()
 

@@ -47,6 +47,13 @@ def obtaining_a_regular_driver_fails(fake_selenium) -> None:
     fake_selenium.manager_error = fake_selenium.WebDriverException("no network")
 
 
+@given("obtaining a regular driver fails with a long Selenium Manager message")
+def obtaining_fails_with_a_long_message(fake_selenium, selenium_manager_blob) -> None:
+    fake_selenium.manager_error = fake_selenium.WebDriverException(
+        selenium_manager_blob
+    )
+
+
 @when("the owner starts the browser")
 def the_owner_starts_the_browser(request, capture) -> None:
     request.getfixturevalue("fake_selenium")

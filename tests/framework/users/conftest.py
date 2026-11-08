@@ -519,6 +519,21 @@ class FileMaker:
 
 
 @pytest.fixture
+def selenium_manager_blob() -> str:
+    """Return the long text Selenium raises when its manager rejects a browser path."""
+    return (
+        "Message: Unsuccessful command executed: "
+        "/home/me/.venv/lib/python3.15/site-packages/selenium/webdriver/common/"
+        "linux-x86_64/selenium-manager --browser firefox --driver geckodriver "
+        "--skip-driver-in-path --avoid-browser-download --avoid-stats "
+        "--browser-path /nonexistent/firefox --language-binding python "
+        "--output json; code: 65\n"
+        "{'code': 65, 'message': 'Browser path does not exist: /nonexistent/firefox', "
+        "'driver_path': '', 'browser_path': ''}\n\n"
+    )
+
+
+@pytest.fixture
 def files() -> FileMaker:
     """Return a helper that creates launcher scripts, binaries, and links."""
     return FileMaker()
