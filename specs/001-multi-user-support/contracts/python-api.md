@@ -63,6 +63,10 @@ is refused with `AccountNotRecordedError`; every refusal happens before anything
 
 `default_driver_factory(*, binary: Path | None = None, driver: Path | None = None) -> DriverSession`. `binary` is the Firefox program and `driver` the geckodriver program; both are detected when omitted. A `firefox` on the `PATH` that is a launcher script (starts with `#!`, as for the snap package) is never used as the browser: the real snap binary is used instead when it exists. When the `geckodriver` on the `PATH` is a snap (AppArmor refuses the signal Selenium sends to stop it when the login is started from a confined terminal such as VS Code's, so it can be left running), a regular geckodriver is obtained through Selenium Manager (`--skip-driver-in-path`, no browser download, no usage statistics) and a line saying so is written to standard error. To choose yourself: `refresh_token(name=..., driver_factory=functools.partial(default_driver_factory, binary=Path(...), driver=Path(...)))`. `browser.py` (no Selenium import) holds the pure helpers `is_launcher_script`, `is_snap_executable`, `snap_driver_in_path`, `resolve_firefox_binary`, and `driver_manager_arguments`. Any start failure, including a failure to obtain a driver, is a `BrowserStartError` and nothing is stored.
 
+### Messages about Google sign-in (issue #2)
+
+The opening line on standard error names the providers that work in the automated browser: `Opening Firefox for user '<name>'. Sign in to Advent of Code in that window with GitHub, Reddit, or Twitter/X (Google refuses automated browsers); waiting up to <N> seconds.` `BrowserClosedError` and `LoginTimeoutError` each end with: `Google refuses automated browsers: if it said "This browser or app may not be secure", sign in with GitHub, Reddit, or Twitter/X instead.` (the constants `WORKING_PROVIDERS` and `GOOGLE_HINT` in `errors.py`). No page text or URL is read, and no automation signal is hidden.
+
 ## Configuration (`paths.py`)
 
 | Function | Behaviour |
