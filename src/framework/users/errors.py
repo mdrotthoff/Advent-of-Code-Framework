@@ -12,6 +12,16 @@ if TYPE_CHECKING:
     from collections.abc import Callable, Mapping, Sequence
 
 
+# Providers whose sign-in works in the automated browser, and the text that explains
+# why Google does not (it refuses browsers that identify as automated; issue #2).
+WORKING_PROVIDERS = "GitHub, Reddit, or Twitter/X"
+GOOGLE_HINT = (
+    "Google refuses automated browsers: if it said "
+    '"This browser or app may not be secure", '
+    f"sign in with {WORKING_PROVIDERS} instead."
+)
+
+
 def _refresh_hint(*, name: str) -> str:
     """Return the text that names the refresh step for ``name``."""
     return f"refresh_token(name={name!r})"
@@ -253,7 +263,7 @@ class LoginTimeoutError(UserError):
         """
         super().__init__(
             f"No sign-in for {name!r} within {seconds:g} seconds; nothing was stored. "
-            f"Run {_refresh_hint(name=name)} again.",
+            f"Run {_refresh_hint(name=name)} again. {GOOGLE_HINT}",
             details={"name": name, "seconds": seconds},
         )
 
@@ -287,7 +297,7 @@ class BrowserClosedError(UserError):
         """
         super().__init__(
             f"The browser was closed before sign-in finished for {name!r}; nothing was "
-            f"stored. Run {_refresh_hint(name=name)} again.",
+            f"stored. Run {_refresh_hint(name=name)} again. {GOOGLE_HINT}",
             details={"name": name},
         )
 

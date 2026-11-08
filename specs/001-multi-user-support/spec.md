@@ -93,6 +93,7 @@ When a user's token is missing or has expired, the operation fails with a clear 
 - The browser opens but the login lands on an Advent of Code account that already has a different local user name: the owner is told which existing name already holds that account, and nothing is stored.
 - A token expires between verification and use: the next operation reports the expired token as described above.
 - Advent of Code cannot be reached while verifying a new token: the refresh fails with a clear message and stores nothing.
+- The owner picks Google on the sign-in page: Google refuses automated browsers ("This browser or app may not be secure"), so the owner cannot finish signing in; the opening guidance names GitHub, Reddit, and Twitter/X as the providers that work, and the closed-window and timeout errors repeat it. An account that can only sign in with Google cannot use the refresh (issue #2); the tool does not try to hide the automation.
 
 ## Requirements *(mandatory)*
 
@@ -150,4 +151,5 @@ When a user's token is missing or has expired, the operation fails with a clear 
 - The default sign-in wait is five minutes and is configurable by the caller.
 - A real browser must be installed and a display available for the refresh; where either is missing, the refresh explains this and the owner can retry from a suitable session.
 - Verification against the real Advent of Code site is performed manually by the owner with their own account and is never part of automated runs.
+- Google refuses to sign in from a browser that identifies as automated, and the refresh does not disguise the automation, so the refresh supports accounts that sign in with GitHub, Reddit, or Twitter/X (issue #2). Supporting Google-only accounts would need a different mechanism and a decision of its own.
 - Caching of fetched pages beyond what the upstream library already stores (feature 002) and submission, throttling, and site-interaction logic (feature 003) build on this feature but are not part of it.

@@ -15,7 +15,7 @@ The automated suite (375 tests: unit, integration, and BDD, at 100% branch cover
 - Branch `main` (or the branch under test) with `uv sync` done; record the commit below.
 - Firefox installed and a graphical session (`DISPLAY` or `WAYLAND_DISPLAY`); geckodriver is fetched at run time by Selenium Manager, so the machine needs network access for the real login.
 - An interactive terminal inside that graphical session.
-- Two Advent of Code accounts, A and B, and a clean `aoc-data/` (or one with none of the users above).
+- Two Advent of Code accounts, A and B, and a clean `aoc-data/` (or one with none of the users above). Use accounts that sign in with GitHub, Reddit, or Twitter/X: Google refuses automated browsers (issue #2).
 - **Process check:** before and after every case that opens a browser, run `pgrep -af 'geckodriver --port' | wc -l`. The count must be the same after the window closes (no driver left running).
 - The first login may download a regular geckodriver (needs network access; it is cached in `~/.cache/selenium`) and prints `Obtaining a regular geckodriver ...` on standard error. This happens because the `geckodriver` on this machine's PATH is a snap (issue #1).
 - Snap `geckodriver` processes left over from older runs can only be stopped from a terminal that VS Code did not start (AppArmor refuses the signal otherwise): `pkill -f '^/snap/firefox/[0-9]+/usr/lib/firefox/geckodriver '`.

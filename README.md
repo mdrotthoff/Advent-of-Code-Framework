@@ -69,3 +69,7 @@ refresh_token(
 Why: the snap `geckodriver` runs under the AppArmor profile `snap.firefox.geckodriver`, which refuses signals from processes labelled `vscode` (VS Code terminals and anything started from them, including with `sudo`). The kernel log records it: `apparmor="DENIED" operation="signal" profile="snap.firefox.geckodriver" ... peer="vscode"` (`journalctl -k | grep 'operation="signal"'`). So a snap driver can be left running after a login that was started from such a terminal.
 
 If earlier runs left `geckodriver` processes behind, run it from a terminal that VS Code did not start (check with `cat /proc/self/attr/current`, which should print `unconfined`): `pgrep -af '^/snap/firefox/[0-9]+/usr/lib/firefox/geckodriver '` to list them and `pkill -f '^/snap/firefox/[0-9]+/usr/lib/firefox/geckodriver '` to stop them; logging out or rebooting also clears them. This does not touch your Firefox.
+
+### Signing in with Google
+
+Google refuses automated browsers: during the user acceptance tests (issue #2) Google answered with "This browser or app may not be secure" right after the username was submitted, because the browser identifies itself as automated. Sign in with GitHub, Reddit, or Twitter/X instead. The tool does not try to hide the automation. An account that can only sign in with Google cannot use `refresh_token` today; a manual, hidden-prompt token entry for such accounts is planned separately.
