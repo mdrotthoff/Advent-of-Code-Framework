@@ -242,9 +242,10 @@ def _opening_line(*, name: str, driver: DriverSession, seconds: float) -> str:
     """Say which window is opening and what the owner should do in it."""
     if not driver.automated:
         return (
-            f"Opening an ordinary Firefox window for user {name!r} (this window is not "
-            "automated). Sign in to Advent of Code with any provider, then close the "
-            f"window; waiting up to {seconds:g} seconds.\n"
+            f"Opening an ordinary Firefox window for user {name!r} (this window is "
+            "not automated). Sign in to Advent of Code with any provider; the window "
+            "closes by itself once you are signed in. "
+            f"Waiting up to {seconds:g} seconds.\n"
         )
     return (
         f"Opening an automated Firefox window for user {name!r}. Sign in to Advent of "

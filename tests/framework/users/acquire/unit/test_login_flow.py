@@ -304,7 +304,8 @@ def test_a_plain_window_is_described_as_not_automated_and_any_provider_works(
     message = capsys.readouterr().err
     assert "not automated" in message
     assert "any provider" in message
-    assert "close" in message.lower()
+    assert "the window closes by itself" in message
+    assert "then close the window" not in message
     assert "Google refuses automated browsers" not in message
     assert NEW_TOKEN not in message
 

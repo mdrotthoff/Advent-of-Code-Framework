@@ -123,6 +123,7 @@ def the_token_is_still(configured_data_dir, name: str, token: str) -> None:
 def the_owner_was_told(context) -> None:
     assert "not automated" in context["stderr"]
     assert "any provider" in context["stderr"]
+    assert "closes by itself" in context["stderr"]
 
 
 @then("the owner was told the window is closing and was not asked to close it")

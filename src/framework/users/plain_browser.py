@@ -157,7 +157,8 @@ class PlainFirefoxSession:
     """An ordinary Firefox window that satisfies :class:`DriverSession`.
 
     The cookie is read from the cookie file of the temporary profile this session
-    created. :meth:`quit` asks the owner to close the window and removes the profile.
+    created. :meth:`quit` closes the window itself, asks the owner to close it only if
+    it stays open, and removes the profile.
     """
 
     automated = False
@@ -259,11 +260,13 @@ class PlainFirefoxSession:
         return lines[-1] if lines else ""
 
     def quit(self) -> None:
-        """Ask the owner to close the window, then delete the temporary profile.
+        """Close the window, then delete the temporary profile.
 
-        This never raises: when Firefox is still running after the grace period, or
-        the profile cannot be deleted, the owner-only folder is kept and its path is
-        printed, because it still holds the signed-in session.
+        Firefox is asked to quit; only if it is still running after a few seconds is
+        the owner asked to close the window. This never raises: when Firefox is
+        still running after the grace period, or the profile cannot be deleted, the
+        owner-only folder is kept and its path is printed, because it still holds the
+        signed-in session.
         """
         profile, process = self._profile, self._process
         if profile is None or process is None:
