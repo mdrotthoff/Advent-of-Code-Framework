@@ -394,7 +394,7 @@ Run them in order; later cases depend on earlier ones.
 
 | Actual result | Outcome | Date | Tester | Evidence | Notes |
 |---------------|---------|------|--------|----------|-------|
-| _not run_ | Not run | | | | |
+| Run from a terminal outside VS Code. Before-check: no `aoc-firefox-*` folder in `~/snap/firefox/common/` or `/tmp`. `uat-a` registered without a token. The opening line read `Opening an ordinary Firefox window for user 'uat-a' (this window is not automated). Sign in to Advent of Code with any provider, then close the window; waiting up to 300 seconds.` Signing in with Google succeeded (no "This browser or app may not be secure"). The command printed `AccountDetails(provider='google', account_name='David Rotthoff', account_id='1656784')` and no token. The Firefox window did not close by itself; the tester closed it after about 30 seconds. After-check: no `aoc-firefox-*` folder in either location. `list_users()` showed `uat-a` as google / David Rotthoff / 1656784. | Pass | 2026-11-08 | David Rotthoff | Terminal output as described. Code under test: branch `001-006-plain-browser-signin` at `e1d8519`. | Attempt 1 failed on `8888abb`: the profile was placed in `/tmp`, which the snap Firefox cannot use, so Firefox exited at once and the tool reported a closed browser; fixed in `fdddf2e` (launcher-script detection) and `e1d8519` (immediate exit reported as a start failure). The window did not close by itself because the tool could not see the cookie: probes run by the tester showed that Firefox keeps `cookies.sqlite` locked while it runs, so the cookie was readable only after the window was closed (SIGTERM to the started process does close the snap Firefox). Fix on the branch: the cookie is read from a private snapshot copy of the cookie files and the tool closes the window itself; re-test with UAT-27. Three empty leftover profile folders seen before attempt 2 came from the assistant's own test runs, not from the tester's attempts. |
 
 ### UAT-22 Closing the plain window before signing in (Run 2)
 
@@ -451,6 +451,25 @@ Run them in order; later cases depend on earlier ones.
 **Steps:** Repeat those cases with the default plain window where the browser is involved (UAT-02, 07, 08, 10, 11, 13, 14). UAT-15 (no terminal or display) must still start no browser. For UAT-16 (start failure) use `partial(plain_firefox_factory, firefox=Path('/nonexistent/firefox'))`; also run one automated-mode check with `driver_factory=default_driver_factory`.
 
 **Expected:** The documented outcome of each case still holds; messages name the plain window (no Google hint) except in the automated check.
+
+| Actual result | Outcome | Date | Tester | Evidence | Notes |
+|---------------|---------|------|--------|----------|-------|
+| _not run_ | Not run | | | | |
+
+### UAT-27 The window closes by itself after sign-in (Run 2)
+
+**Traces:** US3-9, FR-016, FR-021, issue #2
+
+**Preconditions:** The fix commit for the snapshot reader is on the branch; `uat-a` is registered.
+
+**Steps:**
+
+1. Before-check: `ls -d ~/snap/firefox/common/aoc-* /tmp/aoc-* 2>&1` shows nothing.
+2. Run the UAT-21 command; sign in with Google and do **not** close the window.
+3. Note how many seconds pass between finishing the sign-in and the line `Signed in; closing the window.`, whether the window closes by itself, and what the command prints.
+4. After-check: the same `ls` shows nothing.
+
+**Expected:** The line `Signed in; closing the window.` appears, the window closes by itself within a few seconds, the account line is printed (no token), and the "Close the Firefox window to finish" line does not appear; no profile or snapshot folder remains; your own Firefox is untouched.
 
 | Actual result | Outcome | Date | Tester | Evidence | Notes |
 |---------------|---------|------|--------|----------|-------|
