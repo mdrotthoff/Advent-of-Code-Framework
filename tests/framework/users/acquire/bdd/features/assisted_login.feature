@@ -67,21 +67,11 @@ Feature: Assisted login refreshes a user's token
     And the token of "alex" is "0ld0ld0ld0ld0ld0"
     And the browser was closed
 
-  # Covers: issue #2, FR-011, FR-016
-  Scenario: The owner is told that Google refuses automated browsers
-    Given the owner closes the browser before signing in
-    When the owner refreshes the token for "alex"
-    Then it fails with a message containing "Google refuses automated browsers"
-    And it fails with a message containing "GitHub, Reddit, or Twitter/X"
-    And it fails with a message containing "may not be secure"
-    And the token of "alex" is "0ld0ld0ld0ld0ld0"
-
   # Covers: issue #2, FR-011
-  Scenario: The opening guidance names the providers that work
+  Scenario: The opening guidance says that any provider works
     Given the owner signs in with token "n3wn3wn3wn3wn3wn" which belongs to "github.octocat.111"
     When the owner refreshes the token for "alex"
-    Then the owner was told to sign in with GitHub, Reddit, or Twitter/X
-    And the owner was told that Google refuses automated browsers
+    Then the owner was told that any provider works and the window closes by itself
 
   # Covers: US3-7, FR-011
   Scenario: Advent of Code cannot be reached to verify the token

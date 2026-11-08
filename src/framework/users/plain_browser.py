@@ -161,8 +161,6 @@ class PlainFirefoxSession:
     it stays open, and removes the profile.
     """
 
-    automated = False
-
     def __init__(  # noqa: PLR0913  # every collaborator is injectable for tests
         self,
         *,
@@ -213,7 +211,7 @@ class PlainFirefoxSession:
         except OSError as error:
             shutil.rmtree(profile, ignore_errors=True)
             self._profile = None
-            raise BrowserStartError(detail=str(error), automated=False) from error
+            raise BrowserStartError(detail=str(error)) from error
 
     def get_cookie(self, name: str) -> Mapping[str, object] | None:
         """Return the ``session`` cookie once the owner has signed in.
@@ -235,7 +233,6 @@ class PlainFirefoxSession:
                     detail=self._start_failure_detail(
                         process=self._process, profile=self._profile
                     ),
-                    automated=False,
                 )
             message = "the Firefox window was closed"
             raise BrowserGoneError(message)
@@ -349,7 +346,7 @@ def plain_firefox_factory(  # noqa: PLR0913  # every collaborator is injectable 
     found = str(firefox) if firefox is not None else which("firefox")
     if found is None:
         message = "Firefox was not found on the PATH"
-        raise BrowserStartError(detail=message, automated=False)
+        raise BrowserStartError(detail=message)
     parent = (
         profile_parent
         if profile_parent is not None

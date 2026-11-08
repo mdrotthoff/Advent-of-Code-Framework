@@ -12,22 +12,6 @@ if TYPE_CHECKING:
     from collections.abc import Callable, Mapping, Sequence
 
 
-# Providers whose sign-in works in the automated browser, and the text that explains
-# why Google does not (it refuses browsers that identify as automated; issue #2).
-WORKING_PROVIDERS = "GitHub, Reddit, or Twitter/X"
-GOOGLE_HINT = (
-    "Google refuses automated browsers: if it said "
-    '"This browser or app may not be secure", '
-    f"sign in with {WORKING_PROVIDERS} instead, or use the default plain browser "
-    "window (driver_factory=plain_firefox_factory), which Google accepts."
-)
-
-
-def _google_hint(*, automated: bool) -> str:
-    """Return the Google explanation (with a leading space) for the automated mode."""
-    return f" {GOOGLE_HINT}" if automated else ""
-
-
 def _refresh_hint(*, name: str) -> str:
     """Return the text that names the refresh step for ``name``."""
     return f"refresh_token(name={name!r})"
@@ -260,62 +244,51 @@ class NoDisplayError(UserError):
 class LoginTimeoutError(UserError):
     """The owner did not sign in within the allowed time."""
 
-    def __init__(self, *, name: str, seconds: float, automated: bool = True) -> None:
+    def __init__(self, *, name: str, seconds: float) -> None:
         """Say how long was waited and that nothing was stored.
 
         Args:
             name: The user being refreshed.
             seconds: How long the sign-in was awaited.
-            automated: Whether the window was the automated browser, the only kind
-                for which the Google hint applies.
         """
         super().__init__(
             f"No sign-in for {name!r} within {seconds:g} seconds; nothing was stored. "
-            f"Run {_refresh_hint(name=name)} again.{_google_hint(automated=automated)}",
-            details={"name": name, "seconds": seconds, "automated": automated},
+            f"Run {_refresh_hint(name=name)} again.",
+            details={"name": name, "seconds": seconds},
         )
 
 
 class BrowserStartError(UserError):
     """The browser could not be started."""
 
-    def __init__(self, *, detail: str, automated: bool = True) -> None:
+    def __init__(self, *, detail: str) -> None:
         """Say what failed and that nothing was stored.
 
         Args:
             detail: What went wrong when starting the browser.
-            automated: Whether the automated browser was being started (this picks
-                the factory the message names).
         """
-        choice = (
-            "default_driver_factory, binary=..., driver=..."
-            if automated
-            else "plain_firefox_factory, firefox=..."
-        )
         super().__init__(
             f"The browser could not be started: {detail}. Check that Firefox is "
             "installed and a display is available; nothing was stored. To choose the "
-            f"browser yourself, pass driver_factory=functools.partial({choice}).",
-            details={"detail": detail, "automated": automated},
+            "browser yourself, pass driver_factory=functools.partial("
+            "plain_firefox_factory, firefox=...).",
+            details={"detail": detail},
         )
 
 
 class BrowserClosedError(UserError):
     """The owner closed the browser before signing in."""
 
-    def __init__(self, *, name: str, automated: bool = True) -> None:
+    def __init__(self, *, name: str) -> None:
         """Say that nothing was stored and how to retry.
 
         Args:
             name: The user being refreshed.
-            automated: Whether the window was the automated browser, the only kind
-                for which the Google hint applies.
         """
         super().__init__(
             f"The browser was closed before sign-in finished for {name!r}; nothing was "
-            f"stored. Run {_refresh_hint(name=name)} again."
-            f"{_google_hint(automated=automated)}",
-            details={"name": name, "automated": automated},
+            f"stored. Run {_refresh_hint(name=name)} again.",
+            details={"name": name},
         )
 
 

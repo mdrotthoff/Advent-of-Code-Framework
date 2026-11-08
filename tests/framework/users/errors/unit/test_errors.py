@@ -98,23 +98,23 @@ def test_errors_survive_a_pickle_round_trip(error_cases) -> None:
 
 
 @pytest.mark.unit
-def test_the_plain_window_variants_leave_out_the_google_hint() -> None:
-    plain = [
-        errors.LoginTimeoutError(name="alex", seconds=300.0, automated=False),
-        errors.BrowserClosedError(name="alex", automated=False),
+def test_the_refresh_errors_carry_no_provider_advice_and_still_pickle() -> None:
+    refresh_errors = [
+        errors.LoginTimeoutError(name="alex", seconds=300.0),
+        errors.BrowserClosedError(name="alex"),
     ]
 
-    for error in plain:
+    for error in refresh_errors:
         assert "Google" not in str(error)
+        assert "automated" not in str(error)
         assert pickle.loads(pickle.dumps(error)).args == error.args  # noqa: S301
 
 
 @pytest.mark.unit
-def test_the_start_error_names_the_factory_of_the_mode() -> None:
-    plain = str(errors.BrowserStartError(detail="x", automated=False))
-    automated = str(errors.BrowserStartError(detail="x"))
+def test_the_start_error_names_the_plain_factory_only() -> None:
+    message = str(errors.BrowserStartError(detail="x"))
 
-    assert "plain_firefox_factory" in plain
-    assert "firefox=" in plain
-    assert "default_driver_factory" in automated
-    assert "plain_firefox_factory" not in automated
+    assert "plain_firefox_factory" in message
+    assert "firefox=" in message
+    assert "default_driver_factory" not in message
+    assert "geckodriver" not in message

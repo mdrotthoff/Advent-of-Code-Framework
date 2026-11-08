@@ -129,14 +129,11 @@ def no_browser_was_started(fake_driver_factory) -> None:
     assert fake_driver_factory.calls == 0
 
 
-@then("the owner was told to sign in with GitHub, Reddit, or Twitter/X")
-def the_owner_was_told_the_providers(context) -> None:
-    assert "GitHub, Reddit, or Twitter/X" in context["stderr"]
-
-
-@then("the owner was told that Google refuses automated browsers")
-def the_owner_was_told_about_google(context) -> None:
-    assert "Google refuses automated browsers" in context["stderr"]
+@then("the owner was told that any provider works and the window closes by itself")
+def the_owner_was_told_any_provider_works(context) -> None:
+    assert "any provider" in context["stderr"]
+    assert "closes by itself" in context["stderr"]
+    assert "Google refuses" not in context["stderr"]
 
 
 @then("the token was never printed")
