@@ -24,6 +24,15 @@ Feature: The assisted login starts a browser that works with a snap Firefox
     Then the browser is started with the chosen binary and driver
     And no driver is obtained automatically
 
+  # Covers: issue #3, FR-011
+  Scenario: A long Selenium error is reduced to its cause
+    Given the geckodriver on the PATH belongs to a snap
+    And obtaining a regular driver fails with a long Selenium Manager message
+    When the owner starts the browser
+    Then it fails with a message containing "Browser path does not exist"
+    And the message does not contain "Unsuccessful command executed"
+    And it fails with a message containing "nothing was stored"
+
   # Covers: issue #1, FR-011
   Scenario: A failure to obtain a driver is reported and nothing is stored
     Given the geckodriver on the PATH belongs to a snap

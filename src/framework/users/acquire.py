@@ -19,6 +19,7 @@ from framework.users.browser import (
     driver_manager_arguments,
     resolve_firefox_binary,
     snap_driver_in_path,
+    summarize_start_failure,
 )
 from framework.users.errors import (
     WORKING_PROVIDERS,
@@ -170,7 +171,12 @@ def default_driver_factory(
         )
         browser = webdriver.Firefox(options=options, service=service)
     except WebDriverException as error:
-        raise BrowserStartError(detail=str(error)) from error
+        # The full text stays on the exception chain and in the debug log; the message
+        # keeps only the cause (issue #3).
+        log.debug("browser start failed: %s", error)
+        raise BrowserStartError(
+            detail=summarize_start_failure(text=str(error))
+        ) from error
     return _SeleniumSession(driver=browser, closed_errors=(WebDriverException,))
 
 
