@@ -388,7 +388,7 @@ Run them in order; later cases depend on earlier ones.
 **Steps:**
 
 1. `PYTHONPATH=src uv run python -c "from framework.users import refresh_token; print(refresh_token(name='uat-a'))"`.
-2. In the ordinary Firefox window that opens, sign in with **Google**; when the Advent of Code page shows you are signed in, close the window.
+2. In the ordinary Firefox window that opens, sign in with **Google**; the window then closes by itself (if it does not within about 5 seconds, close it yourself).
 
 **Expected:** The opening line says the window is not automated and any provider works; Google lets you sign in (no "This browser or app may not be secure"); the command prints the account (provider google) and no token; afterwards no folder named `aoc-firefox-*` remains under `~/snap/firefox/common/` and `/tmp`.
 
@@ -473,7 +473,7 @@ Run them in order; later cases depend on earlier ones.
 
 | Actual result | Outcome | Date | Tester | Evidence | Notes |
 |---------------|---------|------|--------|----------|-------|
-| _not run_ | Not run | | | | |
+| Before-check: no `aoc-*` folder in `~/snap/firefox/common/` or `/tmp`. The command printed the opening line, then `Signed in; closing the window.`, then the account line (provider google; no token). The "Close the Firefox window to finish" line did not appear. The tester signed in with Google and left the window open; it closed by itself within about 5 seconds of the sign-in finishing. After-check: no `aoc-*` folder in either location. | Pass | 2026-11-08 | David Rotthoff | Terminal output as described, run from a terminal outside VS Code. Code under test: branch `001-006-plain-browser-signin` at `a3cf883`. | At the time of this test the opening line still said "then close the window", which is no longer what the owner has to do; fixed afterwards in `6f0017f` (the line now says the window closes by itself once the owner is signed in). That wording change is not covered by this run. The "about 5 seconds" is the tester's estimate, not a timed measurement. |
 
 ## Run record
 
