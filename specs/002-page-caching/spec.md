@@ -150,7 +150,7 @@ The owner can remove an account's cached data completely without touching anyone
 - **SC-005**: Zero tokens, cookies, or session values appear in any cache file or file name in all tested scenarios.
 - **SC-006**: Given an account id, year, and day, the owner can name the folder and the file names of that puzzle's files without searching (`<account id>/<year>/<year>_<DD>_...`), and every path used by the feature follows that rule in 100% of tested cases.
 - **SC-007**: The complete automated verification runs without network access with project coverage at or above 90%.
-- **SC-008**: In 100% of tested cases every cached page, including each shared initial page after cleaning and after a refresh, passes a strict well-formedness check (one document, balanced and properly nested elements, quoted attributes).
+- **SC-008**: In 100% of tested cases every page this feature writes or rewrites, including each shared initial page after cleaning and after a refresh, passes a strict well-formedness check (one document, balanced and properly nested elements, quoted attributes), and every page saved as received is byte-identical to what the site sent.
 
 ## Assumptions
 

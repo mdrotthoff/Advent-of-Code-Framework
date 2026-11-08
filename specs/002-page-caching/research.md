@@ -146,8 +146,8 @@ all.
 
 ## R-07: Package dependency direction
 
-- **Decision**: `framework.cache` may import from `framework.users` (the aocd gateway `_aocd` for `Puzzle`
-  and `Page`, `paths` for the data folder, `redaction` for token filtering). `AocUser.puzzle()` imports
+- **Decision**: `framework.cache` may import from `framework.users` (the aocd gateway `_aocd` for `Puzzle`,
+  `Page`, `Example`, `AocdError`, and `load_example_parser`, `paths` for the data folder, `redaction` for token filtering). `AocUser.puzzle()` imports
   `CachedPuzzle` **lazily at call time** to avoid an import cycle at start-up. `framework.users` imports
   nothing else from `framework.cache`.
 - **Rationale**: the gateway must configure aocd before it is imported (feature 001, R-02); moving it, the

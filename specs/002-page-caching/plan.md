@@ -12,7 +12,8 @@ and the **extracted example data** (`aoc-data/examples/<year>/`), and nothing el
 accounts. The approach (see [research.md](research.md)) is to extend aocd by subclassing its `Puzzle`:
 a `CachedPuzzle` reassigns aocd's per-puzzle path attributes to the new layout, replaces aocd's
 `_get_prose` (whose cross-account lookup would otherwise either leak other accounts' solved pages or,
-once the layout is split, silently trigger a network request on every call), publishes a cleaned copy of
+once the layout is split, silently trigger a network request on every call) and `_get_examples` (so that no
+cross-account lookup of real inputs is reachable), publishes a cleaned copy of
 the initial page, and adds a per-part shared example store. `AocUser.puzzle(year=, day=)` keeps its
 signature and returns the cached puzzle. No dependency is added; throttling and submission stay in
 feature 003.
