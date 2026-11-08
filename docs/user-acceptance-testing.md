@@ -379,6 +379,83 @@ Run them in order; later cases depend on earlier ones.
 |---------------|---------|------|--------|----------|-------|
 | Merge requests !5 (feature 001), !6 (docs), and !7 (snap-Firefox fix) are merged. Their pipelines succeeded (lint and test): pipeline 84 on `9fb198b` (!5, merged as `42510eb`), pipeline 86 on `2e2e685` (!6, merged as `c50db54`), pipeline 88 on `6a2f8cc` (!7, merged as `fe281dd`). | Pass | 2026-11-08 | assistant (via `/gl-ci status`, run by David Rotthoff) | `glab ci status` output for each pipeline and `glab mr view` showing state merged. | Evidence was observed by the assistant, not typed in by the tester; it is not an interactive test. Pipelines on the merge commits themselves were not inspected. |
 
+### UAT-21 Google sign-in through the default plain window (Run 2)
+
+**Traces:** US3-9, FR-011, FR-014, FR-021, issue #2
+
+**Preconditions:** Branch `001-006-plain-browser-signin`; a registered user whose Advent of Code account signs in with Google (use `uat-a`, registered with `add_user(name='uat-a')`, or an existing user whose account you accept to replace).
+
+**Steps:**
+
+1. `PYTHONPATH=src uv run python -c "from framework.users import refresh_token; print(refresh_token(name='uat-a'))"`.
+2. In the ordinary Firefox window that opens, sign in with **Google**; when the Advent of Code page shows you are signed in, close the window.
+
+**Expected:** The opening line says the window is not automated and any provider works; Google lets you sign in (no "This browser or app may not be secure"); the command prints the account (provider google) and no token; afterwards no folder named `aoc-firefox-*` remains under `~/snap/firefox/common/` and `/tmp`.
+
+| Actual result | Outcome | Date | Tester | Evidence | Notes |
+|---------------|---------|------|--------|----------|-------|
+| _not run_ | Not run | | | | |
+
+### UAT-22 Closing the plain window before signing in (Run 2)
+
+**Traces:** US3-10, FR-016
+
+**Steps:** Run the command from UAT-21; close the window without signing in.
+
+**Expected:** A browser-closed error without any Google hint; nothing is stored; the user is unchanged; no `aoc-firefox-*` folder remains.
+
+| Actual result | Outcome | Date | Tester | Evidence | Notes |
+|---------------|---------|------|--------|----------|-------|
+| _not run_ | Not run | | | | |
+
+### UAT-23 The temporary profile is removed and nothing is left running (Run 2)
+
+**Traces:** US3-11, FR-016, FR-021
+
+**Steps:** After UAT-21, run `ls -d ~/snap/firefox/common/aoc-firefox-* /tmp/aoc-firefox-* 2>&1` and `pgrep -af 'aoc-firefox-'`. Also confirm your own Firefox window (used for GitLab) is still open and unchanged.
+
+**Expected:** No profile folder and no Firefox started by the tool remain; your own Firefox is untouched. If the tool printed a "kept" message instead (Firefox did not close within about 60 seconds), the path it printed was owner-only (mode 700) and you removed it after closing the window.
+
+| Actual result | Outcome | Date | Tester | Evidence | Notes |
+|---------------|---------|------|--------|----------|-------|
+| _not run_ | Not run | | | | |
+
+### UAT-24 GitHub or Reddit also work in the plain window (Run 2)
+
+**Traces:** US3-9, FR-011
+
+**Steps:** Run the UAT-21 command for the user holding a GitHub or Reddit account (add `allow_owner_change=True` only if you intend to change that user's account), signing in with that provider.
+
+**Expected:** Same behaviour as UAT-21 with the other provider; the same-account rule still applies.
+
+| Actual result | Outcome | Date | Tester | Evidence | Notes |
+|---------------|---------|------|--------|----------|-------|
+| _not run_ | Not run | | | | |
+
+### UAT-25 No token in output, history, or project files (Run 2)
+
+**Traces:** FR-007, SC-002
+
+**Steps:** After UAT-21 to UAT-24: repeat the checks of UAT-19 (project-tree grep, `users.json`, shell history, terminal output).
+
+**Expected:** No token-like string anywhere it should not be; the cookie value never appears in output.
+
+| Actual result | Outcome | Date | Tester | Evidence | Notes |
+|---------------|---------|------|--------|----------|-------|
+| _not run_ | Not run | | | | |
+
+### UAT-26 Re-verification on the new default (Run 2)
+
+**Traces:** FR-011, FR-013 to FR-016; cases UAT-02, 07, 08, 10, 11, 13, 14, 15, 16 of Run 1
+
+**Steps:** Repeat those cases with the default plain window where the browser is involved (UAT-02, 07, 08, 10, 11, 13, 14). UAT-15 (no terminal or display) must still start no browser. For UAT-16 (start failure) use `partial(plain_firefox_factory, firefox=Path('/nonexistent/firefox'))`; also run one automated-mode check with `driver_factory=default_driver_factory`.
+
+**Expected:** The documented outcome of each case still holds; messages name the plain window (no Google hint) except in the automated check.
+
+| Actual result | Outcome | Date | Tester | Evidence | Notes |
+|---------------|---------|------|--------|----------|-------|
+| _not run_ | Not run | | | | |
+
 ## Run record
 
 | Run | Date | Tester | Branch / commit | Environment | Summary |
