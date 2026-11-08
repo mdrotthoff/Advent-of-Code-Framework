@@ -45,9 +45,15 @@ with guard_dead_token(user=user):  # an expired token names refresh_token(name='
 
 Also available: `replace_token`, `remove_user(name=..., purge_data=False)` (removing a user never deletes another user's data), `check_token`, and `configure_aocd`. Runtime data lives in the private, gitignored `aoc-data/` folder: `tokens.json` (mode 0600), `users.json` (recorded accounts) and one `<account id>/` folder of cached data per user. See [the quickstart](specs/001-multi-user-support/quickstart.md) for the checks that prove it works.
 
-### Troubleshooting the browser login
+### The two browser logins
 
-`refresh_token` starts Firefox through Selenium. With Firefox installed as a snap it uses the real browser binary and a regular geckodriver automatically, and says so on standard error. To choose them yourself:
+`refresh_token(name=...)` opens an **ordinary Firefox window** (no automation, a new temporary profile) at the Advent of Code login page. Sign in with any provider, Google included; leave the window alone. As soon as the sign-in finishes (usually within a minute) the tool says `Signed in; closing the window.`, closes it, and deletes the temporary profile. Only the `session` cookie of that profile is read, from a private copy of its cookie files (Firefox keeps the live file locked while it runs). If Firefox does not close within a few seconds you are asked to close it; after about 60 seconds the profile is kept (owner-only) and its path printed. Your own Firefox profile is never opened. If Firefox exits within about two seconds of starting, the error says so, with its exit status and its last error message (`BrowserStartError`); with a snap Firefox the profile is placed under `~/snap/firefox/common/` because a snap cannot use `/tmp`. To choose the program or folder: `partial(plain_firefox_factory, firefox=Path(...))`.
+
+The **automated** login (`driver_factory=default_driver_factory`, Selenium) is an explicit opt-in; Google refuses it.
+
+### Troubleshooting the automated browser login
+
+This applies only to `driver_factory=default_driver_factory`, which starts Firefox through Selenium. With Firefox installed as a snap it uses the real browser binary and a regular geckodriver automatically, and says so on standard error. To choose them yourself:
 
 ```python
 from functools import partial
@@ -72,4 +78,4 @@ If earlier runs left `geckodriver` processes behind, run it from a terminal that
 
 ### Signing in with Google
 
-Google refuses automated browsers: during the user acceptance tests (issue #2) Google answered with "This browser or app may not be secure" right after the username was submitted, because the browser identifies itself as automated. Sign in with GitHub, Reddit, or Twitter/X instead. The tool does not try to hide the automation. An account that can only sign in with Google cannot use `refresh_token` today; a manual, hidden-prompt token entry for such accounts is planned separately.
+Google refuses automated browsers: during the user acceptance tests (issue #2) Google answered with "This browser or app may not be secure" right after the username was submitted, because an automated browser identifies itself as automated. The default plain window is not automated, so Google sign-in works there. The tool does not try to hide automation. Use the automated login only with GitHub, Reddit, or Twitter/X. A manual, hidden-prompt token entry remains planned separately as a fallback.

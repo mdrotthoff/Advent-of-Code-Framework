@@ -1,0 +1,16 @@
+"""Unit tests: plain-browser tests never touch the real temp and home folders."""
+
+import tempfile
+from pathlib import Path
+
+import pytest
+
+REAL_HOME = Path.home()
+REAL_TEMP = Path(tempfile.gettempdir())
+
+
+@pytest.mark.unit
+def test_home_and_temp_are_throwaway_folders_in_these_tests() -> None:
+    assert Path.home() != REAL_HOME
+    assert Path(tempfile.gettempdir()) != REAL_TEMP
+    assert tempfile.mkdtemp().startswith(tempfile.gettempdir())

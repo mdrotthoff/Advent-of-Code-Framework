@@ -30,6 +30,10 @@ MANAGER_MESSAGE = re.compile(
 type Which = Callable[[str], str | None]
 
 
+class BrowserGoneError(Exception):
+    """Raised by a driver session when its browser window is no longer there."""
+
+
 def is_launcher_script(*, path: Path) -> bool:
     """Say whether ``path`` is a script (starts with ``#!``) rather than a program.
 

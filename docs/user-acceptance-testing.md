@@ -379,6 +379,102 @@ Run them in order; later cases depend on earlier ones.
 |---------------|---------|------|--------|----------|-------|
 | Merge requests !5 (feature 001), !6 (docs), and !7 (snap-Firefox fix) are merged. Their pipelines succeeded (lint and test): pipeline 84 on `9fb198b` (!5, merged as `42510eb`), pipeline 86 on `2e2e685` (!6, merged as `c50db54`), pipeline 88 on `6a2f8cc` (!7, merged as `fe281dd`). | Pass | 2026-11-08 | assistant (via `/gl-ci status`, run by David Rotthoff) | `glab ci status` output for each pipeline and `glab mr view` showing state merged. | Evidence was observed by the assistant, not typed in by the tester; it is not an interactive test. Pipelines on the merge commits themselves were not inspected. |
 
+### UAT-21 Google sign-in through the default plain window (Run 2)
+
+**Traces:** US3-9, FR-011, FR-014, FR-021, issue #2
+
+**Preconditions:** Branch `001-006-plain-browser-signin`; a registered user whose Advent of Code account signs in with Google (use `uat-a`, registered with `add_user(name='uat-a')`, or an existing user whose account you accept to replace).
+
+**Steps:**
+
+1. `PYTHONPATH=src uv run python -c "from framework.users import refresh_token; print(refresh_token(name='uat-a'))"`.
+2. In the ordinary Firefox window that opens, sign in with **Google**; the window then closes by itself (if it does not within about 5 seconds, close it yourself).
+
+**Expected:** The opening line says the window is not automated and any provider works; Google lets you sign in (no "This browser or app may not be secure"); the command prints the account (provider google) and no token; afterwards no folder named `aoc-firefox-*` remains under `~/snap/firefox/common/` and `/tmp`.
+
+| Actual result | Outcome | Date | Tester | Evidence | Notes |
+|---------------|---------|------|--------|----------|-------|
+| Run from a terminal outside VS Code. Before-check: no `aoc-firefox-*` folder in `~/snap/firefox/common/` or `/tmp`. `uat-a` registered without a token. The opening line read `Opening an ordinary Firefox window for user 'uat-a' (this window is not automated). Sign in to Advent of Code with any provider, then close the window; waiting up to 300 seconds.` Signing in with Google succeeded (no "This browser or app may not be secure"). The command printed `AccountDetails(provider='google', account_name='David Rotthoff', account_id='1656784')` and no token. The Firefox window did not close by itself; the tester closed it after about 30 seconds. After-check: no `aoc-firefox-*` folder in either location. `list_users()` showed `uat-a` as google / David Rotthoff / 1656784. | Pass | 2026-11-08 | David Rotthoff | Terminal output as described. Code under test: branch `001-006-plain-browser-signin` at `e1d8519`. | Attempt 1 failed on `8888abb`: the profile was placed in `/tmp`, which the snap Firefox cannot use, so Firefox exited at once and the tool reported a closed browser; fixed in `fdddf2e` (launcher-script detection) and `e1d8519` (immediate exit reported as a start failure). The window did not close by itself because the tool could not see the cookie: probes run by the tester showed that Firefox keeps `cookies.sqlite` locked while it runs, so the cookie was readable only after the window was closed (SIGTERM to the started process does close the snap Firefox). Fix on the branch: the cookie is read from a private snapshot copy of the cookie files and the tool closes the window itself; re-test with UAT-27. Three empty leftover profile folders seen before attempt 2 came from the assistant's own test runs, not from the tester's attempts. |
+
+### UAT-22 Closing the plain window before signing in (Run 2)
+
+**Traces:** US3-10, FR-016
+
+**Steps:** Run the command from UAT-21; close the window without signing in.
+
+**Expected:** A browser-closed error without any Google hint; nothing is stored; the user is unchanged; no `aoc-firefox-*` folder remains.
+
+| Actual result | Outcome | Date | Tester | Evidence | Notes |
+|---------------|---------|------|--------|----------|-------|
+| _not run_ | Not run | | | | |
+
+### UAT-23 The temporary profile is removed and nothing is left running (Run 2)
+
+**Traces:** US3-11, FR-016, FR-021
+
+**Steps:** After UAT-21, run `ls -d ~/snap/firefox/common/aoc-firefox-* /tmp/aoc-firefox-* 2>&1` and `pgrep -af 'aoc-firefox-'`. Also confirm your own Firefox window (used for GitLab) is still open and unchanged.
+
+**Expected:** No profile folder and no Firefox started by the tool remain; your own Firefox is untouched. If the tool printed a "kept" message instead (Firefox did not close within about 60 seconds), the path it printed was owner-only (mode 700) and you removed it after closing the window.
+
+| Actual result | Outcome | Date | Tester | Evidence | Notes |
+|---------------|---------|------|--------|----------|-------|
+| _not run_ | Not run | | | | |
+
+### UAT-24 GitHub or Reddit also work in the plain window (Run 2)
+
+**Traces:** US3-9, FR-011
+
+**Steps:** Run the UAT-21 command for the user holding a GitHub or Reddit account (add `allow_owner_change=True` only if you intend to change that user's account), signing in with that provider.
+
+**Expected:** Same behaviour as UAT-21 with the other provider; the same-account rule still applies.
+
+| Actual result | Outcome | Date | Tester | Evidence | Notes |
+|---------------|---------|------|--------|----------|-------|
+| _not run_ | Not run | | | | |
+
+### UAT-25 No token in output, history, or project files (Run 2)
+
+**Traces:** FR-007, SC-002
+
+**Steps:** After UAT-21 to UAT-24: repeat the checks of UAT-19 (project-tree grep, `users.json`, shell history, terminal output).
+
+**Expected:** No token-like string anywhere it should not be; the cookie value never appears in output.
+
+| Actual result | Outcome | Date | Tester | Evidence | Notes |
+|---------------|---------|------|--------|----------|-------|
+| _not run_ | Not run | | | | |
+
+### UAT-26 Re-verification on the new default (Run 2)
+
+**Traces:** FR-011, FR-013 to FR-016; cases UAT-02, 07, 08, 10, 11, 13, 14, 15, 16 of Run 1
+
+**Steps:** Repeat those cases with the default plain window where the browser is involved (UAT-02, 07, 08, 10, 11, 13, 14). UAT-15 (no terminal or display) must still start no browser. For UAT-16 (start failure) use `partial(plain_firefox_factory, firefox=Path('/nonexistent/firefox'))`; also run one automated-mode check with `driver_factory=default_driver_factory`.
+
+**Expected:** The documented outcome of each case still holds; messages name the plain window (no Google hint) except in the automated check.
+
+| Actual result | Outcome | Date | Tester | Evidence | Notes |
+|---------------|---------|------|--------|----------|-------|
+| _not run_ | Not run | | | | |
+
+### UAT-27 The window closes by itself after sign-in (Run 2)
+
+**Traces:** US3-9, FR-016, FR-021, issue #2
+
+**Preconditions:** The fix commit for the snapshot reader is on the branch; `uat-a` is registered.
+
+**Steps:**
+
+1. Before-check: `ls -d ~/snap/firefox/common/aoc-* /tmp/aoc-* 2>&1` shows nothing.
+2. Run the UAT-21 command; sign in with Google and do **not** close the window.
+3. Note how many seconds pass between finishing the sign-in and the line `Signed in; closing the window.`, whether the window closes by itself, and what the command prints.
+4. After-check: the same `ls` shows nothing.
+
+**Expected:** The line `Signed in; closing the window.` appears, the window closes by itself within a few seconds, the account line is printed (no token), and the "Close the Firefox window to finish" line does not appear; no profile or snapshot folder remains; your own Firefox is untouched.
+
+| Actual result | Outcome | Date | Tester | Evidence | Notes |
+|---------------|---------|------|--------|----------|-------|
+| Before-check: no `aoc-*` folder in `~/snap/firefox/common/` or `/tmp`. The command printed the opening line, then `Signed in; closing the window.`, then the account line (provider google; no token). The "Close the Firefox window to finish" line did not appear. The tester signed in with Google and left the window open; it closed by itself within about 5 seconds of the sign-in finishing. After-check: no `aoc-*` folder in either location. | Pass | 2026-11-08 | David Rotthoff | Terminal output as described, run from a terminal outside VS Code. Code under test: branch `001-006-plain-browser-signin` at `a3cf883`. | At the time of this test the opening line still said "then close the window", which is no longer what the owner has to do; fixed afterwards in `6f0017f` (the line now says the window closes by itself once the owner is signed in). That wording change is not covered by this run. The "about 5 seconds" is the tester's estimate, not a timed measurement. |
+
 ## Run record
 
 | Run | Date | Tester | Branch / commit | Environment | Summary |

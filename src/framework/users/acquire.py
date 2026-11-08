@@ -16,6 +16,7 @@ from typing import TYPE_CHECKING, Protocol
 
 from framework.users._aocd import aocd_get_owner
 from framework.users.browser import (
+    BrowserGoneError,
     driver_manager_arguments,
     resolve_firefox_binary,
     snap_driver_in_path,
@@ -31,6 +32,7 @@ from framework.users.errors import (
     NotInteractiveError,
 )
 from framework.users.models import AccountDetails, OwnerLookup, verify_token
+from framework.users.plain_browser import plain_firefox_factory
 from framework.users.redaction import TOKEN_FILTER
 from framework.users.registry import account_store, token_store
 from framework.users.store import validate_name
@@ -46,12 +48,10 @@ DEFAULT_POLL_INTERVAL = 1.0
 log = logging.getLogger(__name__)
 
 
-class BrowserGoneError(Exception):
-    """Raised by a driver session when its browser window is no longer there."""
-
-
 class DriverSession(Protocol):
     """The few browser operations the login flow needs."""
+
+    automated: bool  # True for a browser under automation control (Selenium)
 
     def get(self, url: str) -> None:
         """Open ``url`` in the browser."""
@@ -67,6 +67,19 @@ class DriverSession(Protocol):
         """Close the browser."""
 
 
+class _RawDriver(Protocol):
+    """What the adapter needs from the library's own driver object."""
+
+    def get(self, url: str) -> None:
+        """Open ``url``."""
+
+    def get_cookie(self, name: str) -> Mapping[str, object] | None:
+        """Return the named cookie, or ``None``."""
+
+    def quit(self) -> None:
+        """Close the browser."""
+
+
 type DriverFactory = Callable[[], DriverSession]
 
 
@@ -77,8 +90,10 @@ class _SeleniumSession:
     the login flow never needs Selenium's exception classes.
     """
 
+    automated = True
+
     def __init__(
-        self, *, driver: DriverSession, closed_errors: tuple[type[Exception], ...]
+        self, *, driver: _RawDriver, closed_errors: tuple[type[Exception], ...]
     ) -> None:
         """Wrap ``driver``, treating ``closed_errors`` as a closed window."""
         self._driver = driver
@@ -211,14 +226,33 @@ def _wait_for_session(
         try:
             cookie = driver.get_cookie(SESSION_COOKIE)
         except BrowserGoneError:
-            raise BrowserClosedError(name=name) from None
+            raise BrowserClosedError(name=name, automated=driver.automated) from None
         value = None if cookie is None else cookie.get("value")
         if isinstance(value, str) and value:
             return value
         if waited >= login_timeout:
-            raise LoginTimeoutError(name=name, seconds=login_timeout)
+            raise LoginTimeoutError(
+                name=name, seconds=login_timeout, automated=driver.automated
+            )
         sleep(poll_interval)
         waited += poll_interval
+
+
+def _opening_line(*, name: str, driver: DriverSession, seconds: float) -> str:
+    """Say which window is opening and what the owner should do in it."""
+    if not driver.automated:
+        return (
+            f"Opening an ordinary Firefox window for user {name!r} (this window is "
+            "not automated). Sign in to Advent of Code with any provider; the window "
+            "closes by itself once you are signed in. "
+            f"Waiting up to {seconds:g} seconds.\n"
+        )
+    return (
+        f"Opening an automated Firefox window for user {name!r}. Sign in to Advent of "
+        f"Code in that window with {WORKING_PROVIDERS} (Google refuses automated "
+        "browsers; use driver_factory=plain_firefox_factory for an ordinary window); "
+        f"waiting up to {seconds:g} seconds.\n"
+    )
 
 
 def _close(*, driver: DriverSession) -> None:
@@ -235,7 +269,7 @@ def refresh_token(  # noqa: PLR0913  # every collaborator is injectable for test
     allow_owner_change: bool = False,
     login_timeout: float = DEFAULT_LOGIN_TIMEOUT,
     poll_interval: float = DEFAULT_POLL_INTERVAL,
-    driver_factory: DriverFactory = default_driver_factory,
+    driver_factory: DriverFactory = plain_firefox_factory,
     sleep: Callable[[float], None] = time.sleep,
     owner_of: OwnerLookup = aocd_get_owner,
 ) -> AccountDetails:
@@ -247,7 +281,9 @@ def refresh_token(  # noqa: PLR0913  # every collaborator is injectable for test
             Code account than the one recorded for this user.
         login_timeout: Seconds to wait for the owner to sign in.
         poll_interval: Seconds between checks for the session cookie.
-        driver_factory: Starts the browser (replaced by a fake in tests).
+        driver_factory: Starts the browser: ``plain_firefox_factory`` (the default)
+            opens an ordinary Firefox window, so every provider including Google
+            works; ``default_driver_factory`` opens an automated one.
         sleep: Waits between checks (replaced by a fake in tests).
         owner_of: The owner lookup used to verify the token.
 
@@ -275,11 +311,7 @@ def refresh_token(  # noqa: PLR0913  # every collaborator is injectable for test
     tokens.token_for(name=name)  # fails for an unknown user before any browser starts
     driver = driver_factory()
     try:
-        sys.stderr.write(
-            f"Opening Firefox for user {name!r}. Sign in to Advent of Code in that "
-            f"window with {WORKING_PROVIDERS} (Google refuses automated browsers); "
-            f"waiting up to {login_timeout:g} seconds.\n"
-        )
+        sys.stderr.write(_opening_line(name=name, driver=driver, seconds=login_timeout))
         driver.get(LOGIN_URL)
         token = _wait_for_session(
             driver=driver,
@@ -289,6 +321,8 @@ def refresh_token(  # noqa: PLR0913  # every collaborator is injectable for test
             sleep=sleep,
         )
         TOKEN_FILTER.register(token=token)  # before aocd could log it
+        if not driver.automated:
+            sys.stderr.write("Signed in; closing the window.\n")
         details = verify_token(name=name, token=token, owner_of=owner_of)
         if not details.is_determinable:
             raise AccountNotRecordedError(name=name)

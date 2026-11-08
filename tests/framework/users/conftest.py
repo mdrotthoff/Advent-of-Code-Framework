@@ -320,8 +320,10 @@ class FakeDriver:
         polls_before_cookie: int = 0,
         gone: bool = False,
         quit_error: Exception | None = None,
+        automated: bool = True,
     ) -> None:
         """Describe the sign-in this browser will show."""
+        self.automated = automated
         self.token = token
         self.polls_before_cookie = polls_before_cookie
         self.gone = gone
@@ -374,6 +376,7 @@ class FakeDriverFactory:
         polls_before_cookie: int = 0,
         gone: bool = False,
         quit_error: Exception | None = None,
+        automated: bool = True,
     ) -> FakeDriver:
         """Prepare the browser the owner will "use" and return it."""
         self.driver = FakeDriver(
@@ -381,6 +384,7 @@ class FakeDriverFactory:
             polls_before_cookie=polls_before_cookie,
             gone=gone,
             quit_error=quit_error,
+            automated=automated,
         )
         return self.driver
 

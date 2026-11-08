@@ -27,6 +27,7 @@ from framework.users.errors import (
 )
 from framework.users.models import AccountDetails, AocUser
 from framework.users.paths import configure_aocd
+from framework.users.plain_browser import plain_firefox_factory
 from framework.users.registry import (
     UserSummary,
     add_user,
@@ -66,6 +67,7 @@ __all__ = [
     "get_user",
     "guard_dead_token",
     "list_users",
+    "plain_firefox_factory",
     "refresh_token",
     "remove_user",
     "replace_token",

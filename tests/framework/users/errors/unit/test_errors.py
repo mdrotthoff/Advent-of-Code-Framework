@@ -95,3 +95,26 @@ def test_errors_survive_a_pickle_round_trip(error_cases) -> None:
 
         assert type(restored) is error_type
         assert str(restored) == str(original)
+
+
+@pytest.mark.unit
+def test_the_plain_window_variants_leave_out_the_google_hint() -> None:
+    plain = [
+        errors.LoginTimeoutError(name="alex", seconds=300.0, automated=False),
+        errors.BrowserClosedError(name="alex", automated=False),
+    ]
+
+    for error in plain:
+        assert "Google" not in str(error)
+        assert pickle.loads(pickle.dumps(error)).args == error.args  # noqa: S301
+
+
+@pytest.mark.unit
+def test_the_start_error_names_the_factory_of_the_mode() -> None:
+    plain = str(errors.BrowserStartError(detail="x", automated=False))
+    automated = str(errors.BrowserStartError(detail="x"))
+
+    assert "plain_firefox_factory" in plain
+    assert "firefox=" in plain
+    assert "default_driver_factory" in automated
+    assert "plain_firefox_factory" not in automated
