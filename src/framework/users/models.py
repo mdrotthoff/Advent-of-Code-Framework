@@ -218,24 +218,35 @@ class AocUser:
         return details
 
     def puzzle(self, *, year: int, day: int) -> Puzzle:
-        """Build an aocd puzzle for exactly this user.
+        """Build a puzzle for exactly this user, cached by account and year.
 
         The first call verifies the token and records the account (one request to
         Advent of Code); later calls use the record. aocd is never asked to look the
-        owner up and never falls back to a default user.
+        owner up and never falls back to a default user. The returned puzzle keeps its
+        files in ``aoc-data/<account id>/<year>/`` (see :mod:`framework.cache`).
 
         Args:
             year: The puzzle year.
             day: The puzzle day.
 
         Returns:
-            An aocd ``Puzzle`` bound to this user's token.
+            A ``CachedPuzzle`` (an aocd ``Puzzle``) bound to this user's token.
 
         Raises:
             ExpiredTokenError: If the token is dead.
             VerificationUnavailableError: If Advent of Code could not be reached.
             AccountNotRecordedError: If the account cannot be determined.
         """
+        # Imported here, not at the top: the cache package imports this one (R-07).
+        from framework.cache import CachedPuzzle, CacheLayout  # noqa: PLC0415
+
         account = self._ensure_account()
         _prime_user_memo(token=self._token, account_id=account.account_id)
-        return Puzzle(year, day, user=User(token=self._token))
+        return CachedPuzzle(
+            year=year,
+            day=day,
+            user=User(token=self._token),
+            layout=CacheLayout(
+                root=self._accounts.directory, account_id=account.account_id
+            ),
+        )

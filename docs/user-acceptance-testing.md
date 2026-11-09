@@ -1,4 +1,4 @@
-# User acceptance testing: multi-user support (feature 001)
+# User acceptance testing: multi-user support (feature 001) and page caching (feature 002)
 
 The automated suite (375 tests: unit, integration, and BDD, at 100% branch coverage) proves the behaviour with fakes and a loopback server. It never starts a real browser, never signs in to Advent of Code, and never touches a real account. The tests below need a person and real accounts, so they run by hand and are recorded here. They complete task T053 of `specs/001-multi-user-support/tasks.md` (and record T052).
 
@@ -493,11 +493,178 @@ Run them in order; later cases depend on earlier ones.
 |---------------|---------|------|--------|----------|-------|
 | `uv sync` reported nothing to change; `uv run python -c "import selenium"` failed with `ModuleNotFoundError: No module named 'selenium'`. The first leftover check printed no `aoc-*` folder in `/tmp`; in the snap folder it was not valid (the tester's shell did not expand `~`). The command printed the opening line ("... not automated ... the window closes by itself once you are signed in. Waiting up to 300 seconds."), then `Signed in; closing the window.`, then the account line (provider google; no token). The tester reports the window closed by itself. The second leftover check, repeated with `"$HOME"` after the run, found no `aoc-*` folder in `~/snap/firefox/common/` or `/tmp`. | Pass | 2026-11-08 | David Rotthoff | Terminal output as described. Code under test: branch `001-007-remove-selenium` at `ebdcf90`. | The snap-folder check before the run was not valid because `~` was not expanded; the repeated check after the run was, and the run's own cleanup is what matters. The commands in this record now use `"$HOME"`. The time the window took to close was not measured. |
 
+### Run 3: page caching (feature 002)
+
+These cases cover `specs/002-page-caching`. They are added **not run**; the record is updated only from outcomes the owner reports. The expected location in UAT-04 is the feature-001 layout (`<account id>/2015_01_input.txt`) and stays as recorded history; since feature 002 the same file is `<account id>/2015/2015_01_input.txt`. Replace `<account id of A>` and `<account id of B>` with the folder names you see, and Y/D with your own year and day.
+
+### UAT-29 Layout by year on a real account (Run 3)
+
+**Traces:** US1-1, US1-2, US1-3, FR-001, SC-001
+
+**Preconditions:** UAT-02 passed (`uat-a` registered and signed in); the branch under test is checked out and `uv sync` done.
+
+**Steps:**
+
+1. `PYTHONPATH=src uv run python -c "from framework.users import get_user; u = get_user(name='uat-a'); print([len(u.puzzle(year=y, day=d).input_data) for y, d in [(2015, 1), (2015, 2), (2016, 1)]])"` (prints only lengths).
+2. `find aoc-data -maxdepth 3 | sort` (names only; do not paste file contents anywhere).
+3. `ls aoc-data/<account id of A>` (use the folder name from step 2).
+
+**Expected:** Three numbers are printed. The account folder contains only year folders (`2015`, `2016`) and, from the old run, possibly flat feature-001 files (see UAT-30); `2015` holds `2015_01_input.txt` and `2015_02_input.txt`, `2016` holds `2016_01_input.txt`; no year folder holds a file of another year.
+
+| Actual result | Outcome | Date | Tester | Evidence | Notes |
+|---------------|---------|------|--------|----------|-------|
+|  | Not run |  |  |  |  |
+
+### UAT-30 Old flat files are ignored (Run 3)
+
+**Traces:** US1-5, FR-014
+
+**Preconditions:** UAT-29 done. The flat file `aoc-data/<account id of A>/2015_01_input.txt` from Run 1 (UAT-04) still exists; if it was deleted, create a made-up one with `printf 'made-up' > aoc-data/<account id of A>/2015_01_input.txt`.
+
+**Steps:**
+
+1. Note the flat file's size and time: `stat -c '%s %y' aoc-data/<account id of A>/2015_01_input.txt`.
+2. Repeat the UAT-29 step 1 command.
+3. Run the `stat` command of step 1 again and `ls aoc-data/<account id of A>/2015`.
+
+**Expected:** The flat file's size and time are identical before and after (not read, moved, or deleted); `2015/2015_01_input.txt` is the real input (its size differs from a made-up flat file) and was not taken from the flat file.
+
+| Actual result | Outcome | Date | Tester | Evidence | Notes |
+|---------------|---------|------|--------|----------|-------|
+|  | Not run |  |  |  |  |
+
+### UAT-31 A second account sees nothing of the first (Run 3)
+
+**Traces:** US2-1, US2-2, US2-3, FR-008, SC-002
+
+**Preconditions:** UAT-06 passed (`uat-b` signed in with a different account than A); UAT-29 done.
+
+**Steps:**
+
+1. `PYTHONPATH=src uv run python -c "from framework.users import get_user; p = get_user(name='uat-b').puzzle(year=2015, day=1); print(len(p.input_data), len(p.title), len(p.examples))"`.
+2. `find aoc-data -maxdepth 3 -newer aoc-data/users.json | sort` and `ls aoc-data/<account id of B>/2015` (names only).
+
+**Expected:** Numbers are printed. B's folder `<account id of B>/2015` holds B's own `2015_01_input.txt` and nothing else that comes from A; the shared `prose/2015` and `examples/2015` folders exist. B's input differs from A's (their sizes may differ; never compare by pasting).
+
+| Actual result | Outcome | Date | Tester | Evidence | Notes |
+|---------------|---------|------|--------|----------|-------|
+|  | Not run |  |  |  |  |
+
+### UAT-32 The shared initial page holds the puzzle text and no display name (Run 3)
+
+**Traces:** US3-6, US3-8, FR-004, FR-021
+
+**Preconditions:** UAT-29 done.
+
+**Steps:**
+
+1. `ls aoc-data/prose/2015` (names only).
+2. Open `aoc-data/prose/2015/2015_01_prose.0.html` yourself (editor or browser) and look at the first lines and the whole page. Do not paste or share it.
+
+**Expected:** The file is a complete page that shows the puzzle text and nothing else: no page header, no menu, no account name or star count, no input link or form, and no "Your puzzle answer was" line; the browser shows it without errors.
+
+| Actual result | Outcome | Date | Tester | Evidence | Notes |
+|---------------|---------|------|--------|----------|-------|
+|  | Not run |  |  |  |  |
+
+### UAT-33 The shared example file holds example data only (Run 3)
+
+**Traces:** US3-3, FR-006, SC-004, SC-005
+
+**Preconditions:** UAT-31 done (examples requested).
+
+**Steps:**
+
+1. `PYTHONPATH=src uv run python -c "import json; d = json.load(open('aoc-data/examples/2015/2015_01_examples.json')); print(sorted(d), {k: [sorted(e) for e in v] for k, v in d['parts'].items()})"` (prints key names only).
+2. `grep -rIlE '[0-9a-f]{96,}' aoc-data/examples aoc-data/prose` (lists files containing a token-like string).
+
+**Expected:** Step 1 prints `['parts', 'version']` and, for each part present, only entries with the keys `['answer', 'input_data']` (and no `extra`). Step 2 prints nothing.
+
+| Actual result | Outcome | Date | Tester | Evidence | Notes |
+|---------------|---------|------|--------|----------|-------|
+|  | Not run |  |  |  |  |
+
+### UAT-34 Part-two examples appear after solving part one (Run 3)
+
+**Traces:** US3-4, US3-7, FR-005, FR-007
+
+**Preconditions:** UAT-33 done. Choose a puzzle you were going to solve anyway with A, whose shared examples hold part one only; call its year and day Y and D.
+
+**Steps:**
+
+1. Check part one only: the Python command of UAT-33 for year Y and day D (should list only part `a`).
+2. Solve part one of Y/D on the Advent of Code website with account A.
+3. `PYTHONPATH=src uv run python -c "from framework.users import get_user; p = get_user(name='uat-a').puzzle(year=Y, day=D); p.answer_a; print(len(p.examples))"` (fill in Y and D).
+4. Run the UAT-33 Python command again.
+
+**Expected:** After step 3 the shared example file for Y/D lists parts `a` and `b`; the part `a` entries are the same as in step 1 (compare the counts and the entry key names; do not paste values). Account B (not solved) still reads the same file.
+
+| Actual result | Outcome | Date | Tester | Evidence | Notes |
+|---------------|---------|------|--------|----------|-------|
+|  | Not run |  |  |  |  |
+
+### UAT-35 Explicit refresh (Run 3)
+
+**Traces:** US4-3, FR-010
+
+**Preconditions:** UAT-34 done.
+
+**Steps:**
+
+1. `PYTHONPATH=src uv run python -c "from framework.users import get_user; p = get_user(name='uat-a').puzzle(year=Y, day=D); print(len(p.refresh_examples()))"` (use the Y and D of UAT-34).
+2. `PYTHONPATH=src uv run python -c "from framework.users import get_user; get_user(name='uat-a').puzzle(year=Y, day=D).refresh_initial_page()"` (A has solved part one of Y/D).
+3. With a puzzle that `uat-b` has not solved (2015 day 25 below; use your own): `PYTHONPATH=src uv run python -c "from framework.users import get_user; get_user(name='uat-b').puzzle(year=2015, day=25).refresh_initial_page()"`, then `stat -c '%y' aoc-data/prose/2015/2015_25_prose.0.html`.
+
+**Expected:** Step 1 prints the number of examples without error. Step 2 fails with `InitialPageUnavailableError` saying the account already solved part one and that the shared page was not changed. Step 3 succeeds for an unsolved puzzle and the shared page's modification time moves to now; no other shared file changed.
+
+| Actual result | Outcome | Date | Tester | Evidence | Notes |
+|---------------|---------|------|--------|----------|-------|
+|  | Not run |  |  |  |  |
+
+### UAT-36 Purging removes only the named account's folders (Run 3)
+
+**Traces:** US4-1, US4-2, FR-019
+
+**Preconditions:** UAT-31 done: `uat-a` and `uat-b` both have cached data.
+
+**Steps:**
+
+1. `find aoc-data -maxdepth 1 | sort` and note both account folder names.
+2. `PYTHONPATH=src uv run python -c "from framework.users import remove_user; remove_user(name='uat-b', purge_data=True)"`.
+3. `find aoc-data -maxdepth 2 | sort` (names only).
+
+**Expected:** B's account folder (all its year folders) is gone; A's folder, `aoc-data/prose`, `aoc-data/examples`, `tokens.json`, and `users.json` remain.
+
+| Actual result | Outcome | Date | Tester | Evidence | Notes |
+|---------------|---------|------|--------|----------|-------|
+|  | Not run |  |  |  |  |
+
+### UAT-37 Modes, leftovers, and tokens (Run 3)
+
+**Traces:** FR-015, FR-016, FR-018, SC-005
+
+**Preconditions:** UAT-29 to UAT-36 done.
+
+**Steps:**
+
+1. `find aoc-data -type d -printf '%m %p\n' | sort | awk '$1 != 700'` (lists folders that are not 700).
+2. `find aoc-data -type f -printf '%m %p\n' | sort | awk '$1 != 600'` (lists files that are not 600).
+3. `find aoc-data -name '.*.tmp'` (temporary files).
+4. `grep -rIlE '[0-9a-f]{96,}' aoc-data --exclude=tokens.json` (token-like strings outside the token store).
+5. `git status --short` (nothing from `aoc-data/` is listed).
+
+**Expected:** Steps 1 to 4 print nothing; step 5 lists no `aoc-data/` path.
+
+| Actual result | Outcome | Date | Tester | Evidence | Notes |
+|---------------|---------|------|--------|----------|-------|
+|  | Not run |  |  |  |  |
+
 ## Run record
 
 | Run | Date | Tester | Branch / commit | Environment | Summary |
 |-----|------|--------|-----------------|-------------|---------|
 | 1 | 2026-11-08 | David Rotthoff | `main` at `fe281dd` (feature 001, the docs, and the snap-Firefox fix from merge request !7 merged; first attempt of UAT-02 ran on `c50db54`, before the fix) | Linux 6.8.0-149-generic; Mozilla Firefox 158.0 (snap); geckodriver `/snap/bin/geckodriver` (snap-packaged) on PATH; X session (`DISPLAY=:0`); terminal: VS Code integrated terminal (AppArmor label `vscode`) | Complete: UAT-01 to UAT-20 all Pass (UAT-02 on the re-test after the snap-Firefox fix, issue #1 / !7; account roles swapped from UAT-08 after Reddit blocked repeated automated sign-ins). Open findings: issues #2 (Google sign-in unusable in the automated Firefox) and #3 (very long `BrowserStartError` message) |
+| 3 | not run |  |  | branch `002-000-page-caching` | Cases UAT-29 to UAT-37 for the page cache (feature 002); to be run by the owner and recorded only from the reported outcomes |
 
 ### Run 1 results
 

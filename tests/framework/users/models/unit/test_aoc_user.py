@@ -4,6 +4,8 @@ from typing import TYPE_CHECKING
 
 import pytest
 
+from framework.cache.puzzle import CachedPuzzle
+from framework.users._aocd import Puzzle
 from framework.users.errors import (
     AccountNotRecordedError,
     ExpiredTokenError,
@@ -46,9 +48,15 @@ def test_puzzle_records_the_account_once_and_builds_the_cache_path(
     first = user.puzzle(year=2025, day=1)
     second = user.puzzle(year=2025, day=2)
 
-    assert first.input_data_path == configured_data_dir / "123456" / "2025_01_input.txt"
+    assert isinstance(first, CachedPuzzle)
+    assert isinstance(first, Puzzle)
     assert (
-        second.input_data_path == configured_data_dir / "123456" / "2025_02_input.txt"
+        first.input_data_path
+        == configured_data_dir / "123456" / "2025" / "2025_01_input.txt"
+    )
+    assert (
+        second.input_data_path
+        == configured_data_dir / "123456" / "2025" / "2025_02_input.txt"
     )
     assert fake_owner_of.calls == [TOKEN]
     assert accounts.get(name="alex") == {

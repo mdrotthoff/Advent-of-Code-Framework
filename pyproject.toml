@@ -84,6 +84,11 @@ convention = "google"
     "PLR2004", # magic values are fine in expected results
     "FBT",     # boolean positional args in tests
 ]
+"tests/**/bdd/**" = [
+    "ARG001",  # a step receives every parsed Gherkin value and fixture by name, used or not
+    "PLR0913", # steps take many fixtures
+    "PLR0917", # same: pytest-bdd passes steps their arguments by name
+]
 
 [tool.pyrefly]
 project-includes = ["src", "tests"]

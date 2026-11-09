@@ -66,7 +66,7 @@ def the_window_ignores_the_request(fake_popen) -> None:
 
 
 @when(parsers.parse('the owner refreshes the token for "{name}" with the plain window'))
-def the_owner_refreshes(  # noqa: PLR0913, PLR0917  # steps take many fixtures
+def the_owner_refreshes(  # steps take many fixtures
     capture,
     context,
     fake_popen,

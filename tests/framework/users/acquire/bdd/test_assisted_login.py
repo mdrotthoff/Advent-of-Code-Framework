@@ -64,7 +64,7 @@ def was_previously_verified(configured_data_dir, name: str, owner: str) -> None:
 
 
 @when(parsers.parse('the owner refreshes the token for "{name}"'))
-def the_owner_refreshes(  # noqa: PLR0913, PLR0917  # steps take many fixtures
+def the_owner_refreshes(  # steps take many fixtures
     capture, fake_driver_factory, fake_sleep, fake_owner_of, request, name: str
 ) -> None:
     capsys = request.getfixturevalue("capsys")

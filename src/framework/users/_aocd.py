@@ -16,11 +16,25 @@ from framework.users.redaction import attach_to_aocd_loggers
 
 configure_aocd(create=False)
 
-from aocd.exceptions import DeadTokenError
+from aocd.examples import Example, Page
+from aocd.exceptions import AocdError, DeadTokenError, ExampleParserError
 from aocd.models import Puzzle, User
+
+# aocd's loader has no public name; the cache needs it to run a parser by its name.
+from aocd.models import _load_example_parser as load_example_parser
 from aocd.utils import get_owner as aocd_get_owner
 
 # Importing aocd created its loggers; cover them as well.
 attach_to_aocd_loggers()
 
-__all__ = ["DeadTokenError", "Puzzle", "User", "aocd_get_owner"]
+__all__ = [
+    "AocdError",
+    "DeadTokenError",
+    "Example",
+    "ExampleParserError",
+    "Page",
+    "Puzzle",
+    "User",
+    "aocd_get_owner",
+    "load_example_parser",
+]

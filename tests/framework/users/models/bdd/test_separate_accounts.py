@@ -40,7 +40,8 @@ def both_users_request(fake_owner_of, year: int, day: int):
 def receives_and_caches(puzzles, configured_data_dir, name, text) -> None:
     puzzle = puzzles[name]
     assert puzzle.input_data == text
-    assert puzzle.input_data_path.parent.parent == configured_data_dir
+    # <aoc-data>/<account id>/<year>/<file>
+    assert puzzle.input_data_path.parent.parent.parent == configured_data_dir
     assert puzzle.input_data_path.read_text(encoding="utf-8") == f"{text}\n"
 
 

@@ -12,12 +12,15 @@ import fcntl
 import json
 import os
 import re
-import tempfile
 import time
 from dataclasses import dataclass
-from pathlib import Path
 from typing import TYPE_CHECKING, TypedDict, cast
 
+from framework.private_files import (
+    PRIVATE_FILE_MODE,
+    ensure_private_dir,
+    write_private_atomic,
+)
 from framework.users.errors import (
     AccountAlreadyRegisteredError,
     AccountMismatchError,
@@ -28,16 +31,15 @@ from framework.users.errors import (
     UnknownUserError,
     UserExistsError,
 )
-from framework.users.paths import ensure_private_dir
 from framework.users.redaction import TOKEN_FILTER
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Generator, Mapping
+    from pathlib import Path
 
 TOKENS_FILENAME = "tokens.json"
 ACCOUNTS_FILENAME = "users.json"
 LOCK_FILENAME = ".tokens.lock"
-PRIVATE_FILE_MODE = 0o600
 MAX_NAME_LENGTH = 32
 NAME_PATTERN = re.compile(r"[a-z][a-z0-9_-]{0,31}")
 ACCOUNT_ID_PATTERN = re.compile(r"[0-9]+", re.ASCII)
@@ -127,15 +129,6 @@ def exclusive_lock(*, path: Path, settings: LockSettings) -> Generator[None]:
         os.close(descriptor)
 
 
-def _fsync_directory(*, directory: Path) -> None:
-    """Flush a directory entry to disk so a rename survives a crash."""
-    descriptor = os.open(directory, os.O_RDONLY)
-    try:
-        os.fsync(descriptor)
-    finally:
-        os.close(descriptor)
-
-
 class JsonStore[ValueT]:
     """A JSON object stored in one owner-only file, replaced atomically.
 
@@ -221,21 +214,8 @@ class JsonStore[ValueT]:
             data: The new contents.
         """
         ensure_private_dir(path=self.directory)
-        descriptor, temporary = tempfile.mkstemp(
-            dir=self.directory, prefix=f".{self.filename}.", suffix=".tmp"
-        )
-        try:
-            with os.fdopen(descriptor, "w", encoding="utf-8") as handle:
-                json.dump(data, handle, indent=2, sort_keys=True)
-                handle.write("\n")
-                handle.flush()
-                os.fsync(handle.fileno())
-            Path(temporary).replace(self.path)
-        except BaseException:
-            with contextlib.suppress(FileNotFoundError):
-                Path(temporary).unlink()
-            raise
-        _fsync_directory(directory=self.directory)
+        text = json.dumps(data, indent=2, sort_keys=True) + "\n"
+        write_private_atomic(path=self.path, text=text)
 
     @contextlib.contextmanager
     def locked(self) -> Generator[None]:

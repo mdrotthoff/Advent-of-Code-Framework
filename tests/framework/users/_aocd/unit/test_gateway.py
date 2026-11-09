@@ -6,9 +6,20 @@ from pathlib import Path
 
 import pytest
 
-SOURCE_DIR = Path(__file__).resolve().parents[5] / "src" / "framework" / "users"
+SOURCE = Path(__file__).resolve().parents[5] / "src" / "framework"
+SOURCE_DIRS = (SOURCE / "users", SOURCE / "cache")
 GATEWAY_NAME = "_aocd.py"
-EXPECTED_EXPORTS = {"DeadTokenError", "Puzzle", "User", "aocd_get_owner"}
+EXPECTED_EXPORTS = {
+    "AocdError",
+    "DeadTokenError",
+    "Example",
+    "ExampleParserError",
+    "Page",
+    "Puzzle",
+    "User",
+    "aocd_get_owner",
+    "load_example_parser",
+}
 
 
 def imports_aocd(*, path: Path) -> bool:
@@ -30,16 +41,27 @@ def imports_aocd(*, path: Path) -> bool:
 @pytest.mark.unit
 def test_only_the_gateway_module_imports_aocd() -> None:
     importers = {
-        path.name for path in SOURCE_DIR.glob("*.py") if imports_aocd(path=path)
+        path.relative_to(SOURCE).as_posix()
+        for directory in SOURCE_DIRS
+        for path in directory.glob("*.py")
+        if imports_aocd(path=path)
     }
 
-    assert importers == {GATEWAY_NAME}
+    assert importers == {f"users/{GATEWAY_NAME}"}
 
 
 @pytest.mark.unit
-def test_the_gateway_exports_exactly_four_names_and_no_default_user() -> None:
+def test_the_gateway_exports_exactly_the_documented_names_and_no_default_user() -> None:
     gateway = importlib.import_module("framework.users._aocd")
 
     assert set(gateway.__all__) == EXPECTED_EXPORTS
     assert all(hasattr(gateway, name) for name in EXPECTED_EXPORTS)
     assert not hasattr(gateway, "default_user")
+
+
+@pytest.mark.unit
+def test_the_gateway_loads_the_reference_example_parser() -> None:
+    gateway = importlib.import_module("framework.users._aocd")
+    from aocd_example_parser import reference  # noqa: PLC0415  # the parser itself
+
+    assert gateway.load_example_parser(name="reference") is reference
