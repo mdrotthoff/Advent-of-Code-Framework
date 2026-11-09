@@ -180,8 +180,8 @@ Task IDs are in dependency order within a phase; commit order is fixed by the ta
 
 ### Documentation {C10}
 
-- [ ] T033 [P] Update `README.md` (the cache layout, the shared folders, `refresh_initial_page`/`refresh_examples`, that old flat files are ignored and can be deleted, the limitation that `Example.extra` is not kept) and the layout line in `CLAUDE.md` (`aoc-data/` description) {C10}
-- [ ] T034 [P] Add Run 3 cases to `docs/user-acceptance-testing.md` (not run): layout by year on a real account (names only), second account sees no data of the first, shared initial page contains no display name (owner opens and looks, no paste), shared examples hold no answers, part-two examples appear after solving part one, purge removes only the named account; and a leftover/permissions check using `"$HOME"` style commands {C10}
+- [x] T033 [P] Update `README.md` (the cache layout, the shared folders, `refresh_initial_page`/`refresh_examples`, that old flat files are ignored and can be deleted, the limitation that `Example.extra` is not kept) and the layout line in `CLAUDE.md` (`aoc-data/` description) {C10}
+- [x] T034 [P] Add Run 3 cases to `docs/user-acceptance-testing.md` (not run): layout by year on a real account (names only), second account sees no data of the first, shared initial page contains no display name (owner opens and looks, no paste), shared examples hold no answers, part-two examples appear after solving part one, purge removes only the named account; and a leftover/permissions check using `"$HOME"` style commands {C10}
 
 ### Owner acceptance and merge
 
