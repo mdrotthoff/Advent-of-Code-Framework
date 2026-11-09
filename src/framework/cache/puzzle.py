@@ -15,13 +15,14 @@ primes aocd's token memo so no owner lookup request is made.
 import logging
 from typing import TYPE_CHECKING
 
-from framework.cache.errors import CacheDirectoryError
+from framework.cache.errors import CacheDirectoryError, InitialPageUnavailableError
 from framework.cache.examples import (
     PARTS,
     empty_examples,
     from_examples,
     merge_parts,
     read_shared_examples,
+    replace_parts,
     to_examples,
     write_shared_examples,
 )
@@ -174,6 +175,35 @@ class CachedPuzzle(Puzzle):
             raise AocdError(msg)
         return page
 
+    def _publish_initial_page(self, *, replace: bool) -> bool:
+        """Clean the staged initial page, share it, and delete the staging file.
+
+        Args:
+            replace: Replace an existing shared page (explicit refresh) instead of
+                keeping it.
+
+        Returns:
+            Whether a staged page was found; ``False`` means the fetched page was not
+            in the initial state and nothing was published.
+
+        Raises:
+            PageNotRecognisedError: If the staged page cannot be cleaned. Nothing is
+                published and the staging file is left in place.
+        """
+        if not self.prose0_path.is_file():
+            return False
+        cleaned = clean_initial_page(
+            html=self.prose0_path.read_text(encoding="utf-8"),
+            year=self.year,
+            day=self.day,
+        )
+        shared = self._paths.shared_initial_page
+        if replace or not shared.exists():
+            ensure_private_tree(root=self._layout.root, path=shared.parent)
+            write_private_atomic(path=shared, text=cleaned)
+        self.prose0_path.unlink()
+        return True
+
     def _request_puzzle_page(self) -> None:
         """Fetch the page as aocd does, then publish the cleaned initial page.
 
@@ -189,18 +219,23 @@ class CachedPuzzle(Puzzle):
         """
         self.prose0_path.unlink(missing_ok=True)  # a leftover of an earlier crash
         super()._request_puzzle_page()
-        if not self.prose0_path.is_file():
-            return
-        cleaned = clean_initial_page(
-            html=self.prose0_path.read_text(encoding="utf-8"),
-            year=self.year,
-            day=self.day,
-        )
-        shared = self._paths.shared_initial_page
-        if not shared.exists():
-            ensure_private_tree(root=self._layout.root, path=shared.parent)
-            write_private_atomic(path=shared, text=cleaned)
-        self.prose0_path.unlink()
+        self._publish_initial_page(replace=False)
+
+    def refresh_initial_page(self) -> None:
+        """Fetch the initial page again and replace the shared copy with it.
+
+        The old shared page is replaced only after the new one was fetched and cleaned.
+
+        Raises:
+            InitialPageUnavailableError: If this account has already solved part one,
+                so the site shows a solved page; the shared page is left as it was.
+            PageNotRecognisedError: If the fetched page cannot be cleaned.
+            AocdError: If the page could not be fetched (aocd's own error).
+        """
+        self.prose0_path.unlink(missing_ok=True)
+        super()._request_puzzle_page()
+        if not self._publish_initial_page(replace=True):
+            raise InitialPageUnavailableError(year=self.year, day=self.day)
 
     def _extract_examples(self, *, parser_name: str) -> list[Example]:
         """Run the example parser on the puzzle prose, giving it no real input.
@@ -253,3 +288,31 @@ class CachedPuzzle(Puzzle):
         if merged != stored:
             write_shared_examples(root=self._layout.root, path=path, data=merged)
         return to_examples(data=merged)
+
+    def refresh_examples(self, *, parser_name: str = "reference") -> list[Example]:
+        """Fetch the account's current page and replace the example parts it supplies.
+
+        One authenticated request is made first, so a part solved on the website is
+        saved as the account's solved page and its examples are picked up. Parts the
+        page does not supply stay as stored. A failed request raises and leaves the
+        stored data as it was; so does a parser that finds nothing.
+
+        Args:
+            parser_name: The example parser plugin to use.
+
+        Returns:
+            The examples now stored, possibly none.
+
+        Raises:
+            AocdError: If the page could not be fetched (aocd's own error).
+        """
+        self._request_puzzle_page()
+        path = self._paths.shared_examples
+        stored = read_shared_examples(path=path) or empty_examples()
+        extracted = from_examples(
+            examples=self._extract_examples(parser_name=parser_name)
+        )
+        replaced = replace_parts(stored=stored, extracted=extracted)
+        if replaced != stored:
+            write_shared_examples(root=self._layout.root, path=path, data=replaced)
+        return to_examples(data=replaced)

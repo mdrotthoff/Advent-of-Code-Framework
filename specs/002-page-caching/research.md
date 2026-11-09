@@ -190,7 +190,9 @@ all.
   throttling remains feature 003), so a part solved on the website is saved as a solved page, then
   re-extracts from this account's best sanitised page and replaces the stored parts that the extraction
   supplies; parts the page does not supply stay as they are, and if the request fails the stored data is
-  unchanged. Nothing else changes.
+  unchanged. A failed fetch in either method raises aocd's own error. Besides staging, the only private files
+  a refresh can change are the account's solved page and the answer files aocd saves from it. Nothing else
+  changes.
 - **Rationale**: the refresh needs a signed-in request, so it belongs to a puzzle object that has an
   account; replacing only after a successful fetch means a failed refresh never destroys the old item.
 - **Alternatives**: a module-level function taking a user (more plumbing for the same effect); deleting the

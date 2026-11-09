@@ -34,7 +34,7 @@ unchanged, FR-013) and use it exactly as an aocd `Puzzle`.
 - `refresh_initial_page() -> None`: re-fetches the initial page and replaces the shared copy. Raises
   `InitialPageUnavailableError` when this account has already solved part one (the site then shows a solved
   page), leaving the shared copy untouched.
-- `refresh_examples() -> list[Example]`: first requests the account's current puzzle page (one authenticated
+- `refresh_examples(*, parser_name="reference") -> list[Example]`: first requests the account's current puzzle page (one authenticated
   request, so a part solved on the website is saved as a solved page), then re-extracts from this account's
   best sanitised page and replaces the stored parts it supplies; other parts stay. If the request fails the
   stored data is unchanged.
