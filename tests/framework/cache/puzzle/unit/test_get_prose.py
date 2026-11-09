@@ -52,12 +52,11 @@ def test_the_own_part_two_page_comes_before_every_other_source(
     put(puzzle.prose2_path, marked_page(marker="TWO"))
     put(puzzle.prose1_path, marked_page(marker="ONE"))
     put(puzzle._paths.shared_initial_page, marked_page(marker="SHARED"))  # noqa: SLF001
-    put(puzzle.prose0_path, marked_page(marker="STAGED"))
 
     text = puzzle._get_prose()  # noqa: SLF001
 
     assert "TWO" in text
-    assert not any(other in text for other in ("ONE", "SHARED", "STAGED"))
+    assert not any(other in text for other in ("ONE", "SHARED"))
     request_page.assert_not_called()
 
 
@@ -92,7 +91,7 @@ def test_the_own_part_one_page_comes_next_sanitised(
 
 
 @pytest.mark.unit
-def test_the_shared_initial_page_comes_before_the_staged_one(
+def test_the_shared_initial_page_is_returned_and_a_staged_page_is_never_read(
     puzzle, request_page, pages, account_a
 ) -> None:
     shared = clean_initial_page(html=pages.initial(account_a, **YEAR_ARGS), **YEAR_ARGS)
@@ -104,29 +103,13 @@ def test_the_shared_initial_page_comes_before_the_staged_one(
 
 
 @pytest.mark.unit
-def test_the_staged_page_is_cleaned_before_it_is_returned(
-    puzzle, request_page, pages, account_a
-) -> None:
-    raw = pages.initial(account_a, **YEAR_ARGS)
-    put(puzzle.prose0_path, raw)
-
-    text = puzzle._get_prose()  # noqa: SLF001
-
-    assert text == clean_initial_page(html=raw, **YEAR_ARGS)
-    assert account_a.display_name not in text
-    request_page.assert_not_called()
-
-
-@pytest.mark.unit
 def test_with_nothing_cached_the_page_is_requested_once_and_looked_up_again(
     puzzle, request_page, pages, account_a
 ) -> None:
-    raw = pages.initial(account_a, **YEAR_ARGS)
-    request_page.side_effect = lambda: put(puzzle.prose0_path, raw)
+    shared = clean_initial_page(html=pages.initial(account_a, **YEAR_ARGS), **YEAR_ARGS)
+    request_page.side_effect = lambda: put(puzzle._paths.shared_initial_page, shared)  # noqa: SLF001
 
-    text = puzzle._get_prose()  # noqa: SLF001
-
-    assert text == clean_initial_page(html=raw, **YEAR_ARGS)
+    assert puzzle._get_prose() == shared  # noqa: SLF001
     request_page.assert_called_once_with()
 
 
@@ -154,7 +137,7 @@ def test_force_precheck_changes_nothing(
 
 
 @pytest.mark.unit
-@pytest.mark.parametrize("attribute", ["prose2_path", "prose1_path", "prose0_path"])
+@pytest.mark.parametrize("attribute", ["prose2_path", "prose1_path"])
 def test_an_unreadable_page_raises_page_not_recognised(
     puzzle, request_page, attribute: str
 ) -> None:

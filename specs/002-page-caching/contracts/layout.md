@@ -51,7 +51,7 @@ declared (FR-021).
 ```
 
 - `version` is the integer 1; any other value, a missing `parts`, a non-object, a non-list part, or an entry
-  without a string `input_data` makes the whole file count as damaged (treated as missing, never trusted).
+  without a string `input_data`, or a part key other than `a` and `b`, makes the whole file count as damaged (treated as missing, never trusted).
 - `a` and `b` are optional; an absent key means "not stored yet". `answer` is a string or `null`.
 - Written with sorted keys and a trailing newline for stable diffs; never contains page text, the real
   input or answer of any account, an account id, a display name, or a token.

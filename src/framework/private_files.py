@@ -4,7 +4,8 @@ Everything this project keeps in ``aoc-data/`` is private to its owner. This mod
 holds the two small building blocks for that, shared by the user store
 (:mod:`framework.users.store`) and the page cache (:mod:`framework.cache`):
 
-* :func:`ensure_private_dir` creates a folder readable by its owner only;
+* :func:`ensure_private_dir` creates a folder readable by its owner only, and
+  :func:`ensure_private_tree` does so for every level of a nested path;
 * :func:`write_private_atomic` replaces a file all-or-nothing (a temporary owner-only
   file in the same folder, flushed to disk and renamed over the target), so a crash or a
   simultaneous write never leaves a partial file.
@@ -38,6 +39,31 @@ def ensure_private_dir(*, path: Path) -> Path:
     """
     path.mkdir(mode=PRIVATE_DIR_MODE, parents=True, exist_ok=True)
     path.chmod(PRIVATE_DIR_MODE)
+    return path
+
+
+def ensure_private_tree(*, root: Path, path: Path) -> Path:
+    """Make every folder from just below ``root`` down to ``path`` owner-only.
+
+    ``mkdir(parents=True)`` gives the intermediate folders the default mode, so each
+    level is created and tightened on its own. ``root`` itself is left as it is.
+
+    Args:
+        root: An existing folder that is not changed.
+        path: The deepest folder wanted; it must be ``root`` or below it.
+
+    Returns:
+        ``path``, for chaining.
+
+    Raises:
+        ValueError: If ``path`` is not inside ``root``; nothing is created.
+    """
+    if root != path and root not in path.parents:
+        msg = f"{path} is not inside {root}"
+        raise ValueError(msg)
+    for level in reversed([*path.parents, path]):
+        if root in level.parents:
+            ensure_private_dir(path=level)
     return path
 
 

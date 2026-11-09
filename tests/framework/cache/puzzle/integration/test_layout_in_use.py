@@ -65,13 +65,14 @@ def test_answers_the_submit_record_and_solved_pages_sit_beside_the_input(
     names = sorted(path.name for path in folder.iterdir())
     assert names == [
         "2016_06_post.json",
-        "2016_06_prose.0.html",  # the staging copy; slice C7 publishes and deletes it
         "2016_06_prose.2.html",
         "2016_06a_answer.txt",
         "2016_06b_answer.txt",
     ]
     for path in folder.iterdir():
         assert mode_of(path) == FILE_MODE, path.name
+    shared = configured_data_dir / "prose" / str(year) / "2016_06_prose.0.html"
+    assert shared.is_file()  # published from the initial page, no staging file left
     assert json.loads((folder / "2016_06_post.json").read_text(encoding="utf-8"))
     served = pages.solved(account_a, year=year, day=day)
     assert (folder / "2016_06_prose.2.html").read_text(encoding="utf-8") == served

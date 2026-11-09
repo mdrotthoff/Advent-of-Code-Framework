@@ -14,7 +14,7 @@ from framework.cache.puzzle import CachedPuzzle
 from framework.private_files import PrivatePath
 
 VERIFIED_VERSION = "2.2.0"
-OVERRIDDEN = {"_get_prose", "_get_examples"}
+OVERRIDDEN = {"_get_prose", "_get_examples", "_request_puzzle_page"}
 GLOB_SITES = {
     ("models", "_get_prose"),
     ("examples", "_get_unique_real_inputs"),

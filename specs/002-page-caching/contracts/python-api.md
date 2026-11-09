@@ -52,10 +52,11 @@ unchanged, FR-013) and use it exactly as an aocd `Puzzle`.
   names another puzzle, or when it has no or more than two articles. The gateway therefore also exports
   `ExampleParserError`.
 - `framework.cache.examples`: `read_shared_examples(*, path) -> SharedExamples | None` (None for missing or
-  damaged), `merge_parts(*, stored, extracted) -> SharedExamples` (adds missing parts only),
+  damaged, including an unknown part key), `from_examples(*, examples) -> SharedExamples` (splits parser
+  output by part), `merge_parts(*, stored, extracted) -> SharedExamples` (adds missing parts only),
   `replace_parts(*, stored, extracted) -> SharedExamples` (for refresh), `to_examples(*, data) ->
-  list[Example]`, `write_shared_examples(*, path, data) -> None` (atomic, owner-only).
-- `framework.private_files` (moved from feature 001): `ensure_private_dir(*, path)`,
+  list[Example]`, `write_shared_examples(*, root, path, data) -> None` (atomic, owner-only, every folder below `root` owner-only).
+- `framework.private_files` (moved from feature 001): `ensure_private_dir(*, path)`, `ensure_private_tree(*, root, path)`,
   `write_private_atomic(*, path, text)`, `fsync_directory(*, path)`, `PRIVATE_DIR_MODE`, `PRIVATE_FILE_MODE`,
   and `PrivatePath(Path)`, whose `write_text(...)` is `write_private_atomic` (assigned to the aocd path
   attributes).

@@ -60,7 +60,7 @@ all.
 - **Decision**: `CachedPuzzle` **overrides `_get_prose`** with a version that never looks at another
   account's folder and never requests a page when any usable copy exists. Order: own `prose2`, own `prose1`
   (both with answer paragraphs removed, R-04), the shared initial page, then request the page and repeat
-  the same lookups, else raise aocd's `AocdError`. Until the publish step (C7) exists, the account's staged initial page is a source too, read through `clean_initial_page`. `force_precheck` is accepted and ignored. The year-split
+  the same lookups, else raise aocd's `AocdError`. `force_precheck` is accepted and ignored. The year-split
   layout additionally makes aocd's remaining cross-account glob (`_get_unique_real_inputs`) match nothing,
   so no other account's real input can reach an example parser; no real inputs are passed at all.
   `_get_examples` is **replaced, not wrapped**: it parses the sanitised page with `Page.from_raw`, loads the
@@ -89,7 +89,7 @@ all.
   calls the aocd implementation and then, if the staging file exists: cleans it
   (`pages.clean_initial_page`), writes the cleaned text to the shared path with an atomic private write if
   no shared copy exists yet, and **deletes the staging file**. The raw page, with its header, therefore
-  never exists outside the account's own folder and never for longer than the request. The cleaned
+  never exists outside the account's own folder and never for longer than the request. `_get_prose` never reads the staging file, and a leftover one is removed before the next request. The cleaned
   page's title is rebuilt from the requested year and day, and the page's own title must agree with
   them, so a page for another puzzle is never published under this one.
 - **Cleaning rule** (`framework.cache.pages`): parse with aocd's `Page.from_raw`, keep only the `<title>`

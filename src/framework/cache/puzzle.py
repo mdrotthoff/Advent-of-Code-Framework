@@ -16,8 +16,22 @@ import logging
 from typing import TYPE_CHECKING
 
 from framework.cache.errors import CacheDirectoryError
+from framework.cache.examples import (
+    PARTS,
+    empty_examples,
+    from_examples,
+    merge_parts,
+    read_shared_examples,
+    to_examples,
+    write_shared_examples,
+)
 from framework.cache.pages import clean_initial_page, sanitise_solved_page
-from framework.private_files import PrivatePath, ensure_private_dir
+from framework.private_files import (
+    PrivatePath,
+    ensure_private_dir,
+    ensure_private_tree,
+    write_private_atomic,
+)
 from framework.users._aocd import (
     AocdError,
     Example,
@@ -79,6 +93,7 @@ class CachedPuzzle(Puzzle):
         # for_puzzle validates the date, so an invalid one fails before any I/O.
         paths = layout.for_puzzle(year=year, day=day)
         self._paths = paths
+        self._layout = layout
         super().__init__(year, day, user=user)
         try:
             ensure_private_dir(path=paths.year_dir)
@@ -112,8 +127,9 @@ class CachedPuzzle(Puzzle):
 
         Only this account's own year folder and the shared folder are read; another
         account's folder is never opened. Pages of the account's own solved states are
-        sanitised (their answer paragraphs removed), the shared initial page is already
-        clean, and a page still staged from a request is cleaned before it is returned.
+        sanitised (their answer paragraphs removed) and the shared initial page is
+        already clean. The private staging file is never read: a page that could not be
+        cleaned cannot be used.
         """
         year, day = self.year, self.day
         sanitise: Callable[..., str] = sanitise_solved_page
@@ -121,7 +137,6 @@ class CachedPuzzle(Puzzle):
             (self.prose2_path, sanitise),
             (self.prose1_path, sanitise),
             (self._paths.shared_initial_page, None),
-            (self.prose0_path, clean_initial_page),
         ):
             if path.is_file():
                 log.debug("_get_prose cache hit %s", path.name)
@@ -136,8 +151,8 @@ class CachedPuzzle(Puzzle):
 
         aocd's version searches every account's folder for solved pages and, with
         ``force_precheck``, asks the site whenever nothing is found; here the lookup
-        order is this account's part-two page, its part-one page, the shared initial
-        page, then a staged copy, and the site is asked only when none exists.
+        order is this account's part-two page, its part-one page, then the shared
+        initial page, and the site is asked only when none exists.
 
         Args:
             force_precheck: Accepted for compatibility with aocd and ignored.
@@ -159,18 +174,38 @@ class CachedPuzzle(Puzzle):
             raise AocdError(msg)
         return page
 
-    def _get_examples(self, parser_name: str = "reference") -> list[Example]:
-        """Extract the examples from the puzzle prose, giving the parser no real input.
+    def _request_puzzle_page(self) -> None:
+        """Fetch the page as aocd does, then publish the cleaned initial page.
 
-        aocd would hand every account's real input to a parser that asks for them; this
-        replacement passes an empty list. Like aocd, any failure gives an empty list and
-        a warning, here naming only the kind of error, never page text.
+        aocd writes the raw initial page to the private staging file. It is cleaned and
+        written to the shared folder only if no shared copy exists, and the staging file
+        is then deleted, so the raw page (with the account's display name) never exists
+        outside the account's own folder for longer than the request. A page that cannot
+        be cleaned publishes nothing and leaves the staging file in place. A solved page
+        is not staged, so nothing is published for it.
 
-        Args:
-            parser_name: The example parser plugin to use.
+        Raises:
+            PageNotRecognisedError: If the fetched initial page cannot be cleaned.
+        """
+        self.prose0_path.unlink(missing_ok=True)  # a leftover of an earlier crash
+        super()._request_puzzle_page()
+        if not self.prose0_path.is_file():
+            return
+        cleaned = clean_initial_page(
+            html=self.prose0_path.read_text(encoding="utf-8"),
+            year=self.year,
+            day=self.day,
+        )
+        shared = self._paths.shared_initial_page
+        if not shared.exists():
+            ensure_private_tree(root=self._layout.root, path=shared.parent)
+            write_private_atomic(path=shared, text=cleaned)
+        self.prose0_path.unlink()
 
-        Returns:
-            The examples found, possibly none.
+    def _extract_examples(self, *, parser_name: str) -> list[Example]:
+        """Run the example parser on the puzzle prose, giving it no real input.
+
+        Any failure gives an empty list and a warning naming only the kind of error.
         """
         try:
             page = Page.from_raw(self._get_prose(force_precheck=True))
@@ -183,3 +218,38 @@ class CachedPuzzle(Puzzle):
                 type(error).__name__,
             )
             return []
+
+    def _get_examples(self, parser_name: str = "reference") -> list[Example]:
+        """Return the shared example data, extracting only the parts not stored yet.
+
+        The shared file is read first; when both parts are stored no page is read and no
+        parser runs. Otherwise the parser runs once on the sanitised page with no real
+        input, parts not stored yet are added, and the file is rewritten only if that
+        changed it. A stored part is never replaced here (see ``refresh_examples``).
+        With part one stored, the parser runs again only for an account that holds a
+        solved page of its own.
+
+        Args:
+            parser_name: The example parser plugin to use.
+
+        Returns:
+            The examples, possibly none.
+        """
+        path = self._paths.shared_examples
+        stored = read_shared_examples(path=path) or empty_examples()
+        if all(part in stored["parts"] for part in PARTS):
+            return to_examples(data=stored)
+        # Part one is stored and part two is not: only a page that has part two can
+        # add it, and that is the account's own solved page. Without one there is
+        # nothing to learn, so neither the parser nor the site is touched.
+        if "a" in stored["parts"] and not (
+            self.prose1_path.is_file() or self.prose2_path.is_file()
+        ):
+            return to_examples(data=stored)
+        extracted = from_examples(
+            examples=self._extract_examples(parser_name=parser_name)
+        )
+        merged = merge_parts(stored=stored, extracted=extracted)
+        if merged != stored:
+            write_shared_examples(root=self._layout.root, path=path, data=merged)
+        return to_examples(data=merged)
