@@ -213,7 +213,7 @@ Task IDs are in dependency order within a phase; commit order is fixed by the ta
 ### Owner acceptance and merge
 
 - [x] T054 The owner runs the Run 4 cases of T053 and `quickstart.md` section 3 with real accounts and reports; the results are recorded in `docs/user-acceptance-testing.md` only from those reports, never marked Pass by the assistant {C12}
-- [ ] T055 After the owner approves, run `/gl-mr` (owner), check `/gl-ci status`, merge in the GitLab UI, run `/gl-sync`; then move TODO-002 to Done in `local/to-do.md` {C12}
+- [x] T055 After the owner approves, run `/gl-mr` (owner), check `/gl-ci status`, merge in the GitLab UI, run `/gl-sync`; then move TODO-002 to Done in `local/to-do.md` {C12}
 
 ---
 

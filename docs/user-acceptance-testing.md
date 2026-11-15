@@ -1063,8 +1063,9 @@ Get-ChildItem "$HOME/snap/firefox/common/aoc-*", '/tmp/aoc-*' -Force -ErrorActio
 | Run | Date | Tester | Branch / commit | Environment | Summary |
 |-----|------|--------|-----------------|-------------|---------|
 | 1 | 2026-11-08 | David Rotthoff | `main` at `fe281dd` (feature 001, the docs, and the snap-Firefox fix from merge request !7 merged; first attempt of UAT-02 ran on `c50db54`, before the fix) | Linux 6.8.0-149-generic; Mozilla Firefox 158.0 (snap); geckodriver `/snap/bin/geckodriver` (snap-packaged) on PATH; X session (`DISPLAY=:0`); terminal: VS Code integrated terminal (AppArmor label `vscode`) | Complete: UAT-01 to UAT-20 all Pass (UAT-02 on the re-test after the snap-Firefox fix, issue #1 / !7; account roles swapped from UAT-08 after Reddit blocked repeated automated sign-ins). Open findings: issues #2 (Google sign-in unusable in the automated Firefox) and #3 (very long `BrowserStartError` message) |
-| 3 | 2026-11-15 | David Rotthoff | `main` at `1a6aac6` (feature 002 merged, merge request !13); results recorded on branch `002-001-uat-run-3` | Linux 6.8.0-149-generic; accounts: `uat-a` (Google) and `uat-b` (Reddit); no sign-in in this run (tokens already stored) | All nine cases Pass; UAT-37 failed first (issue #4: the account folder was created mode 775, not 700), was fixed in merge request !15 (`eaa571f`) and passed on re-run (2026-11-15). Sign-off for Run 3 is the owner's. |
-| 4 | 2026-11-15 | David Rotthoff | branch `003-000-site-interaction` at `54b21a1` (feature 003, not merged yet) | Linux 6.8.0-149-generic; PowerShell 7.7.0 (`pwsh`); accounts `uat-a` (Google) and `uat-b` (Reddit, signed in again before UAT-39) | All ten cases Pass (UAT-42 and UAT-43, the optional ones, were run; UAT-43 needed four attempts because the site's wait expired between programs). Sign-off for Run 4 is the owner's. |
+| 2 | 2026-11-08 | David Rotthoff | branch `001-006-plain-browser-signin` (UAT-21 at `e1d8519`, UAT-27 at `a3cf883`; merged as merge request !11, `8bf2bac`) and branch `001-007-remove-selenium` (UAT-28 at `ebdcf90`; merged as merge request !12, `62d368e`) | Run from a terminal outside VS Code; see the case rows for the account and the checks | Incomplete: UAT-21, UAT-27 and UAT-28 Pass; UAT-22 to UAT-26 not run. No sign-off for Run 2. |
+| 3 | 2026-11-15 | David Rotthoff | `main` at `1a6aac6` (feature 002 merged, merge request !13); results recorded on branch `002-001-uat-run-3` | Linux 6.8.0-149-generic; accounts: `uat-a` (Google) and `uat-b` (Reddit); no sign-in in this run (tokens already stored) | All nine cases Pass; UAT-37 failed first (issue #4: the account folder was created mode 775, not 700), was fixed in merge request !15 (`eaa571f`) and passed on re-run (2026-11-15). Signed off by the owner on 2026-11-15. |
+| 4 | 2026-11-15 | David Rotthoff | branch `003-000-site-interaction` at `54b21a1` (feature 003, merged as `539d190`, merge request !17) | Linux 6.8.0-149-generic; PowerShell 7.7.0 (`pwsh`); accounts `uat-a` (Google) and `uat-b` (Reddit, signed in again before UAT-39) | All ten cases Pass (UAT-42 and UAT-43, the optional ones, were run; UAT-43 needed four attempts because the site's wait expired between programs). Signed off by the owner on 2026-11-15. |
 
 ### Run 1 results
 
@@ -1090,6 +1091,19 @@ Get-ChildItem "$HOME/snap/firefox/common/aoc-*", '/tmp/aoc-*' -Force -ErrorActio
 | UAT-18 | Purging removes only the named user's data | Pass | Purge removed only the purged account's folder; the other account's folder, `tokens.json`, and `users.json` remained; listing empty. |
 | UAT-19 | No token appears anywhere it should not | Pass | No token-like string in the project tree, `users.json`, shell history, or the run's output. |
 | UAT-20 | CI evidence for the merged change | Pass | Pipeline 84 (`lint` and `test` success) on `9fb198b`; merge request !5 merged as `42510eb`. |
+
+### Run 2 results
+
+| Case | Title | Outcome | Evidence |
+|------|-------|---------|----------|
+| UAT-21 | Google sign-in through the default plain window | Pass | 2026-11-08, code at `e1d8519`; see the case row. |
+| UAT-22 | Closing the plain window before signing in | Not run |  |
+| UAT-23 | The temporary profile is removed and nothing is left running | Not run |  |
+| UAT-24 | GitHub or Reddit also work in the plain window | Not run |  |
+| UAT-25 | No token in output, history, or project files | Not run |  |
+| UAT-26 | Re-verification on the new default | Not run |  |
+| UAT-27 | The window closes by itself after sign-in | Pass | 2026-11-08, code at `a3cf883`; see the case row. |
+| UAT-28 | Smoke test after the Selenium removal | Pass | 2026-11-08, code at `ebdcf90`; see the case row. |
 
 ### Run 3 results
 
@@ -1124,4 +1138,6 @@ Get-ChildItem "$HOME/snap/firefox/common/aoc-*", '/tmp/aoc-*' -Force -ErrorActio
 
 | Accepted by | Date | Run | Open defects (issue numbers) |
 |-------------|------|-----|------------------------------|
-| David Rotthoff | 2026-11-08 | Run 1 | #2 (Google sign-in is unusable in the automated Firefox); #3 (`BrowserStartError` message embeds the whole Selenium Manager command line). Issue #1 (snap Firefox start) was fixed in merge request !7 and is closed. |
+| David Rotthoff | 2026-11-08 | Run 1 | #2 (Google sign-in is unusable in the automated Firefox); #3 (`BrowserStartError` message embeds the whole Selenium Manager command line). Issue #1 (snap Firefox start) was fixed in merge request !7 and is closed. Since closed: #2 (fixed by the plain-browser sign-in, merge request !11) and #3 (moot after the Selenium removal, merge request !12); all four issues are closed. |
+| David Rotthoff | 2026-11-15 | Run 3 | None. UAT-37 failed first (issue #4: the account folder was created mode 775); it was fixed in merge request !15 (`eaa571f`) and passed on re-run. Issue #4 is closed. |
+| David Rotthoff | 2026-11-15 | Run 4 | None. All ten cases passed; no issue was raised. Kept in the record: UAT-43 needed four attempts because the site's wait had expired between separate programs, and the site's waits grew with repeated wrong answers (see the README). |

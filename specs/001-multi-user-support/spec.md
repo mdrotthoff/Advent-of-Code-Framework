@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-07
 
-**Status**: Draft
+**Status**: Implemented (merged as merge request !5, `42510eb`)
 
 **Input**: User description: "As the owner of this workspace I want several Advent of Code accounts managed side by side so that puzzle inputs, answers, and submissions for each account stay separate. Users have a short local name. Each user's session token is stored locally and never appears in logs, errors, output, or git. Every operation that talks to Advent of Code or reads cached data names the user explicitly; there is no default or ambient user. Unknown users, missing tokens and expired tokens fail with clear messages that name the fix, and an explicit refresh flow lets the owner gather a new token through an assisted login in a real browser window (the owner signs in themselves and only the session cookie is read) and stores it for the right user only. Adding, listing, replacing, and removing users is possible, and removing a user never deletes another user's data."
 

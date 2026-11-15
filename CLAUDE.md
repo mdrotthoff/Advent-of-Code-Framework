@@ -29,7 +29,7 @@ Project skills in `.claude/skills/`, all user-invoked only (`disable-model-invoc
 - `/gl-issue` – create, list, view, or comment on issues; feature numbers are independent of issue numbers.
 - `/gl-review` – read MR review threads and propose fixes.
 
-GitLab settings (changed in the UI by the project owner, never by Claude): `main` push access is "No one" (done, verified). Still open: enable "Pipelines must succeed" once a runner works; the project token cannot list runners (403), so check Settings > CI/CD > Runners.
+GitLab settings (changed in the UI by the project owner, never by Claude): `main` push access is "No one" (done, verified). "Pipelines must succeed" is enabled (set by the owner on 2026-11-15; a runner works and pipelines run on every push), so a merge needs a green pipeline. The project token still cannot list runners (403); check Settings > CI/CD > Runners in the UI.
 
 ## Layout
 - `src/aoc/` – puzzle solutions (`yYYYY/day_NN.py`, each with `part1(*, data)` / `part2(*, data)`) and common solution code. The root `.gitignore` ignores the whole `src/aoc/` folder, so a new solution file needs `git add -f` (tracked ones stay tracked).
