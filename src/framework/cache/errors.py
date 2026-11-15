@@ -9,19 +9,13 @@ mix up with a token) is shortened before it is shown.
 
 from typing import TYPE_CHECKING
 
-from framework.users.errors import UserError
+from framework.users.errors import UserError, shorten
 
 if TYPE_CHECKING:
     from pathlib import Path
 
-MAX_SHOWN = 24
 YEAR_RULE = "a year is an integer of 2015 or later (a bool is not accepted)"
 DAY_RULE = "a day is an integer from 1 to 25 (a bool is not accepted)"
-
-
-def _shorten(text: str) -> str:
-    """Cut ``text`` to a few characters so a long value is never shown in full."""
-    return text if len(text) <= MAX_SHOWN else text[:MAX_SHOWN] + "..."
 
 
 class CacheError(UserError):
@@ -40,7 +34,7 @@ class InvalidPuzzleDateError(CacheError):
         """
         rule = YEAR_RULE if field == "year" else DAY_RULE
         super().__init__(
-            f"Invalid {field} {_shorten(repr(value))}: {rule}. "
+            f"Invalid {field} {shorten(text=repr(value))}: {rule}. "
             f"Pass an integer {field} in that range.",
             details={"field": field, "value": value},
         )
@@ -56,7 +50,7 @@ class InvalidAccountIdError(CacheError):
             account_id: The rejected id.
         """
         super().__init__(
-            f"Invalid account id {_shorten(account_id)!r}: an account id is digits "
+            f"Invalid account id {shorten(text=account_id)!r}: an account id is digits "
             "only. Use the account id that list_users shows for the user.",
             details={"account_id": account_id},
         )

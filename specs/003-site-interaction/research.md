@@ -184,8 +184,14 @@ Decisions that settle the open points of the spec ([spec.md](spec.md)). aocd mea
   `users.paths` -> `users.redaction` and `private_files`; none of these import the gateway. Importing
   `framework.site.policy` first runs `framework/site/__init__.py`, so that file must not import `unlock` or
   `submission` (which need the gateway's `AOC_TZ`, `http`, `coerce`): its exports are **lazy** (PEP 562
-  `__getattr__` with a name-to-module table). Verified by a test that imports `framework.site` and
-  `framework.site.policy` in a fresh interpreter and finds no aocd module loaded.
+  `__getattr__` with a name-to-module table). A second rule closes the loop in the other direction: importing
+  any `framework.users` module runs `framework/users/__init__.py`, which imports the gateway, which imports the
+  policy; so `policy.py` and `gate.py` import **nothing from `framework.users` and nothing from the other site
+  modules at import time** (the policy imports `settings` and `identity` inside the limiter call). Other site
+  modules (errors, settings, identity, unlock, submission) may import `framework.users` freely. Verified by
+  fresh-interpreter tests: importing `framework.site` loads no aocd module, and each of `framework.site`,
+  `framework.site.errors`, `framework.site.identity`, `framework.users._aocd`, `framework.users` (and later
+  `framework.site.policy`) works as the very first import.
 - **Alternatives**: put the policy code in `framework.users` (mixes concerns and the package is already full).
 
 ## R-09: Testing offline (Principle VIII)

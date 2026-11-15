@@ -15,15 +15,25 @@ keyword arguments and survive pickling). Messages state cause and fix, show no t
 | `PuzzleNotUnlockedError(year, day, remaining)` | a request for a puzzle that has not opened is attempted; `remaining` is a `timedelta` |
 | `SubmissionTooSoonError(remaining, limit)` | the site's wait does not fit in the call's wait limit; carries the remaining wait in seconds |
 | `SubmissionRejectedError(reason)` | a value is refused before any request (non-answer, or a part-two value equal to the part-one answer) |
+| `ProjectIdentityError(path, reason)` | the project file, or its name or version, cannot be read for the identification |
 | `SubmissionRequestError(status, reason)` | the site answered a submission with an error status (`status` set) or the connection failed (`status` is `None`, `reason` names the kind of failure); nothing was recorded |
 
 Existing errors keep their meaning: `UnknownUserError`, `AccountNotRecordedError` (setting an account's limit),
 aocd's `DeadTokenError` (a dead token during a submission; use `guard_dead_token` as before).
 
+`framework.site.errors.format_remaining(*, remaining) -> str` renders a `timedelta` in its largest units
+(`45 s`, `1 min 30 s`, `2 h 05 min 00 s`, `3 d 04 h 05 min 06 s`).
+
 ## Identity (`framework.site.identity`)
 
-- `user_agent(*, contact_email) -> str`: `"<project name>/<project version> (<contact_email>)"` (name and version from
-  `pyproject.toml` at the project root); with an empty `contact_email` just `"<name>/<version>"`.
+- `user_agent(*, contact_email, root=None) -> str`: `"<project name>/<project version> (<contact_email>)"` (name and version from
+  `pyproject.toml` at the project root, or in `root` for tests); with an empty `contact_email` just
+  `"<name>/<version>"`; an unusable contact raises `InvalidSettingError`.
+- `project_identity(*, root=None) -> tuple[str, str]`: name and version, each limited to `[A-Za-z0-9._+-]`.
+- `is_valid_contact(*, address) -> bool` and `DEFAULT_CONTACT_EMAIL`: the one place that decides what a contact
+  may be (empty, or a simple `local@domain`; no space, parenthesis, quote, comma or control character).
+- `framework.users.errors.shorten(*, text) -> str` (shared with `framework.cache.errors`): at most 24 characters
+  of a value are ever shown.
 
 ## Gate and policy
 
