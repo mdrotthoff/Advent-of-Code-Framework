@@ -147,6 +147,12 @@ Decisions that settle the open points of the spec ([spec.md](spec.md)). aocd mea
   too-soon reply without exactly one parsable wait is treated as unrecognised and is not recorded; a stored value
   that is not a number never raises when a hint is applied (upstream would); the answer-file decision carries a
   fixed local message, never the value.
+- **Flow details settled in the build**: the flow lives in `CachedPuzzle` methods (it needs aocd's private
+  attributes); the part-one answer is read from its file, never the `answer_a` property (which may request the
+  page); the memory write and the answer file are written under the shared data-folder lock (`.tokens.lock`), so
+  concurrent submissions leave `post.json` complete; an error from the final-day statistics request propagates
+  after the answer is saved (a repeat call then answers `KNOWN_RIGHT`); until the wait slice, a too-soon reply
+  with a wait ends the call at once with `SubmissionTooSoonError(remaining=wait, limit=0)`.
 - **Result type**: `SubmitKind` (enum: `CORRECT`, `WRONG_TOO_HIGH`, `WRONG_TOO_LOW`, `WRONG`, `ALREADY_SOLVED`,
   `KNOWN_RIGHT`, `KNOWN_WRONG`, `NOT_OPEN`, `UNRECOGNISED`) and a frozen `SubmitResult` (kind, part, message,
   `previous` kind for memory results, `second_star`, `stars_missing`). A failed request or HTTP error status

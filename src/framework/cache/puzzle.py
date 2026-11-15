@@ -12,9 +12,13 @@ Build one through ``AocUser.puzzle(year=, day=)``, which also records the accoun
 primes aocd's token memo so no owner lookup request is made.
 """
 
+import datetime as dt
 import logging
+from dataclasses import replace
 from functools import cached_property
 from typing import TYPE_CHECKING
+
+import urllib3
 
 from framework.cache.errors import CacheDirectoryError, InitialPageUnavailableError
 from framework.cache.examples import (
@@ -33,20 +37,42 @@ from framework.private_files import (
     ensure_private_tree,
     write_private_atomic,
 )
-from framework.site.errors import PuzzleNotUnlockedError
+from framework.site.errors import (
+    PuzzleNotUnlockedError,
+    SubmissionRequestError,
+    SubmissionTooSoonError,
+)
+from framework.site.submission import (
+    JUDGED,
+    TOO_SOON,
+    Part,
+    SubmitKind,
+    SubmitResult,
+    classify_reply,
+    decide_from_memory,
+    normalise_part,
+    normalise_value,
+    parse_wait,
+    refuse_part_one_repeat,
+)
 from framework.site.unlock import (
     is_unlocked,
     require_unlocked,
     time_until_unlock,
 )
 from framework.users._aocd import (
+    AOC_TZ,
     AocdError,
+    DeadTokenError,
     Example,
     Page,
     Puzzle,
     User,
+    get_soup,
+    http,
     load_example_parser,
 )
+from framework.users.store import LOCK_FILENAME, LockSettings, exclusive_lock
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -56,6 +82,14 @@ if TYPE_CHECKING:
     from framework.cache.layout import CacheLayout
 
 log = logging.getLogger(__name__)
+
+# Tests replace this to use a fake sleeper instead of really waiting for the lock.
+LOCK_SETTINGS = LockSettings()
+FINAL_DAY_DONE = "done"
+HTTP_OK = 200
+FIRST_SHORT_YEAR = 2025
+LAST_DAY_STARS = 24
+LAST_DAY_STARS_BEFORE_2025 = 50
 
 PRIVATE_FILE_ATTRIBUTES = (
     "input_data_path",
@@ -85,7 +119,15 @@ def _is_damaged(*, path: Path) -> bool:
 class CachedPuzzle(Puzzle):
     """An aocd puzzle that caches its private files by account and year."""
 
-    def __init__(self, *, year: int, day: int, user: User, layout: CacheLayout) -> None:
+    def __init__(
+        self,
+        *,
+        year: int,
+        day: int,
+        user: User,
+        layout: CacheLayout,
+        name: str | None = None,
+    ) -> None:
         """Validate the date, create the folders and point aocd at the layout.
 
         The account folder and the year folder are made owner-only; an existing one
@@ -96,6 +138,7 @@ class CachedPuzzle(Puzzle):
             day: The puzzle day (1 to 25).
             user: The aocd user; its token memo must already name the account.
             layout: The cache layout of this user's account.
+            name: The user's local name, used to find the account's wait limit.
 
         Raises:
             InvalidPuzzleDateError: If ``year`` or ``day`` is not a valid puzzle date.
@@ -105,6 +148,7 @@ class CachedPuzzle(Puzzle):
         paths = layout.for_puzzle(year=year, day=day)
         self._paths = paths
         self._layout = layout
+        self._name = name
         super().__init__(year, day, user=user)
         try:
             ensure_private_tree(root=layout.root, path=paths.year_dir)
@@ -120,6 +164,11 @@ class CachedPuzzle(Puzzle):
         self.prose1_path = PrivatePath(paths.solved_page_1)
         self.prose2_path = PrivatePath(paths.solved_page_2)
         self._discard_damaged_files()
+
+    @property
+    def user_name(self) -> str | None:
+        """The user's local name, or ``None`` when the puzzle was built without one."""
+        return self._name
 
     def time_until_unlock(self) -> timedelta:
         """Return how long is left until this puzzle opens (zero once it has).
@@ -163,6 +212,146 @@ class CachedPuzzle(Puzzle):
         if not self.input_data_path.exists():
             self._require_unlocked()
         return Puzzle.input_data.func(self)
+
+    def _recorded_answer(self, *, part: Part) -> str | None:
+        """Return the part's recorded correct answer (from its file only), if any."""
+        path = self.answer_a_path if part == "a" else self.answer_b_path
+        return path.read_text(encoding="utf-8").strip() if path.is_file() else None
+
+    def _post_answer(self, *, part: Part, value: str) -> str:
+        """Post an answer through the gate and return the text of the reply.
+
+        Raises:
+            SubmissionRequestError: If the connection failed or the site answered with
+                an error status (nothing is recorded).
+            DeadTokenError: If the site shows its log-in page (the token is dead).
+        """
+        fields = {"level": "1" if part == "a" else "2", "answer": value}
+        try:
+            response = http.post(self.submit_url, token=self.user.token, fields=fields)
+        except urllib3.exceptions.HTTPError as error:
+            raise SubmissionRequestError(
+                status=None, reason=type(error).__name__
+            ) from None
+        if response.status != HTTP_OK:
+            raise SubmissionRequestError(status=response.status)
+        soup = get_soup(response.data)  # cached by aocd: read it, never change it
+        if soup(string="[Log In]"):
+            message = f"the auth token ...{self.user.token[-4:]} is dead"
+            raise DeadTokenError(message)
+        article = soup.article
+        return article.text if article is not None else ""
+
+    def _record_judgement(
+        self, *, part: Part, value: str, message: str, kind: SubmitKind
+    ) -> None:
+        """Record a judged reply and, if it was right, the answer, under one lock.
+
+        The memory is read, extended, and written all at once, and the answer file is
+        written through the private atomic writer; aocd's own saver is not used for the
+        answer because it logs it.
+        """
+        when = dt.datetime.now(tz=AOC_TZ).isoformat(sep=" ")
+        lock = self._layout.root / LOCK_FILENAME
+        with exclusive_lock(path=lock, settings=LOCK_SETTINGS):
+            self._save_submit_result(value=value, part=part, message=message, when=when)
+            # as aocd: the last part of the last day has no answer to keep
+            keeps_answer = not (self._is_final_day and part == "b")
+            if kind is SubmitKind.CORRECT and keeps_answer:
+                path = self.answer_a_path if part == "a" else self.answer_b_path
+                path.write_text(value.strip(), encoding="utf-8")
+
+    def _judge(self, *, part: Part, value: str, part_one_known: bool) -> SubmitResult:
+        """Post an answer and turn the site's reply into a result."""
+        message = self._post_answer(part=part, value=value)
+        reply = classify_reply(
+            message=message, part=part, part_one_known=part_one_known
+        )
+        if reply == TOO_SOON:
+            wait = parse_wait(message=message)
+            if wait is not None:
+                # Interim: waiting is added with the wait limit; until then a wait
+                # always ends the call at once.
+                raise SubmissionTooSoonError(remaining=float(wait), limit=0.0)
+            reply = SubmitKind.UNRECOGNISED
+        kind = SubmitKind(reply)
+        if kind in JUDGED:
+            self._record_judgement(part=part, value=value, message=message, kind=kind)
+        return SubmitResult(kind=kind, part=part, message=message)
+
+    def _with_last_day_stars(self, *, result: SubmitResult) -> SubmitResult:
+        """After a correct part one on the last day, finish or report the stars."""
+        max_stars = (
+            LAST_DAY_STARS_BEFORE_2025
+            if self.year < FIRST_SHORT_YEAR
+            else LAST_DAY_STARS
+        )
+        stats = self.user.get_stats(self.year)  # through the gate like any request
+        stars = sum(len(parts) for parts in stats.values())
+        if stars == max_stars - 1:
+            second = self.submit_answer(part="b", value=FINAL_DAY_DONE)
+            return replace(result, second_star=second)
+        missing = max_stars - 1 - stars
+        return replace(result, stars_missing=missing) if missing > 0 else result
+
+    def submit_answer(
+        self,
+        *,
+        part: object,
+        value: object,
+        sleep: Callable[[float], None] | None = None,  # noqa: ARG002  # used from the wait slice on
+    ) -> SubmitResult:
+        """Submit an answer and return what came of it, without printing anything.
+
+        The order is: refuse a non-answer, a bad part, or a part-two repeat of part
+        one; refuse a puzzle that has not opened; decide from the local memory when it
+        can (no request); post through the gate; classify the reply; record judged
+        replies; save a correct answer; on the last day of a year, after a correct part
+        one, finish the second star when exactly one is missing. No web browser is
+        opened and neither the answer nor the token is logged.
+
+        Args:
+            part: ``"a"``, ``"b"``, ``1`` or ``2`` (``A`` and ``B`` also work).
+            value: The answer; numbers are turned into text.
+            sleep: The waiting function (used when a wait is added; ``time.sleep`` by
+                default).
+
+        Returns:
+            The typed result.
+
+        Raises:
+            SubmissionRejectedError: For a non-answer, a bad part, or a part-two answer
+                equal to the part-one answer.
+            PuzzleNotUnlockedError: If the puzzle has not opened.
+            SubmissionTooSoonError: If the site asks for a wait (no waiting yet).
+            SubmissionRequestError: If the request failed or the site answered with an
+                error status.
+            DeadTokenError: If the token is dead.
+        """
+        which = normalise_part(part=part)
+        text = normalise_value(value=value)
+        part_one = self._recorded_answer(part="a")
+        refuse_part_one_repeat(part=which, value=text, part_one_answer=part_one)
+        self._require_unlocked()
+        known = self._recorded_answer(part=which)
+        decision = decide_from_memory(
+            part=which, value=text, results=self.submit_results, known_answer=known
+        )
+        if decision is not None:
+            return decision
+        result = self._judge(
+            part=which, value=text, part_one_known=part_one is not None
+        )
+        log.info(
+            "submitted %d/%02d part %s: %s",
+            self.year,
+            self.day,
+            which,
+            result.kind.value,
+        )
+        if result.kind is SubmitKind.CORRECT and which == "a" and self._is_final_day:
+            return self._with_last_day_stars(result=result)
+        return result
 
     def _discard_damaged_files(self) -> None:
         """Remove this puzzle's private files that are empty or not UTF-8 text.

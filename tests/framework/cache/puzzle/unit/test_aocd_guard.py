@@ -146,3 +146,29 @@ def test_aocd_has_no_new_filesystem_search_that_could_cross_accounts() -> None:
     package = Path(inspect.getfile(aocd)).parent
 
     assert glob_sites(package=package) == GLOB_SITES
+
+
+@pytest.mark.unit
+def test_a_built_puzzle_has_the_submit_address_and_the_result_memory(
+    build_puzzle, account_a
+) -> None:
+    puzzle = build_puzzle(account_a, year=2016, day=6)
+
+    assert puzzle.submit_url.endswith("/2016/day/6/answer")
+    assert puzzle.submit_results == []
+    assert puzzle._is_final_day is False  # noqa: SLF001
+
+
+@pytest.mark.unit
+def test_submit_answer_never_goes_through_aocds_submit(
+    build_puzzle, account_a, mocker
+) -> None:
+    from aocd.models import Puzzle  # noqa: PLC0415
+
+    puzzle = build_puzzle(account_a, year=2016, day=6)
+    spy = mocker.patch.object(Puzzle, "_submit")
+    puzzle.answer_a_path.write_text("5", encoding="utf-8")
+
+    puzzle.submit_answer(part="a", value="5")
+
+    spy.assert_not_called()

@@ -1,5 +1,6 @@
 """Unit tests for the user model: puzzles, cache folder, secrecy (FR-002, FR-003)."""
 
+import inspect
 from typing import TYPE_CHECKING
 
 import pytest
@@ -100,6 +101,25 @@ def test_the_puzzle_carries_this_users_token_and_ignores_the_environment(
     puzzle = user.puzzle(year=2025, day=1)
 
     assert puzzle.user.token == TOKEN
+
+
+@pytest.mark.unit
+def test_the_puzzle_knows_its_users_local_name_and_the_signature_is_unchanged(
+    configured_data_dir: Path, fake_owner_of
+) -> None:
+    fake_owner_of.owners[TOKEN] = OWNER
+    user, _accounts = make_user(directory=configured_data_dir, owner_of=fake_owner_of)
+
+    puzzle = user.puzzle(year=2025, day=1)
+
+    assert isinstance(puzzle, CachedPuzzle)
+    assert puzzle.user_name == user.name
+    parameters = inspect.signature(type(user).puzzle).parameters
+    assert [(p.name, p.kind) for p in parameters.values()] == [
+        ("self", inspect.Parameter.POSITIONAL_OR_KEYWORD),
+        ("year", inspect.Parameter.KEYWORD_ONLY),
+        ("day", inspect.Parameter.KEYWORD_ONLY),
+    ]
 
 
 @pytest.mark.unit

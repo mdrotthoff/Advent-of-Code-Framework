@@ -249,4 +249,5 @@ class AocUser:
             layout=CacheLayout(
                 root=self._accounts.directory, account_id=account.account_id
             ),
+            name=self.name,
         )

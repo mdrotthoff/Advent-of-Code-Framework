@@ -5,6 +5,7 @@ import importlib.metadata
 import aocd.models
 import aocd.utils
 import pytest
+from aocd import models, utils
 from aocd.utils import HttpClient, http
 
 VERIFIED_VERSION = "2.2.0"
@@ -100,3 +101,18 @@ def test_a_request_without_a_token_uses_the_headers_object_itself() -> None:
         client.get(URL)
 
     assert seen == [original]
+
+
+@pytest.mark.unit
+def test_the_aocd_names_the_submission_flow_relies_on_still_have_their_shape() -> None:
+
+    assert isinstance(models.Puzzle.submit_results, property)
+    assert callable(models.Puzzle._save_submit_result)  # noqa: SLF001
+    assert isinstance(models.Puzzle._is_final_day, property)  # noqa: SLF001
+    assert callable(models.Puzzle.unlock_time)
+    assert callable(models.User.get_stats)
+    assert callable(models.User.get_stats)
+    assert models.NON_ANSWER == ("", b"", None, b"None", "None")
+    assert callable(utils.coerce)
+    assert utils.AOC_TZ.key == "America/New_York"
+    assert callable(models._get_soup)  # noqa: SLF001
