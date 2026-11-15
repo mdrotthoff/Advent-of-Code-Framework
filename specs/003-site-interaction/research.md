@@ -35,14 +35,20 @@ Decisions that settle the open points of the spec ([spec.md](spec.md)). aocd mea
 
 ## R-02: Where the identification and the gap are installed
 
-- **Decision**: a module `framework.site.policy` with `install(client=...)` that (a) sets
-  `client.pool_manager.headers["User-Agent"]` to `identity.user_agent(contact_email=<built-in default>)`
-  at once (no file access at import) and (b) replaces `client._limiter` with a small callable that, on each
-  request, reads the cached settings (the first call loads `config.json`), makes the header equal to
-  `user_agent(contact_email=settings.contact_email)` when it differs (a cheap string comparison, so a reload
-  or a setter takes effect on the next request), and then calls the gate's `wait`. Both `get` and `post` call
-  `self._limiter()` first, so every request, including the owner lookup, is identified and spaced. It imports nothing from aocd and takes the client as a parameter. The aocd
-  gateway (`framework.users._aocd`), after importing `http`, calls `install(client=http)`; it is idempotent.
+- **Decision**: a module `framework.site.policy` with `install(client=..., gate=None, settings_source=None)` that
+  (a) replaces `client.pool_manager.headers` by a `dict` subclass (`IdentifiedHeaders`) whose `|` operator first sets
+  `User-Agent` to `identity.user_agent(contact_email=<current settings>)` when it differs, and (b) replaces
+  `client._limiter` with a small callable that does the same refresh on the mapping and then calls the gate's `wait`.
+  Why both: aocd builds the headers (`pool_manager.headers | {"Cookie": ...}`) **before** it calls `_limiter()`, so a
+  header changed inside the limiter would reach a tokened request one request late (and the very first request would
+  carry aocd's own identification). The merge hook covers every tokened `get` and `post`, the limiter covers the
+  token-less `get` (which uses the mapping itself); a changed contact or a reload shows on the next request.
+  Install itself sets no header and reads no file: setting the header there would import `framework.site.identity`
+  while the gateway is being imported, which is the cycle of R-08; the first request refreshes it before it leaves.
+  `settings_source` (default: the cached settings of the data folder, imported inside the call) lets tests supply
+  fixed settings; a second `install(client=)` with neither argument keeps the installation. The module imports
+  nothing from aocd and takes the client as a parameter. The aocd gateway (`framework.users._aocd`), after importing
+  `http`, calls `install(client=http)`.
 - **Rationale**: FR-002 requires the identification and the gap to be in force before the first request,
   "whichever module is used first". Only the gateway runs at aocd import time, and it is the only module
   allowed to import aocd (Principle V, feature 001 R-02). Because `policy` has no aocd import there is no
@@ -202,8 +208,8 @@ Decisions that settle the open points of the spec ([spec.md](spec.md)). aocd mea
   consumed in order, with the exact site wording for right, too high, too low, wrong, already complete, too
   soon with a wait, wrong level, unrecognised, and error statuses) and records the arrival time of each request
   and its `User-Agent`. Because the policy is installed when the gateway is imported it is active in every test:
-  a suite-wide autouse fixture (`tests/framework/conftest.py`) swaps the limiter for a no-wait gate with an isolated
-  settings cache for all tests that do not ask for the real policy, so existing tests never wait for real or create
+  a suite-wide autouse fixture (`tests/framework/conftest.py`) installs a quiet policy (gap 0, fixed settings, no file read)
+  for all tests that do not ask for the real policy, so existing tests never wait for real or create
   `config.json`; site tests install the real policy with injected clock and sleeper. Unit tests drive `RequestGate` with a fake clock and sleeper; threads use a
   barrier and the fake clock under a lock; hypothesis checks setting validation and wait parsing;
   time-machine fixes "now" for the unlock guard and the recorded `when`; the final-day flow uses the fake

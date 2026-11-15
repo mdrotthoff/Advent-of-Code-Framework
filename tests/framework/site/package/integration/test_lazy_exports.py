@@ -69,6 +69,8 @@ def test_importing_the_package_loads_no_aocd_and_exports_lazily(tmp_path: Path) 
         "framework.site",
         "framework.site.errors",
         "framework.site.identity",
+        "framework.site.gate",
+        "framework.site.policy",
         "framework.users._aocd",
         "framework.users",
     ],

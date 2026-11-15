@@ -6,7 +6,6 @@ test "waits": it records the wait and advances its ``FakeClock``. The autouse
 a test that installs or changes the request policy leaves no trace.
 """
 
-import contextlib
 import json
 from typing import TYPE_CHECKING, cast
 
@@ -18,8 +17,6 @@ if TYPE_CHECKING:
     from pathlib import Path
 
 FILE_MODE = 0o600
-USER_AGENT = "User-Agent"
-LIMITER = "_limiter"
 
 
 class FakeClock:
@@ -62,39 +59,13 @@ def client_headers() -> MutableMapping[str, str]:
     return cast("MutableMapping[str, str]", http.pool_manager.headers)
 
 
-@contextlib.contextmanager
-def _preserved_client_state() -> Generator[None]:
-    """Restore aocd's HTTP client header and limiter when the block ends."""
-    headers = client_headers()
-    saved_agent = headers.get(USER_AGENT)
-    had_limiter = LIMITER in http.__dict__
-    saved_limiter = http.__dict__.get(LIMITER)
-    try:
-        yield
-    finally:
-        if saved_agent is None:
-            headers.pop(USER_AGENT, None)
-        else:
-            headers[USER_AGENT] = saved_agent
-        if had_limiter:
-            http.__dict__[LIMITER] = saved_limiter
-        else:
-            http.__dict__.pop(LIMITER, None)
-
-
-@pytest.fixture
-def preserved_client_state() -> Callable[[], contextlib.AbstractContextManager[None]]:
-    """Return the context manager that restores aocd's client state on exit."""
-    return _preserved_client_state
-
-
 @pytest.fixture(autouse=True)
-def site_state() -> Generator[None]:
+def site_state(preserved_client_state) -> Generator[None]:
     """Leave aocd's HTTP client and the cached settings as each test found them."""
     from framework.site.settings import reset_settings_cache  # noqa: PLC0415
 
     reset_settings_cache()
-    with _preserved_client_state():
+    with preserved_client_state():
         yield
     reset_settings_cache()
 
@@ -157,3 +128,27 @@ def write_account() -> Callable[..., Path]:
         return _write_private_json(path, records)
 
     return write
+
+
+@pytest.fixture
+def real_policy(
+    request: pytest.FixtureRequest, fake_clock: FakeClock, fake_sleeper: FakeSleeper
+):
+    """Install the real policy on aocd's client with the fake clock and sleeper.
+
+    The gap and the contact come from the settings files of the test's data folder, as
+    in a real run; only time is fake. The fake site stubs the client's limiter, so it is
+    set up first and the real limiter is installed over that stub.
+    """
+    if "fake_advent" in request.fixturenames:
+        request.getfixturevalue("fake_advent")
+    from framework.site import policy  # noqa: PLC0415
+    from framework.site.gate import RequestGate  # noqa: PLC0415
+    from framework.site.settings import current_settings  # noqa: PLC0415
+
+    gate = RequestGate(
+        gap_provider=lambda: current_settings().request_gap,
+        clock=fake_clock.now,
+        sleeper=fake_sleeper,
+    )
+    return policy.install(client=http, gate=gate)

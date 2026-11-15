@@ -40,10 +40,15 @@ aocd's `DeadTokenError` (a dead token during a submission; use `guard_dead_token
 - `RequestGate(*, gap_provider, clock=time.monotonic, sleeper=time.sleep)`; `wait() -> None` blocks until the
   request may be sent (thread-safe, first call never waits). `gap_provider` is a no-argument callable
   returning the current gap in seconds.
-- `framework.site.policy.install(*, client, gate=None) -> RequestGate`: sets the client's `User-Agent` (kept equal
-  to the current settings on every request) and replaces `client._limiter` by a callable that refreshes the
-  header and calls the gate's `wait`; idempotent; imports no aocd name.
-  `framework.users._aocd` calls it with aocd's client at import time.
+- `framework.site.policy.install(*, client, gate=None, settings_source=None) -> RequestGate`: replaces the client's
+  header mapping by one that sets `User-Agent` to the current identification whenever the headers are merged for a
+  request (aocd merges them before it calls the limiter), and replaces `client._limiter` by a callable that does the
+  same refresh and then calls the gate's `wait`; sets no header and reads no file at install time; a second call with
+  neither `gate` nor `settings_source` keeps the installation and returns its gate; imports no aocd name.
+  `settings_source` (a no-argument callable returning `SiteSettings`) defaults to the cached settings of the data
+  folder. An unusable contact or project file makes the request fail (`InvalidSettingError`, `ProjectIdentityError`)
+  before the gate. `framework.users._aocd` calls it with aocd's client at import time and also exports `http`,
+  `AOC_TZ`, `NON_ANSWER`, `coerce` and `get_soup`.
 
 ## Settings (`framework.site.settings`)
 

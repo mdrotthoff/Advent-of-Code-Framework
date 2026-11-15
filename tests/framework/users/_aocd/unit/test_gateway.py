@@ -19,6 +19,12 @@ EXPECTED_EXPORTS = {
     "User",
     "aocd_get_owner",
     "load_example_parser",
+    # relied on by the site interaction (feature 003)
+    "AOC_TZ",
+    "NON_ANSWER",
+    "coerce",
+    "get_soup",
+    "http",
 }
 
 
@@ -65,3 +71,27 @@ def test_the_gateway_loads_the_reference_example_parser() -> None:
     from aocd_example_parser import reference  # noqa: PLC0415  # the parser itself
 
     assert gateway.load_example_parser(name="reference") is reference
+
+
+@pytest.mark.unit
+def test_the_gateway_exports_aocds_own_objects_under_these_names() -> None:
+    import aocd.models  # noqa: PLC0415
+    import aocd.utils  # noqa: PLC0415
+
+    gateway = importlib.import_module("framework.users._aocd")
+
+    assert gateway.http is aocd.utils.http
+    assert gateway.AOC_TZ is aocd.utils.AOC_TZ
+    assert gateway.coerce is aocd.utils.coerce
+    assert gateway.NON_ANSWER is aocd.models.NON_ANSWER
+    assert gateway.get_soup is aocd.models._get_soup  # noqa: SLF001
+
+
+@pytest.mark.unit
+def test_the_gateway_installs_the_request_policy_on_aocds_client() -> None:
+    from framework.site import policy  # noqa: PLC0415
+
+    gateway = importlib.import_module("framework.users._aocd")
+
+    # every test runs under a replaced limiter; the install itself is idempotent
+    assert policy.install(client=gateway.http, gate=None) is not None

@@ -22,6 +22,7 @@ if TYPE_CHECKING:
         SubmissionRequestError,
         SubmissionTooSoonError,
     )
+    from framework.site.gate import RequestGate
     from framework.site.settings import (
         SiteSettings,
         clear_wait_limit,
@@ -35,6 +36,7 @@ if TYPE_CHECKING:
     )
 
 _EXPORTS: dict[str, str] = {
+    "RequestGate": "framework.site.gate",
     "InvalidSettingError": "framework.site.errors",
     "ProjectIdentityError": "framework.site.errors",
     "PuzzleNotUnlockedError": "framework.site.errors",
@@ -58,6 +60,7 @@ __all__ = [
     "InvalidSettingError",
     "ProjectIdentityError",
     "PuzzleNotUnlockedError",
+    "RequestGate",
     "SettingsFileDamagedError",
     "SiteError",
     "SiteSettings",
