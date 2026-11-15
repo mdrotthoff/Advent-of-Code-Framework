@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-08
 
-**Status**: Draft
+**Status**: Implemented (merged as merge request !13, `1a6aac6`)
 
 **Input**: User description: "Feature 002: page caching for Advent of Code puzzle data. Each account's private cache is split by year; the only data shared between users is the initial puzzle page and the example data derived from puzzle pages; nothing else is ever read from another account's folder; nothing expires automatically; an explicit refresh exists for shared items; a user whose token is replaced by one of a different account simply uses the new account's folder; existing flat files from feature 001 are ignored."
 
