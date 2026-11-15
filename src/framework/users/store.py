@@ -24,6 +24,7 @@ from framework.private_files import (
 from framework.users.errors import (
     AccountAlreadyRegisteredError,
     AccountMismatchError,
+    AccountNotRecordedError,
     DamagedTokenFileError,
     DuplicateTokenError,
     InvalidUserNameError,
@@ -489,6 +490,31 @@ class AccountStore(JsonStore[AccountRecord]):
         with self.locked():
             records = self.read()
             records[name] = _keeping_settings(new=checked, old=records.get(name))
+            self.write(records)
+
+    def set_wait_limit(self, *, name: str, seconds: float | None) -> None:
+        """Set, replace, or clear (``None``) one account's own wait limit.
+
+        Every other field of the record and every other account stays as it is. The
+        check and the write run under one lock.
+
+        Args:
+            name: The user name.
+            seconds: The wait limit in seconds, or ``None`` to remove the field.
+
+        Raises:
+            AccountNotRecordedError: If the user has no recorded account.
+            DamagedTokenFileError: If the file is damaged (it is left untouched).
+        """
+        with self.locked():
+            records = self.read()
+            record = records.get(name)
+            if record is None:
+                raise AccountNotRecordedError(name=name)
+            kept = {k: v for k, v in record.items() if k != "wait_limit"}
+            if seconds is not None:
+                kept["wait_limit"] = seconds
+            records[name] = cast("AccountRecord", kept)
             self.write(records)
 
     def record_verified(

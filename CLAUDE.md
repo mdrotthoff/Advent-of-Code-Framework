@@ -32,7 +32,7 @@ Project skills in `.claude/skills/`, all user-invoked only (`disable-model-invoc
 GitLab settings (changed in the UI by the project owner, never by Claude): `main` push access is "No one" (done, verified). Still open: enable "Pipelines must succeed" once a runner works; the project token cannot list runners (403), so check Settings > CI/CD > Runners.
 
 ## Layout
-- `src/aoc/` – puzzle solutions (`yYYYY/day_NN.py`, each with `part1(*, data)` / `part2(*, data)`) and common solution code.
+- `src/aoc/` – puzzle solutions (`yYYYY/day_NN.py`, each with `part1(*, data)` / `part2(*, data)`) and common solution code. The root `.gitignore` ignores the whole `src/aoc/` folder, so a new solution file needs `git add -f` (tracked ones stay tracked).
 - `src/framework/` – local enhancements to aocd (`users`, `cache`, `site`). Extend aocd here; never modify the upstream package.
 - `src/utils/` – shared local helper modules used to solve puzzles.
 - `tests/` – mirrors `src/` (`tests/aoc`, `tests/framework`, `tests/utils`) plus `tests/infra` for the test tooling itself. See Testing.

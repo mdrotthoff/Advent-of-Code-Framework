@@ -23,3 +23,7 @@ htmlcov/
 
 # Machine-local scratch files (never commit)
 /local/
+
+# Puzzle solutions (all of src/aoc) are ignored by default; add a new file deliberately
+# with `git add -f` (files already tracked stay tracked)
+/src/aoc/

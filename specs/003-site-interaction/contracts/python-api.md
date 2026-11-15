@@ -50,12 +50,17 @@ aocd's `DeadTokenError` (a dead token during a submission; use `guard_dead_token
 - `SiteSettings(request_gap, default_wait_limit, contact_email)` frozen dataclass; `DEFAULT_REQUEST_GAP = 2.0`,
   `DEFAULT_WAIT_LIMIT = 120.0`, `DEFAULT_CONTACT_EMAIL` (the owner's public address).
 - `current_settings() -> SiteSettings`: the cached values (reads, and creates `config.json`, on first call).
-- `reload_settings() -> SiteSettings`: re-reads `config.json` and drops the cache; the next call re-reads.
+- `reload_settings() -> SiteSettings`: drops the cache and re-reads `config.json` and the account limits in `users.json` (same fallback and warning rules as the first read).
 - `wait_limit_for(*, name) -> float`: the three-layer resolution for a user's local name.
 - `set_request_gap(*, seconds)`, `set_default_wait_limit(*, seconds)`, `set_contact_email(*, address)` (empty clears
   it), `set_wait_limit(*, name, seconds)`, `clear_wait_limit(*, name)`: validate, lock, write all at once keeping every other entry or field, update
   the cache. `set_wait_limit` and `clear_wait_limit` raise `UnknownUserError` for an unregistered name and
-  `AccountNotRecordedError` for a user with no recorded account.
+  `AccountNotRecordedError` for a user with no recorded account. A setter updates only the value it changed in the running
+  program; hand edits of the files are picked up only by `reload_settings`. An invalid value raises `InvalidSettingError`
+  before any file is touched; a damaged `config.json` raises `SettingsFileDamagedError` and a damaged `users.json`
+  raises `DamagedTokenFileError`, both left as they were. A lock that cannot be taken in time raises `LockTimeoutError`
+  (feature 001). The account operations use `AccountStore.set_wait_limit(*, name, seconds | None)`, which keeps every other
+  field and account and raises `AccountNotRecordedError` when the record is missing.
 
 ## Unlock (`framework.site.unlock`)
 

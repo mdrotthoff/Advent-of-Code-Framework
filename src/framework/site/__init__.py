@@ -22,6 +22,17 @@ if TYPE_CHECKING:
         SubmissionRequestError,
         SubmissionTooSoonError,
     )
+    from framework.site.settings import (
+        SiteSettings,
+        clear_wait_limit,
+        current_settings,
+        reload_settings,
+        set_contact_email,
+        set_default_wait_limit,
+        set_request_gap,
+        set_wait_limit,
+        wait_limit_for,
+    )
 
 _EXPORTS: dict[str, str] = {
     "InvalidSettingError": "framework.site.errors",
@@ -32,6 +43,15 @@ _EXPORTS: dict[str, str] = {
     "SubmissionRejectedError": "framework.site.errors",
     "SubmissionRequestError": "framework.site.errors",
     "SubmissionTooSoonError": "framework.site.errors",
+    "SiteSettings": "framework.site.settings",
+    "clear_wait_limit": "framework.site.settings",
+    "current_settings": "framework.site.settings",
+    "reload_settings": "framework.site.settings",
+    "set_contact_email": "framework.site.settings",
+    "set_default_wait_limit": "framework.site.settings",
+    "set_request_gap": "framework.site.settings",
+    "set_wait_limit": "framework.site.settings",
+    "wait_limit_for": "framework.site.settings",
 }
 
 __all__ = [
@@ -40,9 +60,18 @@ __all__ = [
     "PuzzleNotUnlockedError",
     "SettingsFileDamagedError",
     "SiteError",
+    "SiteSettings",
     "SubmissionRejectedError",
     "SubmissionRequestError",
     "SubmissionTooSoonError",
+    "clear_wait_limit",
+    "current_settings",
+    "reload_settings",
+    "set_contact_email",
+    "set_default_wait_limit",
+    "set_request_gap",
+    "set_wait_limit",
+    "wait_limit_for",
 ]
 
 

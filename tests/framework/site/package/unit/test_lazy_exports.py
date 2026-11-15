@@ -3,7 +3,7 @@
 import pytest
 
 from framework import site
-from framework.site import errors
+from framework.site import errors, settings
 
 
 @pytest.mark.unit
@@ -15,9 +15,28 @@ def test_an_exported_name_is_the_object_of_its_module_and_is_then_kept() -> None
 
 
 @pytest.mark.unit
-def test_every_exported_name_resolves_to_a_site_error_class() -> None:
-    for name in site.__all__:
+def test_every_error_name_resolves_to_a_site_error_class() -> None:
+    error_names = [n for n in site.__all__ if site._EXPORTS[n] == errors.__name__]  # noqa: SLF001
+
+    assert len(error_names) == 8
+    for name in error_names:
         assert issubclass(getattr(site, name), errors.SiteError), name
+
+
+@pytest.mark.unit
+def test_the_settings_names_are_the_objects_of_the_settings_module() -> None:
+    for name in (
+        "SiteSettings",
+        "current_settings",
+        "reload_settings",
+        "wait_limit_for",
+        "set_request_gap",
+        "set_default_wait_limit",
+        "set_contact_email",
+        "set_wait_limit",
+        "clear_wait_limit",
+    ):
+        assert getattr(site, name) is getattr(settings, name), name
 
 
 @pytest.mark.unit

@@ -9,21 +9,28 @@ created with the defaults the first time the settings are read (FR-024); an exis
 A value that is not usable is ignored with a warning that names the file and the key or
 account and never quotes the value, and the built-in default applies to that value.
 
-The settings are read once per data folder and cached; :func:`reset_settings_cache`
-drops the cache (the explicit reload of FR-023).
+The settings are read once per data folder and cached; :func:`reload_settings` drops
+the cache and reads again (the explicit reload of FR-023). The setters (FR-025)
+validate first, change one value in the file under the shared lock, keep every other
+entry, and apply the change in the running program at once.
 """
 
 import json
 import logging
 import math
 import threading
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING, cast
 
-from framework.private_files import write_private_atomic
+from framework.private_files import ensure_private_dir, write_private_atomic
+from framework.site.errors import InvalidSettingError, SettingsFileDamagedError
 from framework.site.identity import DEFAULT_CONTACT_EMAIL, is_valid_contact
-from framework.users import paths
-from framework.users.errors import DamagedTokenFileError, LockTimeoutError
+from framework.users import paths, registry
+from framework.users.errors import (
+    DamagedTokenFileError,
+    LockTimeoutError,
+    UnknownUserError,
+)
 from framework.users.store import (
     ACCOUNTS_FILENAME,
     LOCK_FILENAME,
@@ -33,6 +40,7 @@ from framework.users.store import (
 )
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
     from pathlib import Path
 
 log = logging.getLogger(__name__)
@@ -211,16 +219,24 @@ def _read_account_limits(*, directory: Path) -> dict[str, float]:
     return limits
 
 
+def _ensure(*, directory: Path) -> _Loaded:
+    """Return the cached entry of ``directory``, reading it first if needed.
+
+    The caller holds ``_CACHE_LOCK``.
+    """
+    if directory not in _CACHE:
+        _CACHE[directory] = _Loaded(
+            settings=_read_config(directory=directory),
+            account_limits=_read_account_limits(directory=directory),
+        )
+    return _CACHE[directory]
+
+
 def _loaded() -> _Loaded:
     """Return the cached settings of the current data folder, reading them once."""
     directory = paths.data_dir()
     with _CACHE_LOCK:
-        if directory not in _CACHE:
-            _CACHE[directory] = _Loaded(
-                settings=_read_config(directory=directory),
-                account_limits=_read_account_limits(directory=directory),
-            )
-        return _CACHE[directory]
+        return _ensure(directory=directory)
 
 
 def current_settings() -> SiteSettings:
@@ -252,3 +268,168 @@ def reset_settings_cache() -> None:
     """Drop the cached settings so the next read starts from the files again."""
     with _CACHE_LOCK:
         _CACHE.clear()
+
+
+def reload_settings() -> SiteSettings:
+    """Read both settings files again, replacing everything that was cached.
+
+    Returns:
+        The program-level settings now in force.
+    """
+    reset_settings_cache()
+    return current_settings()
+
+
+def _read_raw_config(*, path: Path) -> dict[str, object]:
+    """Read ``config.json`` for a change: defaults when absent, an error if damaged."""
+    try:
+        raw = path.read_text(encoding="utf-8")
+    except FileNotFoundError:
+        return json.loads(_defaults_text())
+    except OSError, UnicodeDecodeError:
+        raise SettingsFileDamagedError(path=path.name) from None
+    try:
+        data = json.loads(raw)
+    except json.JSONDecodeError:
+        data = None
+    if not isinstance(data, dict):
+        raise SettingsFileDamagedError(path=path.name)
+    return data
+
+
+def _set_config_key(*, key: str, value: object, directory: Path) -> None:
+    """Change one key of ``config.json`` under the lock, keeping every other entry."""
+    path = directory / CONFIG_FILENAME
+    ensure_private_dir(path=directory)
+    with exclusive_lock(path=directory / LOCK_FILENAME, settings=LOCK_SETTINGS):
+        data = _read_raw_config(path=path)
+        data[key] = value
+        text = json.dumps(data, indent=2, sort_keys=True) + "\n"
+        write_private_atomic(path=path, text=text)
+
+
+def _change_program_setting(
+    *,
+    key: str,
+    value: float | str,
+    apply: Callable[[SiteSettings], SiteSettings],
+) -> None:
+    """Write one program-level value, then apply just that value in this program."""
+    directory = paths.data_dir()
+    _set_config_key(key=key, value=value, directory=directory)
+    with _CACHE_LOCK:
+        entry = _ensure(directory=directory)
+        _CACHE[directory] = replace(entry, settings=apply(entry.settings))
+
+
+def _checked_seconds(*, setting: str, value: object) -> float:
+    """Return ``value`` as a float, or raise for a number that is not usable."""
+    if not is_valid_seconds(value):
+        raise InvalidSettingError(setting=setting, value=value)
+    return float(cast("float", value))
+
+
+def set_request_gap(*, seconds: float) -> None:
+    """Change the minimum gap between requests, in ``config.json``, at once.
+
+    Args:
+        seconds: A finite number of seconds, not negative.
+
+    Raises:
+        InvalidSettingError: If the value is not usable (nothing is touched).
+        SettingsFileDamagedError: If ``config.json`` is damaged (left as it is).
+        LockTimeoutError: If the shared lock could not be taken in time.
+    """
+    value = _checked_seconds(setting="request_gap", value=seconds)
+    _change_program_setting(
+        key="request_gap",
+        value=value,
+        apply=lambda current: replace(current, request_gap=value),
+    )
+
+
+def set_default_wait_limit(*, seconds: float) -> None:
+    """Change the wait limit for accounts that set none, in ``config.json``, at once.
+
+    Args:
+        seconds: A finite number of seconds, not negative.
+
+    Raises:
+        InvalidSettingError: If the value is not usable (nothing is touched).
+        SettingsFileDamagedError: If ``config.json`` is damaged (left as it is).
+        LockTimeoutError: If the shared lock could not be taken in time.
+    """
+    value = _checked_seconds(setting="default_wait_limit", value=seconds)
+    _change_program_setting(
+        key="default_wait_limit",
+        value=value,
+        apply=lambda current: replace(current, default_wait_limit=value),
+    )
+
+
+def set_contact_email(*, address: str) -> None:
+    """Change the contact address sent with requests, in ``config.json``, at once.
+
+    Args:
+        address: A simple ``local@domain`` address, or empty to send none.
+
+    Raises:
+        InvalidSettingError: If the address is not usable (nothing is touched).
+        SettingsFileDamagedError: If ``config.json`` is damaged (left as it is).
+        LockTimeoutError: If the shared lock could not be taken in time.
+    """
+    if not isinstance(address, str) or not is_valid_contact(address=address):
+        raise InvalidSettingError(setting="contact_email", value=address)
+    _change_program_setting(
+        key="contact_email",
+        value=address,
+        apply=lambda current: replace(current, contact_email=address),
+    )
+
+
+def _change_account_limit(*, name: str, seconds: float | None) -> None:
+    """Write (or remove) one account's limit, then apply it in this program."""
+    known = registry.token_store().names()
+    if name not in known:
+        raise UnknownUserError(name=name, known=known)
+    directory = paths.data_dir()
+    registry.account_store().set_wait_limit(name=name, seconds=seconds)
+    with _CACHE_LOCK:
+        limits = _ensure(directory=directory).account_limits
+        if seconds is None:
+            limits.pop(name, None)
+        else:
+            limits[name] = seconds
+
+
+def set_wait_limit(*, name: str, seconds: float) -> None:
+    """Give one account its own wait limit, in ``users.json``, at once.
+
+    Args:
+        name: The user's local name.
+        seconds: A finite number of seconds, not negative.
+
+    Raises:
+        InvalidSettingError: If the value is not usable (nothing is touched).
+        UnknownUserError: If the user is not registered.
+        AccountNotRecordedError: If the user has no recorded account yet.
+        DamagedTokenFileError: If a users file is damaged (left as it is).
+        LockTimeoutError: If the shared lock could not be taken in time.
+    """
+    value = _checked_seconds(setting="wait_limit", value=seconds)
+    _change_account_limit(name=name, seconds=value)
+
+
+def clear_wait_limit(*, name: str) -> None:
+    """Remove an account's own wait limit so the default applies, at once.
+
+    Args:
+        name: The user's local name.
+
+    Raises:
+        UnknownUserError: If the user is not registered.
+        AccountNotRecordedError: If the user has no recorded account yet.
+        DamagedTokenFileError: If a users file is damaged (left as it is).
+        LockTimeoutError: If the shared lock could not be taken in time.
+    """
+    _change_account_limit(name=name, seconds=None)
