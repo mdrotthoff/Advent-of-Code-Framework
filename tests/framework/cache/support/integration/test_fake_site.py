@@ -141,3 +141,30 @@ def test_the_solved_page_is_saved_by_aocd_when_an_answer_is_looked_up(
 
     assert puzzle.answer_a == account_a.answer_for(year=YEAR, day=DAY, part="a")
     assert puzzle.prose1_path.is_file()
+
+
+@pytest.mark.integration
+@pytest.mark.usefixtures("configured_data_dir")
+def test_a_locked_puzzle_replies_404_on_every_route_but_is_still_recorded(
+    fake_advent, account_a
+) -> None:
+    fake_advent.register(account_a)
+    fake_advent.lock(year=YEAR, day=DAY)
+    base = f"https://adventofcode.com/{YEAR}/day/{DAY}"
+
+    statuses = [
+        http.get(base, token=account_a.token).status,
+        http.get(f"{base}/input", token=account_a.token).status,
+        http.post(
+            f"{base}/answer",
+            token=account_a.token,
+            fields={"level": "1", "answer": "1"},
+        ).status,
+        http.get(
+            f"https://adventofcode.com/{YEAR}/day/{DAY + 1}", token=account_a.token
+        ).status,
+    ]
+
+    assert statuses == [404, 404, 404, 200]
+    assert len(fake_advent.requests) == 4
+    assert fake_advent.posted == []

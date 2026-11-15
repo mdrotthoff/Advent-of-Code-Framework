@@ -13,6 +13,7 @@ primes aocd's token memo so no owner lookup request is made.
 """
 
 import logging
+from functools import cached_property
 from typing import TYPE_CHECKING
 
 from framework.cache.errors import CacheDirectoryError, InitialPageUnavailableError
@@ -32,6 +33,12 @@ from framework.private_files import (
     ensure_private_tree,
     write_private_atomic,
 )
+from framework.site.errors import PuzzleNotUnlockedError
+from framework.site.unlock import (
+    is_unlocked,
+    require_unlocked,
+    time_until_unlock,
+)
 from framework.users._aocd import (
     AocdError,
     Example,
@@ -43,6 +50,7 @@ from framework.users._aocd import (
 
 if TYPE_CHECKING:
     from collections.abc import Callable
+    from datetime import timedelta
     from pathlib import Path
 
     from framework.cache.layout import CacheLayout
@@ -112,6 +120,49 @@ class CachedPuzzle(Puzzle):
         self.prose1_path = PrivatePath(paths.solved_page_1)
         self.prose2_path = PrivatePath(paths.solved_page_2)
         self._discard_damaged_files()
+
+    def time_until_unlock(self) -> timedelta:
+        """Return how long is left until this puzzle opens (zero once it has).
+
+        Returns:
+            The time left until midnight New York time of the puzzle's December day.
+        """
+        return time_until_unlock(year=self.year, day=self.day)
+
+    def is_unlocked(self) -> bool:
+        """Tell whether this puzzle has opened.
+
+        Returns:
+            ``True`` from the opening instant on.
+        """
+        return is_unlocked(year=self.year, day=self.day)
+
+    def _require_unlocked(self) -> None:
+        """Fail, before any request, if this puzzle has not opened yet.
+
+        Raises:
+            PuzzleNotUnlockedError: If the puzzle has not opened; it names the puzzle
+                and the time left.
+        """
+        require_unlocked(year=self.year, day=self.day)
+
+    @cached_property
+    def input_data(self) -> str:
+        """This puzzle's input, from the cache or, if absent, from the site.
+
+        The site is only asked once the puzzle has opened; a cached input is returned
+        whatever the clock says.
+
+        Returns:
+            The input text.
+
+        Raises:
+            PuzzleNotUnlockedError: If the input is not cached and the puzzle has not
+                opened yet (no request is made).
+        """
+        if not self.input_data_path.exists():
+            self._require_unlocked()
+        return Puzzle.input_data.func(self)
 
     def _discard_damaged_files(self) -> None:
         """Remove this puzzle's private files that are empty or not UTF-8 text.
@@ -217,8 +268,10 @@ class CachedPuzzle(Puzzle):
         is not staged, so nothing is published for it.
 
         Raises:
+            PuzzleNotUnlockedError: If the puzzle has not opened (no request is made).
             PageNotRecognisedError: If the fetched initial page cannot be cleaned.
         """
+        self._require_unlocked()
         self.prose0_path.unlink(missing_ok=True)  # a leftover of an earlier crash
         super()._request_puzzle_page()
         self._publish_initial_page(replace=False)
@@ -229,11 +282,13 @@ class CachedPuzzle(Puzzle):
         The old shared page is replaced only after the new one was fetched and cleaned.
 
         Raises:
+            PuzzleNotUnlockedError: If the puzzle has not opened (no request is made).
             InitialPageUnavailableError: If this account has already solved part one,
                 so the site shows a solved page; the shared page is left as it was.
             PageNotRecognisedError: If the fetched page cannot be cleaned.
             AocdError: If the page could not be fetched (aocd's own error).
         """
+        self._require_unlocked()
         self.prose0_path.unlink(missing_ok=True)
         super()._request_puzzle_page()
         if not self._publish_initial_page(replace=True):
@@ -242,11 +297,19 @@ class CachedPuzzle(Puzzle):
     def _extract_examples(self, *, parser_name: str) -> list[Example]:
         """Run the example parser on the puzzle prose, giving it no real input.
 
-        Any failure gives an empty list and a warning naming only the kind of error.
+        Any failure gives an empty list and a warning naming only the kind of error,
+        except that a puzzle which has not opened raises (the caller should learn the
+        time left, not receive an empty list).
+
+        Raises:
+            PuzzleNotUnlockedError: If the page is not cached and the puzzle has not
+                opened yet (no request is made).
         """
         try:
             page = Page.from_raw(self._get_prose(force_precheck=True))
             return list(load_example_parser(name=parser_name)(page, []))
+        except PuzzleNotUnlockedError:
+            raise
         except Exception as error:  # noqa: BLE001  # a parser may fail in any way
             log.warning(
                 "unable to find example data for %d/%02d (%s)",

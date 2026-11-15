@@ -34,8 +34,18 @@ if TYPE_CHECKING:
         set_wait_limit,
         wait_limit_for,
     )
+    from framework.site.unlock import (
+        is_unlocked,
+        opening_moment,
+        require_unlocked,
+        time_until_unlock,
+    )
 
 _EXPORTS: dict[str, str] = {
+    "is_unlocked": "framework.site.unlock",
+    "opening_moment": "framework.site.unlock",
+    "require_unlocked": "framework.site.unlock",
+    "time_until_unlock": "framework.site.unlock",
     "RequestGate": "framework.site.gate",
     "InvalidSettingError": "framework.site.errors",
     "ProjectIdentityError": "framework.site.errors",
@@ -69,11 +79,15 @@ __all__ = [
     "SubmissionTooSoonError",
     "clear_wait_limit",
     "current_settings",
+    "is_unlocked",
+    "opening_moment",
     "reload_settings",
+    "require_unlocked",
     "set_contact_email",
     "set_default_wait_limit",
     "set_request_gap",
     "set_wait_limit",
+    "time_until_unlock",
     "wait_limit_for",
 ]
 

@@ -50,3 +50,16 @@ def test_all_matches_the_export_table_and_dir_lists_it() -> None:
 def test_an_unknown_name_raises_attribute_error() -> None:
     with pytest.raises(AttributeError, match="no_such_name"):
         site.no_such_name  # noqa: B018
+
+
+@pytest.mark.unit
+def test_the_unlock_names_are_the_objects_of_the_unlock_module() -> None:
+    from framework.site import unlock  # noqa: PLC0415
+
+    for name in (
+        "opening_moment",
+        "time_until_unlock",
+        "is_unlocked",
+        "require_unlocked",
+    ):
+        assert getattr(site, name) is getattr(unlock, name), name

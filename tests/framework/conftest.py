@@ -598,6 +598,7 @@ class FakeAdvent:
         self._pages = pages
         self._accounts: dict[str, FakeAccount] = {}
         self._states: dict[tuple[str, int, int], State] = {}
+        self._locked: set[tuple[int, int]] = set()
         self.requests: list[SiteRequest] = []
         self.browser_urls: list[str] = []
         self.base = server.url_for("/").rstrip("/")
@@ -627,6 +628,10 @@ class FakeAdvent:
     ) -> None:
         """Set what ``account`` sees for a puzzle."""
         self._states[(account.token, year, day)] = state
+
+    def lock(self, *, year: int, day: int) -> None:
+        """Make a puzzle's page, input and answer reply 404, as before it opens."""
+        self._locked.add((year, day))
 
     def state(self, account: FakeAccount, *, year: int, day: int) -> State:
         """Return what ``account`` currently sees for a puzzle."""
@@ -679,6 +684,8 @@ class FakeAdvent:
     def _page(self, request: Request) -> Response:
         account = self._account(request)
         year, day = _numbers(PAGE_PATTERN, request.path)
+        if (year, day) in self._locked:
+            return Response("Not found", status=404)
         if account is None:
             return Response("Please log in", status=400)
         state = self.state(account, year=year, day=day)
@@ -689,6 +696,8 @@ class FakeAdvent:
     def _input(self, request: Request) -> Response:
         account = self._account(request)
         year, day = _numbers(INPUT_PATTERN, request.path)
+        if (year, day) in self._locked:
+            return Response("Not found", status=404)
         if account is None:
             return Response("Please log in", status=400)
         return Response(account.input_for(year=year, day=day), status=200)
@@ -762,6 +771,8 @@ class FakeAdvent:
     def _answer(self, request: Request) -> Response:
         account = self._account(request)
         year, day = _numbers(ANSWER_PATTERN, request.path)
+        if (year, day) in self._locked:
+            return Response("Not found", status=404)
         part: Part = "a" if request.form.get("level") == "1" else "b"
         self.posted.append(
             PostedAnswer(
