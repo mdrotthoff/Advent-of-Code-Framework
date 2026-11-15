@@ -15,7 +15,7 @@ pre-commit install               # enable git hooks
 ```
 
 Layout: `src/aoc` (solutions in `yYYYY/day_NN.py` with `part1`/`part2`, plus common solution code), `src/framework` (local aocd enhancements: `users`, `cache`, `site`), `src/utils` (shared helpers for solving puzzles), tests in `tests/` mirroring `src/`, project documents in `docs/`.
-Runtime data (tokens, cached pages, puzzle inputs) lives in `aoc-data/`, organised by account and year (see [Page caching](#page-caching)), and is gitignored; never commit puzzle text or inputs.
+Runtime data (tokens, cached pages, puzzle inputs, and the settings file `config.json`) lives in `aoc-data/`, organised by account and year (see [Page caching](#page-caching) and [Site interaction](#site-interaction)), and is gitignored; never commit puzzle text or inputs.
 
 
 ## Multi-user support
@@ -75,3 +75,75 @@ aoc-data/                                 private (0700)
 - **Limitation.** Example data keeps inputs and expected answers only; `Example.extra` is not stored.
 
 See [the quickstart](specs/002-page-caching/quickstart.md) for the checks that prove it works.
+
+## Site interaction
+
+Every request to adventofcode.com goes through one policy, installed on aocd's client when `framework.users` is first imported, so it holds whichever module you use first.
+
+- **Identification.** Every request, of any kind and for any user, carries `User-Agent: advent-of-code/0.1.0 (drotthoff@gmail.com)`: the project name and version from `pyproject.toml` and a contact address. The built-in contact is the owner's public address; set `contact_email` to an empty text to send the name and version only. It never holds a web address, a user name, or a token.
+- **Spacing.** At least `request_gap` seconds (default 2) pass between any two requests of the running program, whichever user or thread makes them. The first request is not delayed.
+- **Locked puzzles.** A puzzle opens at midnight New York time on its December day. Before that no request is made for its input or page, and the call raises `PuzzleNotUnlockedError` naming the puzzle and the time left. `puzzle.time_until_unlock()` and `puzzle.is_unlocked()` answer without any request; cached data keeps working offline.
+
+### Settings
+
+`aoc-data/config.json` holds the program-level values. It is created with the defaults the first time the settings are read (owner-only, written all at once) and is never repaired, completed, or overwritten afterwards.
+
+```json
+{
+  "contact_email": "drotthoff@gmail.com",
+  "default_wait_limit": 120.0,
+  "request_gap": 2.0
+}
+```
+
+An account's own `wait_limit` (seconds) is an optional field of its record in `users.json`. The wait limit that applies is the account's own, else `default_wait_limit`, else 120 seconds. A value that is not a finite, non-negative number (or a contact that is not a simple address) is ignored with a warning that names the file and the key or account, never the value, and the default for that value is used.
+
+The settings are read once; change them with these operations, which check the value first, keep every other entry, write the file all at once, and apply at once in the running program:
+
+```python
+from framework.site import (
+    clear_wait_limit,
+    reload_settings,
+    set_contact_email,
+    set_default_wait_limit,
+    set_request_gap,
+    set_wait_limit,
+)
+
+set_request_gap(seconds=3)
+set_wait_limit(name="me", seconds=300)  # this account only
+clear_wait_limit(name="me")  # undoes it
+set_contact_email(address="")  # name and version only
+reload_settings()  # after editing the files by hand
+```
+
+A bad value raises `InvalidSettingError` and changes nothing; a damaged `config.json` or `users.json` raises `SettingsFileDamagedError` or `DamagedTokenFileError` and is left as it is; an unknown user raises `UnknownUserError`, and a user whose account is not recorded yet raises `AccountNotRecordedError`.
+
+### Submitting an answer
+
+```python
+result = user.puzzle(year=2024, day=1).submit_answer(part="a", value=12345)
+result.kind  # a SubmitKind
+result.message  # the site's own wording
+```
+
+`submit_answer` does not use aocd's `_submit`: it prints nothing, opens no web browser, and never logs the token or the answer. It accepts `"a"`, `"b"`, `1`, or `2` for the part, and turns numbers into text.
+
+| Kind | Meaning | Request made | Recorded in `post.json` |
+|------|---------|--------------|-------------------------|
+| `CORRECT` | The site accepted it (the answer is saved as the part's answer) | yes | yes |
+| `WRONG_TOO_HIGH`, `WRONG_TOO_LOW`, `WRONG` | The site rejected it, with its hint if any | yes | yes |
+| `ALREADY_SOLVED` | The site says the part is already complete | yes | yes |
+| `KNOWN_RIGHT`, `KNOWN_WRONG` | Decided from the local memory (`previous` holds the earlier outcome): a value sent before, or one that earlier hints or a recorded answer make certain | no | no |
+| `NOT_OPEN` | Part two before part one is done | yes | no |
+| `UNRECOGNISED` | A reply the program does not know; its wording is in `message` | yes | no |
+
+A non-answer (empty, `None`, `"None"`) and a part-two answer equal to the part-one answer are refused with `SubmissionRejectedError` before any request. A failed connection or an error status raises `SubmissionRequestError` and records nothing; a dead token raises aocd's `DeadTokenError` as in the multi-user feature.
+
+**Too soon.** When the site asks you to wait, the call waits that time plus one second through the `sleep` argument (`time.sleep` by default), logs one line (puzzle, part, seconds; never the answer), and submits again, as long as everything it has waited stays within the wait limit. Beyond the limit it raises `SubmissionTooSoonError` at once, before waiting, with `remaining` (what the site asked) and `limit`. A too-soon reply is never recorded as an attempt.
+
+**Last day.** On day 25 (up to 2024) or day 12 (from 2025), a correct part one checks the star count; with exactly one star missing, part two is submitted as `"done"` and the result carries it as `second_star`; with more missing, nothing more is sent and `stars_missing` says how many.
+
+**Known residual.** aocd itself logs an answer at INFO when it reads one off a solved page (for example through `puzzle.answer_a`). `submit_answer` never does that, but keep the `aocd` logger above INFO when you share logs.
+
+See [the quickstart](specs/003-site-interaction/quickstart.md) for the checks that prove it works.
