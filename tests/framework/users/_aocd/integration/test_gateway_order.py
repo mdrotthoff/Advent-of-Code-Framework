@@ -1,6 +1,7 @@
 """Integration tests: importing the gateway configures aocd before aocd loads."""
 
 import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -25,7 +26,10 @@ print(TOKEN_FILTER in logging.getLogger("aocd.utils").filters)
 
 
 @pytest.mark.integration
-@pytest.mark.parametrize("module", ["framework.users._aocd", "framework.cache.pages"])
+@pytest.mark.parametrize(
+    "module",
+    ["framework.users._aocd", "framework.cache.pages", "framework.site.policy"],
+)
 def test_a_fresh_interpreter_gets_aocd_configured_before_it_is_imported(
     tmp_path: Path, module: str
 ) -> None:
@@ -51,3 +55,52 @@ def test_a_fresh_interpreter_gets_aocd_configured_before_it_is_imported(
     assert config_line == str(REPO_ROOT / "aoc-data")
     assert filter_line == "True"
     assert (REPO_ROOT / "aoc-data").exists() == data_existed
+
+
+POLICY_SCRIPT = """
+import os
+import sys
+
+before = sorted(os.listdir("."))
+import framework.users._aocd as gateway
+from framework.site.policy import IdentifiedHeaders
+
+client = gateway.http
+print(isinstance(client.pool_manager.headers, IdentifiedHeaders))
+print(callable(vars(client).get("_limiter")))
+print(sorted(os.listdir(".")) == before)
+"""
+
+
+@pytest.mark.integration
+def test_importing_the_gateway_installs_the_request_policy_and_creates_nothing(
+    tmp_path: Path,
+) -> None:
+    # A scratch copy of the project, so the data folder is a temporary one: the test
+    # never looks at the owner's real aoc-data, whatever it holds.
+    project = tmp_path / "project"
+    project.mkdir()
+    shutil.copy(REPO_ROOT / "pyproject.toml", project / "pyproject.toml")
+    shutil.copytree(
+        REPO_ROOT / "src",
+        project / "src",
+        ignore=shutil.ignore_patterns("__pycache__"),
+    )
+    environment = {
+        "PATH": os.environ["PATH"],
+        "HOME": str(tmp_path),
+        "PYTHONPATH": str(project / "src"),
+    }
+
+    completed = subprocess.run(  # noqa: S603  # fixed script run with our own interpreter
+        [sys.executable, "-c", POLICY_SCRIPT],
+        env=environment,
+        cwd=project,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+
+    assert completed.returncode == 0, completed.stderr
+    assert completed.stdout.split() == ["True", "True", "True"]
+    assert not (project / "aoc-data").exists()  # no folder, so no config.json either

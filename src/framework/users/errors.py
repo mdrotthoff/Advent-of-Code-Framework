@@ -12,6 +12,23 @@ if TYPE_CHECKING:
     from collections.abc import Callable, Mapping, Sequence
 
 
+MAX_SHOWN = 24
+
+
+def shorten(*, text: str) -> str:
+    """Cut ``text`` to a few characters so a long value is never shown in full.
+
+    Args:
+        text: The text that may be long (an account id, a setting, anything that could
+            be mistaken for or contain a secret).
+
+    Returns:
+        ``text`` itself when it has at most 24 characters, otherwise its first 24
+        characters followed by ``...``.
+    """
+    return text if len(text) <= MAX_SHOWN else text[:MAX_SHOWN] + "..."
+
+
 def _refresh_hint(*, name: str) -> str:
     """Return the text that names the refresh step for ``name``."""
     return f"refresh_token(name={name!r})"

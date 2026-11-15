@@ -1,6 +1,6 @@
-# User acceptance testing: multi-user support (feature 001) and page caching (feature 002)
+# User acceptance testing: multi-user support (feature 001), page caching (feature 002), and site interaction (feature 003)
 
-The automated suite (375 tests: unit, integration, and BDD, at 100% branch coverage) proves the behaviour with fakes and a loopback server. It never starts a real browser, never signs in to Advent of Code, and never touches a real account. The tests below need a person and real accounts, so they run by hand and are recorded here. They complete task T053 of `specs/001-multi-user-support/tasks.md` (and record T052).
+The automated suite (1,382 tests at the time of Run 4: unit, integration, and BDD, at 100% branch coverage) proves the behaviour with fakes and a loopback server. It never starts a real browser, never signs in to Advent of Code, and never touches a real account. The tests below need a person and real accounts, so they run by hand and are recorded here. They complete task T053 of `specs/001-multi-user-support/tasks.md` (and record T052).
 
 ## Safety rules (read first)
 
@@ -660,12 +660,411 @@ These cases cover `specs/002-page-caching`. They are added **not run**; the reco
 | **First attempt (before the fix):** steps 2 to 4 printed nothing: every file is mode 600, there are no leftover temporary files, and no token-like string exists outside `tokens.json`. Step 1 printed `775` for the account folder `aoc-data/<account id of A>`: the folder is group- and world-readable instead of owner-only (700). Step 5 listed only the tester's own untracked solution file (`src/aoc/y2025/day_01_manual.py`), no `aoc-data/` path. | Fail | 2026-11-15 | David Rotthoff | Terminal output as described (modes and names). | Issue #4. Cause: `CachedPuzzle` creates the year folder with `ensure_private_dir`, which sets 700 only on the leaf, so the account folder gets the default umask mode (reproduced in a temp folder with umask 002). Violates FR-015. The files (600) and year folders (700) are correct. To be fixed on its own branch and this case re-run afterwards. |
 | **Re-run after the fix (issue #4, merge request !15, `eaa571f`):** all five commands printed nothing: no folder that is not mode 700, no file that is not mode 600, no temporary file, no token-like string outside `tokens.json`, and no `aoc-data/` path in `git status --short`. | Pass | 2026-11-15 | David Rotthoff | Terminal output as described: none of the five commands printed anything. | The existing account folder was tightened by hand with `chmod 700` before the re-run, so the re-run shows a clean final state; it does not show the code tightening it (the new unit tests cover tightening an existing folder and creating a new one under a permissive umask). The first paste of the first command had a typo (a missing `f`), which was a copy and paste error; the check itself was run correctly. |
 
+### Run 4: site interaction (feature 003)
+
+These cases cover `specs/003-site-interaction`. They are added **not run**; the record is updated only from outcomes the owner reports. They complete task T054 of `specs/003-site-interaction/tasks.md`. Cases UAT-42 and UAT-43 are optional because they cost a real wait and submit deliberately wrong values for a puzzle part you have not solved. UAT-44 and UAT-45 move the real `config.json` aside and put it back.
+
+**Commands are for PowerShell 7 (`pwsh`) on Linux**, run from the project root. Python snippets are single-quoted here-strings piped into `uv run python -`, so no quoting needs care: paste the whole block, and keep the closing `'@` at the start of its line. Cases UAT-01 to UAT-37 keep their original Bash commands (history). `$env:PYTHONPATH` stays set for the whole PowerShell session; reset it at the end with `Remove-Item Env:PYTHONPATH`. File modes are shown with `[Convert]::ToString([int](Get-Item <path>).UnixFileMode, 8)` (for example `600`).
+
+**Safety for this run:** no command below prints a token or an answer. Answers are read from files inside the script and never printed; only counts, kinds, modes, sizes, and timings are shown. Do not type a real answer anywhere. The wrong values used in UAT-42 and UAT-43 are made-up marker texts.
+
+**Logging setup (needed by UAT-42, UAT-43, and UAT-46).** Create the helper once (it is in the gitignored `local/` folder):
+
+```powershell
+New-Item -ItemType Directory -Force local | Out-Null
+@'
+import logging
+
+root = logging.getLogger()
+root.setLevel(logging.DEBUG)
+root.addHandler(logging.FileHandler("local/uat-debug.log"))  # everything, at DEBUG
+console = logging.StreamHandler()
+console.setLevel(logging.INFO)  # the terminal shows INFO and above
+root.addHandler(console)
+'@ | Set-Content -Path local/uat_logging.py
+Remove-Item -Force -ErrorAction SilentlyContinue local/uat-debug.log
+```
+
+The cases that use it set `$env:PYTHONPATH = "src:local"` and start their Python code with `import uat_logging`.
+
+### UAT-38 Identification of a real request (Run 4)
+
+**Traces:** US1-1, FR-001, FR-002, SC-001
+
+**Preconditions:** `uat-a` registered and signed in; the branch under test is checked out and `uv sync` done.
+
+**Steps:**
+
+1. One real request to the account page, then print the header:
+
+```powershell
+$env:PYTHONPATH = "src"
+@'
+from framework.users import check_token
+from aocd.utils import http
+
+check_token(name="uat-a")
+print(http.pool_manager.headers["User-Agent"])
+'@ | uv run python -
+```
+
+**Expected:** One line: `advent-of-code/0.1.0 (drotthoff@gmail.com)`. It holds the project name, the version, and the address in parentheses, and no web address, user name, or token.
+
+| Actual result | Outcome | Date | Tester | Evidence | Notes |
+|---------------|---------|------|--------|----------|-------|
+| The command printed one line: `advent-of-code/0.1.0 (drotthoff@gmail.com)`. | Pass | 2026-11-15 | David Rotthoff | Terminal output as described (the header only). |  |
+
+### UAT-39 Real requests are spaced by the gap (Run 4)
+
+**Traces:** US1-2, US1-3, US1-5, FR-003, SC-002
+
+**Preconditions:** `uat-a` and `uat-b` registered and signed in (UAT-36 removed `uat-b`; add it and sign in again if needed). Choose three days of 2015 whose inputs neither account has fetched yet (check with `Get-ChildItem aoc-data/<account id>/2015`); the example uses days 3, 4, and 5. The gap is the default 2 seconds.
+
+**Steps:**
+
+1. Fetch the inputs for both accounts, noting when each request starts:
+
+```powershell
+$env:PYTHONPATH = "src"
+@'
+import time
+
+from aocd.utils import http
+
+from framework.users import get_user
+
+marks = []
+original = http.pool_manager.request
+
+
+def timed(*args, **kwargs):
+    marks.append(time.monotonic())
+    return original(*args, **kwargs)
+
+
+http.pool_manager.request = timed
+for name in ("uat-a", "uat-b"):
+    user = get_user(name=name)
+    for day in (3, 4, 5):
+        user.puzzle(year=2015, day=day).input_data
+gaps = [later - earlier for earlier, later in zip(marks, marks[1:])]
+print(len(marks), round(min(gaps), 2))
+'@ | uv run python -
+```
+
+**Expected:** `6` and a number of at least `2.0` (the shortest time between the starts of two consecutive requests). The first request was not delayed (the run starts at once; nothing waits before it).
+
+| Actual result | Outcome | Date | Tester | Evidence | Notes |
+|---------------|---------|------|--------|----------|-------|
+| The program printed `6 2.0`: six real requests (three 2015 inputs for each of `uat-a` and `uat-b`), and the shortest time between the starts of two consecutive requests was 2.0 seconds (rounded to two decimals). | Pass | 2026-11-15 | David Rotthoff | Terminal output as described. The pre-check for days 3, 4 and 5 printed nothing for either account. | `uat-b` had been removed in UAT-36 and was registered again and signed in with Reddit before this case (that sign-in output was not reported). That the first request was not delayed is not shown by the output and the tester did not report it, so only the spacing is recorded. |
+
+### UAT-40 A locked puzzle makes no request (Run 4)
+
+**Traces:** US4-1, FR-005, FR-006, SC-003
+
+**Preconditions:** `uat-a` registered and signed in. A puzzle of year 2099 never opens.
+
+**Steps:**
+
+1. Ask for the input of a puzzle that has not opened, and count the requests made:
+
+```powershell
+$env:PYTHONPATH = "src"
+@'
+from aocd.utils import http
+
+from framework.users import get_user
+
+puzzle = get_user(name="uat-a").puzzle(year=2099, day=1)
+before = sum(http.req_count.values())
+try:
+    puzzle.input_data
+except Exception as error:
+    print(type(error).__name__, error)
+print("requests:", sum(http.req_count.values()) - before, puzzle.is_unlocked())
+'@ | uv run python -
+```
+
+**Expected:** `PuzzleNotUnlockedError` and a message that names `2099 day 01` and says how long is left (days, hours, minutes, seconds), then `requests: 0 False`. Building the puzzle object creates an empty folder `aoc-data/<account id>/2099` (no request is involved); it is harmless and can be deleted.
+
+| Actual result | Outcome | Date | Tester | Evidence | Notes |
+|---------------|---------|------|--------|----------|-------|
+| The command printed `PuzzleNotUnlockedError Puzzle 2099 day 01 has not opened yet; it opens in 26678 d 06 h 40 min 14 s (midnight New York time). No request was made; try again after that.` and then `requests: 0 False`. The empty folder `2099` was created in the account folder, as the case says. | Pass | 2026-11-15 | David Rotthoff | Terminal output as described; the folder was seen by the tester. | The empty `2099` folder is harmless and can be deleted. |
+
+### UAT-41 A known answer is not sent again and no browser opens (Run 4)
+
+**Traces:** US2-5, US2-6, US2-7, FR-007, FR-009
+
+**Preconditions:** `uat-a` has solved part one of 2025 day 1 with this workspace or aocd (UAT-34), so its answer file exists. Never print the answer.
+
+**Steps:**
+
+1. Submit the recorded answer, and a value that cannot be right, and count the requests (the answer is read from its file inside the script and never printed):
+
+```powershell
+$env:PYTHONPATH = "src"
+@'
+from aocd.utils import http
+
+from framework.users import get_user
+
+puzzle = get_user(name="uat-a").puzzle(year=2025, day=1)
+known = puzzle.answer_a_path.read_text(encoding="utf-8").strip()
+before = sum(http.req_count.values())
+same = puzzle.submit_answer(part="a", value=known)
+other = puzzle.submit_answer(part="a", value=known + "0")
+print(same.kind.name, other.kind.name, sum(http.req_count.values()) - before)
+'@ | uv run python -
+```
+
+2. Watch the screen while it runs.
+
+**Expected:** `KNOWN_RIGHT KNOWN_WRONG 0` (no request was made for either call); no browser window opened; nothing else printed.
+
+| Actual result | Outcome | Date | Tester | Evidence | Notes |
+|---------------|---------|------|--------|----------|-------|
+| The command printed `KNOWN_RIGHT KNOWN_WRONG 0`. Nothing else was printed and no browser window opened. | Pass | 2026-11-15 | David Rotthoff | Terminal output as described; the tester watched the screen. |  |
+
+### UAT-42 (optional) A second try within a minute is waited out (Run 4)
+
+**Traces:** US2-2, US3-1, US3-4, FR-010, FR-011, SC-006
+
+**Preconditions:** The logging setup above is done. Choose a puzzle part of `uat-a` that is **not solved**; the example uses 2025 day 2, part `a` (use your own year and day). The default wait limit (120 seconds) is in force and `uat-a` has no own limit. Costs one wait of about a minute.
+
+**Steps:**
+
+1. Submit two made-up marker values within a minute, then count the recorded attempts:
+
+```powershell
+$env:PYTHONPATH = "src:local"
+@'
+import uat_logging  # noqa: F401  (must come first: it sets up the logging)
+import json
+
+from framework.users import get_user
+
+puzzle = get_user(name="uat-a").puzzle(year=2025, day=2)
+print(puzzle.submit_answer(part="a", value="uat-marker-1").kind.name)
+print(puzzle.submit_answer(part="a", value="uat-marker-2").kind.name)
+records = json.loads(puzzle.submit_results_path.read_text(encoding="utf-8"))
+too_soon = sum(
+    r["message"].startswith("You gave an answer too recently") for r in records
+)
+print(len(records), too_soon)
+'@ | uv run python -
+```
+
+**Expected:** The first call prints a `WRONG...` kind. The second call logs a line such as `waiting 61 seconds before submitting 2025/02 part a again` (it names the puzzle and the part, not the value), pauses, then prints a `WRONG...` kind. The last line is `2 0`: two recorded attempts and none that is a "too recently" reply.
+
+| Actual result | Outcome | Date | Tester | Evidence | Notes |
+|---------------|---------|------|--------|----------|-------|
+| Run with 2025 day 1 part `b` (part `a` is solved; part `b` was unsolved) and the markers `uat-marker-1` and `uat-marker-2`. The output was: `WRONG`; then a log line `waiting 59 seconds before submitting 2025/01 part b again` (it names the puzzle and part, not the value); then `WRONG`; then `2 0` (two recorded part `b` attempts, none a too-recently reply). | Pass | 2026-11-15 | David Rotthoff | Terminal output as described. | Differs from the written example (2025 day 2 part `a`) only in the chosen puzzle part; the script counts part `b` records only because that folder already held the part `a` record from UAT-34. The wait of 59 seconds is the site's 58 plus the one-second margin. |
+
+### UAT-43 (optional) A lowered limit gives the error (Run 4)
+
+**Traces:** US3-2, US3-5, US3-7, FR-011, FR-012, FR-025
+
+**Preconditions:** UAT-42 done; run this within a minute of its second answer so the site still asks for a wait.
+
+**Steps:**
+
+1. Lower the limit, submit, and clear the limit again:
+
+```powershell
+$env:PYTHONPATH = "src:local"
+@'
+import uat_logging  # noqa: F401  (must come first: it sets up the logging)
+
+from framework.site import SubmissionTooSoonError, clear_wait_limit, set_wait_limit
+from framework.users import get_user
+
+puzzle = get_user(name="uat-a").puzzle(year=2025, day=2)
+set_wait_limit(name="uat-a", seconds=5)
+try:
+    puzzle.submit_answer(part="a", value="uat-marker-3")
+except SubmissionTooSoonError as error:
+    print("refused", error.remaining, error.limit)
+finally:
+    clear_wait_limit(name="uat-a")
+'@ | uv run python -
+```
+
+2. Count how many records of `users.json` still hold a wait limit:
+
+```powershell
+(Select-String -Path aoc-data/users.json -Pattern wait_limit | Measure-Object).Count
+```
+
+**Expected:** Step 1 prints `refused <seconds the site asked for> 5.0` without waiting. Step 2 prints `0` (the limit was cleared again; every other field of the record is untouched). If more than a minute had passed, the answer is simply judged and nothing is printed in step 1.
+
+| Actual result | Outcome | Date | Tester | Evidence | Notes |
+|---------------|---------|------|--------|----------|-------|
+| Run as one program after three earlier attempts missed the site's wait window (each time the answer was simply judged, because more than the wait had passed between the two programs). Final run: the lowered limit was set first, then up to two marker answers were submitted; the output was `refused 220.0 5.0`, and the count of `wait_limit` entries in `users.json` afterwards was `0`. | Pass | 2026-11-15 | David Rotthoff | Terminal output as described. | The site asked for 220 seconds; the account's own limit of 5.0 was used, not the default 120; nothing waited; the limit was cleared again. An earlier combined attempt showed the default limit refusing at once: `The site asks for 185 seconds before the next answer, which does not fit in the wait limit of 120 seconds`. Observation: the site's wait grew with repeated wrong answers (185 s, then 220 s after several), so the default limit of 120 s can refuse them; it is raised with `set_default_wait_limit` or `set_wait_limit`. |
+
+### UAT-44 `config.json` is created with the defaults, owner-only (Run 4)
+
+**Traces:** US1-8, FR-004, FR-024
+
+**Preconditions:** The branch under test is checked out. If `aoc-data/config.json` exists, it is moved aside and restored at the end.
+
+**Steps:**
+
+1. Move the file aside and check that it is gone:
+
+```powershell
+if (Test-Path aoc-data/config.json) { Move-Item aoc-data/config.json local/config.json.saved }
+Test-Path aoc-data/config.json
+```
+
+2. Read the settings (this creates the file), then show its mode and content:
+
+```powershell
+$env:PYTHONPATH = "src"
+@'
+from framework.site import current_settings
+
+print(current_settings())
+'@ | uv run python -
+[Convert]::ToString([int](Get-Item aoc-data/config.json).UnixFileMode, 8)
+Get-Content aoc-data/config.json | ConvertFrom-Json | Format-List
+```
+
+3. Restore your own file:
+
+```powershell
+if (Test-Path local/config.json.saved) { Move-Item -Force local/config.json.saved aoc-data/config.json }
+```
+
+**Expected:** Step 1 prints `False`. Step 2 prints `SiteSettings(request_gap=2.0, default_wait_limit=120.0, contact_email='drotthoff@gmail.com')`, then `600`, then the three properties `contact_email : drotthoff@gmail.com`, `default_wait_limit : 120` and `request_gap : 2`, and nothing else.
+
+| Actual result | Outcome | Date | Tester | Evidence | Notes |
+|---------------|---------|------|--------|----------|-------|
+| Step 1 printed `False`. Step 2 printed `SiteSettings(request_gap=2.0, default_wait_limit=120.0, contact_email='drotthoff@gmail.com')`, then `600`, then the three properties `contact_email : drotthoff@gmail.com`, `default_wait_limit : 120` and `request_gap : 2`. Step 3 restored the tester's file. | Pass | 2026-11-15 | David Rotthoff | Terminal output as described (names and numbers only). |  |
+
+### UAT-45 A damaged `config.json` is left alone (Run 4)
+
+**Traces:** US1-8, FR-004, FR-024, FR-025
+
+**Preconditions:** UAT-44 done. The real file is saved aside and restored at the end.
+
+**Steps:**
+
+1. Save your file, damage it, and note its size and time:
+
+```powershell
+Copy-Item aoc-data/config.json local/config.json.saved
+Set-Content -NoNewline -Path aoc-data/config.json -Value '{broken'
+$file = Get-Item aoc-data/config.json
+"before: $($file.Length) $($file.LastWriteTimeUtc.Ticks)"
+```
+
+2. Read the settings and try to change one:
+
+```powershell
+$env:PYTHONPATH = "src"
+@'
+import logging
+
+logging.basicConfig(level=logging.WARNING)
+
+from framework.site import current_settings, set_request_gap
+
+print(current_settings())
+try:
+    set_request_gap(seconds=3)
+except Exception as error:
+    print(type(error).__name__)
+'@ | uv run python -
+```
+
+3. Note the size and time again, then restore your file:
+
+```powershell
+$file = Get-Item aoc-data/config.json
+"after: $($file.Length) $($file.LastWriteTimeUtc.Ticks)"
+Move-Item -Force local/config.json.saved aoc-data/config.json
+```
+
+**Expected:** Step 2 prints one warning that names `config.json` and says it is damaged and the defaults are used (it does not show the file's content), then the defaults (`SiteSettings(request_gap=2.0, ...)`), then `SettingsFileDamagedError`. The `before:` and `after:` lines are identical: the file was neither repaired nor overwritten.
+
+| Actual result | Outcome | Date | Tester | Evidence | Notes |
+|---------------|---------|------|--------|----------|-------|
+| Step 1 printed `before: 7 639303784350513677`. Step 2 printed the warning `the settings file config.json is damaged; using the defaults` (no content shown), the defaults line, and `SettingsFileDamagedError`. Step 3 printed `after: 7 639303784350513677`, identical to the first line; the file was restored. | Pass | 2026-11-15 | David Rotthoff | Terminal output as described. |  |
+
+### UAT-46 No token and no submitted answer in the DEBUG log (Run 4)
+
+**Traces:** US2-8, FR-013, SC-007
+
+**Preconditions:** UAT-42 and UAT-43 were run with the logging setup, so `local/uat-debug.log` holds a DEBUG log of real submissions. If you skipped them, run UAT-41 with `import uat_logging` first (and `$env:PYTHONPATH = "src:local"`).
+
+**Steps:**
+
+1. Count the secrets in the log (the token is read inside the script and never printed; only counts are shown):
+
+```powershell
+@'
+import json
+
+token = json.load(open("aoc-data/tokens.json"))["uat-a"]
+log = open("local/uat-debug.log", encoding="utf-8").read()
+print(log.count(token), log.count("uat-marker"), len(log) > 0)
+'@ | uv run python -
+```
+
+2. Remove the log:
+
+```powershell
+Remove-Item -Force local/uat-debug.log
+```
+
+**Expected:** `0 0 True`: the log is not empty, and neither the token nor any of the submitted marker values appears in it.
+
+| Actual result | Outcome | Date | Tester | Evidence | Notes |
+|---------------|---------|------|--------|----------|-------|
+| The count script printed `0 0 True`: the DEBUG log of the real submissions of UAT-42 and UAT-43 (markers 1 to 9) was not empty, and neither the token nor any marker value appeared in it. | Pass | 2026-11-15 | David Rotthoff | Terminal output as described (counts only; the token was read inside the script). |  |
+
+### UAT-47 Modes, leftovers, and tokens (Run 4)
+
+**Traces:** FR-017, FR-018, SC-007
+
+**Preconditions:** UAT-38 to UAT-46 done (or the ones you chose to run).
+
+**Steps:**
+
+1. Run all six checks (each prints only paths, and only for a problem):
+
+```powershell
+function Mode($item) { [Convert]::ToString([int]$item.UnixFileMode, 8) }
+# 1. folders that are not 700 (aoc-data itself included)
+@(Get-Item aoc-data) + @(Get-ChildItem aoc-data -Recurse -Directory -Force) |
+    Where-Object { (Mode $_) -ne '700' } | ForEach-Object { "$(Mode $_) $($_.FullName)" }
+# 2. files that are not 600 (this includes aoc-data/config.json)
+Get-ChildItem aoc-data -Recurse -File -Force |
+    Where-Object { (Mode $_) -ne '600' } | ForEach-Object { "$(Mode $_) $($_.FullName)" }
+# 3. leftover temporary files
+Get-ChildItem aoc-data -Recurse -File -Force -Filter '.*.tmp' | ForEach-Object FullName
+# 4. token-like text outside tokens.json
+Get-ChildItem aoc-data -Recurse -File -Force | Where-Object Name -ne 'tokens.json' |
+    Select-String -Pattern '[0-9a-f]{96,}' -List | ForEach-Object Path
+# 5. nothing from aoc-data in git status
+git status --short | Select-String 'aoc-data'
+# 6. no temporary profile or snapshot left behind
+Get-ChildItem "$HOME/snap/firefox/common/aoc-*", '/tmp/aoc-*' -Force -ErrorAction SilentlyContinue
+```
+
+**Expected:** Nothing is printed by any of the six checks.
+
+| Actual result | Outcome | Date | Tester | Evidence | Notes |
+|---------------|---------|------|--------|----------|-------|
+| All six checks printed nothing: no folder that is not mode 700, no file that is not mode 600 (`config.json` included), no temporary file, no token-like text outside `tokens.json`, no `aoc-data/` path in `git status`, and no temporary profile or snapshot left behind. | Pass | 2026-11-15 | David Rotthoff | The checks printed nothing, as reported by the tester. | Run after the other cases, so it covered the log, the new records and the empty `2099` folder. |
+
 ## Run record
 
 | Run | Date | Tester | Branch / commit | Environment | Summary |
 |-----|------|--------|-----------------|-------------|---------|
 | 1 | 2026-11-08 | David Rotthoff | `main` at `fe281dd` (feature 001, the docs, and the snap-Firefox fix from merge request !7 merged; first attempt of UAT-02 ran on `c50db54`, before the fix) | Linux 6.8.0-149-generic; Mozilla Firefox 158.0 (snap); geckodriver `/snap/bin/geckodriver` (snap-packaged) on PATH; X session (`DISPLAY=:0`); terminal: VS Code integrated terminal (AppArmor label `vscode`) | Complete: UAT-01 to UAT-20 all Pass (UAT-02 on the re-test after the snap-Firefox fix, issue #1 / !7; account roles swapped from UAT-08 after Reddit blocked repeated automated sign-ins). Open findings: issues #2 (Google sign-in unusable in the automated Firefox) and #3 (very long `BrowserStartError` message) |
 | 3 | 2026-11-15 | David Rotthoff | `main` at `1a6aac6` (feature 002 merged, merge request !13); results recorded on branch `002-001-uat-run-3` | Linux 6.8.0-149-generic; accounts: `uat-a` (Google) and `uat-b` (Reddit); no sign-in in this run (tokens already stored) | All nine cases Pass; UAT-37 failed first (issue #4: the account folder was created mode 775, not 700), was fixed in merge request !15 (`eaa571f`) and passed on re-run (2026-11-15). Sign-off for Run 3 is the owner's. |
+| 4 | 2026-11-15 | David Rotthoff | branch `003-000-site-interaction` at `54b21a1` (feature 003, not merged yet) | Linux 6.8.0-149-generic; PowerShell 7.7.0 (`pwsh`); accounts `uat-a` (Google) and `uat-b` (Reddit, signed in again before UAT-39) | All ten cases Pass (UAT-42 and UAT-43, the optional ones, were run; UAT-43 needed four attempts because the site's wait expired between programs). Sign-off for Run 4 is the owner's. |
 
 ### Run 1 results
 
@@ -705,6 +1104,21 @@ These cases cover `specs/002-page-caching`. They are added **not run**; the reco
 | UAT-35 | Explicit refresh | Pass | `refresh_examples` returned 1 and left the file untouched; refusal for the solved account; shared page replaced for `uat-b`. |
 | UAT-36 | Purging removes only the named account's folders | Pass | `uat-b`'s folder gone; `uat-a`, `prose/`, `examples/` and the token files remained. |
 | UAT-37 | Modes, leftovers, and tokens | **Fail**, then **Pass** on re-run | First attempt: account folder mode 775 instead of 700 (issue #4). Fixed in merge request !15 (`eaa571f`); re-run on 2026-11-15: all five checks printed nothing. |
+
+### Run 4 results
+
+| Case | Title | Outcome | Evidence |
+|------|-------|---------|----------|
+| UAT-38 | Identification of a real request | Pass | The header line was `advent-of-code/0.1.0 (drotthoff@gmail.com)`. |
+| UAT-39 | Real requests are spaced by the gap | Pass | Six requests; shortest gap 2.0 s. |
+| UAT-40 | A locked puzzle makes no request | Pass | `PuzzleNotUnlockedError` naming 2099 day 01 and the time left; 0 requests; empty `2099` folder created. |
+| UAT-41 | A known answer is not sent again and no browser opens | Pass | `KNOWN_RIGHT KNOWN_WRONG 0`; nothing else printed; no window. |
+| UAT-42 | (optional) A second try within a minute is waited out | Pass | 2025 day 1 part b; waited 59 s once; `2 0`. |
+| UAT-43 | (optional) A lowered limit gives the error | Pass | `refused 220.0 5.0` after three attempts that missed the site's wait window; limit cleared (`0`). |
+| UAT-44 | `config.json` is created with the defaults, owner-only | Pass | File created with mode 600 and exactly the three defaults. |
+| UAT-45 | A damaged `config.json` is left alone | Pass | Warning naming `config.json`; `SettingsFileDamagedError`; size and time unchanged. |
+| UAT-46 | No token and no submitted answer in the DEBUG log | Pass | `0 0 True`. |
+| UAT-47 | Modes, leftovers, and tokens | Pass | All six checks printed nothing. |
 
 ## Sign-off
 
