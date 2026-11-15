@@ -513,7 +513,7 @@ These cases cover `specs/002-page-caching`. They are added **not run**; the reco
 
 | Actual result | Outcome | Date | Tester | Evidence | Notes |
 |---------------|---------|------|--------|----------|-------|
-|  | Not run |  |  |  |  |
+| The command printed three lengths: 7000, 8116 and 556. `find aoc-data -maxdepth 3` showed the account folder holding only `2015` and `2016`; `2015` held `2015_01_input.txt` and `2015_02_input.txt`, `2016` held `2016_01_input.txt`; no file sat directly in the account folder and no year folder held another year's file. | Pass | 2026-11-15 | David Rotthoff | Terminal output as described (names and lengths only). | The lengths match the Run 1 record for 2015 day 1 (7000). No `prose/` or `examples/` folder existed yet, as expected, because an input fetch does not request the puzzle page. |
 
 ### UAT-30 Old flat files are ignored (Run 3)
 
@@ -531,7 +531,7 @@ These cases cover `specs/002-page-caching`. They are added **not run**; the reco
 
 | Actual result | Outcome | Date | Tester | Evidence | Notes |
 |---------------|---------|------|--------|----------|-------|
-|  | Not run |  |  |  |  |
+| Run against `uat-b` (see Notes). The flat file `2015_01_input.txt` stayed byte-for-byte as it was: size 7000 and time `2026-11-08 09:16:24` before and after. Fetching 2015 day 1 printed 7000 and created `2015/2015_01_input.txt` in the year folder, beside the untouched flat file. | Pass | 2026-11-15 | David Rotthoff | Terminal output as described (size, time, names). | `uat-a`'s flat file from Run 1 was gone after the Run 1 purge, so the case ran against `uat-b`'s real flat file from Run 1 instead of a made-up one. The rule under test is the same. Content equality of the two files was not compared; the new file is a fresh fetch. |
 
 ### UAT-31 A second account sees nothing of the first (Run 3)
 
@@ -548,7 +548,7 @@ These cases cover `specs/002-page-caching`. They are added **not run**; the reco
 
 | Actual result | Outcome | Date | Tester | Evidence | Notes |
 |---------------|---------|------|--------|----------|-------|
-|  | Not run |  |  |  |  |
+| `uat-b` asked for 2015 day 1 and printed `7000 14 9` (input length, title length, number of examples). `uat-b`'s `2015` folder held only its own input; `uat-a`'s `2015` folder was unchanged (two inputs). `cmp` printed `different`. `aoc-data/examples/2015/2015_01_examples.json` and `aoc-data/prose/2015/2015_01_prose.0.html` now existed as shared items. | Pass | 2026-11-15 | David Rotthoff | Terminal output as described (names, lengths, one word from `cmp`). | `uat-b` was still in the initial state for this puzzle, so the shared initial page was published from its page and no solved page or answer files were written. The case's caveat that `prose/2015` might not appear therefore did not apply. |
 
 ### UAT-32 The shared initial page holds the puzzle text and no display name (Run 3)
 
@@ -565,7 +565,7 @@ These cases cover `specs/002-page-caching`. They are added **not run**; the reco
 
 | Actual result | Outcome | Date | Tester | Evidence | Notes |
 |---------------|---------|------|--------|----------|-------|
-|  | Not run |  |  |  |  |
+| Both `grep` counts were 0 (the account name and the page furniture and answer lines). The file was mode 600 and 1974 bytes. The tester opened it and saw the puzzle text and nothing else, displayed without errors. | Pass | 2026-11-15 | David Rotthoff | Terminal output as described; the visual check was done by the tester and nothing was pasted. | Caveat from the tester: the cleaned page has no link or form for submitting an answer, so it cannot be used to submit one. This is by design (FR-004 removes the page's forms and links); the question of keeping a link back to the live puzzle page is recorded in the to-do list under TODO-010. |
 
 ### UAT-33 The shared example file holds example data only (Run 3)
 
@@ -582,26 +582,26 @@ These cases cover `specs/002-page-caching`. They are added **not run**; the reco
 
 | Actual result | Outcome | Date | Tester | Evidence | Notes |
 |---------------|---------|------|--------|----------|-------|
-|  | Not run |  |  |  |  |
+| The key-name command printed `['parts', 'version']` and part `a` with 9 entries, each with only the keys `answer` and `input_data` (no `extra`). The token-like-string search printed nothing. Modes: `examples` 700, `examples/2015` 700, the file 600. | Pass | 2026-11-15 | David Rotthoff | Terminal output as described (key names, counts, modes). | The values were never printed or pasted. |
 
 ### UAT-34 Part-two examples appear after solving part one (Run 3)
 
 **Traces:** US3-4, US3-7, FR-005, FR-007
 
-**Preconditions:** UAT-33 done. Choose a puzzle you were going to solve anyway with A, whose shared examples hold part one only; call its year and day Y and D.
+**Preconditions:** UAT-33 done. Choose a puzzle you were going to solve anyway with A, where A has not solved part one; call its year and day Y and D. (Run 3 used 2025 day 1.)
 
 **Steps:**
 
-1. Check part one only: the Python command of UAT-33 for year Y and day D (should list only part `a`).
+1. Create the part-one-only state: `PYTHONPATH=src uv run python -c "from framework.users import get_user; p = get_user(name='uat-a').puzzle(year=Y, day=D); print(len(p.examples))"`, then the Python command of UAT-33 for year Y and day D (should list only part `a`) and `ls aoc-data/prose/Y aoc-data/<account id of A>/Y`.
 2. Solve part one of Y/D on the Advent of Code website with account A.
-3. `PYTHONPATH=src uv run python -c "from framework.users import get_user; p = get_user(name='uat-a').puzzle(year=Y, day=D); p.answer_a; print(len(p.examples))"` (fill in Y and D).
-4. Run the UAT-33 Python command again.
+3. `PYTHONPATH=src uv run python -c "from framework.users import get_user; p = get_user(name='uat-a').puzzle(year=Y, day=D); p.input_data; p.answer_a; print(len(p.examples))"` (fill in Y and D; nothing but the count is printed).
+4. Run the UAT-33 Python command again, `ls aoc-data/<account id of A>/Y`, and check that A's answer and input are not in the shared file: `python3 -c "import pathlib; t = pathlib.Path('aoc-data/examples/Y/Y_DD_examples.json').read_text(); a = [p.read_text().strip() for p in pathlib.Path('aoc-data/<account id of A>/Y').glob('Y_DD?_answer.txt')]; i = pathlib.Path('aoc-data/<account id of A>/Y/Y_DD_input.txt').read_text().strip(); print(len(a), any(x and x in t for x in a), i in t)"` (replace Y and DD).
 
 **Expected:** After step 3 the shared example file for Y/D lists parts `a` and `b`; the part `a` entries are the same as in step 1 (compare the counts and the entry key names; do not paste values). Account B (not solved) still reads the same file.
 
 | Actual result | Outcome | Date | Tester | Evidence | Notes |
 |---------------|---------|------|--------|----------|-------|
-|  | Not run |  |  |  |  |
+| Run on 2025 day 1 with `uat-a`. Before solving: 1 example, shared file holding part `a` only (1 entry, keys `answer` and `input_data`), the shared page in `prose/2025`, and `uat-a`'s `2025` folder empty. After solving part one on the website and running the command: the shared file listed parts `a` (1 entry) and `b` (1 entry), `examples` returned 1; `uat-a`'s `2025` folder held `2025_01_input.txt`, `2025_01_prose.1.html` and `2025_01a_answer.txt`; the check printed `1 False False` (the account's answer and input do not appear in the shared file). | Pass | 2026-11-15 | David Rotthoff | Terminal output as described (counts, key names, file names, True/False). | The step list above is reworded to what was run: the input was fetched too, and the answer and input check was added. A first attempt on 2015 day 1 was dropped because both parts were already solved there. "Part one unchanged" is evidenced by the entry count and key names, not values (the automated tests compare the stored entries exactly). |
 
 ### UAT-35 Explicit refresh (Run 3)
 
@@ -619,7 +619,7 @@ These cases cover `specs/002-page-caching`. They are added **not run**; the reco
 
 | Actual result | Outcome | Date | Tester | Evidence | Notes |
 |---------------|---------|------|--------|----------|-------|
-|  | Not run |  |  |  |  |
+| `refresh_examples()` for `uat-a` on 2025 day 1 printed 1; the examples file's time did not change (identical extraction, no rewrite) and neither did the 2025 shared page. `refresh_initial_page()` for `uat-a` was refused with `InitialPageUnavailableError` (the account already solved part one; the shared page was not changed). `refresh_initial_page()` for `uat-b` on 2015 day 1 printed nothing and the shared page's time moved from 10:29 to 11:03; it stayed mode 600 and 1974 bytes. `uat-a`'s `2025` folder and `uat-b`'s `2015` folder held no staging file. | Pass | 2026-11-15 | David Rotthoff | Terminal output as described (times, sizes, modes, the error class and message). | The refresh of the initial page ran for `uat-b` on 2015 day 1, which was in the initial state (shown in UAT-31), instead of the 2015 day 25 example in the steps. The pasted final `ls` had a typo in one path; the listings it printed were the intended ones. |
 
 ### UAT-36 Purging removes only the named account's folders (Run 3)
 
@@ -637,7 +637,7 @@ These cases cover `specs/002-page-caching`. They are added **not run**; the reco
 
 | Actual result | Outcome | Date | Tester | Evidence | Notes |
 |---------------|---------|------|--------|----------|-------|
-|  | Not run |  |  |  |  |
+| `uat-b` was removed with its data. The account folder of B disappeared, including its `2015` folder and the old flat input. The account folder of A, `prose/`, `examples/`, `tokens.json`, `users.json` and `.tokens.lock` remained. The user list showed only `uat-a`. | Pass | 2026-11-15 | David Rotthoff | `find aoc-data -maxdepth 2` before and after, and the printed user list. | `uat-b` is no longer registered after this case (it must be added and signed in again if needed). |
 
 ### UAT-37 Modes, leftovers, and tokens (Run 3)
 
@@ -657,14 +657,14 @@ These cases cover `specs/002-page-caching`. They are added **not run**; the reco
 
 | Actual result | Outcome | Date | Tester | Evidence | Notes |
 |---------------|---------|------|--------|----------|-------|
-|  | Not run |  |  |  |  |
+| Steps 2 to 4 printed nothing: every file is mode 600, there are no leftover temporary files, and no token-like string exists outside `tokens.json`. Step 1 printed `775` for the account folder `aoc-data/<account id of A>`: the folder is group- and world-readable instead of owner-only (700). Step 5 listed only the tester's own untracked solution file (`src/aoc/y2025/day_01_manual.py`), no `aoc-data/` path. | Fail | 2026-11-15 | David Rotthoff | Terminal output as described (modes and names). | Issue #4. Cause: `CachedPuzzle` creates the year folder with `ensure_private_dir`, which sets 700 only on the leaf, so the account folder gets the default umask mode (reproduced in a temp folder with umask 002). Violates FR-015. The files (600) and year folders (700) are correct. To be fixed on its own branch and this case re-run afterwards. |
 
 ## Run record
 
 | Run | Date | Tester | Branch / commit | Environment | Summary |
 |-----|------|--------|-----------------|-------------|---------|
 | 1 | 2026-11-08 | David Rotthoff | `main` at `fe281dd` (feature 001, the docs, and the snap-Firefox fix from merge request !7 merged; first attempt of UAT-02 ran on `c50db54`, before the fix) | Linux 6.8.0-149-generic; Mozilla Firefox 158.0 (snap); geckodriver `/snap/bin/geckodriver` (snap-packaged) on PATH; X session (`DISPLAY=:0`); terminal: VS Code integrated terminal (AppArmor label `vscode`) | Complete: UAT-01 to UAT-20 all Pass (UAT-02 on the re-test after the snap-Firefox fix, issue #1 / !7; account roles swapped from UAT-08 after Reddit blocked repeated automated sign-ins). Open findings: issues #2 (Google sign-in unusable in the automated Firefox) and #3 (very long `BrowserStartError` message) |
-| 3 | not run |  |  | branch `002-000-page-caching` | Cases UAT-29 to UAT-37 for the page cache (feature 002); to be run by the owner and recorded only from the reported outcomes |
+| 3 | 2026-11-15 | David Rotthoff | `main` at `1a6aac6` (feature 002 merged, merge request !13); results recorded on branch `002-001-uat-run-3` | Linux 6.8.0-149-generic; accounts: `uat-a` (Google) and `uat-b` (Reddit); no sign-in in this run (tokens already stored) | UAT-29 to UAT-36 Pass, UAT-37 Fail (issue #4: the account folder is created mode 775, not 700); UAT-37 to be re-run after the fix |
 
 ### Run 1 results
 
@@ -690,6 +690,20 @@ These cases cover `specs/002-page-caching`. They are added **not run**; the reco
 | UAT-18 | Purging removes only the named user's data | Pass | Purge removed only the purged account's folder; the other account's folder, `tokens.json`, and `users.json` remained; listing empty. |
 | UAT-19 | No token appears anywhere it should not | Pass | No token-like string in the project tree, `users.json`, shell history, or the run's output. |
 | UAT-20 | CI evidence for the merged change | Pass | Pipeline 84 (`lint` and `test` success) on `9fb198b`; merge request !5 merged as `42510eb`. |
+
+### Run 3 results
+
+| Case | Title | Outcome | Evidence |
+|------|-------|---------|----------|
+| UAT-29 | Layout by year on a real account | Pass | Three lengths printed; account folder holds only `2015` and `2016`; inputs in the right year folders. |
+| UAT-30 | Old flat files are ignored | Pass | Flat file unchanged (size and time); new copy in `2015/`; ran against `uat-b`'s real flat file. |
+| UAT-31 | A second account sees nothing of the first | Pass | `uat-b`'s folder holds only its own input; `uat-a`'s folder unchanged; inputs differ; shared page and example file created. |
+| UAT-32 | The shared initial page holds the puzzle text and no display name | Pass (caveat) | Counts 0, mode 600, 1974 bytes, visual check done. Caveat: no submit link or form on the cached page (by design; TODO-010). |
+| UAT-33 | The shared example file holds example data only | Pass | Keys `parts` and `version`; entries only `answer` and `input_data`; no token-like string; modes 700, 700, 600. |
+| UAT-34 | Part-two examples appear after solving part one | Pass | 2025 day 1: part `a` only, then parts `a` and `b`; private files in `uat-a`'s folder; `1 False False`. |
+| UAT-35 | Explicit refresh | Pass | `refresh_examples` returned 1 and left the file untouched; refusal for the solved account; shared page replaced for `uat-b`. |
+| UAT-36 | Purging removes only the named account's folders | Pass | `uat-b`'s folder gone; `uat-a`, `prose/`, `examples/` and the token files remained. |
+| UAT-37 | Modes, leftovers, and tokens | **Fail** | Account folder mode 775 instead of 700 (issue #4); no other finding. Re-run after the fix. |
 
 ## Sign-off
 
