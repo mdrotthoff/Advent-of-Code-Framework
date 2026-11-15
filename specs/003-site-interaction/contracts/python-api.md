@@ -15,7 +15,7 @@ keyword arguments and survive pickling). Messages state cause and fix, show no t
 | `PuzzleNotUnlockedError(year, day, remaining)` | a request for a puzzle that has not opened is attempted; `remaining` is a `timedelta` |
 | `SubmissionTooSoonError(remaining, limit)` | the site's wait does not fit in the call's wait limit; carries the remaining wait in seconds |
 | `SubmissionRejectedError(reason)` | a value is refused before any request (non-answer, or a part-two value equal to the part-one answer) |
-| `SubmissionRequestError(status)` | the site answered a submission with an error status or the connection failed; nothing was recorded |
+| `SubmissionRequestError(status, reason)` | the site answered a submission with an error status (`status` set) or the connection failed (`status` is `None`, `reason` names the kind of failure); nothing was recorded |
 
 Existing errors keep their meaning: `UnknownUserError`, `AccountNotRecordedError` (setting an account's limit),
 aocd's `DeadTokenError` (a dead token during a submission; use `guard_dead_token` as before).
@@ -66,10 +66,17 @@ aocd's `DeadTokenError` (a dead token during a submission; use `guard_dead_token
     exactly one star is missing.
   - `sleep` is an optional `Callable[[float], None]` used for waits (default `time.sleep`).
 - `CachedPuzzle.time_until_unlock() -> timedelta` and `CachedPuzzle.is_unlocked() -> bool`.
+- Constructor: `CachedPuzzle(*, year, day, user, layout, name=None)`; `name` is the user's local name, used only to
+  resolve the account's wait limit (`None` means the default layers). `AocUser.puzzle(*, year, day)` passes it
+  and keeps its signature.
 - Guarded without an API change: reading `input_data` when the input is not cached, and the page request behind
   `title`, `examples`, `easter_eggs` and `answer_a`/`answer_b`.
 
 ## Package exports (`framework.site`)
+
+The package exports **lazily** (PEP 562 `__getattr__` and `__all__`): each name is imported from its module on
+first access, so importing `framework.site` or `framework.site.policy` never imports aocd or any module that
+needs the gateway (R-08).
 
 `RequestGate`, `SiteSettings`, `set_contact_email`, `SubmitKind`, `SubmitResult`, the errors above, `current_settings`,
 `reload_settings`, `wait_limit_for`, the four `set_*`/`clear_*` operations, and the unlock functions.

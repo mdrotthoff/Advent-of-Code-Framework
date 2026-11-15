@@ -178,8 +178,11 @@ Decisions that settle the open points of the spec ([spec.md](spec.md)). aocd mea
   and `paths` but never the gateway). `AocUser.puzzle` passes the user's name to `CachedPuzzle` so the
   per-account wait limit can be resolved; its signature does not change.
 - **Cycle check**: gateway -> `site.policy` -> `site.gate` -> `site.settings` -> `users.store` /
-  `users.paths` -> `users.redaction` and `private_files`; none of these import the gateway. Verified by a
-  test that imports `framework.site.policy` in a fresh interpreter before any aocd module.
+  `users.paths` -> `users.redaction` and `private_files`; none of these import the gateway. Importing
+  `framework.site.policy` first runs `framework/site/__init__.py`, so that file must not import `unlock` or
+  `submission` (which need the gateway's `AOC_TZ`, `http`, `coerce`): its exports are **lazy** (PEP 562
+  `__getattr__` with a name-to-module table). Verified by a test that imports `framework.site` and
+  `framework.site.policy` in a fresh interpreter and finds no aocd module loaded.
 - **Alternatives**: put the policy code in `framework.users` (mixes concerns and the package is already full).
 
 ## R-09: Testing offline (Principle VIII)
@@ -187,7 +190,10 @@ Decisions that settle the open points of the spec ([spec.md](spec.md)). aocd mea
 - **Decision**: `FakeAdvent` (feature 002) gains scripted answer replies (a list of reply texts and statuses
   consumed in order, with the exact site wording for right, too high, too low, wrong, already complete, too
   soon with a wait, wrong level, unrecognised, and error statuses) and records the arrival time of each request
-  and its `User-Agent`. Unit tests drive `RequestGate` with a fake clock and sleeper; threads use a
+  and its `User-Agent`. Because the policy is installed when the gateway is imported it is active in every test:
+  a suite-wide autouse fixture (`tests/framework/conftest.py`) swaps the limiter for a no-wait gate with an isolated
+  settings cache for all tests that do not ask for the real policy, so existing tests never wait for real or create
+  `config.json`; site tests install the real policy with injected clock and sleeper. Unit tests drive `RequestGate` with a fake clock and sleeper; threads use a
   barrier and the fake clock under a lock; hypothesis checks setting validation and wait parsing;
   time-machine fixes "now" for the unlock guard and the recorded `when`; the final-day flow uses the fake
   statistics route. BDD scenarios (one feature file per user story) cite FR numbers. Negative mutation checks

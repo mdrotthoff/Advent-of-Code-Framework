@@ -82,7 +82,7 @@ src/framework/
 │   ├── store.py        # AccountRecord gains optional wait_limit; AccountStore.set_wait_limit; record_verified keeps it
 │   └── models.py       # AocUser.puzzle passes the user's name to CachedPuzzle (signature unchanged)
 ├── site/
-│   ├── __init__.py     # public exports
+│   ├── __init__.py     # public exports, lazy (PEP 562) so the gateway can import site.policy without a cycle
 │   ├── errors.py       # SiteError, InvalidSettingError, SettingsFileDamagedError, SubmissionTooSoonError, PuzzleNotUnlockedError, SubmissionRejectedError
 │   ├── identity.py     # user_agent(contact_email=...): "<project name>/<version> (<email>)" from pyproject.toml and settings
 │   ├── gate.py         # RequestGate: thread-safe minimum gap, injectable clock and sleeper
@@ -95,6 +95,7 @@ src/framework/
 
 tests/framework/site/{identity,gate,policy,settings,unlock,submission}/{unit,integration,bdd}/
 tests/framework/cache/conftest.py   # FakeAdvent: scripted submission replies, request timestamps
+tests/framework/conftest.py         # suite-wide autouse fixture: no real gap or config.json in existing tests
 ```
 
 **Structure Decision**: One new package (`framework.site`, already named by the constitution) split by
