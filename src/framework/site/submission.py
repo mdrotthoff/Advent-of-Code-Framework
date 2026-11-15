@@ -38,6 +38,7 @@ _TOO_HIGH = "your answer is too high"
 _TOO_LOW = "your answer is too low"
 _TOO_RECENT = "You gave an answer too recently"
 _WAIT = re.compile(r"You have (?:(\d+)m )?(\d+)s left to wait")
+WAIT_MARGIN: Final = 1.0
 _ANSWER_FILE_MESSAGE = "The answer for this part is already recorded locally."
 
 
@@ -193,6 +194,25 @@ def parse_wait(*, message: str) -> int | None:
         return None
     minutes, seconds = found[0]
     return int(seconds) + 60 * int(minutes or 0)
+
+
+def plan_wait(*, wait: int, waited: float, limit: float) -> float | None:
+    """Decide whether a call may wait out a "too soon" reply.
+
+    One second of margin is added to the wait the site asks for, and the whole of it
+    counts against the limit.
+
+    Args:
+        wait: The seconds the site asks for.
+        waited: The seconds this call has already waited.
+        limit: The most this call may wait in all.
+
+    Returns:
+        The seconds to sleep, or ``None`` when waiting would pass the limit (a total
+        exactly equal to the limit is allowed).
+    """
+    pause = wait + WAIT_MARGIN
+    return pause if waited + pause <= limit else None
 
 
 def _as_int(text: str) -> int | None:

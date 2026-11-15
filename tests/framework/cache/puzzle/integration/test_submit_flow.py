@@ -68,7 +68,7 @@ def test_every_reply_type_maps_to_exactly_one_result_or_error(
         "wrong": replies.wrong(),
         "level": replies.level(),
         "unrecognised": replies.unrecognised(),
-        "too_soon": replies.too_soon(minutes=1, seconds=30),
+        "too_soon": replies.too_soon(minutes=5),
         "error": replies.error(503),
         "dead_token": type(replies.right())(200, "[Log In]"),
     }
@@ -147,7 +147,7 @@ def test_the_whole_scenario_leaves_no_token_and_no_answer_in_any_output(
         replies.wrong(),
         replies.level(),
         replies.unrecognised(),
-        replies.too_soon(seconds=30),
+        replies.too_soon(minutes=5),
         replies.error(500),
         replies.right(),
     )

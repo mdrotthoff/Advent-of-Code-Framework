@@ -11,6 +11,7 @@ from framework.site.errors import SubmissionRejectedError
 from framework.site.submission import (
     JUDGED,
     TOO_SOON,
+    WAIT_MARGIN,
     Part,
     SubmitKind,
     SubmitResult,
@@ -19,6 +20,7 @@ from framework.site.submission import (
     normalise_part,
     normalise_value,
     parse_wait,
+    plan_wait,
     refuse_part_one_repeat,
 )
 
@@ -376,3 +378,42 @@ def test_a_value_equal_to_the_bound_as_a_number_but_written_differently_is_asked
     # upstream sends it: it is neither above nor below the bound, nor the same text
     assert decide("0100", record("a", "100", HIGH)) is None
     assert decide("0100", record("a", "100", LOW)) is None
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    ("wait", "waited", "limit", "planned"),
+    [
+        (30, 0, 120, 31.0),
+        (119, 0, 120, 120.0),  # exactly the limit is allowed
+        (120, 0, 120, None),
+        (58, 61, 120, 59.0),  # 61 + 59 is exactly the limit
+        (59, 61, 120, None),
+        (0, 0, 120, 1.0),
+        (0, 0, 0, None),
+        (1, 0, 0, None),
+        (5, 0, 400.5, 6.0),
+    ],
+)
+def test_a_wait_is_planned_with_a_margin_and_only_within_the_limit(
+    wait: int, waited: float, limit: float, planned: float | None
+) -> None:
+    assert plan_wait(wait=wait, waited=waited, limit=limit) == planned
+
+
+@pytest.mark.unit
+@given(
+    wait=st.integers(0, 1000),
+    waited=st.floats(0, 1000),
+    limit=st.floats(0, 3000),
+)
+def test_a_planned_total_never_passes_the_limit(
+    wait: int, waited: float, limit: float
+) -> None:
+    planned = plan_wait(wait=wait, waited=waited, limit=limit)
+
+    if planned is None:
+        assert waited + wait + WAIT_MARGIN > limit
+    else:
+        assert planned == wait + WAIT_MARGIN
+        assert waited + planned <= limit

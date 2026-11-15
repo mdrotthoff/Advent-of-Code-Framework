@@ -16,7 +16,6 @@ from framework.site.errors import (
     PuzzleNotUnlockedError,
     SubmissionRejectedError,
     SubmissionRequestError,
-    SubmissionTooSoonError,
 )
 from framework.site.submission import SubmitKind
 from framework.users._aocd import DeadTokenError, http
@@ -278,19 +277,6 @@ def test_a_dead_token_raises_the_aocd_error_unchanged_and_records_nothing(
     assert puzzle.user.token not in str(caught.value)
     assert str(caught.value).endswith("is dead")
     assert files_under(configured_data_dir) == before
-
-
-@pytest.mark.unit
-def test_a_too_soon_reply_with_a_wait_raises_at_once_and_is_not_recorded(
-    puzzle, post, replies
-) -> None:
-    post.return_value = reply(site_reply=replies.too_soon(minutes=1, seconds=30))
-
-    with pytest.raises(SubmissionTooSoonError) as caught:
-        puzzle.submit_answer(part="a", value=ANSWER)
-
-    assert caught.value.remaining == 90
-    assert memory(puzzle) == []
 
 
 @pytest.mark.unit

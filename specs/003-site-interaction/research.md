@@ -151,8 +151,13 @@ Decisions that settle the open points of the spec ([spec.md](spec.md)). aocd mea
   attributes); the part-one answer is read from its file, never the `answer_a` property (which may request the
   page); the memory write and the answer file are written under the shared data-folder lock (`.tokens.lock`), so
   concurrent submissions leave `post.json` complete; an error from the final-day statistics request propagates
-  after the answer is saved (a repeat call then answers `KNOWN_RIGHT`); until the wait slice, a too-soon reply
-  with a wait ends the call at once with `SubmissionTooSoonError(remaining=wait, limit=0)`.
+  after the answer is saved (a repeat call then answers `KNOWN_RIGHT`).
+- **Waiting (step 6) as built**: `plan_wait` adds one second of margin to the site's wait and counts all of it
+  against the limit (a total exactly equal to the limit is allowed); `SubmissionTooSoonError.remaining` is the wait
+  the site asked for, `limit` the limit in force; the limit is resolved lazily, once per call, on the first
+  too-soon reply (the account's value for the puzzle's user name, else `default_wait_limit`, else 120), so a call
+  without a too-soon reply reads no settings file; too-soon replies are never recorded; the INFO line names the
+  puzzle, part and seconds, never the value.
 - **Result type**: `SubmitKind` (enum: `CORRECT`, `WRONG_TOO_HIGH`, `WRONG_TOO_LOW`, `WRONG`, `ALREADY_SOLVED`,
   `KNOWN_RIGHT`, `KNOWN_WRONG`, `NOT_OPEN`, `UNRECOGNISED`) and a frozen `SubmitResult` (kind, part, message,
   `previous` kind for memory results, `second_star`, `stars_missing`). A failed request or HTTP error status

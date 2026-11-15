@@ -8,6 +8,7 @@ fake owner lookup and the loopback Advent of Code server are used by both the
 """
 
 import contextlib
+import json
 import logging
 import os
 import re
@@ -29,7 +30,13 @@ from framework.users.paths import configure_aocd
 from framework.users.redaction import TOKEN_FILTER
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Generator, Iterator, MutableMapping
+    from collections.abc import (
+        Callable,
+        Generator,
+        Iterator,
+        Mapping,
+        MutableMapping,
+    )
     from pathlib import Path
 
     from pytest_httpserver import HTTPServer
@@ -90,6 +97,7 @@ def aocd_state() -> Iterator[None]:
 
 
 USER_AGENT = "User-Agent"
+FILE_MODE = 0o600
 LIMITER = "_limiter"
 
 
@@ -946,3 +954,51 @@ def real_policy(
         sleeper=fake_sleeper,
     )
     return policy.install(client=http, gate=gate)
+
+
+def _write_private_json(path: Path, data: Mapping[str, object]) -> Path:
+    """Write ``data`` as JSON, readable by its owner only, and return the path."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(data, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    path.chmod(FILE_MODE)
+    return path
+
+
+@pytest.fixture
+def write_config() -> Callable[..., Path]:
+    """Return a function that writes ``config.json`` with the given keys."""
+
+    def write(data_dir: Path, **values: object) -> Path:
+        return _write_private_json(data_dir / "config.json", values)
+
+    return write
+
+
+@pytest.fixture
+def write_account() -> Callable[..., Path]:
+    """Return a function that adds an account record to ``users.json`` by hand.
+
+    It writes the file directly, so it does not depend on the store code that later
+    slices of the feature change.
+    """
+
+    def write(
+        data_dir: Path,
+        name: str,
+        account_id: str,
+        *,
+        wait_limit: object = None,
+    ) -> Path:
+        path = data_dir / "users.json"
+        records = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+        record: dict[str, object] = {
+            "provider": "github",
+            "account_name": name,
+            "account_id": account_id,
+        }
+        if wait_limit is not None:
+            record["wait_limit"] = wait_limit
+        records[name] = record
+        return _write_private_json(path, records)
+
+    return write

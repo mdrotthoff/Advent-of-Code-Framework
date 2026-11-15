@@ -71,13 +71,24 @@ def build_puzzle(configured_data_dir: Path) -> Callable[..., CachedPuzzle]:
     never asks the site who owns the token.
     """
 
-    def build(account, *, year: int = 2025, day: int = 1, root: Path | None = None):
+    def build(
+        account,
+        *,
+        year: int = 2025,
+        day: int = 1,
+        root: Path | None = None,
+        name: str | None = None,
+    ):
         _prime_user_memo(token=account.token, account_id=account.account_id)
         layout = CacheLayout(
             root=root or configured_data_dir, account_id=account.account_id
         )
         return CachedPuzzle(
-            year=year, day=day, user=User(token=account.token), layout=layout
+            year=year,
+            day=day,
+            user=User(token=account.token),
+            layout=layout,
+            name=name,
         )
 
     return build

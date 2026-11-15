@@ -14,6 +14,7 @@ primes aocd's token memo so no owner lookup request is made.
 
 import datetime as dt
 import logging
+import time
 from dataclasses import replace
 from functools import cached_property
 from typing import TYPE_CHECKING
@@ -42,6 +43,7 @@ from framework.site.errors import (
     SubmissionRequestError,
     SubmissionTooSoonError,
 )
+from framework.site.settings import current_settings, wait_limit_for
 from framework.site.submission import (
     JUDGED,
     TOO_SOON,
@@ -53,6 +55,7 @@ from framework.site.submission import (
     normalise_part,
     normalise_value,
     parse_wait,
+    plan_wait,
     refuse_part_one_repeat,
 )
 from framework.site.unlock import (
@@ -261,25 +264,53 @@ class CachedPuzzle(Puzzle):
                 path = self.answer_a_path if part == "a" else self.answer_b_path
                 path.write_text(value.strip(), encoding="utf-8")
 
-    def _judge(self, *, part: Part, value: str, part_one_known: bool) -> SubmitResult:
-        """Post an answer and turn the site's reply into a result."""
-        message = self._post_answer(part=part, value=value)
-        reply = classify_reply(
-            message=message, part=part, part_one_known=part_one_known
-        )
-        if reply == TOO_SOON:
-            wait = parse_wait(message=message)
-            if wait is not None:
-                # Interim: waiting is added with the wait limit; until then a wait
-                # always ends the call at once.
-                raise SubmissionTooSoonError(remaining=float(wait), limit=0.0)
-            reply = SubmitKind.UNRECOGNISED
-        kind = SubmitKind(reply)
+    def _wait_limit(self) -> float:
+        """Return the most this puzzle's account lets one call wait (FR-012)."""
+        if self._name is None:
+            return current_settings().default_wait_limit
+        return wait_limit_for(name=self._name)
+
+    def _judge(
+        self,
+        *,
+        part: Part,
+        value: str,
+        part_one_known: bool,
+        sleeper: Callable[[float], None],
+    ) -> SubmitResult:
+        """Post an answer, wait out "too soon" replies within the limit, and judge."""
+        waited = 0.0
+        limit: float | None = None
+        while True:
+            message = self._post_answer(part=part, value=value)
+            reply = classify_reply(
+                message=message, part=part, part_one_known=part_one_known
+            )
+            wait = parse_wait(message=message) if reply == TOO_SOON else None
+            if reply != TOO_SOON or wait is None:
+                break
+            if limit is None:  # the settings are read only when a wait is needed
+                limit = self._wait_limit()
+            pause = plan_wait(wait=wait, waited=waited, limit=limit)
+            if pause is None:
+                raise SubmissionTooSoonError(remaining=float(wait), limit=limit)
+            log.info(
+                "waiting %g seconds before submitting %d/%02d part %s again",
+                pause,
+                self.year,
+                self.day,
+                part,
+            )
+            sleeper(pause)
+            waited += pause
+        kind = SubmitKind.UNRECOGNISED if reply == TOO_SOON else SubmitKind(reply)
         if kind in JUDGED:
             self._record_judgement(part=part, value=value, message=message, kind=kind)
         return SubmitResult(kind=kind, part=part, message=message)
 
-    def _with_last_day_stars(self, *, result: SubmitResult) -> SubmitResult:
+    def _with_last_day_stars(
+        self, *, result: SubmitResult, sleep: Callable[[float], None] | None
+    ) -> SubmitResult:
         """After a correct part one on the last day, finish or report the stars."""
         max_stars = (
             LAST_DAY_STARS_BEFORE_2025
@@ -289,7 +320,7 @@ class CachedPuzzle(Puzzle):
         stats = self.user.get_stats(self.year)  # through the gate like any request
         stars = sum(len(parts) for parts in stats.values())
         if stars == max_stars - 1:
-            second = self.submit_answer(part="b", value=FINAL_DAY_DONE)
+            second = self.submit_answer(part="b", value=FINAL_DAY_DONE, sleep=sleep)
             return replace(result, second_star=second)
         missing = max_stars - 1 - stars
         return replace(result, stars_missing=missing) if missing > 0 else result
@@ -299,7 +330,7 @@ class CachedPuzzle(Puzzle):
         *,
         part: object,
         value: object,
-        sleep: Callable[[float], None] | None = None,  # noqa: ARG002  # used from the wait slice on
+        sleep: Callable[[float], None] | None = None,
     ) -> SubmitResult:
         """Submit an answer and return what came of it, without printing anything.
 
@@ -313,8 +344,8 @@ class CachedPuzzle(Puzzle):
         Args:
             part: ``"a"``, ``"b"``, ``1`` or ``2`` (``A`` and ``B`` also work).
             value: The answer; numbers are turned into text.
-            sleep: The waiting function (used when a wait is added; ``time.sleep`` by
-                default).
+            sleep: The waiting function for a too-soon reply (``time.sleep`` by
+                default, looked up when it is used).
 
         Returns:
             The typed result.
@@ -323,7 +354,8 @@ class CachedPuzzle(Puzzle):
             SubmissionRejectedError: For a non-answer, a bad part, or a part-two answer
                 equal to the part-one answer.
             PuzzleNotUnlockedError: If the puzzle has not opened.
-            SubmissionTooSoonError: If the site asks for a wait (no waiting yet).
+            SubmissionTooSoonError: If the site asks for a wait that, with the waits
+                already done in this call, would pass the account's wait limit.
             SubmissionRequestError: If the request failed or the site answered with an
                 error status.
             DeadTokenError: If the token is dead.
@@ -340,7 +372,10 @@ class CachedPuzzle(Puzzle):
         if decision is not None:
             return decision
         result = self._judge(
-            part=which, value=text, part_one_known=part_one is not None
+            part=which,
+            value=text,
+            part_one_known=part_one is not None,
+            sleeper=sleep or time.sleep,
         )
         log.info(
             "submitted %d/%02d part %s: %s",
@@ -350,7 +385,7 @@ class CachedPuzzle(Puzzle):
             result.kind.value,
         )
         if result.kind is SubmitKind.CORRECT and which == "a" and self._is_final_day:
-            return self._with_last_day_stars(result=result)
+            return self._with_last_day_stars(result=result, sleep=sleep)
         return result
 
     def _discard_damaged_files(self) -> None:
