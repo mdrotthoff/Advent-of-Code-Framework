@@ -1,0 +1,86 @@
+# Contract: Python API of `framework.site`
+
+Library functions only; no command line (constitution I). Parameters are keyword-only unless one obvious
+argument. Related: [config-format.md](config-format.md), [../data-model.md](../data-model.md).
+
+## Errors (`framework.site.errors`)
+
+All derive from `SiteError`, which derives from `framework.users.errors.UserError` (so they keep their
+keyword arguments and survive pickling). Messages state cause and fix, show no token and no answer.
+
+| Error | Raised when |
+|-------|-------------|
+| `InvalidSettingError(setting, value)` | a setter receives something that is not a finite, non-negative number (booleans included) or not an acceptable address; the file is unchanged |
+| `SettingsFileDamagedError(path)` | a setter is asked to change a damaged `config.json` (never overwritten) |
+| `PuzzleNotUnlockedError(year, day, remaining)` | a request for a puzzle that has not opened is attempted; `remaining` is a `timedelta` |
+| `SubmissionTooSoonError(remaining, limit)` | the site's wait does not fit in the call's wait limit; carries the remaining wait in seconds |
+| `SubmissionRejectedError(reason)` | a value is refused before any request (non-answer, or a part-two value equal to the part-one answer) |
+| `SubmissionRequestError(status)` | the site answered a submission with an error status or the connection failed; nothing was recorded |
+
+Existing errors keep their meaning: `UnknownUserError`, `AccountNotRecordedError` (setting an account's limit),
+aocd's `DeadTokenError` (a dead token during a submission; use `guard_dead_token` as before).
+
+## Identity (`framework.site.identity`)
+
+- `user_agent(*, contact_email) -> str`: `"<project name>/<project version> (<contact_email>)"` (name and version from
+  `pyproject.toml` at the project root); with an empty `contact_email` just `"<name>/<version>"`.
+
+## Gate and policy
+
+- `RequestGate(*, gap_provider, clock=time.monotonic, sleeper=time.sleep)`; `wait() -> None` blocks until the
+  request may be sent (thread-safe, first call never waits). `gap_provider` is a no-argument callable
+  returning the current gap in seconds.
+- `framework.site.policy.install(*, client, gate=None) -> RequestGate`: sets the client's `User-Agent` (kept equal
+  to the current settings on every request) and replaces `client._limiter` by a callable that refreshes the
+  header and calls the gate's `wait`; idempotent; imports no aocd name.
+  `framework.users._aocd` calls it with aocd's client at import time.
+
+## Settings (`framework.site.settings`)
+
+- `SiteSettings(request_gap, default_wait_limit, contact_email)` frozen dataclass; `DEFAULT_REQUEST_GAP = 2.0`,
+  `DEFAULT_WAIT_LIMIT = 120.0`, `DEFAULT_CONTACT_EMAIL` (the owner's public address).
+- `current_settings() -> SiteSettings`: the cached values (reads, and creates `config.json`, on first call).
+- `reload_settings() -> SiteSettings`: re-reads `config.json` and drops the cache; the next call re-reads.
+- `wait_limit_for(*, name) -> float`: the three-layer resolution for a user's local name.
+- `set_request_gap(*, seconds)`, `set_default_wait_limit(*, seconds)`, `set_contact_email(*, address)` (empty clears
+  it), `set_wait_limit(*, name, seconds)`, `clear_wait_limit(*, name)`: validate, lock, write all at once keeping every other entry or field, update
+  the cache. `set_wait_limit` and `clear_wait_limit` raise `UnknownUserError` for an unregistered name and
+  `AccountNotRecordedError` for a user with no recorded account.
+
+## Unlock (`framework.site.unlock`)
+
+- `opening_moment(*, year, day) -> datetime` (America/New_York, midnight of the December day).
+- `time_until_unlock(*, year, day, now=None) -> timedelta` (zero once open); `is_unlocked(*, year, day, now=None) -> bool`.
+- `require_unlocked(*, year, day, now=None) -> None`: raises `PuzzleNotUnlockedError`.
+  `year` and `day` are validated by the existing date check (`InvalidPuzzleDateError`).
+
+## Submission (`framework.site.submission`, used through `CachedPuzzle`)
+
+- `SubmitKind`, `SubmitResult` as in [../data-model.md](../data-model.md).
+- `CachedPuzzle.submit_answer(*, part, value, sleep=None) -> SubmitResult`:
+  - `part` is `"a"`, `"b"`, `1` or `2`; `value` is coerced to text as aocd does. Never prints, never opens a
+    browser, never logs the value or the reply text.
+  - Order: refuse non-answers; unlock guard; decide from the memory without a request when possible; post; classify;
+    record judged replies; write the answer file for a correct answer; wait out "too soon" within the limit; on the
+    last day of a year, after a correct part one, check the star count and submit `"done"` for part two when
+    exactly one star is missing.
+  - `sleep` is an optional `Callable[[float], None]` used for waits (default `time.sleep`).
+- `CachedPuzzle.time_until_unlock() -> timedelta` and `CachedPuzzle.is_unlocked() -> bool`.
+- Guarded without an API change: reading `input_data` when the input is not cached, and the page request behind
+  `title`, `examples`, `easter_eggs` and `answer_a`/`answer_b`.
+
+## Package exports (`framework.site`)
+
+`RequestGate`, `SiteSettings`, `set_contact_email`, `SubmitKind`, `SubmitResult`, the errors above, `current_settings`,
+`reload_settings`, `wait_limit_for`, the four `set_*`/`clear_*` operations, and the unlock functions.
+
+## Known residual
+
+aocd logs the answers it reads from a fetched solved page when it saves them (`_request_puzzle_page`). That
+path is outside `submit_answer` and unchanged by this feature.
+
+## Gateway (`framework.users._aocd`) additions
+
+Exports `http`, `AOC_TZ`, `NON_ANSWER`, `coerce`, and `get_soup` (aocd's `_get_soup`) in addition to the nine
+names of feature 002; calls `framework.site.policy.install(client=http)` after importing aocd. The guard test
+that lists the gateway's exports and importers is updated.
