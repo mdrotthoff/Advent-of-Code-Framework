@@ -1125,5 +1125,5 @@ Get-ChildItem "$HOME/snap/firefox/common/aoc-*", '/tmp/aoc-*' -Force -ErrorActio
 | Accepted by | Date | Run | Open defects (issue numbers) |
 |-------------|------|-----|------------------------------|
 | David Rotthoff | 2026-11-08 | Run 1 | #2 (Google sign-in is unusable in the automated Firefox); #3 (`BrowserStartError` message embeds the whole Selenium Manager command line). Issue #1 (snap Firefox start) was fixed in merge request !7 and is closed. |
-| David Rotthoff | 2026-11-15 | Run 3 | None. UAT-37 failed first (issue #4: the account folder was created mode 775); it was fixed in merge request !15 (`eaa571f`) and passed on re-run. Closing issue #4 on GitLab is the owner's. |
+| David Rotthoff | 2026-11-15 | Run 3 | None. UAT-37 failed first (issue #4: the account folder was created mode 775); it was fixed in merge request !15 (`eaa571f`) and passed on re-run. Issue #4 is closed. |
 | David Rotthoff | 2026-11-15 | Run 4 | None. All ten cases passed; no issue was raised. Kept in the record: UAT-43 needed four attempts because the site's wait had expired between separate programs, and the site's waits grew with repeated wrong answers (see the README). |
