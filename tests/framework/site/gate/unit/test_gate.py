@@ -130,6 +130,7 @@ def run_burst(*, gate: RequestGate) -> None:
 
 
 @pytest.mark.unit
+@pytest.mark.usefixtures("fast_thread_switching")
 def test_concurrent_callers_get_slots_spaced_by_at_least_the_gap() -> None:
     for _ in range(ROUNDS):
         sleeper = RecordingSleeper()

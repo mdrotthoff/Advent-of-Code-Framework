@@ -1031,3 +1031,14 @@ def open_puzzle(make_user, account_a):
         return make_user(account_a).puzzle(year=year, day=day)
 
     return build
+
+
+@pytest.fixture
+def fast_thread_switching() -> Generator[None]:
+    """Make Python switch between threads very often, so a missing lock shows up."""
+    saved = sys.getswitchinterval()
+    sys.setswitchinterval(1e-6)
+    try:
+        yield
+    finally:
+        sys.setswitchinterval(saved)

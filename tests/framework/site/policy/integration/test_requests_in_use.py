@@ -99,6 +99,7 @@ def test_an_alternating_burst_is_spaced_by_at_least_the_gap_at_the_server(
 
 @pytest.mark.integration
 @REAL
+@pytest.mark.usefixtures("fast_thread_switching")
 def test_concurrent_requests_get_slots_spaced_by_at_least_the_gap(
     fake_advent, account_a, account_b
 ) -> None:
