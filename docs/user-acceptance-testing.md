@@ -712,7 +712,7 @@ print(http.pool_manager.headers["User-Agent"])
 
 | Actual result | Outcome | Date | Tester | Evidence | Notes |
 |---------------|---------|------|--------|----------|-------|
-|  | Not run |  |  |  |  |
+| The command printed one line: `advent-of-code/0.1.0 (drotthoff@gmail.com)`. | Pass | 2026-11-15 | David Rotthoff | Terminal output as described (the header only). |  |
 
 ### UAT-39 Real requests are spaced by the gap (Run 4)
 
@@ -756,7 +756,7 @@ print(len(marks), round(min(gaps), 2))
 
 | Actual result | Outcome | Date | Tester | Evidence | Notes |
 |---------------|---------|------|--------|----------|-------|
-|  | Not run |  |  |  |  |
+| The program printed `6 2.0`: six real requests (three 2015 inputs for each of `uat-a` and `uat-b`), and the shortest time between the starts of two consecutive requests was 2.0 seconds (rounded to two decimals). | Pass | 2026-11-15 | David Rotthoff | Terminal output as described. The pre-check for days 3, 4 and 5 printed nothing for either account. | `uat-b` had been removed in UAT-36 and was registered again and signed in with Reddit before this case (that sign-in output was not reported). That the first request was not delayed is not shown by the output and the tester did not report it, so only the spacing is recorded. |
 
 ### UAT-40 A locked puzzle makes no request (Run 4)
 
@@ -789,7 +789,7 @@ print("requests:", sum(http.req_count.values()) - before, puzzle.is_unlocked())
 
 | Actual result | Outcome | Date | Tester | Evidence | Notes |
 |---------------|---------|------|--------|----------|-------|
-|  | Not run |  |  |  |  |
+| The command printed `PuzzleNotUnlockedError Puzzle 2099 day 01 has not opened yet; it opens in 26678 d 06 h 40 min 14 s (midnight New York time). No request was made; try again after that.` and then `requests: 0 False`. The empty folder `2099` was created in the account folder, as the case says. | Pass | 2026-11-15 | David Rotthoff | Terminal output as described; the folder was seen by the tester. | The empty `2099` folder is harmless and can be deleted. |
 
 ### UAT-41 A known answer is not sent again and no browser opens (Run 4)
 
@@ -823,7 +823,7 @@ print(same.kind.name, other.kind.name, sum(http.req_count.values()) - before)
 
 | Actual result | Outcome | Date | Tester | Evidence | Notes |
 |---------------|---------|------|--------|----------|-------|
-|  | Not run |  |  |  |  |
+| The command printed `KNOWN_RIGHT KNOWN_WRONG 0`. Nothing else was printed and no browser window opened. | Pass | 2026-11-15 | David Rotthoff | Terminal output as described; the tester watched the screen. |  |
 
 ### UAT-42 (optional) A second try within a minute is waited out (Run 4)
 
@@ -858,7 +858,7 @@ print(len(records), too_soon)
 
 | Actual result | Outcome | Date | Tester | Evidence | Notes |
 |---------------|---------|------|--------|----------|-------|
-|  | Not run |  |  |  |  |
+| Run with 2025 day 1 part `b` (part `a` is solved; part `b` was unsolved) and the markers `uat-marker-1` and `uat-marker-2`. The output was: `WRONG`; then a log line `waiting 59 seconds before submitting 2025/01 part b again` (it names the puzzle and part, not the value); then `WRONG`; then `2 0` (two recorded part `b` attempts, none a too-recently reply). | Pass | 2026-11-15 | David Rotthoff | Terminal output as described. | Differs from the written example (2025 day 2 part `a`) only in the chosen puzzle part; the script counts part `b` records only because that folder already held the part `a` record from UAT-34. The wait of 59 seconds is the site's 58 plus the one-second margin. |
 
 ### UAT-43 (optional) A lowered limit gives the error (Run 4)
 
@@ -899,7 +899,7 @@ finally:
 
 | Actual result | Outcome | Date | Tester | Evidence | Notes |
 |---------------|---------|------|--------|----------|-------|
-|  | Not run |  |  |  |  |
+| Run as one program after three earlier attempts missed the site's wait window (each time the answer was simply judged, because more than the wait had passed between the two programs). Final run: the lowered limit was set first, then up to two marker answers were submitted; the output was `refused 220.0 5.0`, and the count of `wait_limit` entries in `users.json` afterwards was `0`. | Pass | 2026-11-15 | David Rotthoff | Terminal output as described. | The site asked for 220 seconds; the account's own limit of 5.0 was used, not the default 120; nothing waited; the limit was cleared again. An earlier combined attempt showed the default limit refusing at once: `The site asks for 185 seconds before the next answer, which does not fit in the wait limit of 120 seconds`. Observation: the site's wait grew with repeated wrong answers (185 s, then 220 s after several), so the default limit of 120 s can refuse them; it is raised with `set_default_wait_limit` or `set_wait_limit`. |
 
 ### UAT-44 `config.json` is created with the defaults, owner-only (Run 4)
 
@@ -939,7 +939,7 @@ if (Test-Path local/config.json.saved) { Move-Item -Force local/config.json.save
 
 | Actual result | Outcome | Date | Tester | Evidence | Notes |
 |---------------|---------|------|--------|----------|-------|
-|  | Not run |  |  |  |  |
+| Step 1 printed `False`. Step 2 printed `SiteSettings(request_gap=2.0, default_wait_limit=120.0, contact_email='drotthoff@gmail.com')`, then `600`, then the three properties `contact_email : drotthoff@gmail.com`, `default_wait_limit : 120` and `request_gap : 2`. Step 3 restored the tester's file. | Pass | 2026-11-15 | David Rotthoff | Terminal output as described (names and numbers only). |  |
 
 ### UAT-45 A damaged `config.json` is left alone (Run 4)
 
@@ -989,7 +989,7 @@ Move-Item -Force local/config.json.saved aoc-data/config.json
 
 | Actual result | Outcome | Date | Tester | Evidence | Notes |
 |---------------|---------|------|--------|----------|-------|
-|  | Not run |  |  |  |  |
+| Step 1 printed `before: 7 639303784350513677`. Step 2 printed the warning `the settings file config.json is damaged; using the defaults` (no content shown), the defaults line, and `SettingsFileDamagedError`. Step 3 printed `after: 7 639303784350513677`, identical to the first line; the file was restored. | Pass | 2026-11-15 | David Rotthoff | Terminal output as described. |  |
 
 ### UAT-46 No token and no submitted answer in the DEBUG log (Run 4)
 
@@ -1021,7 +1021,7 @@ Remove-Item -Force local/uat-debug.log
 
 | Actual result | Outcome | Date | Tester | Evidence | Notes |
 |---------------|---------|------|--------|----------|-------|
-|  | Not run |  |  |  |  |
+| The count script printed `0 0 True`: the DEBUG log of the real submissions of UAT-42 and UAT-43 (markers 1 to 9) was not empty, and neither the token nor any marker value appeared in it. | Pass | 2026-11-15 | David Rotthoff | Terminal output as described (counts only; the token was read inside the script). |  |
 
 ### UAT-47 Modes, leftovers, and tokens (Run 4)
 
@@ -1056,7 +1056,7 @@ Get-ChildItem "$HOME/snap/firefox/common/aoc-*", '/tmp/aoc-*' -Force -ErrorActio
 
 | Actual result | Outcome | Date | Tester | Evidence | Notes |
 |---------------|---------|------|--------|----------|-------|
-|  | Not run |  |  |  |  |
+| All six checks printed nothing: no folder that is not mode 700, no file that is not mode 600 (`config.json` included), no temporary file, no token-like text outside `tokens.json`, no `aoc-data/` path in `git status`, and no temporary profile or snapshot left behind. | Pass | 2026-11-15 | David Rotthoff | The checks printed nothing, as reported by the tester. | Run after the other cases, so it covered the log, the new records and the empty `2099` folder. |
 
 ## Run record
 
@@ -1064,7 +1064,7 @@ Get-ChildItem "$HOME/snap/firefox/common/aoc-*", '/tmp/aoc-*' -Force -ErrorActio
 |-----|------|--------|-----------------|-------------|---------|
 | 1 | 2026-11-08 | David Rotthoff | `main` at `fe281dd` (feature 001, the docs, and the snap-Firefox fix from merge request !7 merged; first attempt of UAT-02 ran on `c50db54`, before the fix) | Linux 6.8.0-149-generic; Mozilla Firefox 158.0 (snap); geckodriver `/snap/bin/geckodriver` (snap-packaged) on PATH; X session (`DISPLAY=:0`); terminal: VS Code integrated terminal (AppArmor label `vscode`) | Complete: UAT-01 to UAT-20 all Pass (UAT-02 on the re-test after the snap-Firefox fix, issue #1 / !7; account roles swapped from UAT-08 after Reddit blocked repeated automated sign-ins). Open findings: issues #2 (Google sign-in unusable in the automated Firefox) and #3 (very long `BrowserStartError` message) |
 | 3 | 2026-11-15 | David Rotthoff | `main` at `1a6aac6` (feature 002 merged, merge request !13); results recorded on branch `002-001-uat-run-3` | Linux 6.8.0-149-generic; accounts: `uat-a` (Google) and `uat-b` (Reddit); no sign-in in this run (tokens already stored) | All nine cases Pass; UAT-37 failed first (issue #4: the account folder was created mode 775, not 700), was fixed in merge request !15 (`eaa571f`) and passed on re-run (2026-11-15). Sign-off for Run 3 is the owner's. |
-| 4 | not run |  |  | branch `003-000-site-interaction` | Cases UAT-38 to UAT-47 for the site interaction (feature 003); UAT-42 and UAT-43 are optional; to be run by the owner and recorded only from the reported outcomes |
+| 4 | 2026-11-15 | David Rotthoff | branch `003-000-site-interaction` at `54b21a1` (feature 003, not merged yet) | Linux 6.8.0-149-generic; PowerShell 7.7.0 (`pwsh`); accounts `uat-a` (Google) and `uat-b` (Reddit, signed in again before UAT-39) | All ten cases Pass (UAT-42 and UAT-43, the optional ones, were run; UAT-43 needed four attempts because the site's wait expired between programs). Sign-off for Run 4 is the owner's. |
 
 ### Run 1 results
 
@@ -1109,16 +1109,16 @@ Get-ChildItem "$HOME/snap/firefox/common/aoc-*", '/tmp/aoc-*' -Force -ErrorActio
 
 | Case | Title | Outcome | Evidence |
 |------|-------|---------|----------|
-| UAT-38 | Identification of a real request | Not run |  |
-| UAT-39 | Real requests are spaced by the gap | Not run |  |
-| UAT-40 | A locked puzzle makes no request | Not run |  |
-| UAT-41 | A known answer is not sent again and no browser opens | Not run |  |
-| UAT-42 | (optional) A second try within a minute is waited out | Not run |  |
-| UAT-43 | (optional) A lowered limit gives the error | Not run |  |
-| UAT-44 | `config.json` is created with the defaults, owner-only | Not run |  |
-| UAT-45 | A damaged `config.json` is left alone | Not run |  |
-| UAT-46 | No token and no submitted answer in the DEBUG log | Not run |  |
-| UAT-47 | Modes, leftovers, and tokens | Not run |  |
+| UAT-38 | Identification of a real request | Pass | The header line was `advent-of-code/0.1.0 (drotthoff@gmail.com)`. |
+| UAT-39 | Real requests are spaced by the gap | Pass | Six requests; shortest gap 2.0 s. |
+| UAT-40 | A locked puzzle makes no request | Pass | `PuzzleNotUnlockedError` naming 2099 day 01 and the time left; 0 requests; empty `2099` folder created. |
+| UAT-41 | A known answer is not sent again and no browser opens | Pass | `KNOWN_RIGHT KNOWN_WRONG 0`; nothing else printed; no window. |
+| UAT-42 | (optional) A second try within a minute is waited out | Pass | 2025 day 1 part b; waited 59 s once; `2 0`. |
+| UAT-43 | (optional) A lowered limit gives the error | Pass | `refused 220.0 5.0` after three attempts that missed the site's wait window; limit cleared (`0`). |
+| UAT-44 | `config.json` is created with the defaults, owner-only | Pass | File created with mode 600 and exactly the three defaults. |
+| UAT-45 | A damaged `config.json` is left alone | Pass | Warning naming `config.json`; `SettingsFileDamagedError`; size and time unchanged. |
+| UAT-46 | No token and no submitted answer in the DEBUG log | Pass | `0 0 True`. |
+| UAT-47 | Modes, leftovers, and tokens | Pass | All six checks printed nothing. |
 
 ## Sign-off
 
