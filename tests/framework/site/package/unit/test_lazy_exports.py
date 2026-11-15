@@ -63,3 +63,11 @@ def test_the_unlock_names_are_the_objects_of_the_unlock_module() -> None:
         "require_unlocked",
     ):
         assert getattr(site, name) is getattr(unlock, name), name
+
+
+@pytest.mark.unit
+def test_the_submission_names_are_the_objects_of_the_submission_module() -> None:
+    from framework.site import submission  # noqa: PLC0415
+
+    assert site.SubmitKind is submission.SubmitKind
+    assert site.SubmitResult is submission.SubmitResult

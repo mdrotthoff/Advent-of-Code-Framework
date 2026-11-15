@@ -34,6 +34,7 @@ if TYPE_CHECKING:
         set_wait_limit,
         wait_limit_for,
     )
+    from framework.site.submission import SubmitKind, SubmitResult
     from framework.site.unlock import (
         is_unlocked,
         opening_moment,
@@ -42,6 +43,8 @@ if TYPE_CHECKING:
     )
 
 _EXPORTS: dict[str, str] = {
+    "SubmitKind": "framework.site.submission",
+    "SubmitResult": "framework.site.submission",
     "is_unlocked": "framework.site.unlock",
     "opening_moment": "framework.site.unlock",
     "require_unlocked": "framework.site.unlock",
@@ -77,6 +80,8 @@ __all__ = [
     "SubmissionRejectedError",
     "SubmissionRequestError",
     "SubmissionTooSoonError",
+    "SubmitKind",
+    "SubmitResult",
     "clear_wait_limit",
     "current_settings",
     "is_unlocked",

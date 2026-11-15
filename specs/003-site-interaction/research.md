@@ -142,6 +142,11 @@ Decisions that settle the open points of the spec ([spec.md](spec.md)). aocd mea
      `second_star`; otherwise report `stars_missing`.
   `submit_answer` also accepts an optional keyword-only `sleep` for tests and callers; the wait limit comes from
   the settings layers for the user's name.
+- **Details settled while building the pure parts**: aocd's `coerce` is called with `warn=False` (its warning
+  quotes the answer); the final-day congratulation ("You've finished every puzzle ") is classified `CORRECT`; a
+  too-soon reply without exactly one parsable wait is treated as unrecognised and is not recorded; a stored value
+  that is not a number never raises when a hint is applied (upstream would); the answer-file decision carries a
+  fixed local message, never the value.
 - **Result type**: `SubmitKind` (enum: `CORRECT`, `WRONG_TOO_HIGH`, `WRONG_TOO_LOW`, `WRONG`, `ALREADY_SOLVED`,
   `KNOWN_RIGHT`, `KNOWN_WRONG`, `NOT_OPEN`, `UNRECOGNISED`) and a frozen `SubmitResult` (kind, part, message,
   `previous` kind for memory results, `second_star`, `stars_missing`). A failed request or HTTP error status

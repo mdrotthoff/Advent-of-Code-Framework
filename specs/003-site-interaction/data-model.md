@@ -45,7 +45,7 @@ field when it replaces a record.
 |-------|------|---------|
 | `kind` | `SubmitKind` | one of the nine kinds below |
 | `part` | `"a"` or `"b"` | the part submitted |
-| `message` | `str` | the site's own wording; for a memory decision (`KNOWN_RIGHT`, `KNOWN_WRONG`) the wording of the earlier reply that decided it |
+| `message` | `str` | the site's own wording; for a memory decision (`KNOWN_RIGHT`, `KNOWN_WRONG`) the wording of the earlier reply that decided it, or, when the part's answer file decided, a fixed local sentence that never contains a value |
 | `previous` | `SubmitKind` or `None` | for `KNOWN_RIGHT` and `KNOWN_WRONG`: the earlier outcome that decided it |
 | `second_star` | `SubmitResult` or `None` | final day only: the automatic part-two ("done") result |
 | `stars_missing` | `int` or `None` | final day only: stars still missing after a correct part one when more than one |
