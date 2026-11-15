@@ -77,9 +77,11 @@ Decisions that settle the open points of the spec ([spec.md](spec.md)). aocd mea
 
 - **Decision**: details in [contracts/config-format.md](contracts/config-format.md). `config.json` in the data
   folder holds `{"request_gap": 2.0, "default_wait_limit": 120.0, "contact_email": "drotthoff@gmail.com"}`; an account record in `users.json` may
-  hold an optional `"wait_limit"`. `SiteSettings` is a frozen value (gap, default wait limit); a module-level
-  cache is filled on the first need (the first request through the gate or the first submission) and
-  replaced by `reload_settings()` or by a settings operation. Resolution of an account's wait limit: its own
+  hold an optional `"wait_limit"`. `SiteSettings` is a frozen value (gap, default wait limit, contact); a module-level
+  cache **keyed by the data folder** is filled on the first need (the first request through the gate or the
+  first submission): it holds the program-level settings and, read once with them, the accounts' own wait limits
+  (so a changed folder never sees another folder's values), and is replaced by `reload_settings()` or by a
+  settings operation. Resolution of an account's wait limit: its own
   field, else `default_wait_limit`, else `120.0`; the gap: `request_gap`, else `2.0`; the contact address: `contact_email`, else the built-in
   default (the owner's public address; an empty string means none). Validation: a finite real number that is not a
   bool and is `>= 0` for the numbers; for the address, an empty string or text of the form `local@domain`

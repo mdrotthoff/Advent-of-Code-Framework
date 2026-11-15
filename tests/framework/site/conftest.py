@@ -90,9 +90,13 @@ def preserved_client_state() -> Callable[[], contextlib.AbstractContextManager[N
 
 @pytest.fixture(autouse=True)
 def site_state() -> Generator[None]:
-    """Leave aocd's HTTP client (header and limiter) as each test found it."""
+    """Leave aocd's HTTP client and the cached settings as each test found them."""
+    from framework.site.settings import reset_settings_cache  # noqa: PLC0415
+
+    reset_settings_cache()
     with _preserved_client_state():
         yield
+    reset_settings_cache()
 
 
 @pytest.fixture

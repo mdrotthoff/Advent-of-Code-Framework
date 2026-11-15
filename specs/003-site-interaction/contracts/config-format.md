@@ -61,4 +61,5 @@ wait limit   = account.wait_limit          if valid
 ```
 
 Read when the program starts (the first request through the gate or the first submission) and again only on
-`reload_settings()` or after a settings operation of the same program.
+`reload_settings()` or after a settings operation of the same program. The cache is kept per data folder, and
+the accounts' own limits are read once together with `config.json`.

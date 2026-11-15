@@ -14,7 +14,7 @@ import os
 import re
 import time
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, TypedDict, cast
+from typing import TYPE_CHECKING, NotRequired, TypedDict, cast
 
 from framework.private_files import (
     PRIVATE_FILE_MODE,
@@ -45,6 +45,7 @@ NAME_PATTERN = re.compile(r"[a-z][a-z0-9_-]{0,31}")
 ACCOUNT_ID_PATTERN = re.compile(r"[0-9]+", re.ASCII)
 PROVIDERS = frozenset({"github", "google", "twitter", "reddit", "unknown"})
 RECORD_FIELDS = frozenset({"provider", "account_name", "account_id"})
+OPTIONAL_RECORD_FIELDS = frozenset({"wait_limit"})
 DEFAULT_LOCK_TIMEOUT = 5.0
 DEFAULT_POLL_INTERVAL = 0.05
 
@@ -372,6 +373,8 @@ class AccountRecord(TypedDict):
     provider: str
     account_name: str
     account_id: str
+    wait_limit: NotRequired[object]  # an account setting; its validity is checked by
+    # the site settings reader, so a bad value never makes the whole file damaged
 
 
 def describe_record(*, record: AccountRecord) -> str:
@@ -388,7 +391,10 @@ def describe_record(*, record: AccountRecord) -> str:
 
 def _check_record(*, record: object) -> AccountRecord | None:
     """Return ``record`` as an :class:`AccountRecord`, or ``None`` if it is invalid."""
-    if not isinstance(record, dict) or set(record) != RECORD_FIELDS:
+    if not isinstance(record, dict):
+        return None
+    fields = set(record)
+    if not RECORD_FIELDS <= fields <= RECORD_FIELDS | OPTIONAL_RECORD_FIELDS:
         return None
     provider = record["provider"]
     account_name = record["account_name"]
@@ -403,11 +409,28 @@ def _check_record(*, record: object) -> AccountRecord | None:
         or ACCOUNT_ID_PATTERN.fullmatch(account_id) is None
     ):
         return None
-    return {
+    checked: AccountRecord = {
         "provider": provider,
         "account_name": account_name,
         "account_id": account_id,
     }
+    if "wait_limit" in record:
+        checked["wait_limit"] = record["wait_limit"]
+    return checked
+
+
+def _keeping_settings(
+    *, new: AccountRecord, old: AccountRecord | None
+) -> AccountRecord:
+    """Carry an account's settings over to the record that replaces ``old``.
+
+    Settings such as ``wait_limit`` belong to the account, not to the recorded
+    account details, so replacing the details must not lose them. A record that
+    brings its own value keeps it.
+    """
+    if old is not None and "wait_limit" in old and "wait_limit" not in new:
+        return {**new, "wait_limit": old["wait_limit"]}
+    return new
 
 
 class AccountStore(JsonStore[AccountRecord]):
@@ -465,7 +488,7 @@ class AccountStore(JsonStore[AccountRecord]):
             raise ValueError(message)
         with self.locked():
             records = self.read()
-            records[name] = checked
+            records[name] = _keeping_settings(new=checked, old=records.get(name))
             self.write(records)
 
     def record_verified(
@@ -515,7 +538,7 @@ class AccountStore(JsonStore[AccountRecord]):
                     recorded=describe_record(record=recorded),
                     found=describe_record(record=checked),
                 )
-            records[name] = checked
+            records[name] = _keeping_settings(new=checked, old=recorded)
             self.write(records)
 
     def remove(self, *, name: str) -> None:
