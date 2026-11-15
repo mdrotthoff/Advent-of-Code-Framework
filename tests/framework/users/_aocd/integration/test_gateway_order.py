@@ -1,6 +1,7 @@
 """Integration tests: importing the gateway configures aocd before aocd loads."""
 
 import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -75,17 +76,26 @@ print(sorted(os.listdir(".")) == before)
 def test_importing_the_gateway_installs_the_request_policy_and_creates_nothing(
     tmp_path: Path,
 ) -> None:
+    # A scratch copy of the project, so the data folder is a temporary one: the test
+    # never looks at the owner's real aoc-data, whatever it holds.
+    project = tmp_path / "project"
+    project.mkdir()
+    shutil.copy(REPO_ROOT / "pyproject.toml", project / "pyproject.toml")
+    shutil.copytree(
+        REPO_ROOT / "src",
+        project / "src",
+        ignore=shutil.ignore_patterns("__pycache__"),
+    )
     environment = {
         "PATH": os.environ["PATH"],
         "HOME": str(tmp_path),
-        "PYTHONPATH": str(REPO_ROOT / "src"),
+        "PYTHONPATH": str(project / "src"),
     }
-    data_existed = (REPO_ROOT / "aoc-data").exists()
 
     completed = subprocess.run(  # noqa: S603  # fixed script run with our own interpreter
         [sys.executable, "-c", POLICY_SCRIPT],
         env=environment,
-        cwd=tmp_path,
+        cwd=project,
         capture_output=True,
         text=True,
         check=False,
@@ -93,5 +103,4 @@ def test_importing_the_gateway_installs_the_request_policy_and_creates_nothing(
 
     assert completed.returncode == 0, completed.stderr
     assert completed.stdout.split() == ["True", "True", "True"]
-    assert (REPO_ROOT / "aoc-data").exists() == data_existed
-    assert not (REPO_ROOT / "aoc-data" / "config.json").exists()
+    assert not (project / "aoc-data").exists()  # no folder, so no config.json either
