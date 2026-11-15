@@ -664,12 +664,15 @@ These cases cover `specs/002-page-caching`. They are added **not run**; the reco
 
 These cases cover `specs/003-site-interaction`. They are added **not run**; the record is updated only from outcomes the owner reports. They complete task T054 of `specs/003-site-interaction/tasks.md`. Cases UAT-42 and UAT-43 are optional because they cost a real wait and submit deliberately wrong values for a puzzle part you have not solved. UAT-44 and UAT-45 move the real `config.json` aside and put it back.
 
+**Commands are for PowerShell 7 (`pwsh`) on Linux**, run from the project root. Python snippets are single-quoted here-strings piped into `uv run python -`, so no quoting needs care: paste the whole block, and keep the closing `'@` at the start of its line. Cases UAT-01 to UAT-37 keep their original Bash commands (history). `$env:PYTHONPATH` stays set for the whole PowerShell session; reset it at the end with `Remove-Item Env:PYTHONPATH`. File modes are shown with `[Convert]::ToString([int](Get-Item <path>).UnixFileMode, 8)` (for example `600`).
+
 **Safety for this run:** no command below prints a token or an answer. Answers are read from files inside the script and never printed; only counts, kinds, modes, sizes, and timings are shown. Do not type a real answer anywhere. The wrong values used in UAT-42 and UAT-43 are made-up marker texts.
 
 **Logging setup (needed by UAT-42, UAT-43, and UAT-46).** Create the helper once (it is in the gitignored `local/` folder):
 
-```bash
-mkdir -p local && cat > local/uat_logging.py <<'EOF'
+```powershell
+New-Item -ItemType Directory -Force local | Out-Null
+@'
 import logging
 
 root = logging.getLogger()
@@ -678,11 +681,11 @@ root.addHandler(logging.FileHandler("local/uat-debug.log"))  # everything, at DE
 console = logging.StreamHandler()
 console.setLevel(logging.INFO)  # the terminal shows INFO and above
 root.addHandler(console)
-EOF
-rm -f local/uat-debug.log
+'@ | Set-Content -Path local/uat_logging.py
+Remove-Item -Force -ErrorAction SilentlyContinue local/uat-debug.log
 ```
 
-Use `PYTHONPATH=src:local` instead of `PYTHONPATH=src` and start the Python code with `import uat_logging`.
+The cases that use it set `$env:PYTHONPATH = "src:local"` and start their Python code with `import uat_logging`.
 
 ### UAT-38 Identification of a real request (Run 4)
 
@@ -692,7 +695,18 @@ Use `PYTHONPATH=src:local` instead of `PYTHONPATH=src` and start the Python code
 
 **Steps:**
 
-1. `PYTHONPATH=src uv run python -c "from framework.users import check_token; from aocd.utils import http; check_token(name='uat-a'); print(http.pool_manager.headers['User-Agent'])"` (one real request to the account page, then the header).
+1. One real request to the account page, then print the header:
+
+```powershell
+$env:PYTHONPATH = "src"
+@'
+from framework.users import check_token
+from aocd.utils import http
+
+check_token(name="uat-a")
+print(http.pool_manager.headers["User-Agent"])
+'@ | uv run python -
+```
 
 **Expected:** One line: `advent-of-code/0.1.0 (drotthoff@gmail.com)`. It holds the project name, the version, and the address in parentheses, and no web address, user name, or token.
 
@@ -704,13 +718,41 @@ Use `PYTHONPATH=src:local` instead of `PYTHONPATH=src` and start the Python code
 
 **Traces:** US1-2, US1-3, US1-5, FR-003, SC-002
 
-**Preconditions:** `uat-a` and `uat-b` registered and signed in (UAT-36 removed `uat-b`; add it and sign in again if needed). Choose three days of 2015 whose inputs neither account has fetched yet (check with `ls aoc-data/<account id>/2015`); the example uses days 3, 4, and 5. The gap is the default 2 seconds.
+**Preconditions:** `uat-a` and `uat-b` registered and signed in (UAT-36 removed `uat-b`; add it and sign in again if needed). Choose three days of 2015 whose inputs neither account has fetched yet (check with `Get-ChildItem aoc-data/<account id>/2015`); the example uses days 3, 4, and 5. The gap is the default 2 seconds.
 
 **Steps:**
 
-1. `PYTHONPATH=src uv run python -c "import time; from framework.users import get_user; from aocd.utils import http; marks = []; original = http.pool_manager.request; http.pool_manager.request = lambda *a, **k: (marks.append(time.monotonic()), original(*a, **k))[1]; [get_user(name=n).puzzle(year=2015, day=d).input_data for n in ('uat-a', 'uat-b') for d in (3, 4, 5)]; gaps = [b - a for a, b in zip(marks, marks[1:])]; print(len(marks), round(min(gaps), 2))"` (prints how many requests were made and the shortest time between the starts of two consecutive requests).
+1. Fetch the inputs for both accounts, noting when each request starts:
 
-**Expected:** `6` and a number of at least `2.0`. The first request was not delayed (the run starts at once; nothing waits before it).
+```powershell
+$env:PYTHONPATH = "src"
+@'
+import time
+
+from aocd.utils import http
+
+from framework.users import get_user
+
+marks = []
+original = http.pool_manager.request
+
+
+def timed(*args, **kwargs):
+    marks.append(time.monotonic())
+    return original(*args, **kwargs)
+
+
+http.pool_manager.request = timed
+for name in ("uat-a", "uat-b"):
+    user = get_user(name=name)
+    for day in (3, 4, 5):
+        user.puzzle(year=2015, day=day).input_data
+gaps = [later - earlier for earlier, later in zip(marks, marks[1:])]
+print(len(marks), round(min(gaps), 2))
+'@ | uv run python -
+```
+
+**Expected:** `6` and a number of at least `2.0` (the shortest time between the starts of two consecutive requests). The first request was not delayed (the run starts at once; nothing waits before it).
 
 | Actual result | Outcome | Date | Tester | Evidence | Notes |
 |---------------|---------|------|--------|----------|-------|
@@ -724,9 +766,26 @@ Use `PYTHONPATH=src:local` instead of `PYTHONPATH=src` and start the Python code
 
 **Steps:**
 
-1. `PYTHONPATH=src uv run python -c "from framework.users import get_user; from aocd.utils import http; p = get_user(name='uat-a').puzzle(year=2099, day=1); before = sum(http.req_count.values()); exec('try:\n    p.input_data\nexcept Exception as e:\n    print(type(e).__name__, e)'); print('requests:', sum(http.req_count.values()) - before, p.is_unlocked())"`
+1. Ask for the input of a puzzle that has not opened, and count the requests made:
 
-**Expected:** `PuzzleNotUnlockedError` and a message that names `2099 day 01` and says how long is left (days, hours, minutes, seconds), then `requests: 0 False`.
+```powershell
+$env:PYTHONPATH = "src"
+@'
+from aocd.utils import http
+
+from framework.users import get_user
+
+puzzle = get_user(name="uat-a").puzzle(year=2099, day=1)
+before = sum(http.req_count.values())
+try:
+    puzzle.input_data
+except Exception as error:
+    print(type(error).__name__, error)
+print("requests:", sum(http.req_count.values()) - before, puzzle.is_unlocked())
+'@ | uv run python -
+```
+
+**Expected:** `PuzzleNotUnlockedError` and a message that names `2099 day 01` and says how long is left (days, hours, minutes, seconds), then `requests: 0 False`. Building the puzzle object creates an empty folder `aoc-data/<account id>/2099` (no request is involved); it is harmless and can be deleted.
 
 | Actual result | Outcome | Date | Tester | Evidence | Notes |
 |---------------|---------|------|--------|----------|-------|
@@ -740,7 +799,24 @@ Use `PYTHONPATH=src:local` instead of `PYTHONPATH=src` and start the Python code
 
 **Steps:**
 
-1. `PYTHONPATH=src uv run python -c "from framework.users import get_user; from aocd.utils import http; p = get_user(name='uat-a').puzzle(year=2025, day=1); known = p.answer_a_path.read_text(encoding='utf-8').strip(); before = sum(http.req_count.values()); same = p.submit_answer(part='a', value=known); other = p.submit_answer(part='a', value=known + '0'); print(same.kind.name, other.kind.name, sum(http.req_count.values()) - before)"`
+1. Submit the recorded answer, and a value that cannot be right, and count the requests (the answer is read from its file inside the script and never printed):
+
+```powershell
+$env:PYTHONPATH = "src"
+@'
+from aocd.utils import http
+
+from framework.users import get_user
+
+puzzle = get_user(name="uat-a").puzzle(year=2025, day=1)
+known = puzzle.answer_a_path.read_text(encoding="utf-8").strip()
+before = sum(http.req_count.values())
+same = puzzle.submit_answer(part="a", value=known)
+other = puzzle.submit_answer(part="a", value=known + "0")
+print(same.kind.name, other.kind.name, sum(http.req_count.values()) - before)
+'@ | uv run python -
+```
+
 2. Watch the screen while it runs.
 
 **Expected:** `KNOWN_RIGHT KNOWN_WRONG 0` (no request was made for either call); no browser window opened; nothing else printed.
@@ -753,14 +829,32 @@ Use `PYTHONPATH=src:local` instead of `PYTHONPATH=src` and start the Python code
 
 **Traces:** US2-2, US3-1, US3-4, FR-010, FR-011, SC-006
 
-**Preconditions:** The logging setup above is done. Choose a puzzle part of `uat-a` that is **not solved**; the example uses 2025 day 2, part `a` (use your own year and day, and adjust the folder in step 2). The default wait limit (120 seconds) is in force and `uat-a` has no own limit. Costs one wait of about a minute.
+**Preconditions:** The logging setup above is done. Choose a puzzle part of `uat-a` that is **not solved**; the example uses 2025 day 2, part `a` (use your own year and day). The default wait limit (120 seconds) is in force and `uat-a` has no own limit. Costs one wait of about a minute.
 
 **Steps:**
 
-1. `PYTHONPATH=src:local uv run python -c "import uat_logging; from framework.users import get_user; p = get_user(name='uat-a').puzzle(year=2025, day=2); print(p.submit_answer(part='a', value='uat-marker-1').kind.name); print(p.submit_answer(part='a', value='uat-marker-2').kind.name)"` (submits two made-up marker values within a minute).
-2. `python3 -c "import json, sys; r = json.load(open(sys.argv[1])); print(len(r), sum(m['message'].startswith('You gave an answer too recently') for m in r))" aoc-data/<account id of A>/2025/2025_02_post.json`
+1. Submit two made-up marker values within a minute, then count the recorded attempts:
 
-**Expected:** The first call prints a `WRONG...` kind. The second call logs a line such as `waiting 61 seconds before submitting 2025/02 part a again` (it names the puzzle and the part, not the value), pauses, then prints a `WRONG...` kind. Step 2 prints `2 0`: two recorded attempts and none that is a "too recently" reply.
+```powershell
+$env:PYTHONPATH = "src:local"
+@'
+import uat_logging  # noqa: F401  (must come first: it sets up the logging)
+import json
+
+from framework.users import get_user
+
+puzzle = get_user(name="uat-a").puzzle(year=2025, day=2)
+print(puzzle.submit_answer(part="a", value="uat-marker-1").kind.name)
+print(puzzle.submit_answer(part="a", value="uat-marker-2").kind.name)
+records = json.loads(puzzle.submit_results_path.read_text(encoding="utf-8"))
+too_soon = sum(
+    r["message"].startswith("You gave an answer too recently") for r in records
+)
+print(len(records), too_soon)
+'@ | uv run python -
+```
+
+**Expected:** The first call prints a `WRONG...` kind. The second call logs a line such as `waiting 61 seconds before submitting 2025/02 part a again` (it names the puzzle and the part, not the value), pauses, then prints a `WRONG...` kind. The last line is `2 0`: two recorded attempts and none that is a "too recently" reply.
 
 | Actual result | Outcome | Date | Tester | Evidence | Notes |
 |---------------|---------|------|--------|----------|-------|
@@ -774,10 +868,34 @@ Use `PYTHONPATH=src:local` instead of `PYTHONPATH=src` and start the Python code
 
 **Steps:**
 
-1. `PYTHONPATH=src:local uv run python -c "import uat_logging; from framework.users import get_user; from framework.site import set_wait_limit, clear_wait_limit, SubmissionTooSoonError; p = get_user(name='uat-a').puzzle(year=2025, day=2); set_wait_limit(name='uat-a', seconds=5); exec('try:\n    p.submit_answer(part=\'a\', value=\'uat-marker-3\')\nexcept SubmissionTooSoonError as e:\n    print(\'refused\', e.remaining, e.limit)'); clear_wait_limit(name='uat-a')"`
-2. `grep -c wait_limit aoc-data/users.json`
+1. Lower the limit, submit, and clear the limit again:
 
-**Expected:** Step 1 prints `refused <seconds the site asked for> 5.0` without waiting. Step 2 prints `0` (the limit was cleared again; every other field of the record is untouched).
+```powershell
+$env:PYTHONPATH = "src:local"
+@'
+import uat_logging  # noqa: F401  (must come first: it sets up the logging)
+
+from framework.site import SubmissionTooSoonError, clear_wait_limit, set_wait_limit
+from framework.users import get_user
+
+puzzle = get_user(name="uat-a").puzzle(year=2025, day=2)
+set_wait_limit(name="uat-a", seconds=5)
+try:
+    puzzle.submit_answer(part="a", value="uat-marker-3")
+except SubmissionTooSoonError as error:
+    print("refused", error.remaining, error.limit)
+finally:
+    clear_wait_limit(name="uat-a")
+'@ | uv run python -
+```
+
+2. Count how many records of `users.json` still hold a wait limit:
+
+```powershell
+(Select-String -Path aoc-data/users.json -Pattern wait_limit | Measure-Object).Count
+```
+
+**Expected:** Step 1 prints `refused <seconds the site asked for> 5.0` without waiting. Step 2 prints `0` (the limit was cleared again; every other field of the record is untouched). If more than a minute had passed, the answer is simply judged and nothing is printed in step 1.
 
 | Actual result | Outcome | Date | Tester | Evidence | Notes |
 |---------------|---------|------|--------|----------|-------|
@@ -791,13 +909,33 @@ Use `PYTHONPATH=src:local` instead of `PYTHONPATH=src` and start the Python code
 
 **Steps:**
 
-1. `[ -e aoc-data/config.json ] && mv aoc-data/config.json local/config.json.saved; ls aoc-data/config.json` (the file is gone).
-2. `PYTHONPATH=src uv run python -c "from framework.site import current_settings; print(current_settings())"`
-3. `stat -c '%a %n' aoc-data/config.json`
-4. `python3 -c "import json; print(json.load(open('aoc-data/config.json')))"`
-5. Restore: `[ -e local/config.json.saved ] && mv local/config.json.saved aoc-data/config.json`
+1. Move the file aside and check that it is gone:
 
-**Expected:** Step 1 reports that the file does not exist. Step 2 prints `SiteSettings(request_gap=2.0, default_wait_limit=120.0, contact_email='drotthoff@gmail.com')`. Step 3 prints `600 aoc-data/config.json`. Step 4 prints `{'contact_email': 'drotthoff@gmail.com', 'default_wait_limit': 120.0, 'request_gap': 2.0}` and nothing else.
+```powershell
+if (Test-Path aoc-data/config.json) { Move-Item aoc-data/config.json local/config.json.saved }
+Test-Path aoc-data/config.json
+```
+
+2. Read the settings (this creates the file), then show its mode and content:
+
+```powershell
+$env:PYTHONPATH = "src"
+@'
+from framework.site import current_settings
+
+print(current_settings())
+'@ | uv run python -
+[Convert]::ToString([int](Get-Item aoc-data/config.json).UnixFileMode, 8)
+Get-Content aoc-data/config.json | ConvertFrom-Json | Format-List
+```
+
+3. Restore your own file:
+
+```powershell
+if (Test-Path local/config.json.saved) { Move-Item -Force local/config.json.saved aoc-data/config.json }
+```
+
+**Expected:** Step 1 prints `False`. Step 2 prints `SiteSettings(request_gap=2.0, default_wait_limit=120.0, contact_email='drotthoff@gmail.com')`, then `600`, then the three properties `contact_email : drotthoff@gmail.com`, `default_wait_limit : 120` and `request_gap : 2`, and nothing else.
 
 | Actual result | Outcome | Date | Tester | Evidence | Notes |
 |---------------|---------|------|--------|----------|-------|
@@ -811,12 +949,43 @@ Use `PYTHONPATH=src:local` instead of `PYTHONPATH=src` and start the Python code
 
 **Steps:**
 
-1. `cp aoc-data/config.json local/config.json.saved && printf '{broken' > aoc-data/config.json && stat -c '%s %Y' aoc-data/config.json`
-2. `PYTHONPATH=src uv run python -c "import logging; logging.basicConfig(level=logging.WARNING); from framework.site import current_settings, set_request_gap; print(current_settings()); exec('try:\n    set_request_gap(seconds=3)\nexcept Exception as e:\n    print(type(e).__name__)')"`
-3. `stat -c '%s %Y' aoc-data/config.json`
-4. Restore: `mv local/config.json.saved aoc-data/config.json`
+1. Save your file, damage it, and note its size and time:
 
-**Expected:** Step 2 prints one warning that names `config.json` and says it is damaged and the defaults are used (it does not show the file's content), then the defaults (`SiteSettings(request_gap=2.0, ...)`), then `SettingsFileDamagedError`. The size and time of steps 1 and 3 are identical: the file was neither repaired nor overwritten.
+```powershell
+Copy-Item aoc-data/config.json local/config.json.saved
+Set-Content -NoNewline -Path aoc-data/config.json -Value '{broken'
+$file = Get-Item aoc-data/config.json
+"before: $($file.Length) $($file.LastWriteTimeUtc.Ticks)"
+```
+
+2. Read the settings and try to change one:
+
+```powershell
+$env:PYTHONPATH = "src"
+@'
+import logging
+
+logging.basicConfig(level=logging.WARNING)
+
+from framework.site import current_settings, set_request_gap
+
+print(current_settings())
+try:
+    set_request_gap(seconds=3)
+except Exception as error:
+    print(type(error).__name__)
+'@ | uv run python -
+```
+
+3. Note the size and time again, then restore your file:
+
+```powershell
+$file = Get-Item aoc-data/config.json
+"after: $($file.Length) $($file.LastWriteTimeUtc.Ticks)"
+Move-Item -Force local/config.json.saved aoc-data/config.json
+```
+
+**Expected:** Step 2 prints one warning that names `config.json` and says it is damaged and the defaults are used (it does not show the file's content), then the defaults (`SiteSettings(request_gap=2.0, ...)`), then `SettingsFileDamagedError`. The `before:` and `after:` lines are identical: the file was neither repaired nor overwritten.
 
 | Actual result | Outcome | Date | Tester | Evidence | Notes |
 |---------------|---------|------|--------|----------|-------|
@@ -826,12 +995,27 @@ Use `PYTHONPATH=src:local` instead of `PYTHONPATH=src` and start the Python code
 
 **Traces:** US2-8, FR-013, SC-007
 
-**Preconditions:** UAT-42 and UAT-43 were run with the logging setup, so `local/uat-debug.log` holds a DEBUG log of real submissions. If you skipped them, run UAT-41 with `import uat_logging` first.
+**Preconditions:** UAT-42 and UAT-43 were run with the logging setup, so `local/uat-debug.log` holds a DEBUG log of real submissions. If you skipped them, run UAT-41 with `import uat_logging` first (and `$env:PYTHONPATH = "src:local"`).
 
 **Steps:**
 
-1. `python3 -c "import json; token = json.load(open('aoc-data/tokens.json'))['uat-a']; log = open('local/uat-debug.log', encoding='utf-8').read(); print(log.count(token), log.count('uat-marker'), len(log) > 0)"` (the token is read inside the script and never printed; only counts are shown).
-2. `rm -f local/uat-debug.log`
+1. Count the secrets in the log (the token is read inside the script and never printed; only counts are shown):
+
+```powershell
+@'
+import json
+
+token = json.load(open("aoc-data/tokens.json"))["uat-a"]
+log = open("local/uat-debug.log", encoding="utf-8").read()
+print(log.count(token), log.count("uat-marker"), len(log) > 0)
+'@ | uv run python -
+```
+
+2. Remove the log:
+
+```powershell
+Remove-Item -Force local/uat-debug.log
+```
 
 **Expected:** `0 0 True`: the log is not empty, and neither the token nor any of the submitted marker values appears in it.
 
@@ -847,14 +1031,28 @@ Use `PYTHONPATH=src:local` instead of `PYTHONPATH=src` and start the Python code
 
 **Steps:**
 
-1. `find aoc-data -type d -printf '%m %p\n' | sort | awk '$1 != 700'`
-2. `find aoc-data -type f -printf '%m %p\n' | sort | awk '$1 != 600'` (this includes `aoc-data/config.json`).
-3. `find aoc-data -name '.*.tmp'`
-4. `grep -rIlE '[0-9a-f]{96,}' aoc-data --exclude=tokens.json`
-5. `git status --short` (nothing from `aoc-data/` is listed).
-6. `ls -d "$HOME"/snap/firefox/common/aoc-* /tmp/aoc-* 2>&1` (no temporary profile or snapshot left behind).
+1. Run all six checks (each prints only paths, and only for a problem):
 
-**Expected:** Steps 1 to 4 print nothing; step 5 lists no `aoc-data/` path; step 6 reports that nothing matches.
+```powershell
+function Mode($item) { [Convert]::ToString([int]$item.UnixFileMode, 8) }
+# 1. folders that are not 700 (aoc-data itself included)
+@(Get-Item aoc-data) + @(Get-ChildItem aoc-data -Recurse -Directory -Force) |
+    Where-Object { (Mode $_) -ne '700' } | ForEach-Object { "$(Mode $_) $($_.FullName)" }
+# 2. files that are not 600 (this includes aoc-data/config.json)
+Get-ChildItem aoc-data -Recurse -File -Force |
+    Where-Object { (Mode $_) -ne '600' } | ForEach-Object { "$(Mode $_) $($_.FullName)" }
+# 3. leftover temporary files
+Get-ChildItem aoc-data -Recurse -File -Force -Filter '.*.tmp' | ForEach-Object FullName
+# 4. token-like text outside tokens.json
+Get-ChildItem aoc-data -Recurse -File -Force | Where-Object Name -ne 'tokens.json' |
+    Select-String -Pattern '[0-9a-f]{96,}' -List | ForEach-Object Path
+# 5. nothing from aoc-data in git status
+git status --short | Select-String 'aoc-data'
+# 6. no temporary profile or snapshot left behind
+Get-ChildItem "$HOME/snap/firefox/common/aoc-*", '/tmp/aoc-*' -Force -ErrorAction SilentlyContinue
+```
+
+**Expected:** Nothing is printed by any of the six checks.
 
 | Actual result | Outcome | Date | Tester | Evidence | Notes |
 |---------------|---------|------|--------|----------|-------|
