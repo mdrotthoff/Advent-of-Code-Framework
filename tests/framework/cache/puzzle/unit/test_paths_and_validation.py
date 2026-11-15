@@ -42,6 +42,54 @@ def test_building_a_puzzle_creates_the_year_folder_owner_only(
     assert mode_of(folder) == DIR_MODE
 
 
+@pytest.fixture
+def permissive_umask():
+    """Run the test with umask 000 so a folder made without a mode is world-writable."""
+    previous = os.umask(0)
+    try:
+        yield
+    finally:
+        os.umask(previous)
+
+
+@pytest.mark.unit
+@pytest.mark.usefixtures("permissive_umask")
+def test_a_new_account_gets_an_owner_only_account_folder_and_year_folder(
+    build_puzzle, account_a, configured_data_dir: Path
+) -> None:
+    build_puzzle(account_a, year=2025, day=1)
+
+    account_folder = configured_data_dir / account_a.account_id
+    assert mode_of(account_folder) == DIR_MODE
+    assert mode_of(account_folder / "2025") == DIR_MODE
+
+
+@pytest.mark.unit
+def test_existing_looser_account_and_year_folders_are_tightened(
+    build_puzzle, account_a, configured_data_dir: Path
+) -> None:
+    year_folder = configured_data_dir / account_a.account_id / "2025"
+    year_folder.mkdir(parents=True)
+    for folder in (year_folder.parent, year_folder):
+        folder.chmod(0o775)
+
+    build_puzzle(account_a, year=2025, day=1)
+
+    assert mode_of(year_folder.parent) == DIR_MODE
+    assert mode_of(year_folder) == DIR_MODE
+
+
+@pytest.mark.unit
+def test_the_data_folder_itself_is_left_as_it_was(
+    build_puzzle, account_a, configured_data_dir: Path
+) -> None:
+    configured_data_dir.chmod(0o750)
+
+    build_puzzle(account_a, year=2025, day=1)
+
+    assert mode_of(configured_data_dir) == 0o750
+
+
 @pytest.mark.unit
 def test_the_path_attributes_are_the_layout_paths_as_private_paths(
     build_puzzle, account_a, configured_data_dir: Path
