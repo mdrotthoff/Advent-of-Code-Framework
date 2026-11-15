@@ -26,8 +26,10 @@ from aocd.exceptions import DeadTokenError
 from aocd.utils import get_owner, http
 from werkzeug.wrappers import Response
 
+from framework.users.models import AocUser
 from framework.users.paths import configure_aocd
 from framework.users.redaction import TOKEN_FILTER
+from framework.users.store import AccountStore
 
 if TYPE_CHECKING:
     from collections.abc import (
@@ -1002,3 +1004,30 @@ def write_account() -> Callable[..., Path]:
         return _write_private_json(path, records)
 
     return write
+
+
+@pytest.fixture
+def make_user(configured_data_dir: Path, fake_advent) -> Callable[..., AocUser]:
+    """Return a builder of users over a real account store and the fake site."""
+
+    def build(account, *, directory: Path | None = None) -> AocUser:
+        fake_advent.register(account)
+        accounts = AccountStore(directory=directory or configured_data_dir)
+        return AocUser(
+            name=account.name,
+            token=account.token,
+            accounts=accounts,
+            owner_of=fake_advent.owner_of,
+        )
+
+    return build
+
+
+@pytest.fixture
+def open_puzzle(make_user, account_a):
+    """Return a function that builds a puzzle of the first account on the fake site."""
+
+    def build(*, year: int = 2016, day: int = 6):
+        return make_user(account_a).puzzle(year=year, day=day)
+
+    return build

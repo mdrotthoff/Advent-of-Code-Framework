@@ -183,11 +183,11 @@ Task IDs are in dependency order within a phase; commit order is fixed by the ta
 
 ### Per-module integration tests (Principle VIII) {C10}
 
-- [ ] T037 [P] Write integration tests in `tests/framework/site/errors/integration/test_errors_raised.py`: each error of the contract is raised by its real code path (invalid setting through a setter, damaged `config.json` through a setter, locked puzzle through the guard, too soon through the flow, rejected value, failed request) with the message and attributes the unit tests pin {C10}
-- [ ] T038 [P] Write integration tests in `tests/framework/site/identity/integration/test_identity_real_project.py`: the real project file gives `advent-of-code/0.1.0 (drotthoff@gmail.com)` and the same value reaches the `User-Agent` of a request through the real aocd client and the fake site {C10}
-- [ ] T039 [P] Write integration tests in `tests/framework/site/gate/integration/test_gate_with_client.py`: the gate installed on the real aocd client spaces real `get` and `post` calls of two users against the fake site with the fake clock and sleeper {C10}
-- [ ] T040 [P] Write integration tests in `tests/framework/site/unlock/integration/test_unlock_with_puzzle.py`: `require_unlocked` and `time_until_unlock` for a real `CachedPuzzle` around its opening moment with time-machine {C10}
-- [ ] T041 [P] Write integration tests in `tests/framework/site/submission/integration/test_replies_from_site.py`: every reply body of the fake site (right, too high, too low, wrong, already complete, too soon, wrong level, unrecognised) is classified from the real HTTP response text and the memory rules apply to a real `post.json` {C10}
+- [x] T037 [P] Write integration tests in `tests/framework/site/errors/integration/test_errors_raised.py`: each error of the contract is raised by its real code path (invalid setting through a setter, damaged `config.json` through a setter, locked puzzle through the guard, too soon through the flow, rejected value, failed request) with the message and attributes the unit tests pin {C10}
+- [x] T038 [P] Write integration tests in `tests/framework/site/identity/integration/test_identity_real_project.py`: the real project file gives `advent-of-code/0.1.0 (drotthoff@gmail.com)` and the same value reaches the `User-Agent` of a request through the real aocd client and the fake site {C10}
+- [x] T039 [P] Write integration tests in `tests/framework/site/gate/integration/test_gate_with_client.py`: the gate installed on the real aocd client spaces real `get` and `post` calls of two users against the fake site with the fake clock and sleeper {C10}
+- [x] T040 [P] Write integration tests in `tests/framework/site/unlock/integration/test_unlock_with_puzzle.py`: `require_unlocked` and `time_until_unlock` for a real `CachedPuzzle` around its opening moment with time-machine {C10}
+- [x] T041 [P] Write integration tests in `tests/framework/site/submission/integration/test_replies_from_site.py`: every reply body of the fake site (right, too high, too low, wrong, already complete, too soon, wrong level, unrecognised) is classified from the real HTTP response text and the memory rules apply to a real `post.json` {C10}
 
 ### BDD scenarios {C10}
 

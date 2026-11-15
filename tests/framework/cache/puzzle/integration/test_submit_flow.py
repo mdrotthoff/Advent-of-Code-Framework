@@ -23,16 +23,6 @@ ANSWER = "48151623-secret"  # made-up answer that must never reach a log
 GAP = 2.0
 
 
-@pytest.fixture
-def open_puzzle(make_user, account_a):
-    """Return a function that builds a puzzle of the first account on the fake site."""
-
-    def build(*, year: int = YEAR, day: int = DAY):
-        return make_user(account_a).puzzle(year=year, day=day)
-
-    return build
-
-
 def request_count(fake_advent) -> int:
     """Count the requests the fake site has received."""
     return len(fake_advent.requests)

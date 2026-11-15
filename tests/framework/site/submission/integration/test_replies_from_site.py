@@ -1,0 +1,98 @@
+"""Integration tests: replies as the fake site really sends them, and a real memory."""
+
+import json
+
+import pytest
+from aocd.utils import http
+
+from framework.site.submission import (
+    TOO_SOON,
+    SubmitKind,
+    classify_reply,
+    decide_from_memory,
+    parse_wait,
+)
+from framework.users._aocd import get_soup
+
+YEAR = 2016
+DAY = 6
+ANSWER_URL = f"https://adventofcode.com/{YEAR}/day/{DAY}/answer"
+
+
+def reply_text(*, account, fake_advent, site_reply) -> str:
+    """Post once to the fake site and return the article text, as the flow reads it."""
+    fake_advent.script_answers(site_reply)
+    response = http.post(
+        ANSWER_URL, token=account.token, fields={"level": "1", "answer": "1"}
+    )
+    article = get_soup(response.data).article
+    return article.text if article is not None else ""
+
+
+@pytest.mark.integration
+@pytest.mark.usefixtures("configured_data_dir")
+@pytest.mark.parametrize(
+    ("canned", "part", "known", "expected"),
+    [
+        ("right", "a", False, SubmitKind.CORRECT),
+        ("high", "a", False, SubmitKind.WRONG_TOO_HIGH),
+        ("low", "a", False, SubmitKind.WRONG_TOO_LOW),
+        ("wrong", "a", False, SubmitKind.WRONG),
+        ("level", "a", False, SubmitKind.ALREADY_SOLVED),
+        ("level", "b", True, SubmitKind.ALREADY_SOLVED),
+        ("level", "b", False, SubmitKind.NOT_OPEN),
+        ("too_soon", "a", False, TOO_SOON),
+        ("unrecognised", "a", False, SubmitKind.UNRECOGNISED),
+    ],
+)
+def test_every_reply_body_of_the_fake_site_is_classified_from_the_response_text(  # noqa: PLR0913, PLR0917
+    fake_advent,
+    replies,
+    account_a,
+    canned: str,
+    part: str,
+    known: bool,
+    expected: object,
+) -> None:
+    fake_advent.register(account_a)
+    site_reply = {
+        "right": replies.right(),
+        "high": replies.wrong(hint="high"),
+        "low": replies.wrong(hint="low"),
+        "wrong": replies.wrong(),
+        "level": replies.level(),
+        "too_soon": replies.too_soon(minutes=1, seconds=30),
+        "unrecognised": replies.unrecognised(),
+    }[canned]
+
+    text = reply_text(account=account_a, fake_advent=fake_advent, site_reply=site_reply)
+
+    assert classify_reply(message=text, part=part, part_one_known=known) == expected  # type: ignore[arg-type]
+    if canned == "too_soon":
+        assert parse_wait(message=text) == 90
+
+
+@pytest.mark.integration
+def test_the_memory_rules_apply_to_a_real_post_json(
+    make_user, account_a, fake_advent, replies
+) -> None:
+    puzzle = make_user(account_a).puzzle(year=YEAR, day=DAY)
+    fake_advent.script_answers(replies.wrong(hint="high"), replies.right())
+    puzzle.submit_answer(part="a", value="500")
+    puzzle.submit_answer(part="a", value="100")
+    records = json.loads(puzzle.submit_results_path.read_text(encoding="utf-8"))
+
+    bigger = decide_from_memory(
+        part="a", value="999", results=records, known_answer=None
+    )
+    same = decide_from_memory(part="a", value="100", results=records, known_answer=None)
+    other = decide_from_memory(
+        part="a", value="101", results=records, known_answer=None
+    )
+
+    assert bigger is not None
+    assert bigger.kind is SubmitKind.KNOWN_WRONG
+    assert same is not None
+    assert (same.kind, same.previous) == (SubmitKind.KNOWN_RIGHT, SubmitKind.CORRECT)
+    assert other is not None
+    assert other.kind is SubmitKind.KNOWN_WRONG  # a right answer was found: 100 only

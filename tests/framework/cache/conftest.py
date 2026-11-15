@@ -11,8 +11,7 @@ import pytest
 from framework.cache.layout import CacheLayout
 from framework.cache.puzzle import CachedPuzzle
 from framework.users._aocd import User
-from framework.users.models import AocUser, _prime_user_memo
-from framework.users.store import AccountStore
+from framework.users.models import _prime_user_memo
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterable
@@ -44,23 +43,6 @@ def find_in_files(
         return hits
 
     return finder
-
-
-@pytest.fixture
-def make_user(configured_data_dir: Path, fake_advent) -> Callable[..., AocUser]:
-    """Return a builder of users over a real account store and the fake site."""
-
-    def build(account, *, directory: Path | None = None) -> AocUser:
-        fake_advent.register(account)
-        accounts = AccountStore(directory=directory or configured_data_dir)
-        return AocUser(
-            name=account.name,
-            token=account.token,
-            accounts=accounts,
-            owner_of=fake_advent.owner_of,
-        )
-
-    return build
 
 
 @pytest.fixture
