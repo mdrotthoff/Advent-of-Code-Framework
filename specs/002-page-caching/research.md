@@ -165,8 +165,9 @@ all.
   only. aocd then treats them as missing and fetches again. Shared items: invalid JSON, wrong version, or
   wrong shape counts as missing (R-05); a shared page that cannot be parsed is ignored and replaced on the
   next publish.
-- **Permissions and atomic writes.** The account's year folder is created owner-only (`ensure_private_dir`)
-  when the puzzle is built, after year and day validation. Files that aocd writes with `write_text` (the
+- **Permissions and atomic writes.** The account folder and its year folder are created owner-only (`ensure_private_tree`, which
+  also tightens an existing looser folder and leaves the data folder itself alone; issue #4: tightening only
+  the leaf left the account folder at the umask mode) when the puzzle is built, after year and day validation. Files that aocd writes with `write_text` (the
   three page copies, the answers, the submit record) go through the path attributes that `CachedPuzzle`
   assigns. Those are `PrivatePath` objects (R-06), so each write is all-or-nothing and the file owner-only,
   with no override of the aocd methods that perform it. aocd's own `atomic_write_file` (the input) is already

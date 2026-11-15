@@ -108,6 +108,20 @@ def file_is_private(
     assert stat.S_IMODE(path.stat().st_mode) == 0o600
 
 
+@then(parsers.parse("every folder of {name} is readable by its owner only"))
+def every_folder_private(configured_data_dir: Path, people, name: str) -> None:
+    folder = folder_of(configured_data_dir, people, name)
+    modes = {
+        path.relative_to(configured_data_dir).as_posix(): stat.S_IMODE(
+            path.stat().st_mode
+        )
+        for path in [folder, *folder.rglob("*")]
+        if path.is_dir()
+    }
+    assert len(modes) >= 2  # the account folder and the year folder
+    assert set(modes.values()) == {0o700}, modes
+
+
 @then(parsers.parse("every file of {name} is readable by its owner only"))
 def every_file_private(configured_data_dir: Path, people, name: str) -> None:
     folder = folder_of(configured_data_dir, people, name)

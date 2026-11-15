@@ -23,8 +23,9 @@ illustrative; the signatures are what the tests pin. Related: [layout.md](layout
 A subclass of `aocd.models.Puzzle`; callers normally get it from `AocUser.puzzle(year=, day=)` (signature
 unchanged, FR-013) and use it exactly as an aocd `Puzzle`.
 
-- `CachedPuzzle(*, year, day, user, layout)`: validates year and day, creates the account's year folder
-  owner-only (raising `CacheDirectoryError` if it cannot), reassigns the aocd path attributes (R-01), and discards empty or non-text private files
+- `CachedPuzzle(*, year, day, user, layout)`: validates year and day, creates the account folder and its year
+  folder owner-only, tightening an existing looser one and leaving the data folder itself alone (raising
+  `CacheDirectoryError` if it cannot), reassigns the aocd path attributes (R-01), and discards empty or non-text private files
   (R-08).
 - Inherited and unchanged: `input_data`, `answer_a`, `answer_b`, `submit`, `title`, `easter_eggs`, and the
   rest of the aocd surface. Throttling and submission behaviour are not changed (feature 003).

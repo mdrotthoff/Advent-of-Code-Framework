@@ -11,6 +11,7 @@ Feature: A user's cached puzzle data is organised by year
     Then the files of casey are:
       | 2025/2025_01_input.txt |
     And the file "2025/2025_01_input.txt" of casey is readable by its owner only
+    And every folder of casey is readable by its owner only
 
   # Covers: US1-2, FR-001
   Scenario: Answers, the submit record and a solved page sit next to the input

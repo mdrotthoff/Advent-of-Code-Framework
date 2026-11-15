@@ -29,7 +29,6 @@ from framework.cache.examples import (
 from framework.cache.pages import clean_initial_page, sanitise_solved_page
 from framework.private_files import (
     PrivatePath,
-    ensure_private_dir,
     ensure_private_tree,
     write_private_atomic,
 )
@@ -79,7 +78,10 @@ class CachedPuzzle(Puzzle):
     """An aocd puzzle that caches its private files by account and year."""
 
     def __init__(self, *, year: int, day: int, user: User, layout: CacheLayout) -> None:
-        """Validate the date, create the year folder and point aocd at the layout.
+        """Validate the date, create the folders and point aocd at the layout.
+
+        The account folder and the year folder are made owner-only; an existing one
+        that is looser is tightened (the data folder itself is left as it is).
 
         Args:
             year: The puzzle year (2015 or later).
@@ -89,7 +91,7 @@ class CachedPuzzle(Puzzle):
 
         Raises:
             InvalidPuzzleDateError: If ``year`` or ``day`` is not a valid puzzle date.
-            CacheDirectoryError: If the year folder cannot be created.
+            CacheDirectoryError: If the account or year folder cannot be created.
         """
         # for_puzzle validates the date, so an invalid one fails before any I/O.
         paths = layout.for_puzzle(year=year, day=day)
@@ -97,7 +99,7 @@ class CachedPuzzle(Puzzle):
         self._layout = layout
         super().__init__(year, day, user=user)
         try:
-            ensure_private_dir(path=paths.year_dir)
+            ensure_private_tree(root=layout.root, path=paths.year_dir)
         except OSError as error:
             raise CacheDirectoryError(
                 folder=paths.year_dir, reason=error.strerror or type(error).__name__
