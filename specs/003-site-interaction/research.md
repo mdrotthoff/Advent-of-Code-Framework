@@ -27,8 +27,9 @@ Decisions that settle the open points of the spec ([spec.md](spec.md)). aocd mea
   `answer_b_path`, `_is_final_day`, `unlock_time(local=False)` (midnight America/New_York on the December
   day), `user.get_stats(year)` (hard-coded URL, through `http`).
 - **Reply texts**: right answer "That's the right answer!"; wrong "That's not the right answer" with
-  "your answer is too high" / "too low" hints; "Did you already complete it"; "You don't seem to be solving
-  the right level"; too soon "You gave an answer too recently ... You have 1m 30s left to wait".
+  "your answer is too high" / "too low" hints; too soon "You gave an answer too recently ... You have 1m 30s
+  left to wait"; and **one** wording for both "already completed" and "not open yet": "You don't seem to be
+  solving the right level.  Did you already complete it?" (aocd tests for both phrases in the same message).
 - **`bs4` soups are cached by page text** (`_get_soup` is `functools.cache`d): the code must never mutate
   one (the lesson of feature 002, slice C4).
 
@@ -119,7 +120,9 @@ Decisions that settle the open points of the spec ([spec.md](spec.md)). aocd mea
   3. memory rules (R-01 list) over `submit_results`, plus: when `answer_{part}_path` exists, a different value
      is `KNOWN_WRONG` and the same value `KNOWN_RIGHT`; any such decision makes no request;
   4. post through `http.post(self.submit_url, token=..., fields={"level": ..., "answer": value})`;
-  5. classify the reply text into a `SubmitKind` and record it with `_save_submit_result` for kinds the site
+  5. classify the reply text into a `SubmitKind` (the single "right level / already complete" reply cannot be told
+     apart by its text: it is `ALREADY_SOLVED` for part `a`, `ALREADY_SOLVED` for part `b` when the part-one
+     answer is known, and `NOT_OPEN` for part `b` otherwise) and record it with `_save_submit_result` for kinds the site
      judged (correct, wrong with or without hint, already solved); **not** for too soon, not open, or
      unrecognised; write the answer file with `answer_{part}_path.write_text` (atomic through `PrivatePath`)
      and **not** with `_save_correct_answer` (which logs it);

@@ -9,7 +9,9 @@ rate limiter is switched off so tests that fetch many pages stay fast.
 """
 
 import re
+import time
 import webbrowser
+from collections import deque
 from dataclasses import dataclass
 from html.parser import HTMLParser
 from typing import TYPE_CHECKING, Literal
@@ -102,6 +104,82 @@ class SiteRequest:
     method: str
     path: str
     token: str | None
+    user_agent: str | None = None
+    at: float = 0.0
+
+
+@dataclass(frozen=True)
+class PostedAnswer:
+    """One answer the fake site received for judging."""
+
+    token: str | None
+    year: int
+    day: int
+    part: str
+    value: str
+
+
+@dataclass(frozen=True)
+class SiteReply:
+    """A canned reply of the fake site to an answer post."""
+
+    status: int
+    body: str
+
+
+_ANSWER_PAGE = (
+    "<!DOCTYPE html><html><head><title>Answer</title></head><body><main>"
+    "<article><p>{message}</p></article></main></body></html>"
+)
+
+
+class ReplyBuilders:
+    """Builds the replies the real site gives to a submitted answer (made-up text)."""
+
+    @staticmethod
+    def _page(message: str) -> SiteReply:
+        return SiteReply(200, _ANSWER_PAGE.format(message=message))
+
+    def right(self) -> SiteReply:
+        """Return the reply to a correct answer."""
+        return self._page(
+            "That's the right answer!  You are one gold star closer to saving "
+            "Christmas."
+        )
+
+    def wrong(self, *, hint: Literal["high", "low"] | None = None) -> SiteReply:
+        """Return the reply to a wrong answer, with the site's hint when given."""
+        lead = "That's not the right answer"
+        if hint is not None:
+            lead += f"; your answer is too {hint}"
+        return self._page(
+            f"{lead}.  If you're stuck, make sure you're using the full input data."
+        )
+
+    def level(self) -> SiteReply:
+        """Return the reply used both for 'already solved' and 'part not open'."""
+        return self._page(
+            "You don't seem to be solving the right level.  "
+            "Did you already complete it? [Return to Day 6]"
+        )
+
+    def too_soon(self, *, minutes: int = 0, seconds: int = 0) -> SiteReply:
+        """Return the reply that makes the caller wait ``minutes`` and ``seconds``."""
+        wait = f"{minutes}m {seconds}s" if minutes else f"{seconds}s"
+        return self._page(
+            "You gave an answer too recently; you have to wait after submitting an "
+            f"answer before trying again.  You have {wait} left to wait. "
+            "[Return to Day 6]"
+        )
+
+    def unrecognised(self) -> SiteReply:
+        """Return a reply that matches none of the site's known wordings."""
+        return self._page("Something unexpected happened on the server side.")
+
+    @staticmethod
+    def error(status: int) -> SiteReply:
+        """Return a reply with an error ``status`` and no article."""
+        return SiteReply(status, "Server error")
 
 
 def _numbers(pattern: re.Pattern[str], path: str) -> tuple[int, ...]:
@@ -305,8 +383,18 @@ def valid_html(html: str) -> None:
 class FakeAdvent:
     """The fake site: pages, inputs, answers, and statistics per account."""
 
-    def __init__(self, *, server: HTTPServer, pages: PageBuilders) -> None:
-        """Register every route on ``server``."""
+    def __init__(
+        self,
+        *,
+        server: HTTPServer,
+        pages: PageBuilders,
+        clock: Callable[[], float] = time.monotonic,
+    ) -> None:
+        """Register every route on ``server``; ``clock`` stamps each request."""
+        self.clock = clock
+        self._script: deque[SiteReply] = deque()
+        self._stars: dict[tuple[str, int], int] = {}
+        self.posted: list[PostedAnswer] = []
         self._server = server
         self._pages = pages
         self._accounts: dict[str, FakeAccount] = {}
@@ -345,6 +433,25 @@ class FakeAdvent:
         """Return what ``account`` currently sees for a puzzle."""
         return self._states.get((account.token, year, day), "initial")
 
+    def script_answers(self, *replies: SiteReply) -> None:
+        """Queue replies for the next answer posts, consumed in order.
+
+        When the queue is empty an answer is judged as before (right or wrong).
+        """
+        self._script.extend(replies)
+
+    def set_stars(self, account: FakeAccount, *, year: int, stars: int) -> None:
+        """Make the statistics page of ``account`` show exactly ``stars`` stars."""
+        self._stars[(account.token, year)] = stars
+
+    def user_agents(self) -> list[str | None]:
+        """List the ``User-Agent`` of every request, in arrival order."""
+        return [r.user_agent for r in self.requests]
+
+    def arrival_times(self) -> list[float]:
+        """List the arrival time of every request, in arrival order."""
+        return [r.at for r in self.requests]
+
     def count(self, method: str, path: str) -> int:
         """Count the requests of one method for one path."""
         return sum(1 for r in self.requests if (r.method, r.path) == (method, path))
@@ -359,7 +466,15 @@ class FakeAdvent:
 
     def _account(self, request: Request) -> FakeAccount | None:
         token = request.cookies.get("session")
-        self.requests.append(SiteRequest(request.method, request.path, token))
+        self.requests.append(
+            SiteRequest(
+                request.method,
+                request.path,
+                token,
+                request.headers.get("User-Agent"),
+                self.clock(),
+            )
+        )
         return self._accounts.get(token or "")
 
     def _page(self, request: Request) -> Response:
@@ -401,7 +516,17 @@ class FakeAdvent:
         (year,) = _numbers(STATS_PATTERN, request.path)
         if account is None:
             return Response("", status=302)
-        if year < 2025:  # the format changed in 2025
+        stars = self._stars.get((account.token, year))
+        if stars == 0:
+            return Response(
+                "<!DOCTYPE html><html><head><title>Personal stats</title></head>"
+                "<body><main><p>You haven't collected any stars... yet.</p>"
+                "</main></body></html>",
+                status=200,
+            )
+        if stars is not None:
+            line = self._stats_lines(year=year, stars=stars)
+        elif year < 2025:  # the format changed in 2025
             line = "  1   00:05:00    100      0   00:10:00     90     10"
         else:
             line = "  1   00:05:00   00:10:00"
@@ -413,12 +538,46 @@ class FakeAdvent:
         )
         return Response(body, status=200)
 
+    @staticmethod
+    def _stats_lines(*, year: int, stars: int) -> str:
+        """Build the statistics rows that make aocd count exactly ``stars`` stars."""
+        both, half = divmod(stars, 2)
+        rows = []
+        for day in range(1, both + 1):
+            if year < 2025:  # the layout changed in 2025
+                rows.append(
+                    f"{day:>3}   00:05:00    100      0   00:10:00     90     10"
+                )
+            else:
+                rows.append(f"{day:>3}   00:05:00   00:10:00")
+        if half:
+            day = both + 1
+            if year < 2025:
+                rows.append(
+                    f"{day:>3}   00:05:00    100      0          -      -      -"
+                )
+            else:
+                rows.append(f"{day:>3}   00:05:00          -")
+        return "\n".join(rows)
+
     def _answer(self, request: Request) -> Response:
         account = self._account(request)
         year, day = _numbers(ANSWER_PATTERN, request.path)
+        part: Part = "a" if request.form.get("level") == "1" else "b"
+        self.posted.append(
+            PostedAnswer(
+                request.cookies.get("session"),
+                year,
+                day,
+                part,
+                request.form.get("answer", ""),
+            )
+        )
+        if self._script:
+            reply = self._script.popleft()
+            return Response(reply.body, status=reply.status)
         if account is None:
             return Response("[Log In]", status=200)
-        part: Part = "a" if request.form.get("level") == "1" else "b"
         right = request.form.get("answer") == account.answer_for(
             year=year, day=day, part=part
         )
@@ -437,6 +596,12 @@ class FakeAdvent:
             f"<article><p>{message}</p></article></main></body></html>"
         )
         return Response(body, status=200)
+
+
+@pytest.fixture
+def replies() -> ReplyBuilders:
+    """Return the builders of canned replies to a submitted answer."""
+    return ReplyBuilders()
 
 
 @pytest.fixture
