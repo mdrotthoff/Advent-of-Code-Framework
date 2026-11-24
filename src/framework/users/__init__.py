@@ -36,14 +36,12 @@ from framework.users.plain_browser import plain_firefox_factory
 from framework.users.registration import AlignResult, Outcome, Registration
 from framework.users.registry import (
     UserSummary,
-    add_user,
     align_user_name,
     check_token,
     get_user,
     guard_dead_token,
     list_users,
     remove_user,
-    replace_token,
 )
 
 __all__ = [
@@ -75,7 +73,6 @@ __all__ = [
     "UserExistsError",
     "UserSummary",
     "VerificationUnavailableError",
-    "add_user",
     "align_user_name",
     "check_token",
     "configure_aocd",
@@ -86,6 +83,5 @@ __all__ = [
     "plain_firefox_factory",
     "refresh_token",
     "remove_user",
-    "replace_token",
     "sign_in",
 ]

@@ -142,8 +142,8 @@ Task IDs are in dependency order within a phase; commit order is fixed by the ta
 
 ### Public interface {C9}
 
-- [ ] T031 [P] [US2] Update `tests/framework/users/public_api/unit/test_public_api.py`: `framework.users` exports the new names and no longer exports `add_user` or `replace_token`; `framework.users.registry` still defines them (internal, for tests and the stores); every public function takes keyword-only parameters (source inspection, since annotations are lazy) {C9}
-- [ ] T032 [US2] Remove `add_user` and `replace_token` from `src/framework/users/__init__.py` and `__all__` and mark them internal in their `registry.py` docstrings; change the import in each test file that uses them (`grep -rl "add_user\|replace_token" tests`, 22 files) to `from framework.users.registry import add_user, replace_token`; all existing tests pass unchanged otherwise {C9}
+- [x] T031 [P] [US2] Update `tests/framework/users/public_api/unit/test_public_api.py`: `framework.users` exports the new names and no longer exports `add_user` or `replace_token`; `framework.users.registry` still defines them (internal, for tests and the stores); every public function takes keyword-only parameters (source inspection, since annotations are lazy) {C9}
+- [x] T032 [US2] Remove `add_user` and `replace_token` from `src/framework/users/__init__.py` and `__all__` and mark them internal in their `registry.py` docstrings (no test file needed an import change: they already import both from `framework.users.registry`); all existing tests pass unchanged {C9}
 
 **Checkpoint**: US1 and US2 work; the public interface matches FR-008.
 

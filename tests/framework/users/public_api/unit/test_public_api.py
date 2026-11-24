@@ -9,8 +9,6 @@ from framework import users
 from framework.users import errors
 
 EXPECTED_PARAMETERS = {
-    "add_user": ["name", "token"],
-    "replace_token": ["name", "token"],
     "remove_user": ["name", "purge_data"],
     "list_users": [],
     "get_user": ["name", "owner_of"],
@@ -34,6 +32,17 @@ EXPECTED_PARAMETERS = {
     ],
     "derive_name": ["details", "taken"],
     "align_user_name": ["name"],
+    "plain_firefox_factory": [
+        "firefox",
+        "profile_parent",
+        "grace_seconds",
+        "terminate_wait_seconds",
+        "popen",
+        "sleep",
+        "which",
+        "monotonic",
+        "start_failure_seconds",
+    ],
     "configure_aocd": ["data_dir", "create"],
 }
 
@@ -85,3 +94,30 @@ def test_all_names_resolve_and_the_expected_types_are_exported() -> None:
     assert all(hasattr(users, name) for name in users.__all__)
     assert {"AocUser", "AccountDetails", "UserSummary"} <= set(users.__all__)
     assert set(EXPECTED_PARAMETERS) <= set(users.__all__)
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("name", ["add_user", "replace_token"])
+def test_the_functions_that_create_unverified_entries_are_not_public(name: str) -> None:
+    assert not hasattr(users, name)
+    assert name not in users.__all__
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("name", ["add_user", "replace_token"])
+def test_they_stay_internal_functions_of_the_registry(name: str) -> None:
+    from framework.users import registry  # noqa: PLC0415  # the module under check
+
+    function = getattr(registry, name)
+
+    assert inspect.isfunction(function)
+    assert "internal" in (function.__doc__ or "").lower()
+
+
+@pytest.mark.unit
+def test_every_public_function_is_covered_by_the_parameter_table() -> None:
+    public_functions = {
+        name for name in users.__all__ if inspect.isfunction(getattr(users, name))
+    }
+
+    assert public_functions - set(EXPECTED_PARAMETERS) == set()

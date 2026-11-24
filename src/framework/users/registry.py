@@ -1,8 +1,11 @@
-"""The user registry: naming, adding, replacing, removing, listing, and checking users.
+"""The user registry: finding, removing, listing, aligning and checking users.
 
 Every function names its user explicitly; nothing here falls back to a default or
-ambient user (FR-001, FR-002). Adding and replacing never contact Advent of Code
-(FR-008); only :func:`check_token` and a user's first puzzle do (FR-015).
+ambient user (FR-001, FR-002). Accounts are created by signing in (``sign_in``) or by
+entering a token, both of which verify the account first. :func:`add_user` and
+:func:`replace_token` are internal: they change an entry without contacting Advent of
+Code, so they are not exported from ``framework.users``; tests and the stores use
+them. Only :func:`check_token` and a user's first puzzle contact the site (FR-015).
 """
 
 import contextlib
@@ -120,6 +123,9 @@ def guard_dead_token(*, user: AocUser) -> Generator[None]:
 def add_user(*, name: str, token: str | None = None) -> None:
     """Register a user, optionally with a token; Advent of Code is not contacted.
 
+    Internal: not part of the public interface (an account is created only after its
+    token has been verified, by ``sign_in`` or ``enter_token``).
+
     Args:
         name: The new user's local name.
         token: The session token, or ``None`` to register the name only.
@@ -134,6 +140,9 @@ def add_user(*, name: str, token: str | None = None) -> None:
 
 def replace_token(*, name: str, token: str) -> None:
     """Replace a user's token, keeping the recorded account; no network access.
+
+    Internal: not part of the public interface (a token is replaced only after it has
+    been verified, by ``sign_in``, ``enter_token`` or ``refresh_token``).
 
     Args:
         name: The user's local name.
