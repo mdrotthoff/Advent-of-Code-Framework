@@ -173,8 +173,8 @@ Task IDs are in dependency order within a phase; commit order is fixed by the ta
 
 ### Per-module tests and guards (Principle VIII) {C11}
 
-- [ ] T037 [P] Check that each new module (`naming`, `registration`, `accounts`, `manual`) has `unit/`, `integration/` and `bdd/` tests (BDD for the framework modules where scenarios exist) (this is a check only, the tests were written in their own slices) and that coverage stays at or above 90% (it was 100% before) {C11}
-- [ ] T038 [P] Write guard tests in `tests/framework/users/accounts/unit/test_single_file_owner.py`: no module other than `accounts.py` (and the legacy constants in `store.py`) opens `accounts.json`, `tokens.json` or `users.json`; nothing in `src/` writes either legacy file; `framework.users` has no `default_user` or ambient-user path {C11}
+- [x] T037 [P] Check that each new module (`naming`, `registration`, `accounts`, `manual`) has `unit/`, `integration/` and `bdd/` tests (BDD for the framework modules where scenarios exist) (this is a check only, the tests were written in their own slices) and that coverage stays at or above 90% (it was 100% before); result: `naming`, `registration` and `book` gained BDD features (derived names, registration decisions, one atomic write), `accounts` and `manual` already had them, and `legacy` and `store_core` intentionally have none of their own (their behaviour is feature 001's file validation, covered by the `store/bdd` scenarios) {C11}
+- [x] T038 [P] Write guard tests in `tests/framework/users/accounts/unit/test_single_file_owner.py`: no module other than `accounts.py` (and the legacy constants in `store.py`) opens `accounts.json`, `tokens.json` or `users.json`; nothing in `src/` writes either legacy file; `framework.users` has no `default_user` or ambient-user path {C11}
 
 ### Verification (no commit of its own)
 
