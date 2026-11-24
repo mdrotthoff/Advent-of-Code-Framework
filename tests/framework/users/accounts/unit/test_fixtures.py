@@ -1,0 +1,76 @@
+"""Tests of the shared fixtures for the combined account file (feature 004, T003)."""
+
+import json
+import stat
+from typing import TYPE_CHECKING
+
+import pytest
+
+if TYPE_CHECKING:
+    from pathlib import Path
+
+
+@pytest.mark.unit
+def test_legacy_files_write_owner_only_json_and_stable_hashes(legacy_files) -> None:
+    legacy_files.write(
+        tokens={"alex": "made-up-token"},
+        accounts={
+            "alex": {"provider": "github", "account_name": "a", "account_id": "1"}
+        },
+    )
+
+    assert json.loads(legacy_files.tokens_path.read_text()) == {"alex": "made-up-token"}
+    assert stat.S_IMODE(legacy_files.tokens_path.stat().st_mode) == 0o600
+    assert stat.S_IMODE(legacy_files.users_path.stat().st_mode) == 0o600
+    assert legacy_files.hashes() == legacy_files.hashes()
+    assert set(legacy_files.hashes()) == {"tokens.json", "users.json"}
+
+
+@pytest.mark.unit
+def test_legacy_files_write_only_the_files_asked_for(legacy_files) -> None:
+    legacy_files.write(tokens={"alex": "made-up-token"})
+
+    assert set(legacy_files.hashes()) == {"tokens.json"}
+    assert not legacy_files.users_path.exists()
+
+
+@pytest.mark.unit
+def test_read_accounts_returns_nothing_without_a_file(read_accounts) -> None:
+    assert read_accounts() == {}
+
+
+@pytest.mark.unit
+def test_read_accounts_reads_a_combined_file(
+    read_accounts, configured_data_dir: Path
+) -> None:
+    entry = {
+        "token": "made-up",
+        "provider": "github",
+        "account_name": "a",
+        "account_id": "1",
+    }
+    (configured_data_dir / "accounts.json").write_text(
+        json.dumps({"format": 1, "accounts": {"github-a": entry}})
+    )
+
+    assert read_accounts() == {"github-a": entry}
+
+
+@pytest.mark.unit
+def test_fake_prompt_returns_scripted_values_and_records_only_prompts(
+    fake_prompt,
+) -> None:
+    prompt = fake_prompt("first", "second")
+
+    assert prompt("Token: ") == "first"
+    assert prompt("Again: ") == "second"
+    assert prompt.prompts == ["Token: ", "Again: "]
+
+
+@pytest.mark.unit
+def test_fake_prompt_fails_when_called_more_often_than_scripted(fake_prompt) -> None:
+    prompt = fake_prompt("only")
+    prompt("Token: ")
+
+    with pytest.raises(AssertionError, match="more often than scripted"):
+        prompt("Token: ")

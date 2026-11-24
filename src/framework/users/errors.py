@@ -87,8 +87,8 @@ class UserExistsError(UserError):
             name: The existing user name.
         """
         super().__init__(
-            f"User {name!r} already exists; use replace_token(name={name!r}, "
-            "token=...) to change its token.",
+            f"User {name!r} already exists; sign in with that account again "
+            "(sign_in()) to change its token.",
             details={"name": name},
         )
 
@@ -340,4 +340,66 @@ class AccountAlreadyRegisteredError(UserError):
             f"That account is already registered as user {existing!r}; nothing was "
             f"stored for {name!r}.",
             details={"name": name, "existing": existing},
+        )
+
+
+class NameNotDerivableError(UserError):
+    """No local name can be derived because the sign-in provider is not supported."""
+
+    def __init__(self, *, provider: str) -> None:
+        """Name the provider that was found and the supported ones.
+
+        Args:
+            provider: The provider reported for the account (may be ``unknown``).
+        """
+        super().__init__(
+            f"The sign-in provider {shorten(text=provider)!r} is not supported, so no "
+            "local name can be derived; nothing was stored. Sign in with github, "
+            "google, twitter or reddit.",
+            details={"provider": provider},
+        )
+
+
+class NeedsSignInError(UserError):
+    """An operation needs a verified account and the user has none yet."""
+
+    def __init__(self, *, name: str) -> None:
+        """Name the user and the sign-in step.
+
+        Args:
+            name: The user that has no verified account.
+        """
+        super().__init__(
+            f"User {name!r} has no verified account yet; sign in with sign_in() (or "
+            "fetch a puzzle once) first.",
+            details={"name": name},
+        )
+
+
+class NameInUseError(UserError):
+    """The derived local name is used by an entry that has no verified account."""
+
+    def __init__(self, *, name: str, holder: str) -> None:
+        """Name the wanted name, the entry that uses it and the fix.
+
+        Args:
+            name: The derived name that was wanted.
+            holder: The entry that already uses it.
+        """
+        super().__init__(
+            f"The local name {name!r} is already used by {holder!r}, which has no "
+            "verified account; nothing was stored. Remove it with "
+            f"remove_user(name={holder!r}) or sign in to it, then try again.",
+            details={"name": name, "holder": holder},
+        )
+
+
+class NoTokenEnteredError(UserError):
+    """The hidden prompt received an empty value."""
+
+    def __init__(self) -> None:
+        """Say that nothing was entered and nothing was stored."""
+        super().__init__(
+            "No token was entered; nothing was stored.",
+            details={},
         )

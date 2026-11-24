@@ -4,7 +4,10 @@ The generic aocd-state, fake-owner, and loopback-server fixtures live in
 ``tests/framework/conftest.py`` and are shared with the cache tests.
 """
 
+import hashlib
+import json
 import sys
+from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
 import pytest
@@ -14,7 +17,7 @@ from framework.users import errors
 from framework.users.registry import add_user, get_user
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
+    from collections.abc import Callable, Mapping
     from pathlib import Path
 
 
@@ -36,7 +39,7 @@ def error_cases() -> list[tuple[type[errors.UserError], dict[str, object], list[
             {"name": "Alex", "reason": "upper case"},
             ["Alex", "upper case", "^[a-z][a-z0-9_-]{0,31}$"],
         ),
-        (errors.UserExistsError, {"name": "alex"}, ["alex", "replace_token"]),
+        (errors.UserExistsError, {"name": "alex"}, ["alex", "sign_in"]),
         (
             errors.UnknownUserError,
             {"name": "ghost", "known": ["alex", "sam"]},
@@ -108,6 +111,32 @@ def error_cases() -> list[tuple[type[errors.UserError], dict[str, object], list[
             errors.AccountAlreadyRegisteredError,
             {"name": "sam", "existing": "alex"},
             ["sam", "alex", "nothing was stored"],
+        ),
+        (
+            errors.NameNotDerivableError,
+            {"provider": "unknown"},
+            ["unknown", "nothing was stored", "github, google, twitter or reddit"],
+        ),
+        (
+            errors.NeedsSignInError,
+            {"name": "alex"},
+            ["alex", "no verified account", "sign_in()"],
+        ),
+        (
+            errors.NameInUseError,
+            {"name": "github-octocat", "holder": "old"},
+            [
+                "github-octocat",
+                "old",
+                "no verified account",
+                "nothing was stored",
+                "remove_user(name='old')",
+            ],
+        ),
+        (
+            errors.NoTokenEnteredError,
+            {},
+            ["No token was entered", "nothing was stored"],
         ),
     ]
 
@@ -359,3 +388,94 @@ class FileMaker:
 def files() -> FileMaker:
     """Return a helper that creates launcher scripts, binaries, and links."""
     return FileMaker()
+
+
+# --- Fixtures for the combined account file (feature 004) ---
+
+
+@dataclass
+class LegacyFiles:
+    """The two files of feature 001 in a test's data folder."""
+
+    directory: Path
+    written: list[str] = field(default_factory=list)
+
+    @property
+    def tokens_path(self) -> Path:
+        """Where the old token file lives."""
+        return self.directory / "tokens.json"
+
+    @property
+    def users_path(self) -> Path:
+        """Where the old account file lives."""
+        return self.directory / "users.json"
+
+    def write(
+        self,
+        *,
+        tokens: Mapping[str, str] | None = None,
+        accounts: Mapping[str, Mapping[str, object]] | None = None,
+    ) -> LegacyFiles:
+        """Write made-up legacy files; a ``None`` argument writes no such file."""
+        for path, data in ((self.tokens_path, tokens), (self.users_path, accounts)):
+            if data is None:
+                continue
+            path.write_text(json.dumps(data, indent=2, sort_keys=True) + "\n")
+            path.chmod(0o600)
+            self.written.append(path.name)
+        return self
+
+    def hashes(self) -> dict[str, str]:
+        """Return the SHA-256 of each legacy file that exists (never printed)."""
+        return {
+            path.name: hashlib.sha256(path.read_bytes()).hexdigest()
+            for path in (self.tokens_path, self.users_path)
+            if path.exists()
+        }
+
+
+@pytest.fixture
+def legacy_files(configured_data_dir: Path) -> LegacyFiles:
+    """Return a writer for the old token and account files in the data folder."""
+    return LegacyFiles(directory=configured_data_dir)
+
+
+@pytest.fixture
+def read_accounts(configured_data_dir: Path) -> Callable[[], dict[str, object]]:
+    """Return a function that reads the entries of ``accounts.json`` for assertions."""
+
+    def read() -> dict[str, object]:
+        path = configured_data_dir / "accounts.json"
+        if not path.exists():
+            return {}
+        raw = json.loads(path.read_text(encoding="utf-8"))
+        assert raw["format"] == 1
+        return dict(raw["accounts"])
+
+    return read
+
+
+class FakePrompt:
+    """A scripted stand-in for ``getpass.getpass``; it records prompts, never values."""
+
+    def __init__(self, *, values: list[str]) -> None:
+        """Script the values returned by successive calls."""
+        self._values = list(values)
+        self.prompts: list[str] = []
+
+    def __call__(self, prompt: str = "", stream: object | None = None) -> str:
+        """Return the next scripted value; fail the test if none is left."""
+        del stream  # accepted only so the signature matches getpass
+        self.prompts.append(prompt)
+        assert self._values, "the prompt was called more often than scripted"
+        return self._values.pop(0)
+
+
+@pytest.fixture
+def fake_prompt() -> Callable[..., FakePrompt]:
+    """Return a builder of scripted hidden prompts: ``fake_prompt("value", ...)``."""
+
+    def build(*values: str) -> FakePrompt:
+        return FakePrompt(values=list(values))
+
+    return build

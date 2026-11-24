@@ -54,9 +54,9 @@ Task IDs are in dependency order within a phase; commit order is fixed by the ta
 
 ## Phase 1: Setup (errors and shared test fixtures) {C1}
 
-- [ ] T001 [P] Write unit tests in `tests/framework/users/errors/unit/test_identity_errors.py`: `NameNotDerivableError(provider=)`, `NeedsSignInError(name=)`, `NameInUseError(name=, holder=)` and `NoTokenEnteredError()` derive from `UserError`, keep their keyword arguments in `details`, name the fix in the message, never contain a token, and survive pickling (`__reduce__`) {C1}
-- [ ] T002 Implement the four errors in `src/framework/users/errors.py` per `contracts/errors.md` and change the `UserExistsError` message so it no longer points to `replace_token` (it says to sign in with the account instead); update its existing test {C1}
-- [ ] T003 [P] Add fixtures to `tests/framework/users/conftest.py`: `legacy_files` (writes made-up `tokens.json` and `users.json` into the data folder and returns their paths and byte hashes), `read_accounts` (parses `accounts.json` for assertions), `fake_prompt` (a recorded, scripted replacement for `getpass.getpass`) {C1}
+- [x] T001 [P] Write unit tests in `tests/framework/users/errors/unit/test_identity_errors.py`: `NameNotDerivableError(provider=)`, `NeedsSignInError(name=)`, `NameInUseError(name=, holder=)` and `NoTokenEnteredError()` derive from `UserError`, keep their keyword arguments in `details`, name the fix in the message, never contain a token, and survive pickling (`__reduce__`) {C1}
+- [x] T002 Implement the four errors in `src/framework/users/errors.py` per `contracts/errors.md` and change the `UserExistsError` message so it no longer points to `replace_token` (it says to sign in with the account instead); update its existing test {C1}
+- [x] T003 [P] Add fixtures to `tests/framework/users/conftest.py`: `legacy_files` (writes made-up `tokens.json` and `users.json` into the data folder and returns their paths and byte hashes), `read_accounts` (parses `accounts.json` for assertions), `fake_prompt` (a recorded, scripted replacement for `getpass.getpass`) {C1}
 
 **Checkpoint**: the whole suite is green; the new errors and fixtures exist; nothing behaves differently yet.
 
