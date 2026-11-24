@@ -17,11 +17,15 @@ from framework.users.accounts import (
 from framework.users.errors import (
     AccountMismatchError,
     NameInUseError,
+    NeedsSignInError,
     UnknownUserError,
 )
+from framework.users.models import AccountDetails
+from framework.users.naming import derive_name
 from framework.users.redaction import TOKEN_FILTER
 from framework.users.registration import (
     Adopt,
+    AlignResult,
     Create,
     Outcome,
     Plan,
@@ -35,9 +39,9 @@ from framework.users.store_core import describe_record, validate_name
 
 if TYPE_CHECKING:
     import contextlib
+    from collections.abc import Mapping
     from pathlib import Path
 
-    from framework.users.models import AccountDetails
     from framework.users.store_core import LockSettings
 
 ACCOUNT_KEYS = ("provider", "account_name", "account_id")
@@ -53,6 +57,24 @@ def _with_account(*, entry: Entry, details: AccountDetails) -> Entry:
     }
     record = details.to_record()
     return cast("Entry", {**base, **record, **kept_limit})
+
+
+def derived_name_of(*, entries: Mapping[str, Entry], name: str) -> str:
+    """Return the name ``derive_name`` gives to the verified entry ``name``.
+
+    The names of the *other* verified accounts count as taken, so an entry that was
+    given an id suffix because another account holds the base name still matches.
+
+    Raises:
+        NameNotDerivableError: If the entry's provider cannot be used.
+    """
+    record = account_of(entries[name])
+    if record is None:
+        raise NeedsSignInError(name=name)
+    others = {
+        other for other, entry in entries.items() if other != name and account_of(entry)
+    }
+    return derive_name(details=AccountDetails.from_record(record), taken=others)
 
 
 class AccountBook:
@@ -74,6 +96,43 @@ class AccountBook:
     def locked(self) -> contextlib.AbstractContextManager[None]:
         """Hold the shared exclusive lock (for tests and for callers that combine)."""
         return self._file.locked()
+
+    def entries(self) -> dict[str, Entry]:
+        """Return a snapshot of every stored entry; nothing is written.
+
+        Raises:
+            DamagedTokenFileError: If the stored file is damaged.
+        """
+        return self._file.read()
+
+    def align(self, *, name: str) -> AlignResult:
+        """Rename one entry to the name derived from its account, in one write.
+
+        Args:
+            name: The entry to align.
+
+        Returns:
+            The old and the new name, and whether anything changed.
+
+        Raises:
+            UnknownUserError: If ``name`` is not stored (the known names are listed).
+            NeedsSignInError: If the entry has no verified account.
+            NameNotDerivableError: If the provider cannot be used.
+            NameInUseError: If an entry without a verified account uses the new name.
+            LockTimeoutError: If the shared lock was not free in time.
+        """
+        with self._file.locked():
+            entries = self._file.read()
+            if name not in entries:
+                raise UnknownUserError(name=name, known=sorted(entries))
+            derived = derived_name_of(entries=entries, name=name)
+            if derived == name:
+                return AlignResult(old=name, new=name, changed=False)
+            if derived in entries:
+                raise NameInUseError(name=derived)
+            entries[derived] = entries.pop(name)
+            self._file.write(entries)
+        return AlignResult(old=name, new=derived, changed=True)
 
     def register(self, *, details: AccountDetails, token: str) -> Registration:
         """Register a verified account and its token in one write.

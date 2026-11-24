@@ -33,6 +33,7 @@ EXPECTED_PARAMETERS = {
         "owner_of",
     ],
     "derive_name": ["details", "taken"],
+    "align_user_name": ["name"],
     "configure_aocd": ["data_dir", "create"],
 }
 

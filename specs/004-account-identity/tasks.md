@@ -132,13 +132,13 @@ Task IDs are in dependency order within a phase; commit order is fixed by the ta
 
 ### Tests for User Story 2 (write first, confirm they fail) {C8}
 
-- [ ] T027 [P] [US2] Write BDD scenarios in `tests/framework/users/registry/bdd/features/align_names.feature` and `tests/framework/users/registry/bdd/test_align_names.py` for acceptance scenarios 1 to 8 of User Story 2 (mismatch shown, align renames, already matches, provider rename leaves the name, name held by another verified account gets the suffix, never-verified entry needs sign-in and can be removed, unknown name lists known names, lock timeout changes nothing) {C8}
-- [ ] T028 [P] [US2] Write unit tests in `tests/framework/users/registry/unit/test_list_and_align.py`: `UserSummary.needs_sign_in` and `matches_account` for each entry kind; `align_user_name` outcomes (`changed=True`, `changed=False`, `UnknownUserError`, `NeedsSignInError`, `NameInUseError`) and that nothing is written on a refusal {C8}
-- [ ] T029 [P] [US2] Write integration tests in `tests/framework/users/registry/integration/test_align_in_use.py` with real stores: align moves the whole entry in one write, carries `wait_limit`, leaves a made-up cached folder under the account id byte-for-byte unchanged, survives two threads aligning different entries, and a held lock gives `LockTimeoutError` and no change {C8}
+- [x] T027 [P] [US2] Write BDD scenarios in `tests/framework/users/registry/bdd/features/align_names.feature` and `tests/framework/users/registry/bdd/test_align_names.py` for acceptance scenarios 1 to 8 of User Story 2 (mismatch shown, align renames, already matches, provider rename leaves the name, name held by another verified account gets the suffix, never-verified entry needs sign-in and can be removed, unknown name lists known names, lock timeout changes nothing) {C8}
+- [x] T028 [P] [US2] Write unit tests in `tests/framework/users/registry/unit/test_list_and_align.py`: `UserSummary.needs_sign_in` and `matches_account` for each entry kind; `align_user_name` outcomes (`changed=True`, `changed=False`, `UnknownUserError`, `NeedsSignInError`, `NameInUseError`) and that nothing is written on a refusal {C8}
+- [x] T029 [P] [US2] Write integration tests in `tests/framework/users/registry/integration/test_align_in_use.py` with real stores: align moves the whole entry in one write, carries `wait_limit`, leaves a made-up cached folder under the account id byte-for-byte unchanged, survives two threads aligning different entries, and a held lock gives `LockTimeoutError` and no change {C8}
 
 ### Implementation for User Story 2 {C8}
 
-- [ ] T030 [US2] Implement `list_users` fields and `align_user_name` in `src/framework/users/registry.py` (uses `derive_name`, `AccountBook.rename`); export `align_user_name` and `AlignResult` {C8}
+- [x] T030 [US2] Implement `list_users` fields and `align_user_name` in `src/framework/users/registry.py` (uses `derive_name`, `AccountBook.rename`); export `align_user_name` and `AlignResult` {C8}
 
 ### Public interface {C9}
 

@@ -233,3 +233,17 @@ def test_refresh_refuses_an_unknown_name(book: AccountBook, write_accounts) -> N
 
     with pytest.raises(UnknownUserError):
         book.refresh(name="ghost", details=OCTOCAT, token=TOKEN)
+
+
+@pytest.mark.unit
+def test_entries_returns_a_snapshot_without_writing(
+    book: AccountBook, write_accounts, writes
+) -> None:
+    write_accounts({"a": {"token": TOKEN}})
+    writes.clear()
+
+    entries = book.entries()
+    entries["b"] = {"token": OTHER}
+
+    assert list(book.entries()) == ["a"]
+    assert writes == []
