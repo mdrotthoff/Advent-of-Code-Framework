@@ -46,7 +46,7 @@ def test_two_threads_reading_from_a_missing_file_leave_one_complete_file(
 
 
 @pytest.mark.integration
-def test_a_bad_wait_limit_in_the_users_file_affects_only_that_account(
+def test_a_bad_wait_limit_in_the_accounts_file_affects_only_that_account(
     configured_data_dir: Path, write_account
 ) -> None:
     from framework.users.registry import list_users  # noqa: PLC0415
@@ -56,8 +56,8 @@ def test_a_bad_wait_limit_in_the_users_file_affects_only_that_account(
 
     assert wait_limit_for(name="casey") == 120.0
     assert wait_limit_for(name="robin") == 20.0
-    # the users file is still a valid users file for every other operation
-    assert (configured_data_dir / "users.json").is_file()
+    # the accounts file is still a valid file for every other operation
+    assert (configured_data_dir / "accounts.json").is_file()
     assert list_users() == [] or isinstance(list_users(), list)
 
 

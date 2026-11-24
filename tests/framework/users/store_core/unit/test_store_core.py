@@ -24,3 +24,34 @@ def test_store_re_exports_the_shared_helpers_as_the_same_objects() -> None:
     ):
         assert getattr(store, name) is getattr(store_core, name)
         assert name in store.__all__
+
+
+GOOD = {"provider": "github", "account_name": "octocat", "account_id": "1001"}
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    "record",
+    [
+        "github",
+        None,
+        {"provider": "github"},
+        {**GOOD, "extra": "x"},
+        {**GOOD, "provider": "myspace"},
+        {**GOOD, "account_name": ""},
+        {**GOOD, "account_id": "x1"},
+        {**GOOD, "account_id": 5},
+    ],
+)
+def test_check_record_rejects_anything_that_is_not_a_well_formed_record(
+    record: object,
+) -> None:
+    assert store_core.check_record(record=record) is None
+
+
+@pytest.mark.unit
+def test_check_record_keeps_the_wait_limit_unvalidated() -> None:
+    assert store_core.check_record(record={**GOOD, "wait_limit": "soon"}) == {
+        **GOOD,
+        "wait_limit": "soon",
+    }

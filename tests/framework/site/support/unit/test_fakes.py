@@ -95,8 +95,11 @@ def test_write_account_adds_a_valid_record_with_an_optional_wait_limit(
     write_account(tmp_path, "casey", "1111111", wait_limit=60.0)
     path = write_account(tmp_path, "robin", "2222222")
 
-    records = json.loads(path.read_text(encoding="utf-8"))
+    document = json.loads(path.read_text(encoding="utf-8"))
+    assert document["format"] == 1
+    records = document["accounts"]
     assert records["casey"] == {
+        "token": "",
         "provider": "github",
         "account_name": "casey",
         "account_id": "1111111",

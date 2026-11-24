@@ -136,7 +136,12 @@ def test_a_file_with_invalid_entries_is_damaged_and_untouched(
 ) -> None:
     store = make_store(tmp_path)
     store.path.parent.mkdir()
-    store.path.write_text(json.dumps(content), encoding="utf-8")
+    entries = {
+        name: {"token": "", **value} if isinstance(value, dict) else value
+        for name, value in content.items()
+    }
+    document = {"format": 1, "accounts": entries}
+    store.path.write_text(json.dumps(document), encoding="utf-8")
     before = store.path.read_bytes()
 
     with pytest.raises(DamagedTokenFileError):
@@ -146,11 +151,10 @@ def test_a_file_with_invalid_entries_is_damaged_and_untouched(
 
 
 @pytest.mark.unit
-def test_the_account_file_holds_no_tokens(tmp_path: Path) -> None:
+def test_recording_an_account_stores_no_token(tmp_path: Path) -> None:
     store = make_store(tmp_path)
     store.set(name="alex", record=OCTOCAT)
 
-    text = store.path.read_text(encoding="utf-8")
+    entries = json.loads(store.path.read_text(encoding="utf-8"))["accounts"]
 
-    assert "token" not in text
-    assert json.loads(text) == {"alex": OCTOCAT}
+    assert entries == {"alex": {"token": "", **OCTOCAT}}

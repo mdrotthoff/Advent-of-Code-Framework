@@ -4,10 +4,7 @@ The generic aocd-state, fake-owner, and loopback-server fixtures live in
 ``tests/framework/conftest.py`` and are shared with the cache tests.
 """
 
-import hashlib
-import json
 import sys
-from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
 import pytest
@@ -17,7 +14,7 @@ from framework.users import errors
 from framework.users.registry import add_user, get_user
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Mapping
+    from collections.abc import Callable
     from pathlib import Path
 
 
@@ -390,69 +387,7 @@ def files() -> FileMaker:
     return FileMaker()
 
 
-# --- Fixtures for the combined account file (feature 004) ---
-
-
-@dataclass
-class LegacyFiles:
-    """The two files of feature 001 in a test's data folder."""
-
-    directory: Path
-    written: list[str] = field(default_factory=list)
-
-    @property
-    def tokens_path(self) -> Path:
-        """Where the old token file lives."""
-        return self.directory / "tokens.json"
-
-    @property
-    def users_path(self) -> Path:
-        """Where the old account file lives."""
-        return self.directory / "users.json"
-
-    def write(
-        self,
-        *,
-        tokens: Mapping[str, str] | None = None,
-        accounts: Mapping[str, Mapping[str, object]] | None = None,
-    ) -> LegacyFiles:
-        """Write made-up legacy files; a ``None`` argument writes no such file."""
-        for path, data in ((self.tokens_path, tokens), (self.users_path, accounts)):
-            if data is None:
-                continue
-            path.write_text(json.dumps(data, indent=2, sort_keys=True) + "\n")
-            path.chmod(0o600)
-            self.written.append(path.name)
-        return self
-
-    def hashes(self) -> dict[str, str]:
-        """Return the SHA-256 of each legacy file that exists (never printed)."""
-        return {
-            path.name: hashlib.sha256(path.read_bytes()).hexdigest()
-            for path in (self.tokens_path, self.users_path)
-            if path.exists()
-        }
-
-
-@pytest.fixture
-def legacy_files(configured_data_dir: Path) -> LegacyFiles:
-    """Return a writer for the old token and account files in the data folder."""
-    return LegacyFiles(directory=configured_data_dir)
-
-
-@pytest.fixture
-def read_accounts(configured_data_dir: Path) -> Callable[[], dict[str, object]]:
-    """Return a function that reads the entries of ``accounts.json`` for assertions."""
-
-    def read() -> dict[str, object]:
-        path = configured_data_dir / "accounts.json"
-        if not path.exists():
-            return {}
-        raw = json.loads(path.read_text(encoding="utf-8"))
-        assert raw["format"] == 1
-        return dict(raw["accounts"])
-
-    return read
+# --- Scripted hidden prompt (feature 004) ---
 
 
 class FakePrompt:

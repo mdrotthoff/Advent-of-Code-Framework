@@ -43,10 +43,10 @@ def account_recorded(users) -> None:
 
 @given(parsers.parse('the users file gives casey the wait limit "{text}"'))
 def users_file_limit(configured_data_dir, text: str) -> None:
-    path = configured_data_dir / "users.json"
-    records = json.loads(path.read_text(encoding="utf-8"))
-    records["casey"]["wait_limit"] = text
-    path.write_text(json.dumps(records), encoding="utf-8")
+    path = configured_data_dir / "accounts.json"
+    document = json.loads(path.read_text(encoding="utf-8"))
+    document["accounts"]["casey"]["wait_limit"] = text
+    path.write_text(json.dumps(document), encoding="utf-8")
 
 
 @when(parsers.parse("the owner edits the settings file to {text}"))
@@ -150,8 +150,8 @@ def change_refused(results, name: str) -> None:
 )
 def record_holds(configured_data_dir, seconds: int) -> None:
     record = json.loads(
-        (configured_data_dir / "users.json").read_text(encoding="utf-8")
-    )["casey"]
+        (configured_data_dir / "accounts.json").read_text(encoding="utf-8")
+    )["accounts"]["casey"]
     assert record["wait_limit"] == seconds
     assert {"provider", "account_name", "account_id"} <= set(record)
 
@@ -159,8 +159,8 @@ def record_holds(configured_data_dir, seconds: int) -> None:
 @then("casey's record holds no wait limit")
 def record_holds_none(configured_data_dir) -> None:
     record = json.loads(
-        (configured_data_dir / "users.json").read_text(encoding="utf-8")
-    )["casey"]
+        (configured_data_dir / "accounts.json").read_text(encoding="utf-8")
+    )["accounts"]["casey"]
     assert "wait_limit" not in record
     assert {"provider", "account_name", "account_id"} <= set(record)
 

@@ -14,7 +14,7 @@ if TYPE_CHECKING:
 YEAR = 2016
 DAY = 6
 YEAR_ARGS = {"year": YEAR, "day": DAY}
-FEATURE_ONE_FILES = {"tokens.json", "users.json", ".tokens.lock"}
+FEATURE_ONE_FILES = {"accounts.json", "tokens.json", "users.json", ".tokens.lock"}
 
 
 def snapshot(root: Path) -> dict[str, tuple[bytes, int]]:

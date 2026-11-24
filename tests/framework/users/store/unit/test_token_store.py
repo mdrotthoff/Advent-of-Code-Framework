@@ -30,8 +30,8 @@ def make_store(tmp_path: Path) -> TokenStore:
 
 
 def file_json(store: TokenStore) -> dict[str, object]:
-    """Return the parsed contents of the store's file."""
-    return json.loads(store.path.read_text(encoding="utf-8"))
+    """Return the entries of the combined file as written."""
+    return json.loads(store.path.read_text(encoding="utf-8"))["accounts"]
 
 
 @pytest.mark.unit
@@ -43,7 +43,7 @@ def test_add_and_read_back_tokens(tmp_path: Path) -> None:
 
     assert store.names() == ["alex", "sam"]
     assert store.token_for(name="alex") == FIRST
-    assert file_json(store) == {"alex": FIRST, "sam": SECOND}
+    assert file_json(store) == {"alex": {"token": FIRST}, "sam": {"token": SECOND}}
 
 
 @pytest.mark.unit
@@ -54,7 +54,7 @@ def test_a_user_can_be_registered_without_a_token(tmp_path: Path) -> None:
 
     assert store.names() == ["alex"]
     assert store.token_for(name="alex") == ""
-    assert file_json(store) == {"alex": ""}
+    assert file_json(store) == {"alex": {"token": ""}}
 
 
 @pytest.mark.unit
@@ -154,7 +154,7 @@ def test_remove_deletes_only_that_user(tmp_path: Path) -> None:
     store.remove(name="alex")
 
     assert store.names() == ["sam"]
-    assert file_json(store) == {"sam": SECOND}
+    assert file_json(store) == {"sam": {"token": SECOND}}
 
 
 @pytest.mark.unit

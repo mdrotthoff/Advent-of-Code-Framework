@@ -8,6 +8,7 @@ fake owner lookup and the loopback Advent of Code server are used by both the
 """
 
 import contextlib
+import hashlib
 import json
 import logging
 import os
@@ -16,7 +17,7 @@ import sys
 import time
 import webbrowser
 from collections import deque
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from html.parser import HTMLParser
 from typing import TYPE_CHECKING, Literal, cast
 
@@ -978,10 +979,11 @@ def write_config() -> Callable[..., Path]:
 
 @pytest.fixture
 def write_account() -> Callable[..., Path]:
-    """Return a function that adds an account record to ``users.json`` by hand.
+    """Return a function that adds an account to ``accounts.json`` by hand.
 
     It writes the file directly, so it does not depend on the store code that later
-    slices of the feature change.
+    slices of the feature change. An entry that exists keeps its token; a new one has
+    none.
     """
 
     def write(
@@ -991,17 +993,21 @@ def write_account() -> Callable[..., Path]:
         *,
         wait_limit: object = None,
     ) -> Path:
-        path = data_dir / "users.json"
-        records = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
-        record: dict[str, object] = {
-            "provider": "github",
-            "account_name": name,
-            "account_id": account_id,
-        }
+        path = data_dir / "accounts.json"
+        entries = (
+            json.loads(path.read_text(encoding="utf-8"))["accounts"]
+            if path.exists()
+            else {}
+        )
+        entry = entries.get(name, {"token": ""})
+        entry.update(
+            {"provider": "github", "account_name": name, "account_id": account_id}
+        )
+        entry.pop("wait_limit", None)
         if wait_limit is not None:
-            record["wait_limit"] = wait_limit
-        records[name] = record
-        return _write_private_json(path, records)
+            entry["wait_limit"] = wait_limit
+        entries[name] = entry
+        return _write_private_json(path, {"format": 1, "accounts": entries})
 
     return write
 
@@ -1042,3 +1048,88 @@ def fast_thread_switching() -> Generator[None]:
         yield
     finally:
         sys.setswitchinterval(saved)
+
+
+# --- Fixtures for the combined account file (feature 004) ---
+
+
+@dataclass
+class LegacyFiles:
+    """The two files of feature 001 in a test's data folder."""
+
+    directory: Path
+    written: list[str] = field(default_factory=list)
+
+    @property
+    def tokens_path(self) -> Path:
+        """Where the old token file lives."""
+        return self.directory / "tokens.json"
+
+    @property
+    def users_path(self) -> Path:
+        """Where the old account file lives."""
+        return self.directory / "users.json"
+
+    def write(
+        self,
+        *,
+        tokens: Mapping[str, str] | None = None,
+        accounts: Mapping[str, Mapping[str, object]] | None = None,
+    ) -> LegacyFiles:
+        """Write made-up legacy files; a ``None`` argument writes no such file."""
+        for path, data in ((self.tokens_path, tokens), (self.users_path, accounts)):
+            if data is None:
+                continue
+            path.write_text(json.dumps(data, indent=2, sort_keys=True) + "\n")
+            path.chmod(0o600)
+            self.written.append(path.name)
+        return self
+
+    def hashes(self) -> dict[str, str]:
+        """Return the SHA-256 of each legacy file that exists (never printed)."""
+        return {
+            path.name: hashlib.sha256(path.read_bytes()).hexdigest()
+            for path in (self.tokens_path, self.users_path)
+            if path.exists()
+        }
+
+
+@pytest.fixture
+def legacy_files(configured_data_dir: Path) -> LegacyFiles:
+    """Return a writer for the old token and account files in the data folder."""
+    return LegacyFiles(directory=configured_data_dir)
+
+
+@pytest.fixture
+def read_accounts(configured_data_dir: Path) -> Callable[[], dict[str, object]]:
+    """Return a function that reads the entries of ``accounts.json`` for assertions."""
+
+    def read() -> dict[str, object]:
+        path = configured_data_dir / "accounts.json"
+        if not path.exists():
+            return {}
+        raw = json.loads(path.read_text(encoding="utf-8"))
+        assert raw["format"] == 1
+        return dict(raw["accounts"])
+
+    return read
+
+
+@pytest.fixture
+def write_accounts(
+    configured_data_dir: Path,
+) -> Callable[[Mapping[str, Mapping[str, object]]], Path]:
+    """Return a function that writes ``accounts.json`` by hand from entries.
+
+    It writes the document directly (owner-only), so seeding or damaging the file does
+    not depend on the store code under test.
+    """
+
+    def write(entries: Mapping[str, Mapping[str, object]]) -> Path:
+        path = configured_data_dir / "accounts.json"
+        text = json.dumps({"format": 1, "accounts": entries}, indent=2, sort_keys=True)
+        path.write_text(text + "\n", encoding="utf-8")
+        path.chmod(0o600)
+        return path
+
+    return write

@@ -50,10 +50,10 @@ def test_add_user_without_a_token_registers_the_name_only(
 ) -> None:
     add_user(name="alex", token=token)
 
-    tokens = json.loads(
-        (configured_data_dir / "tokens.json").read_text(encoding="utf-8")
-    )
-    assert tokens == {"alex": ""}
+    entries = json.loads(
+        (configured_data_dir / "accounts.json").read_text(encoding="utf-8")
+    )["accounts"]
+    assert entries == {"alex": {"token": ""}}
 
 
 @pytest.mark.unit

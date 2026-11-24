@@ -167,7 +167,7 @@ def parser_got_nothing(parser_calls) -> None:
     assert all(ROBIN_INPUT not in repr(call) for call in parser_calls)
 
 
-FEATURE_ONE_FILES = {"tokens.json", "users.json", ".tokens.lock"}
+FEATURE_ONE_FILES = {"accounts.json", "tokens.json", "users.json", ".tokens.lock"}
 
 
 def allowed(

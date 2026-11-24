@@ -1,7 +1,7 @@
 """Program-level and per-account settings of the site interaction (FR-004, FR-012).
 
 ``config.json`` in the private data folder holds the request gap, the default wait
-limit and the contact address; an account record in ``users.json`` may hold its own
+limit and the contact address; an account record in ``accounts.json`` may hold its own
 ``wait_limit``. A wait limit resolves in three layers: the account's own value, else
 the default in ``config.json``, else the built-in default. A missing ``config.json`` is
 created with the defaults the first time the settings are read (FR-024); an existing one
@@ -26,13 +26,13 @@ from framework.private_files import ensure_private_dir, write_private_atomic
 from framework.site.errors import InvalidSettingError, SettingsFileDamagedError
 from framework.site.identity import DEFAULT_CONTACT_EMAIL, is_valid_contact
 from framework.users import paths, registry
+from framework.users.accounts import FILENAME as ACCOUNTS_FILE
 from framework.users.errors import (
     DamagedTokenFileError,
     LockTimeoutError,
     UnknownUserError,
 )
 from framework.users.store import (
-    ACCOUNTS_FILENAME,
     LOCK_FILENAME,
     AccountStore,
     LockSettings,
@@ -198,9 +198,7 @@ def _read_account_limits(*, directory: Path) -> dict[str, float]:
     try:
         records = AccountStore(directory=directory).read()
     except DamagedTokenFileError:
-        log.warning(
-            "the users file %s is damaged; using the defaults", ACCOUNTS_FILENAME
-        )
+        log.warning("the account file %s is damaged; using the defaults", ACCOUNTS_FILE)
         return {}
     limits: dict[str, float] = {}
     for name, record in records.items():
@@ -214,7 +212,7 @@ def _read_account_limits(*, directory: Path) -> dict[str, float]:
                 "ignoring the unusable wait_limit of account %r in %s; "
                 "using the default",
                 name,
-                ACCOUNTS_FILENAME,
+                ACCOUNTS_FILE,
             )
     return limits
 
@@ -403,7 +401,7 @@ def _change_account_limit(*, name: str, seconds: float | None) -> None:
 
 
 def set_wait_limit(*, name: str, seconds: float) -> None:
-    """Give one account its own wait limit, in ``users.json``, at once.
+    """Give one account its own wait limit, in ``accounts.json``, at once.
 
     Args:
         name: The user's local name.
@@ -413,7 +411,7 @@ def set_wait_limit(*, name: str, seconds: float) -> None:
         InvalidSettingError: If the value is not usable (nothing is touched).
         UnknownUserError: If the user is not registered.
         AccountNotRecordedError: If the user has no recorded account yet.
-        DamagedTokenFileError: If a users file is damaged (left as it is).
+        DamagedTokenFileError: If the account file is damaged (left as it is).
         LockTimeoutError: If the shared lock could not be taken in time.
     """
     value = _checked_seconds(setting="wait_limit", value=seconds)
@@ -429,7 +427,7 @@ def clear_wait_limit(*, name: str) -> None:
     Raises:
         UnknownUserError: If the user is not registered.
         AccountNotRecordedError: If the user has no recorded account yet.
-        DamagedTokenFileError: If a users file is damaged (left as it is).
+        DamagedTokenFileError: If the account file is damaged (left as it is).
         LockTimeoutError: If the shared lock could not be taken in time.
     """
     _change_account_limit(name=name, seconds=None)

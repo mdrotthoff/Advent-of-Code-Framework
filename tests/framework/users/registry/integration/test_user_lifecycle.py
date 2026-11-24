@@ -78,11 +78,10 @@ def test_the_lifecycle_leaves_private_files_and_other_users_untouched(
     replace_token(name="alex", token=ALEX_NEW_TOKEN)
 
     assert mode_of(configured_data_dir) == 0o700
-    assert mode_of(configured_data_dir / "tokens.json") == 0o600
-    assert mode_of(configured_data_dir / "users.json") == 0o600
+    assert mode_of(configured_data_dir / "accounts.json") == 0o600
     after_replace = tree_bytes(root=configured_data_dir)
     assert {key for key in after_replace if after_replace[key] != before.get(key)} == {
-        "tokens.json"
+        "accounts.json"
     }
     remove_user(name="alex")
     assert (configured_data_dir / "111" / "2025_01_input.txt").exists()
@@ -108,15 +107,10 @@ def test_removing_one_user_keeps_the_other_users_entries_byte_for_byte(
     summaries = list_users()
     assert [summary.name for summary in summaries] == ["sam"]
     assert get_user(name="sam", owner_of=fake_owner_of).account is not None
-    assert SAM_TOKEN in (configured_data_dir / "tokens.json").read_text(
-        encoding="utf-8"
-    )
-    assert ALEX_TOKEN not in (configured_data_dir / "tokens.json").read_text(
-        encoding="utf-8"
-    )
-    assert "octocat" not in (configured_data_dir / "users.json").read_text(
-        encoding="utf-8"
-    )
+    text = (configured_data_dir / "accounts.json").read_text(encoding="utf-8")
+    assert SAM_TOKEN in text
+    assert ALEX_TOKEN not in text
+    assert "octocat" not in text
 
 
 @pytest.mark.integration
@@ -139,7 +133,7 @@ def test_no_full_token_leaks_into_output_logs_files_or_text(
     haystacks += [
         content.decode(errors="replace")
         for name, content in tree_bytes(root=configured_data_dir).items()
-        if name != "tokens.json"
+        if name != "accounts.json"
     ]
     for token in TOKENS:
         assert all(token not in text for text in haystacks)

@@ -1,10 +1,12 @@
 """Local storage for user tokens and recorded account details.
 
-Two small JSON files live in the private ``aoc-data/`` folder: ``tokens.json`` (name to
-token, aocd-compatible) and ``users.json`` (name to recorded account details, never a
-token). Both are written atomically under one exclusive lock, with owner-only
-permissions, and a damaged file is reported but never overwritten (FR-004 to FR-006,
-FR-009, FR-020).
+Tokens and recorded account details live in one combined file in the private
+``aoc-data/`` folder, ``accounts.json`` (see :mod:`framework.users.accounts`).
+:class:`TokenStore` and :class:`AccountStore` are two views over it: the first sees the
+names and tokens, the second the recorded accounts and their own settings. Every
+change is one read-modify-write under the shared lock and one atomic write, and a
+damaged file is reported but never overwritten (FR-004 to FR-006, FR-009, FR-020 of
+feature 001; FR-016 of feature 004).
 
 The shared building blocks (name rules, the lock, :class:`JsonStore`, the account
 record checks) live in :mod:`framework.users.store_core` and are re-exported here, so
@@ -13,6 +15,7 @@ existing imports from this module keep working.
 
 from typing import TYPE_CHECKING, cast
 
+from framework.users.accounts import AccountsFile, Entry, account_of, is_verified
 from framework.users.errors import (
     AccountAlreadyRegisteredError,
     AccountMismatchError,
@@ -21,7 +24,6 @@ from framework.users.errors import (
     UnknownUserError,
     UserExistsError,
 )
-from framework.users.legacy import LegacyAccounts, LegacyTokens
 from framework.users.redaction import TOKEN_FILTER
 from framework.users.store_core import (
     ACCOUNT_ID_PATTERN,
@@ -45,7 +47,9 @@ from framework.users.store_core import (
 )
 
 if TYPE_CHECKING:
+    import contextlib
     from collections.abc import Mapping
+    from pathlib import Path
 
 __all__ = [
     "ACCOUNTS_FILENAME",
@@ -71,12 +75,55 @@ __all__ = [
 ]
 
 
-class TokenStore(LegacyTokens):
-    """User names mapped to session tokens, in ``tokens.json``.
+ACCOUNT_KEYS = ("provider", "account_name", "account_id", "wait_limit")
+
+
+class _AccountsView:
+    """What the two views share: the combined file and the shared lock."""
+
+    def __init__(self, *, directory: Path, lock: LockSettings | None = None) -> None:
+        """Describe the view; nothing is read or created yet.
+
+        Args:
+            directory: The private ``aoc-data`` folder.
+            lock: How to wait for the lock; the default waits five seconds.
+        """
+        self._file = AccountsFile(directory=directory, lock=lock)
+
+    def __repr__(self) -> str:
+        """Show where the view lives, never what it contains."""
+        return f"{type(self).__name__}(path={str(self.path)!r})"
+
+    @property
+    def directory(self) -> Path:
+        """The private data folder."""
+        return self._file.directory
+
+    @property
+    def path(self) -> Path:
+        """The combined file this view reads and writes."""
+        return self._file.path
+
+    def locked(self) -> contextlib.AbstractContextManager[None]:
+        """Hold the shared exclusive lock for a read-modify-write."""
+        return self._file.locked()
+
+
+def _without_account(entry: Entry) -> dict[str, object]:
+    """Return a copy of ``entry`` without its account fields and its wait limit."""
+    return {key: value for key, value in entry.items() if key not in ACCOUNT_KEYS}
+
+
+class TokenStore(_AccountsView):
+    """User names mapped to session tokens (a view over ``accounts.json``).
 
     An empty-string token means "registered without a token yet". Every token this
     store reads or writes is registered with the log redaction filter.
     """
+
+    def read(self) -> dict[str, str]:
+        """Return every name with its token (empty when it has none)."""
+        return {name: entry["token"] for name, entry in self._file.read().items()}
 
     def names(self) -> list[str]:
         """Return the registered user names, sorted."""
@@ -115,15 +162,15 @@ class TokenStore(LegacyTokens):
         if token:
             TOKEN_FILTER.register(token=token)
         with self.locked():
-            tokens = self.read()
-            if name in tokens:
+            entries = self._file.read()
+            if name in entries:
                 raise UserExistsError(name=name)
-            self._require_unused(tokens=tokens, name=name, token=token)
-            tokens[name] = token
-            self.write(tokens)
+            self._require_unused(entries=entries, name=name, token=token)
+            entries[name] = {"token": token}
+            self._file.write(entries)
 
     def replace(self, *, name: str, token: str) -> None:
-        """Change a registered user's token.
+        """Change a registered user's token, keeping its account and settings.
 
         Args:
             name: The user name.
@@ -141,12 +188,12 @@ class TokenStore(LegacyTokens):
         validate_name(name=name)
         TOKEN_FILTER.register(token=token)
         with self.locked():
-            tokens = self.read()
-            if name not in tokens:
-                raise UnknownUserError(name=name, known=sorted(tokens))
-            self._require_unused(tokens=tokens, name=name, token=token)
-            tokens[name] = token
-            self.write(tokens)
+            entries = self._file.read()
+            if name not in entries:
+                raise UnknownUserError(name=name, known=sorted(entries))
+            self._require_unused(entries=entries, name=name, token=token)
+            entries[name] = cast("Entry", {**entries[name], "token": token})
+            self._file.write(entries)
 
     def check_available(self, *, name: str, token: str) -> None:
         """Check that no other user holds ``token``, without changing anything.
@@ -158,10 +205,10 @@ class TokenStore(LegacyTokens):
         Raises:
             DuplicateTokenError: If the token belongs to another user.
         """
-        self._require_unused(tokens=self.read(), name=name, token=token)
+        self._require_unused(entries=self._file.read(), name=name, token=token)
 
     def remove(self, *, name: str) -> None:
-        """Unregister a user's token entry.
+        """Unregister a user: its token, its account and its settings go together.
 
         Args:
             name: The user name.
@@ -170,19 +217,19 @@ class TokenStore(LegacyTokens):
             UnknownUserError: If the user is not registered.
         """
         with self.locked():
-            tokens = self.read()
-            if name not in tokens:
-                raise UnknownUserError(name=name, known=sorted(tokens))
-            del tokens[name]
-            self.write(tokens)
+            entries = self._file.read()
+            if name not in entries:
+                raise UnknownUserError(name=name, known=sorted(entries))
+            del entries[name]
+            self._file.write(entries)
 
     @staticmethod
-    def _require_unused(*, tokens: Mapping[str, str], name: str, token: str) -> None:
+    def _require_unused(*, entries: Mapping[str, Entry], name: str, token: str) -> None:
         """Refuse a non-empty token that another user already holds."""
         if not token:
             return
-        for other, existing in tokens.items():
-            if other != name and existing == token:
+        for other, entry in entries.items():
+            if other != name and entry["token"] == token:
                 raise DuplicateTokenError(name=name, other=other)
 
 
@@ -200,8 +247,41 @@ def _keeping_settings(
     return new
 
 
-class AccountStore(LegacyAccounts):
-    """User names mapped to recorded account details, in ``users.json``."""
+def _with_account(*, entry: Entry | None, record: AccountRecord) -> Entry:
+    """Return ``entry`` (or a token-less one) with ``record`` as its account."""
+    base = _without_account(entry) if entry is not None else {"token": ""}
+    return cast("Entry", {**base, **record})
+
+
+class AccountStore(_AccountsView):
+    """User names mapped to recorded account details (a view over ``accounts.json``).
+
+    Only entries with a recorded account are seen; a record carries the account's
+    own settings such as ``wait_limit``.
+    """
+
+    @staticmethod
+    def _require_free_account(
+        *, entries: Mapping[str, Entry], name: str, record: AccountRecord
+    ) -> None:
+        """Refuse an account that another entry holds (one account, one name)."""
+        for other, existing in sorted(entries.items()):
+            other_account = account_of(existing)
+            if (
+                other != name
+                and other_account is not None
+                and other_account["account_id"] == record["account_id"]
+            ):
+                raise AccountAlreadyRegisteredError(name=name, existing=other)
+
+    def read(self) -> dict[str, AccountRecord]:
+        """Return the recorded account of every entry that has one."""
+        records: dict[str, AccountRecord] = {}
+        for name, entry in self._file.read().items():
+            record = account_of(entry)
+            if record is not None:
+                records[name] = record
+        return records
 
     def names(self) -> list[str]:
         """Return the names that have a recorded account, sorted."""
@@ -221,6 +301,8 @@ class AccountStore(LegacyAccounts):
     def set(self, *, name: str, record: AccountRecord) -> None:
         """Record (or replace) a user's account details.
 
+        An entry that does not exist yet is created without a token.
+
         Args:
             name: The user name.
             record: The account details to store.
@@ -228,6 +310,7 @@ class AccountStore(LegacyAccounts):
         Raises:
             InvalidUserNameError: If the name is not allowed (nothing is touched).
             ValueError: If ``record`` is not a well-formed account record.
+            AccountAlreadyRegisteredError: If another user already holds the account.
         """
         validate_name(name=name)
         checked = check_record(record=record)
@@ -235,14 +318,19 @@ class AccountStore(LegacyAccounts):
             message = f"invalid account record for {name!r}"
             raise ValueError(message)
         with self.locked():
-            records = self.read()
-            records[name] = _keeping_settings(new=checked, old=records.get(name))
-            self.write(records)
+            entries = self._file.read()
+            self._require_free_account(entries=entries, name=name, record=checked)
+            entry = entries.get(name)
+            kept = _keeping_settings(
+                new=checked, old=None if entry is None else account_of(entry)
+            )
+            entries[name] = _with_account(entry=entry, record=kept)
+            self._file.write(entries)
 
     def set_wait_limit(self, *, name: str, seconds: float | None) -> None:
         """Set, replace, or clear (``None``) one account's own wait limit.
 
-        Every other field of the record and every other account stays as it is. The
+        Every other field of the entry and every other account stays as it is. The
         check and the write run under one lock.
 
         Args:
@@ -254,15 +342,15 @@ class AccountStore(LegacyAccounts):
             DamagedTokenFileError: If the file is damaged (it is left untouched).
         """
         with self.locked():
-            records = self.read()
-            record = records.get(name)
-            if record is None:
+            entries = self._file.read()
+            entry = entries.get(name)
+            if entry is None or not is_verified(entry):
                 raise AccountNotRecordedError(name=name)
-            kept = {k: v for k, v in record.items() if k != "wait_limit"}
+            kept = {key: value for key, value in entry.items() if key != "wait_limit"}
             if seconds is not None:
                 kept["wait_limit"] = seconds
-            records[name] = cast("AccountRecord", kept)
-            self.write(records)
+            entries[name] = cast("Entry", kept)
+            self._file.write(entries)
 
     def record_verified(
         self,
@@ -275,7 +363,8 @@ class AccountStore(LegacyAccounts):
 
         The whole check-and-write runs under one lock, so two processes can never both
         claim the same account. Recording the same account again (even under a new
-        account name) just updates the details.
+        account name) just updates the details. An entry that does not exist yet is
+        created without a token.
 
         Args:
             name: The user the verified token belongs to.
@@ -296,11 +385,10 @@ class AccountStore(LegacyAccounts):
             message = f"invalid account record for {name!r}"
             raise ValueError(message)
         with self.locked():
-            records = self.read()
-            for other, existing in sorted(records.items()):
-                if other != name and existing["account_id"] == checked["account_id"]:
-                    raise AccountAlreadyRegisteredError(name=name, existing=other)
-            recorded = records.get(name)
+            entries = self._file.read()
+            self._require_free_account(entries=entries, name=name, record=checked)
+            entry = entries.get(name)
+            recorded = None if entry is None else account_of(entry)
             if (
                 recorded is not None
                 and recorded["account_id"] != checked["account_id"]
@@ -311,21 +399,25 @@ class AccountStore(LegacyAccounts):
                     recorded=describe_record(record=recorded),
                     found=describe_record(record=checked),
                 )
-            records[name] = _keeping_settings(new=checked, old=recorded)
-            self.write(records)
+            kept = _keeping_settings(new=checked, old=recorded)
+            entries[name] = _with_account(entry=entry, record=kept)
+            self._file.write(entries)
 
     def remove(self, *, name: str) -> None:
         """Forget a user's account details; does nothing if none are recorded.
+
+        The user's token stays.
 
         Args:
             name: The user name.
         """
         with self.locked():
-            records = self.read()
-            if name not in records:
+            entries = self._file.read()
+            entry = entries.get(name)
+            if entry is None or not is_verified(entry):
                 return
-            del records[name]
-            self.write(records)
+            entries[name] = cast("Entry", _without_account(entry))
+            self._file.write(entries)
 
     def name_for_account(self, *, account_id: str) -> str | None:
         """Find which user holds an account.

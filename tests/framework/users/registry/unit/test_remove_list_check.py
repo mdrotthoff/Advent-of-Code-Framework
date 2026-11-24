@@ -52,19 +52,14 @@ def test_remove_deletes_only_that_users_entries_and_keeps_the_data(
     configured_data_dir: Path,
 ) -> None:
     two_users_with_data(directory=configured_data_dir)
-    sam_tokens = (configured_data_dir / "tokens.json").read_text(encoding="utf-8")
+    path = configured_data_dir / "accounts.json"
+    sam_before = json.loads(path.read_text(encoding="utf-8"))["accounts"]["sam"]
 
     remove_user(name="alex")
 
-    tokens = json.loads(
-        (configured_data_dir / "tokens.json").read_text(encoding="utf-8")
-    )
-    accounts = json.loads(
-        (configured_data_dir / "users.json").read_text(encoding="utf-8")
-    )
-    assert tokens == {"sam": OTHER_TOKEN}
-    assert accounts == {"sam": SAM}
-    assert json.loads(sam_tokens)["sam"] == OTHER_TOKEN
+    entries = json.loads(path.read_text(encoding="utf-8"))["accounts"]
+    assert entries == {"sam": {"token": OTHER_TOKEN, **SAM}}
+    assert entries["sam"] == sam_before
     assert (configured_data_dir / "123456" / "2025_01_input.txt").exists()
     assert (configured_data_dir / "777" / "2025_01_input.txt").exists()
 
@@ -77,7 +72,7 @@ def test_purge_data_deletes_only_that_users_folder(configured_data_dir: Path) ->
 
     assert not (configured_data_dir / "123456").exists()
     assert (configured_data_dir / "777" / "2025_01_input.txt").exists()
-    assert (configured_data_dir / "tokens.json").exists()
+    assert (configured_data_dir / "accounts.json").exists()
 
 
 @pytest.mark.unit

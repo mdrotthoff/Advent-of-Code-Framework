@@ -124,8 +124,9 @@ def test_an_invalid_record_or_name_changes_nothing(tmp_path: Path) -> None:
 
 
 @pytest.mark.unit
-def test_the_file_holds_no_tokens(tmp_path: Path) -> None:
+def test_recording_an_account_stores_no_token(tmp_path: Path) -> None:
     store = make_store(tmp_path)
     store.record_verified(name="alex", record=OCTOCAT)
 
-    assert json.loads(store.path.read_text(encoding="utf-8")) == {"alex": OCTOCAT}
+    entries = json.loads(store.path.read_text(encoding="utf-8"))["accounts"]
+    assert entries == {"alex": {"token": "", **OCTOCAT}}

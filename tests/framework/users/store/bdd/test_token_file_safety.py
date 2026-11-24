@@ -33,7 +33,7 @@ def snapshot(context):
     """Remember the token file's bytes so a scenario can prove it did not change."""
 
     def take(directory) -> None:
-        path = directory / "tokens.json"
+        path = directory / "accounts.json"
         context["before"] = path.read_bytes() if path.exists() else None
 
     return take
@@ -41,7 +41,7 @@ def snapshot(context):
 
 @given(parsers.parse('a token file that holds "{content}"'))
 def a_token_file_that_holds(configured_data_dir, snapshot, content: str) -> None:
-    (configured_data_dir / "tokens.json").write_text(content, encoding="utf-8")
+    (configured_data_dir / "accounts.json").write_text(content, encoding="utf-8")
     snapshot(configured_data_dir)
 
 
@@ -107,7 +107,7 @@ def the_owner_adds_the_user_with_a_short_timeout(
 
 @then("the token file can be read and written only by its owner")
 def the_token_file_is_owner_only(configured_data_dir) -> None:
-    mode = stat.S_IMODE((configured_data_dir / "tokens.json").stat().st_mode)
+    mode = stat.S_IMODE((configured_data_dir / "accounts.json").stat().st_mode)
     assert mode == 0o600
 
 
@@ -123,15 +123,15 @@ def the_update_fails(context) -> None:
 
 @then("the token file is exactly as it was")
 def the_token_file_is_exactly_as_it_was(context, configured_data_dir) -> None:
-    assert (configured_data_dir / "tokens.json").read_bytes() == context["before"]
+    assert (configured_data_dir / "accounts.json").read_bytes() == context["before"]
 
 
 @then("no temporary file is left behind")
 def no_temporary_file_is_left_behind(configured_data_dir) -> None:
     names = sorted(path.name for path in configured_data_dir.iterdir())
-    assert names == [".tokens.lock", "tokens.json"]
+    assert names == [".tokens.lock", "accounts.json"]
 
 
 @then("no token file exists")
 def no_token_file_exists(configured_data_dir) -> None:
-    assert not (configured_data_dir / "tokens.json").exists()
+    assert not (configured_data_dir / "accounts.json").exists()

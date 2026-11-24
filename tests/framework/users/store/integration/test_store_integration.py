@@ -114,7 +114,7 @@ def test_a_held_lock_blocks_writes_in_the_same_process(tmp_path: Path) -> None:
 def test_a_held_lock_blocks_writes_from_another_process(tmp_path: Path) -> None:
     directory = tmp_path / "aoc-data"
     TokenStore(directory=directory).add(name="alex", token="first-token-value")
-    before = (directory / "tokens.json").read_bytes()
+    before = (directory / "accounts.json").read_bytes()
 
     with exclusive_lock(path=directory / ".tokens.lock", settings=LockSettings()):
         process = run_python(
@@ -124,7 +124,7 @@ def test_a_held_lock_blocks_writes_from_another_process(tmp_path: Path) -> None:
 
     assert process.returncode == 0, stderr
     assert stdout.strip() == "timeout"
-    assert (directory / "tokens.json").read_bytes() == before
+    assert (directory / "accounts.json").read_bytes() == before
 
 
 @pytest.mark.integration
@@ -181,15 +181,17 @@ def test_modes_stay_owner_only_across_repeated_updates(tmp_path: Path) -> None:
 
     for number in range(3):
         tokens.add(name=f"user{number}", token=f"token-value-{number}")
-        accounts.set(name=f"user{number}", record=OCTOCAT)
+        accounts.set(
+            name=f"user{number}", record={**OCTOCAT, "account_id": f"10{number}"}
+        )
         for path in (tokens.path, accounts.path, directory / ".tokens.lock"):
             path.chmod(0o644)
         directory.chmod(0o755)
 
     tokens.add(name="last", token="token-value-last")
-    accounts.set(name="last", record=OCTOCAT)
+    accounts.set(name="last", record={**OCTOCAT, "account_id": "999"})
 
     assert mode_of(directory) == 0o700
     assert mode_of(tokens.path) == 0o600
-    assert mode_of(accounts.path) == 0o600
+    assert tokens.path == accounts.path
     assert mode_of(directory / ".tokens.lock") == 0o600

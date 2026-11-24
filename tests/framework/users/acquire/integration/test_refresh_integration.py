@@ -46,7 +46,7 @@ def test_a_refreshed_token_is_stored_privately_and_used_for_that_user_only(
         owner_of=loopback_advent.owner_of,
     )
 
-    mode = stat.S_IMODE((two_users / "tokens.json").stat().st_mode)
+    mode = stat.S_IMODE((two_users / "accounts.json").stat().st_mode)
     assert mode == 0o600
     assert details.describe() == "github/octocat"
     tokens = TokenStore(directory=two_users)
