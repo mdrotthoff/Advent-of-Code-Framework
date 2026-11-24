@@ -13,7 +13,12 @@ import logging
 import threading
 from typing import TYPE_CHECKING, NotRequired, TypedDict, cast
 
-from framework.users.errors import DamagedTokenFileError, LockTimeoutError
+from framework.users.errors import (
+    AccountAlreadyRegisteredError,
+    DamagedTokenFileError,
+    DuplicateTokenError,
+    LockTimeoutError,
+)
 from framework.users.legacy import LegacyAccounts, LegacyTokens
 from framework.users.redaction import TOKEN_FILTER
 from framework.users.store_core import (
@@ -70,6 +75,35 @@ def account_of(entry: Entry) -> AccountRecord | None:
     if "wait_limit" in entry:
         record["wait_limit"] = entry["wait_limit"]
     return record
+
+
+def require_unused_token(
+    *, entries: Mapping[str, Entry], name: str, token: str
+) -> None:
+    """Refuse a non-empty token that another entry already holds.
+
+    Raises:
+        DuplicateTokenError: If an entry other than ``name`` holds ``token``.
+    """
+    if not token:
+        return
+    for other, entry in entries.items():
+        if other != name and entry["token"] == token:
+            raise DuplicateTokenError(name=name, other=other)
+
+
+def require_free_account(
+    *, entries: Mapping[str, Entry], name: str, account_id: str
+) -> None:
+    """Refuse an account that an entry other than ``name`` already holds.
+
+    Raises:
+        AccountAlreadyRegisteredError: If another entry has this account id.
+    """
+    for other, entry in sorted(entries.items()):
+        record = account_of(entry)
+        if other != name and record is not None and record["account_id"] == account_id:
+            raise AccountAlreadyRegisteredError(name=name, existing=other)
 
 
 def build_entries(

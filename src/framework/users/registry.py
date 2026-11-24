@@ -12,6 +12,7 @@ from typing import TYPE_CHECKING
 
 from framework.users import paths
 from framework.users._aocd import DeadTokenError, aocd_get_owner
+from framework.users.book import AccountBook
 from framework.users.errors import MissingTokenError, UnknownUserError
 from framework.users.models import (
     AccountDetails,
@@ -45,6 +46,11 @@ class UserSummary:
 def token_store() -> TokenStore:
     """Open the token store in the configured data folder."""
     return TokenStore(directory=paths.data_dir(), lock=LOCK_SETTINGS)
+
+
+def account_book() -> AccountBook:
+    """Open the account book in the configured data folder."""
+    return AccountBook(directory=paths.data_dir(), lock=LOCK_SETTINGS)
 
 
 def account_store() -> AccountStore:

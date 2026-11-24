@@ -15,12 +15,17 @@ existing imports from this module keep working.
 
 from typing import TYPE_CHECKING, cast
 
-from framework.users.accounts import AccountsFile, Entry, account_of, is_verified
+from framework.users.accounts import (
+    AccountsFile,
+    Entry,
+    account_of,
+    is_verified,
+    require_free_account,
+    require_unused_token,
+)
 from framework.users.errors import (
-    AccountAlreadyRegisteredError,
     AccountMismatchError,
     AccountNotRecordedError,
-    DuplicateTokenError,
     UnknownUserError,
     UserExistsError,
 )
@@ -48,7 +53,6 @@ from framework.users.store_core import (
 
 if TYPE_CHECKING:
     import contextlib
-    from collections.abc import Mapping
     from pathlib import Path
 
 __all__ = [
@@ -165,7 +169,7 @@ class TokenStore(_AccountsView):
             entries = self._file.read()
             if name in entries:
                 raise UserExistsError(name=name)
-            self._require_unused(entries=entries, name=name, token=token)
+            require_unused_token(entries=entries, name=name, token=token)
             entries[name] = {"token": token}
             self._file.write(entries)
 
@@ -191,7 +195,7 @@ class TokenStore(_AccountsView):
             entries = self._file.read()
             if name not in entries:
                 raise UnknownUserError(name=name, known=sorted(entries))
-            self._require_unused(entries=entries, name=name, token=token)
+            require_unused_token(entries=entries, name=name, token=token)
             entries[name] = cast("Entry", {**entries[name], "token": token})
             self._file.write(entries)
 
@@ -205,7 +209,7 @@ class TokenStore(_AccountsView):
         Raises:
             DuplicateTokenError: If the token belongs to another user.
         """
-        self._require_unused(entries=self._file.read(), name=name, token=token)
+        require_unused_token(entries=self._file.read(), name=name, token=token)
 
     def remove(self, *, name: str) -> None:
         """Unregister a user: its token, its account and its settings go together.
@@ -222,15 +226,6 @@ class TokenStore(_AccountsView):
                 raise UnknownUserError(name=name, known=sorted(entries))
             del entries[name]
             self._file.write(entries)
-
-    @staticmethod
-    def _require_unused(*, entries: Mapping[str, Entry], name: str, token: str) -> None:
-        """Refuse a non-empty token that another user already holds."""
-        if not token:
-            return
-        for other, entry in entries.items():
-            if other != name and entry["token"] == token:
-                raise DuplicateTokenError(name=name, other=other)
 
 
 def _keeping_settings(
@@ -259,20 +254,6 @@ class AccountStore(_AccountsView):
     Only entries with a recorded account are seen; a record carries the account's
     own settings such as ``wait_limit``.
     """
-
-    @staticmethod
-    def _require_free_account(
-        *, entries: Mapping[str, Entry], name: str, record: AccountRecord
-    ) -> None:
-        """Refuse an account that another entry holds (one account, one name)."""
-        for other, existing in sorted(entries.items()):
-            other_account = account_of(existing)
-            if (
-                other != name
-                and other_account is not None
-                and other_account["account_id"] == record["account_id"]
-            ):
-                raise AccountAlreadyRegisteredError(name=name, existing=other)
 
     def read(self) -> dict[str, AccountRecord]:
         """Return the recorded account of every entry that has one."""
@@ -319,7 +300,9 @@ class AccountStore(_AccountsView):
             raise ValueError(message)
         with self.locked():
             entries = self._file.read()
-            self._require_free_account(entries=entries, name=name, record=checked)
+            require_free_account(
+                entries=entries, name=name, account_id=checked["account_id"]
+            )
             entry = entries.get(name)
             kept = _keeping_settings(
                 new=checked, old=None if entry is None else account_of(entry)
@@ -386,7 +369,9 @@ class AccountStore(_AccountsView):
             raise ValueError(message)
         with self.locked():
             entries = self._file.read()
-            self._require_free_account(entries=entries, name=name, record=checked)
+            require_free_account(
+                entries=entries, name=name, account_id=checked["account_id"]
+            )
             entry = entries.get(name)
             recorded = None if entry is None else account_of(entry)
             if (

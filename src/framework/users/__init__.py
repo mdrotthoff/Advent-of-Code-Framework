@@ -4,7 +4,7 @@ The public API: every function takes the user's name explicitly, there is no def
 or ambient user, and tokens are never shown. This module has no behaviour of its own.
 """
 
-from framework.users.acquire import refresh_token
+from framework.users.acquire import refresh_token, sign_in
 from framework.users.errors import (
     AccountAlreadyRegisteredError,
     AccountMismatchError,
@@ -30,8 +30,10 @@ from framework.users.errors import (
     VerificationUnavailableError,
 )
 from framework.users.models import AccountDetails, AocUser
+from framework.users.naming import derive_name
 from framework.users.paths import configure_aocd
 from framework.users.plain_browser import plain_firefox_factory
+from framework.users.registration import Outcome, Registration
 from framework.users.registry import (
     UserSummary,
     add_user,
@@ -64,6 +66,8 @@ __all__ = [
     "NoDisplayError",
     "NoTokenEnteredError",
     "NotInteractiveError",
+    "Outcome",
+    "Registration",
     "UnknownUserError",
     "UserError",
     "UserExistsError",
@@ -72,6 +76,7 @@ __all__ = [
     "add_user",
     "check_token",
     "configure_aocd",
+    "derive_name",
     "get_user",
     "guard_dead_token",
     "list_users",
@@ -79,4 +84,5 @@ __all__ = [
     "refresh_token",
     "remove_user",
     "replace_token",
+    "sign_in",
 ]

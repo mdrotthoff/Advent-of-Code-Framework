@@ -111,11 +111,14 @@ class AccountDetails:
         return describe_record(record=self.to_record())
 
 
-def verify_token(*, name: str, token: str, owner_of: OwnerLookup) -> AccountDetails:
+def verify_token(
+    *, name: str | None, token: str, owner_of: OwnerLookup
+) -> AccountDetails:
     """Ask Advent of Code who a token belongs to, turning failures into our errors.
 
     Args:
-        name: The user the token belongs to (used in error messages).
+        name: The user the token belongs to (used in error messages), or ``None``
+            for a sign-in that has no local name yet.
         token: The token to verify.
         owner_of: The owner lookup (aocd's by default; tests pass a fake).
 

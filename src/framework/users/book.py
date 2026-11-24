@@ -7,8 +7,18 @@ raises before anything is written, and no result or message shows a token.
 
 from typing import TYPE_CHECKING, cast
 
-from framework.users.accounts import AccountsFile, Entry
-from framework.users.errors import NameInUseError, UnknownUserError
+from framework.users.accounts import (
+    AccountsFile,
+    Entry,
+    account_of,
+    require_free_account,
+    require_unused_token,
+)
+from framework.users.errors import (
+    AccountMismatchError,
+    NameInUseError,
+    UnknownUserError,
+)
 from framework.users.redaction import TOKEN_FILTER
 from framework.users.registration import (
     Adopt,
@@ -21,7 +31,7 @@ from framework.users.registration import (
     ReplaceToken,
     plan_registration,
 )
-from framework.users.store_core import validate_name
+from framework.users.store_core import describe_record, validate_name
 
 if TYPE_CHECKING:
     import contextlib
@@ -119,6 +129,57 @@ class AccountBook:
                 entries[name] = _with_account(entry=entries[name], details=details)
                 return name, Outcome.ADOPTED
         raise AssertionError(plan)  # pragma: no cover  # every plan kind is handled
+
+    def refresh(
+        self,
+        *,
+        name: str,
+        details: AccountDetails,
+        token: str,
+        allow_owner_change: bool = False,
+    ) -> None:
+        """Store a refreshed token and its verified account for one user, in one write.
+
+        The checks run in the order the refresh always used: a token held by another
+        entry, an account held by another name, then a different recorded account. For
+        an entry that was never verified the account is recorded under its own name.
+
+        Args:
+            name: The user being refreshed.
+            details: The verified account of the new token.
+            token: The new, verified token.
+            allow_owner_change: Permit a different account than the recorded one.
+
+        Raises:
+            UnknownUserError: If ``name`` is not stored.
+            DuplicateTokenError: If another entry holds the token.
+            AccountAlreadyRegisteredError: If another name holds the account.
+            AccountMismatchError: If the recorded account differs and a change was
+                not allowed.
+        """
+        TOKEN_FILTER.register(token=token)
+        with self._file.locked():
+            entries = self._file.read()
+            if name not in entries:
+                raise UnknownUserError(name=name, known=sorted(entries))
+            require_unused_token(entries=entries, name=name, token=token)
+            require_free_account(
+                entries=entries, name=name, account_id=details.account_id
+            )
+            recorded = account_of(entries[name])
+            if (
+                recorded is not None
+                and recorded["account_id"] != details.account_id
+                and not allow_owner_change
+            ):
+                raise AccountMismatchError(
+                    name=name,
+                    recorded=describe_record(record=recorded),
+                    found=details.describe(),
+                )
+            replaced = cast("Entry", {**entries[name], "token": token})
+            entries[name] = _with_account(entry=replaced, details=details)
+            self._file.write(entries)
 
     def rename(self, *, name: str, new_name: str) -> None:
         """Move a whole entry (token, account, settings) to another local name.

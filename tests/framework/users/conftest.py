@@ -110,6 +110,31 @@ def error_cases() -> list[tuple[type[errors.UserError], dict[str, object], list[
             ["sam", "alex", "nothing was stored"],
         ),
         (
+            errors.LoginTimeoutError,
+            {"name": None, "seconds": 300.0},
+            ["300", "nothing was stored", "sign_in()"],
+        ),
+        (
+            errors.BrowserClosedError,
+            {"name": None},
+            ["closed", "nothing was stored", "sign_in()"],
+        ),
+        (
+            errors.ExpiredTokenError,
+            {"name": None, "token": FULL_TOKEN},
+            ["...cdef", "nothing was stored", "sign_in()"],
+        ),
+        (
+            errors.VerificationUnavailableError,
+            {"name": None},
+            ["could not be reached", "nothing was stored"],
+        ),
+        (
+            errors.AccountNotRecordedError,
+            {"name": None},
+            ["could not be determined", "nothing was stored", "sign_in()"],
+        ),
+        (
             errors.NameNotDerivableError,
             {"provider": "unknown"},
             ["unknown", "nothing was stored", "github, google, twitter or reddit"],

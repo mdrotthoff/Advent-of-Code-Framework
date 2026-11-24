@@ -25,6 +25,14 @@ EXPECTED_PARAMETERS = {
         "sleep",
         "owner_of",
     ],
+    "sign_in": [
+        "login_timeout",
+        "poll_interval",
+        "driver_factory",
+        "sleep",
+        "owner_of",
+    ],
+    "derive_name": ["details", "taken"],
     "configure_aocd": ["data_dir", "create"],
 }
 

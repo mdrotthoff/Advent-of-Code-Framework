@@ -67,3 +67,29 @@ def test_user_exists_error_points_to_sign_in_not_to_replace_token() -> None:
 
     assert "replace_token" not in message
     assert "sign_in" in message
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    "error",
+    [
+        errors.LoginTimeoutError(name=None, seconds=300.0),
+        errors.BrowserClosedError(name=None),
+        errors.ExpiredTokenError(name=None, token="0123456789abcdef"),
+        errors.VerificationUnavailableError(name=None),
+        errors.AccountNotRecordedError(name=None),
+    ],
+)
+def test_the_errors_of_a_sign_in_without_a_name_never_mention_refresh_token(
+    error: errors.UserError,
+) -> None:
+    assert "refresh_token" not in str(error)
+    assert "None" not in str(error)
+
+
+@pytest.mark.unit
+def test_the_errors_for_a_named_user_still_name_the_refresh_step() -> None:
+    assert "refresh_token(name='alex')" in str(errors.BrowserClosedError(name="alex"))
+    assert "refresh_token(name='alex')" in str(
+        errors.LoginTimeoutError(name="alex", seconds=5.0)
+    )

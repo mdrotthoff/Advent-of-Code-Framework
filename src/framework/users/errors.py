@@ -29,9 +29,13 @@ def shorten(*, text: str) -> str:
     return text if len(text) <= MAX_SHOWN else text[:MAX_SHOWN] + "..."
 
 
-def _refresh_hint(*, name: str) -> str:
-    """Return the text that names the refresh step for ``name``."""
-    return f"refresh_token(name={name!r})"
+def _refresh_hint(*, name: str | None) -> str:
+    """Return the text that names the step that signs in again.
+
+    A sign-in that has no local name yet (``name`` is ``None``) is retried with
+    ``sign_in()``; a named user is refreshed with ``refresh_token``.
+    """
+    return "sign_in()" if name is None else f"refresh_token(name={name!r})"
 
 
 def _rebuild(
@@ -152,34 +156,49 @@ class MissingTokenError(UserError):
 class ExpiredTokenError(UserError):
     """Advent of Code reports the user's token as expired or invalid."""
 
-    def __init__(self, *, name: str, token: str) -> None:
+    def __init__(self, *, name: str | None, token: str) -> None:
         """Name the user, show the masked token, and name the refresh step.
 
         Args:
-            name: The user whose token expired.
+            name: The user whose token expired, or ``None`` during a sign-in that
+                has no local name yet.
             token: The expired token; only its masked form is shown.
         """
-        super().__init__(
-            f"The token {mask_token(token=token)} for user {name!r} has expired. Run "
-            f"{_refresh_hint(name=name)} to sign in again.",
-            details={"name": name, "token": token},
-        )
+        masked = mask_token(token=token)
+        if name is None:
+            message = (
+                f"Advent of Code did not accept the token {masked} (it is expired or "
+                f"invalid); nothing was stored. Run {_refresh_hint(name=name)} again."
+            )
+        else:
+            message = (
+                f"The token {masked} for user {name!r} has expired. Run "
+                f"{_refresh_hint(name=name)} to sign in again."
+            )
+        super().__init__(message, details={"name": name, "token": token})
 
 
 class AccountNotRecordedError(UserError):
     """The user's Advent of Code account has not been recorded yet."""
 
-    def __init__(self, *, name: str) -> None:
+    def __init__(self, *, name: str | None) -> None:
         """Name the user and the ways to record the account.
 
         Args:
-            name: The user whose account is unknown.
+            name: The user whose account is unknown, or ``None`` during a sign-in
+                that has no local name yet.
         """
-        super().__init__(
-            f"The account for user {name!r} has not been recorded yet; run "
-            f"check_token(name={name!r}) or fetch a puzzle first.",
-            details={"name": name},
-        )
+        if name is None:
+            message = (
+                "The account behind this sign-in could not be determined; nothing "
+                f"was stored. Run {_refresh_hint(name=name)} again later."
+            )
+        else:
+            message = (
+                f"The account for user {name!r} has not been recorded yet; run "
+                f"check_token(name={name!r}) or fetch a puzzle first."
+            )
+        super().__init__(message, details={"name": name})
 
 
 class AccountMismatchError(UserError):
@@ -261,15 +280,16 @@ class NoDisplayError(UserError):
 class LoginTimeoutError(UserError):
     """The owner did not sign in within the allowed time."""
 
-    def __init__(self, *, name: str, seconds: float) -> None:
+    def __init__(self, *, name: str | None, seconds: float) -> None:
         """Say how long was waited and that nothing was stored.
 
         Args:
-            name: The user being refreshed.
+            name: The user being refreshed, or ``None`` for a sign-in without a name.
             seconds: How long the sign-in was awaited.
         """
+        who = "" if name is None else f" for {name!r}"
         super().__init__(
-            f"No sign-in for {name!r} within {seconds:g} seconds; nothing was stored. "
+            f"No sign-in{who} within {seconds:g} seconds; nothing was stored. "
             f"Run {_refresh_hint(name=name)} again.",
             details={"name": name, "seconds": seconds},
         )
@@ -296,14 +316,15 @@ class BrowserStartError(UserError):
 class BrowserClosedError(UserError):
     """The owner closed the browser before signing in."""
 
-    def __init__(self, *, name: str) -> None:
+    def __init__(self, *, name: str | None) -> None:
         """Say that nothing was stored and how to retry.
 
         Args:
-            name: The user being refreshed.
+            name: The user being refreshed, or ``None`` for a sign-in without a name.
         """
+        who = "" if name is None else f" for {name!r}"
         super().__init__(
-            f"The browser was closed before sign-in finished for {name!r}; nothing was "
+            f"The browser was closed before sign-in finished{who}; nothing was "
             f"stored. Run {_refresh_hint(name=name)} again.",
             details={"name": name},
         )
@@ -312,16 +333,17 @@ class BrowserClosedError(UserError):
 class VerificationUnavailableError(UserError):
     """Advent of Code could not be reached while verifying a token."""
 
-    def __init__(self, *, name: str) -> None:
+    def __init__(self, *, name: str | None) -> None:
         """Say that nothing was stored or recorded.
 
         Args:
-            name: The user whose token was being verified.
+            name: The user whose token was being verified, or ``None`` for a
+                sign-in without a name.
         """
+        who = "" if name is None else f" for {name!r}"
         super().__init__(
-            "Advent of Code could not be reached while verifying the token for "
-            f"{name!r}; nothing was stored or recorded. Check the connection and try "
-            "again.",
+            f"Advent of Code could not be reached while verifying the token{who}; "
+            "nothing was stored or recorded. Check the connection and try again.",
             details={"name": name},
         )
 

@@ -8,6 +8,9 @@ import pytest
 from framework.users.accounts import AccountsFile
 from framework.users.book import AccountBook
 from framework.users.errors import (
+    AccountAlreadyRegisteredError,
+    AccountMismatchError,
+    DuplicateTokenError,
     InvalidUserNameError,
     NameInUseError,
     UnknownUserError,
@@ -155,3 +158,78 @@ def test_remove_entry_refuses_an_unknown_name(
 
     with pytest.raises(UnknownUserError):
         book.remove_entry(name="ghost")
+
+
+SAM = AccountDetails(provider="google", account_name="Sam Doe", account_id="1002")
+
+
+@pytest.mark.unit
+def test_refresh_replaces_the_token_and_records_the_account_in_one_write(
+    book: AccountBook, write_accounts, read_accounts, writes
+) -> None:
+    write_accounts({"alex": {"token": OTHER, **RECORD, "wait_limit": 45}})
+    writes.clear()
+
+    book.refresh(name="alex", details=OCTOCAT, token=TOKEN)
+
+    assert read_accounts() == {"alex": {"token": TOKEN, **RECORD, "wait_limit": 45}}
+    assert len(writes) == 1
+
+
+@pytest.mark.unit
+def test_refresh_of_a_never_verified_entry_records_the_account_under_its_name(
+    book: AccountBook, write_accounts, read_accounts
+) -> None:
+    write_accounts({"alex": {"token": OTHER}})
+
+    book.refresh(name="alex", details=OCTOCAT, token=TOKEN)
+
+    assert read_accounts() == {"alex": {"token": TOKEN, **RECORD}}
+
+
+@pytest.mark.unit
+def test_refresh_refuses_a_token_held_by_another_entry_first(
+    book: AccountBook, write_accounts, writes
+) -> None:
+    write_accounts(
+        {"alex": {"token": OTHER, **RECORD}, "sam": {"token": TOKEN, **SAM.to_record()}}
+    )
+    writes.clear()
+
+    with pytest.raises(DuplicateTokenError):
+        book.refresh(name="alex", details=SAM, token=TOKEN)
+
+    assert writes == []
+
+
+@pytest.mark.unit
+def test_refresh_refuses_an_account_held_by_another_name(
+    book: AccountBook, write_accounts
+) -> None:
+    write_accounts(
+        {"alex": {"token": OTHER}, "sam": {"token": "third-made-up-token", **RECORD}}
+    )
+
+    with pytest.raises(AccountAlreadyRegisteredError):
+        book.refresh(name="alex", details=OCTOCAT, token=TOKEN)
+
+
+@pytest.mark.unit
+def test_refresh_refuses_a_different_account_unless_allowed(
+    book: AccountBook, write_accounts, read_accounts
+) -> None:
+    write_accounts({"alex": {"token": OTHER, **RECORD}})
+
+    with pytest.raises(AccountMismatchError):
+        book.refresh(name="alex", details=SAM, token=TOKEN)
+    book.refresh(name="alex", details=SAM, token=TOKEN, allow_owner_change=True)
+
+    assert read_accounts() == {"alex": {"token": TOKEN, **SAM.to_record()}}
+
+
+@pytest.mark.unit
+def test_refresh_refuses_an_unknown_name(book: AccountBook, write_accounts) -> None:
+    write_accounts({"alex": {"token": OTHER}})
+
+    with pytest.raises(UnknownUserError):
+        book.refresh(name="ghost", details=OCTOCAT, token=TOKEN)
