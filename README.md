@@ -46,7 +46,8 @@ from framework.users import get_user, guard_dead_token
 
 user = get_user(name="github-me")  # name is required
 puzzle = user.puzzle(year=2025, day=1)  # an aocd Puzzle bound to this user only
-with guard_dead_token(user=user):  # an expired token names refresh_token(name='github-me')
+# an expired token names refresh_token(name='github-me')
+with guard_dead_token(user=user):
     data = puzzle.input_data
 ```
 
