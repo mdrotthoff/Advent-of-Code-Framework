@@ -9,7 +9,7 @@ characters where a token must be identified).
 |-------|-------------|----------------|
 | `NameNotDerivableError(provider)` | the provider is unknown or unsupported, so no derived name exists | which provider was found; sign in again with github, google, twitter or reddit, or retry |
 | `NeedsSignInError(name)` | an operation needs a verified account (for example `align_user_name`) and the entry has none | the entry needs `sign_in()` (or a first puzzle request) first |
-| `NameInUseError(name, holder)` | the derived name is used by a different, never-verified entry | which entry holds it; remove it (`remove_user`) or sign in to it, then retry |
+| `NameInUseError(name)` | the derived name is used by an entry that has no verified account | which entry uses it (it is named as the wanted name); remove it (`remove_user`) or sign in to it, then retry |
 | `NoTokenEnteredError` | `enter_token` received an empty or whitespace-only value | no token was entered; nothing was stored |
 
 ## Reused with the same meaning

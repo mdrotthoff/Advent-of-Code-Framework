@@ -82,10 +82,11 @@ specs/004-account-identity/
 ```text
 src/framework/users/
 ├── naming.py        # NEW: derive_name (pure)
-├── registration.py  # NEW: plan_registration (pure decision) and the result types
 ├── store_core.py    # NEW (moved from store.py): name rules, lock, JsonStore, account record checks; store.py re-exports them
 ├── legacy.py        # NEW: readers of the two old files (tokens.json, users.json), used by the migration and the old stores
-├── accounts.py      # NEW: Entry, AccountsFile (read, atomic write, migration), AccountBook (one-write operations)
+├── registration.py  # NEW: plan_registration (pure decision), result types (Create, ReplaceToken, Adopt, RecordAccount, Refuse, Outcome, Registration, AlignResult)
+├── book.py          # NEW: AccountBook (register, rename, remove_entry: each one atomic write)
+├── accounts.py      # NEW: Entry, AccountsFile (read, atomic write, migration)
 ├── manual.py        # NEW: enter_token (hidden prompt)
 ├── acquire.py       # CHANGED: sign_in; shared browser-wait helper; refresh_token uses one write
 ├── registry.py      # CHANGED: align_user_name, list_users (new fields), removals of add_user and replace_token

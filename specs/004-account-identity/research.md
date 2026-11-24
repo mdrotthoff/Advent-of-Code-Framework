@@ -27,7 +27,7 @@ unresolved.
   `add`, `replace`, `check_available`, `remove`; `get`, `set`, `set_wait_limit`,
   `record_verified`, `name_for_account`, `remove`) but each is a thin view that reads and writes
   the combined file through `AccountsFile`. Operations that must change several fields of one
-  entry, or several entries, in one write live on a new `AccountBook` (`register`, `rename`,
+  entry, or several entries, in one write live on a new `AccountBook` in `book.py` (`register`, `rename`,
   `remove_entry`).
 - **Rationale**: callers in `registry.py`, `acquire.py`, `models.py`, `site/settings.py` and
   about 35 test files keep working; the new rules get one place.

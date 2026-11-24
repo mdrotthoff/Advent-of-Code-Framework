@@ -377,20 +377,19 @@ class NeedsSignInError(UserError):
 
 
 class NameInUseError(UserError):
-    """The derived local name is used by an entry that has no verified account."""
+    """The wanted local name is used by an entry that has no verified account."""
 
-    def __init__(self, *, name: str, holder: str) -> None:
-        """Name the wanted name, the entry that uses it and the fix.
+    def __init__(self, *, name: str) -> None:
+        """Name the entry that uses the name and the fix.
 
         Args:
-            name: The derived name that was wanted.
-            holder: The entry that already uses it.
+            name: The derived name that was wanted; an entry of that name exists.
         """
         super().__init__(
-            f"The local name {name!r} is already used by {holder!r}, which has no "
+            f"The local name {name!r} is already used by an entry that has no "
             "verified account; nothing was stored. Remove it with "
-            f"remove_user(name={holder!r}) or sign in to it, then try again.",
-            details={"name": name, "holder": holder},
+            f"remove_user(name={name!r}) or sign in to it, then try again.",
+            details={"name": name},
         )
 
 

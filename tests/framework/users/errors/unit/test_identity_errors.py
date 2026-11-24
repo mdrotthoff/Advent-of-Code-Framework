@@ -9,7 +9,7 @@ from framework.users import errors
 NEW_ERRORS = (
     (errors.NameNotDerivableError, {"provider": "unknown"}),
     (errors.NeedsSignInError, {"name": "alex"}),
-    (errors.NameInUseError, {"name": "github-octocat", "holder": "old"}),
+    (errors.NameInUseError, {"name": "github-octocat"}),
     (errors.NoTokenEnteredError, {}),
 )
 
@@ -38,12 +38,11 @@ def test_name_not_derivable_error_shortens_a_long_provider(full_token: str) -> N
 
 
 @pytest.mark.unit
-def test_name_in_use_error_names_the_holder_and_the_fix() -> None:
-    message = str(errors.NameInUseError(name="github-octocat", holder="old"))
+def test_name_in_use_error_names_the_entry_and_the_fix() -> None:
+    message = str(errors.NameInUseError(name="github-octocat"))
 
     assert "'github-octocat'" in message
-    assert "'old'" in message
-    assert "remove_user(name='old')" in message
+    assert "remove_user(name='github-octocat')" in message
     assert "sign in" in message
 
 

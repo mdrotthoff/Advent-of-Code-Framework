@@ -121,13 +121,12 @@ def error_cases() -> list[tuple[type[errors.UserError], dict[str, object], list[
         ),
         (
             errors.NameInUseError,
-            {"name": "github-octocat", "holder": "old"},
+            {"name": "github-octocat"},
             [
                 "github-octocat",
-                "old",
                 "no verified account",
                 "nothing was stored",
-                "remove_user(name='old')",
+                "remove_user(name='github-octocat')",
             ],
         ),
         (
