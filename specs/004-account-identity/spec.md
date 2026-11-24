@@ -21,6 +21,7 @@
 
 - **Account**: one Advent of Code account, identified by its account id and shown as a sign-in provider (github, google, twitter, reddit) plus an account name. One owner may hold several (for example one through GitHub, one through Google, one through Reddit). "Multi-user" in this project means several accounts held by one owner, not several people.
 - **Local name** (also "user name" in feature 001 and in the public identifiers `user` and `AocUser`): the short handle by which the owner names an account in every operation. It is a handle for an account, not for a person.
+- **Identifiers**: the public identifiers keep the word "user" (`get_user`, `list_users`, `AocUser`); text for the owner says "account" or "local name". This is deliberate (renaming is out of scope) and not a contradiction.
 - **Derived name**: the local name this feature computes from an account, `<provider>-<account name>` in the form described in FR-002 to FR-006.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -54,7 +55,7 @@ The owner already has accounts registered under names that were chosen freely (f
 
 **Why this priority**: The existing accounts must be brought in line, and a provider may rename an account later. It builds on User Story 1 (the derived name) but is useful on its own.
 
-**Independent Test**: In an isolated data folder with entries `uat-a` (verified GitHub account) and `uat-b` (verified Reddit account), list the accounts and see both marked as not matching; rename each and confirm the new names, the unchanged cached data, the unchanged wait limit, and that the old names are gone.
+**Independent Test**: In an isolated data folder with entries `uat-a` (verified GitHub account) and `uat-b` (verified Reddit account), first read the accounts from the two old files and see the combined file created with both entries and the old files unchanged; list the accounts and see both marked as not matching; rename each and confirm the new names, the unchanged cached data, the unchanged wait limit, and that the old names are gone.
 
 **Acceptance Scenarios**:
 
@@ -66,6 +67,8 @@ The owner already has accounts registered under names that were chosen freely (f
 6. **Given** an entry whose account was never verified, **When** the owner lists accounts, **Then** it is shown as needing sign-in, an attempt to align it explains that a sign-in is required first, and it can be removed; it is never deleted silently.
 7. **Given** an unknown local name, **When** an align is requested, **Then** it is refused with the list of known names and nothing changes.
 8. **Given** two programs changing the combined file at the same moment, **When** an entry is renamed, **Then** the shared lock keeps the file consistent, and if the lock is not available in time the rename fails with a clear message and changes nothing.
+9. **Given** the token file and the account file of feature 001 and no combined file, **When** the stored accounts are first read, **Then** the combined file is created holding every name, token, account detail and wait limit, the two old files are unchanged and kept, and later reads use only the combined file.
+10. **Given** the same starting point, **When** an old file is damaged, **Then** nothing is created and the operation stops with the damaged-file message; **and when** the lock is not free in time, **Then** the read uses the old files as they are and the migration is tried again at the next read.
 
 ---
 
@@ -127,8 +130,8 @@ On a machine with no display or no Firefox, the owner pastes the session token i
 - **FR-008**: An account MUST be created only after its token has been verified with Advent of Code; the system MUST NOT create or keep an entry for an unverified token or for a bare name, and the public operations that add a name first (`add_user`) or replace a token without verifying it (`replace_token`) MUST be removed from the public interface.
 - **FR-009**: The system MUST provide an explicit sign-in operation that needs no name: it opens an ordinary browser window as the existing refresh does (same bounded wait, same temporary private profile, same cleanup and reporting), verifies the session cookie, derives the name, and stores the token and the account details together in one step.
 - **FR-010**: When the verified account is already registered, the sign-in MUST replace that entry's token under its existing local name, MUST create no second entry, and MUST NOT rename it.
-- **FR-011**: The system MUST keep the rule that an account is held by only one local name and that a token or an account held by a different name is refused, with nothing stored. The one exception is a never-verified entry that holds the very token being verified, provided the verified account is not registered under any name: that entry is adopted (renamed to the derived name, with the verified account recorded, in one operation under the shared lock) and nothing is deleted; if the account is registered under a different name, the operation is refused.
-- **FR-012**: The existing refresh of a named account (`refresh_token`) MUST keep its behaviour for an existing account, including refusing a token from a different account unless the owner explicitly allows a change.
+- **FR-011**: The system MUST keep the rule that an account is held by only one local name and that a token or an account held by a different name is refused, with nothing stored. The one exception is a never-verified entry that holds the very token being verified, provided the verified account is not registered under any name: that entry is adopted (renamed to the derived name, with the verified account recorded, in one operation under the shared lock) and nothing is deleted; if the account is registered under a different name, the operation is refused. An empty token is never held by any entry: two entries without a token never conflict, and an empty token never matches a verified token.
+- **FR-012**: The existing refresh of a named account (`refresh_token`) MUST keep its behaviour for an existing account, including refusing a token from a different account unless the owner explicitly allows a change. For an entry that was never verified, the refresh verifies the new token and records the account on that entry under its existing name (no rename and no derived name; listing then marks the mismatch).
 - **FR-013**: The system MUST provide an explicit manual token entry for machines with no display or no Firefox: it MUST require an interactive terminal, MUST read the token from a hidden prompt, MUST verify it with Advent of Code before storing anything, and MUST then create or update the account exactly as the sign-in does (FR-009 to FR-011).
 - **FR-014**: The token MUST NOT be accepted as a function argument, command-line argument or environment value by manual token entry, and MUST NOT appear in output, logs, errors or debug text; surrounding whitespace MUST be removed before verification and never stored; an empty entry MUST store nothing.
 - **FR-015**: Sign-in and manual token entry MUST run only when explicitly requested by the owner in an interactive terminal; they MUST fail with an explanatory error from tests, CI and background code, and MUST NOT open a browser or read a prompt in that case.
@@ -180,7 +183,8 @@ On a machine with no display or no Firefox, the owner pastes the session token i
 - The sign-in providers are those feature 001 supports: github, google, twitter and reddit. An account name is whatever Advent of Code shows (for example a Google display name with spaces); it is not guaranteed to be unique or ASCII.
 - The account id is unique and stable and is the true identity of an account; names are conveniences and may drift if an account is renamed at the provider, which is why alignment is explicit and never automatic.
 - The public identifiers `user`, `AocUser`, `get_user`, `list_users`, `check_token`, `remove_user` and `refresh_token` keep their names; renaming them to "account" is out of scope here and is left to a later feature.
-- Removing `add_user` and `replace_token` from the public interface is accepted because nothing outside this repository calls them; test helpers that need prepared entries write through the stores directly.
+- Removing `add_user` and `replace_token` from the public interface is accepted because nothing outside this repository calls them; the two functions stay as internal functions of `framework.users.registry`, used by the stores and by tests, and are no longer exported from `framework.users`.
+- An account record in the old account file that has no token entry was never listed; it is not carried into the combined file and therefore no longer reserves its account id.
 - The unverified entries that exist today are few and owner-managed; they are listed as needing sign-in and the owner removes or replaces them by hand.
 - Verification against the real site (signing in with each provider, the migration of `uat-a` and `uat-b`) is manual and owner-run, with the acceptance commands given for PowerShell 7 on Linux.
 - A command-line front end, a graphical front end, renaming of the identifiers, solution scaffolding and caching of pages are out of scope.

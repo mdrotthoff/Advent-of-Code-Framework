@@ -42,7 +42,7 @@ under the gitignored `aoc-data/`; nothing here is ever committed.
    One operation is one write: an entry is never half changed.
 3. **Migration at the first read** (when `accounts.json` is absent and a legacy file exists): under the lock, build
    the combined file from `tokens.json` (the names and tokens) and `users.json` (account details and
-   `wait_limit`, attached by name); an account record without a token entry is not carried; write atomically;
+   `wait_limit`, attached by name); an account record without a token entry is not carried (it was never listed, and it no longer reserves its account id); write atomically;
    read back and compare. The legacy files are not modified, renamed or deleted, and are ignored once
    `accounts.json` exists. A damaged legacy file stops the migration and the operation (nothing is created).
    If the lock times out or the folder is not writable, the read serves the legacy data unchanged and tries again

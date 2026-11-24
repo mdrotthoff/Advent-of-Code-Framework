@@ -22,7 +22,7 @@ no default or ambient user; no function returns or prints a token.
 | Function | Change |
 |----------|--------|
 | `list_users()` | `UserSummary` gains `needs_sign_in: bool` and `matches_account: bool`; still read-only apart from the one-time migration. |
-| `refresh_token(*, name, ...)` | Same parameters and behaviour; the token and the account are stored in one write. |
+| `refresh_token(*, name, ...)` | Same parameters and behaviour; the token and the account are stored in one write. For a never-verified entry it records the account under the existing name (no rename, no derived name). |
 | `check_token`, `get_user`, `remove_user`, `guard_dead_token` | Same signatures; they read the combined file. |
 
 ## Removed from the public interface

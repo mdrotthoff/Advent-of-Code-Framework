@@ -80,4 +80,4 @@ of an account is `aoc-data/<account id>/` and never moves on rename or adoption.
 - Derivation: `derive_name`; registration decisions: `plan_registration`; both pure.
 - File shape: `AccountsFile` validation (format number, entries, field types, id digits, provider set).
 - Migration equivalence: after migration every name in `tokens.json` appears with its token and its
-  account record (including `wait_limit`); nothing else is added.
+  account record (including `wait_limit`); nothing else is added. An account record in `users.json` with no token entry is not carried and no longer reserves its account id.

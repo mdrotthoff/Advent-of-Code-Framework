@@ -48,7 +48,8 @@ unresolved.
      (including `wait_limit`); write `accounts.json` atomically; read it back and compare; return
      it. The old files are never modified, renamed or deleted, and are never read again once
      `accounts.json` exists.
-  4. If the lock times out, the folder is not writable, or the check fails, return the view built
+  4. The settings reader of feature 003 (`_read_account_limits`, run on the first request) reads through the same function, so it is also a first-read trigger and migrates the same way.
+  5. If the lock times out, the folder is not writable, or the check fails, return the view built
      from the old files without creating anything and log one warning naming the file (never a
      value); the next read tries again.
 - **Rationale**: the owner chose automatic migration at the first read; the lock and the re-check
@@ -79,6 +80,7 @@ unresolved.
   `Create(name)`, `ReplaceToken(name)`, `Adopt(old_name, new_name)`, `RecordAccount(name)` (adopt
   where old and new names are equal) or `Refuse(error)`. With `holder_of_account` = the name whose
   account id equals `details.account_id` and `holder_of_token` = the name whose token equals `token`:
+  0. an empty token is never "held": entries with `""` are ignored when looking for `holder_of_token`, and an empty token never matches a verified token.
   1. provider unusable: `Refuse(NameNotDerivableError)`.
   2. account registered: if the token is held by nobody or by the same name, `ReplaceToken(name)`;
      if held by a different name, `Refuse(DuplicateTokenError)` (this covers the clarified case of
@@ -144,7 +146,7 @@ unresolved.
   `contracts/config-format.md` and acceptance cases UAT-44 and UAT-45 receive a note (a later docs
   step) that `wait_limit` now lives in `accounts.json`, and the steps that edited `users.json` are
   rewritten.
-- **Rationale**: behaviour stays identical for the site code; only the file changes.
+- **Rationale**: behaviour stays identical for the site code; only the file changes. The first request can therefore trigger the migration (R-03, step 4).
 
 ## R-10 aocd compatibility check (done, read-only)
 
