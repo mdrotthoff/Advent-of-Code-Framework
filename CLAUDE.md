@@ -63,9 +63,10 @@ GitLab settings (changed in the UI by the project owner, never by Claude): `main
 - HTML report, on demand only: `uv run pytest --html=local/reports/report.html --self-contained-html` (never commit reports).
 
 ## Multi-user
-- Project code obtains users only through `framework.users` (`get_user(name=...)`, always named). Never use `aocd.data`, `aocd.get_data()` without a session, the `AOC_SESSION` variable, or `aoc-data/token`.
-- Never log, print, read aloud, or commit tokens; messages show at most the last four characters. Do not read `aoc-data/tokens.json`.
-- `refresh_token` is explicit and interactive only: never call it automatically, from tests, CI, or background code.
+- "Multi-user" means several Advent of Code accounts of one owner, not several people. Project code obtains users only through `framework.users` (`get_user(name=...)`, always named). Never use `aocd.data`, `aocd.get_data()` without a session, the `AOC_SESSION` variable, or `aoc-data/token`.
+- Local names are derived from the account (`<provider>-<account name>`), never typed. Accounts are created only after verification, by `sign_in()` or `enter_token()`; `add_user` and `replace_token` are internal (`framework.users.registry`) and not public.
+- Never log, print, read aloud, or commit tokens; messages show at most the last four characters. Do not read `aoc-data/accounts.json` (it holds every token; it replaced `tokens.json` and `users.json`, which are kept untouched as a backup).
+- `sign_in`, `enter_token` and `refresh_token` are explicit and interactive only: never call them automatically, from tests, CI, or background code.
 - Tests use the `fake_owner_of`, `loopback_advent`, and fake-driver fixtures in `tests/framework/users/conftest.py`; they never use the network or a real browser.
 
 ## Rules

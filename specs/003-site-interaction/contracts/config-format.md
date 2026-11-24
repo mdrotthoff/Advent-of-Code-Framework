@@ -30,7 +30,9 @@ only (0600) and are written all at once. Neither ever holds a token. Related:
   (empty, not valid UTF-8 or JSON, not an object) gives a warning naming the file and the three defaults.
 - A setter refuses to change a damaged file (the owner repairs or deletes it by hand).
 
-## `users.json` (per account)
+## `users.json` (per account; now the entry in `accounts.json`)
+
+> **Changed by feature 004:** the per-account `wait_limit` described here now lives in the account's entry in `aoc-data/accounts.json` (the old `users.json` is migrated at the first read and then kept untouched, never read again). Rules, validity and layers below are unchanged; read "record in `users.json`" as "entry in `accounts.json`".
 
 An account record keeps its three fields (feature 001) and may add one:
 
