@@ -68,9 +68,9 @@ Task IDs are in dependency order within a phase; commit order is fixed by the ta
 
 ### Naming {C2}
 
-- [ ] T004 [P] Write unit tests in `tests/framework/users/naming/unit/test_naming.py`: table cases (`github`/`mdrotthoff` gives `github-mdrotthoff`; `google`/`David Rotthoff` gives `google-david-rotthoff`; accents fold (`José` to `jose`); runs of symbols become one hyphen; ends trimmed; symbols only, empty and `unknown` give `<provider>-account` plus the id suffix; a name over 32 characters is cut without a trailing hyphen; a held name gets `-` plus the last 4 id digits, growing by one digit until free, all digits when fewer than four, whole name still at most 32; an unsupported or `unknown` provider raises `NameNotDerivableError`) and hypothesis properties (always matches `NAME_PATTERN`, at most 32 characters, no trailing hyphen, deterministic, two different ids never give the same name inside one `taken` set) {C2}
-- [ ] T005 [P] Write integration tests in `tests/framework/users/naming/integration/test_naming_names.py`: every derived name for a list of made-up accounts passes `validate_name` and round-trips through a real `TokenStore` unchanged {C2}
-- [ ] T006 Implement `src/framework/users/naming.py` (`derive_name(*, details, taken=())`) per research R-04 {C2}
+- [x] T004 [P] Write unit tests in `tests/framework/users/naming/unit/test_naming.py`: table cases (`github`/`mdrotthoff` gives `github-mdrotthoff`; `google`/`David Rotthoff` gives `google-david-rotthoff`; accents fold (`José` to `jose`); runs of symbols become one hyphen; ends trimmed; symbols only, empty and `unknown` give `<provider>-account` plus the id suffix; a name over 32 characters is cut without a trailing hyphen; a held name gets `-` plus the last 4 id digits, growing by one digit until free, all digits when fewer than four, whole name still at most 32; an unsupported or `unknown` provider raises `NameNotDerivableError`) and hypothesis properties (always matches `NAME_PATTERN`, at most 32 characters, no trailing hyphen, deterministic, two different ids never give the same name inside one `taken` set) {C2}
+- [x] T005 [P] Write integration tests in `tests/framework/users/naming/integration/test_naming_names.py`: every derived name for a list of made-up accounts passes `validate_name` and round-trips through a real `TokenStore` unchanged {C2}
+- [x] T006 Implement `src/framework/users/naming.py` (`derive_name(*, details, taken=())`) per research R-04 {C2}
 
 ### The combined file {C3}
 
