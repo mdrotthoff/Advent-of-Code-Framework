@@ -29,6 +29,7 @@ from framework.users.errors import (
     UserExistsError,
     VerificationUnavailableError,
 )
+from framework.users.manual import enter_token
 from framework.users.models import AccountDetails, AocUser
 from framework.users.naming import derive_name
 from framework.users.paths import configure_aocd
@@ -77,6 +78,7 @@ __all__ = [
     "check_token",
     "configure_aocd",
     "derive_name",
+    "enter_token",
     "get_user",
     "guard_dead_token",
     "list_users",

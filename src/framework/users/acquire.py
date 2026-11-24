@@ -63,7 +63,7 @@ class DriverSession(Protocol):
 type DriverFactory = Callable[[], DriverSession]
 
 
-def _require_terminal() -> None:
+def require_terminal() -> None:
     """Refuse to run without an interactive terminal (never automatic, FR-012)."""
     stdin = sys.stdin
     if stdin is None or not stdin.isatty():
@@ -125,7 +125,7 @@ def _close(*, driver: DriverSession) -> None:
 
 def _preconditions() -> None:
     """Refuse to run unless a person is at an interactive terminal with a display."""
-    _require_terminal()
+    require_terminal()
     _require_display()
 
 

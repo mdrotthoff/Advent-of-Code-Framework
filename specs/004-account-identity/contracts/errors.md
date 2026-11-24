@@ -22,4 +22,4 @@ characters where a token must be identified).
 
 ## `name=None` during a sign-in
 
-`sign_in()` has no local name yet, so `LoginTimeoutError`, `BrowserClosedError`, `ExpiredTokenError`, `VerificationUnavailableError` and `AccountNotRecordedError` accept `name=None`; their messages then say `sign_in()` instead of `refresh_token(name=...)` and do not mention a user. Messages for a named user are unchanged.
+`sign_in()` has no local name yet, so `LoginTimeoutError`, `BrowserClosedError`, `ExpiredTokenError`, `VerificationUnavailableError` and `AccountNotRecordedError` accept `name=None`; their messages then say `sign_in()` or `enter_token()` instead of `refresh_token(name=...)` and do not mention a user. Messages for a named user are unchanged.

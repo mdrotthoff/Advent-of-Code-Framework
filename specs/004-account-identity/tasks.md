@@ -157,13 +157,13 @@ Task IDs are in dependency order within a phase; commit order is fixed by the ta
 
 ### Tests for User Story 3 (write first, confirm they fail)
 
-- [ ] T033 [P] [US3] Write BDD scenarios in `tests/framework/users/manual/bdd/features/enter_token.feature` and `tests/framework/users/manual/bdd/test_enter_token.py` for acceptance scenarios 1 to 6 of User Story 3 {C10}
-- [ ] T034 [P] [US3] Write unit tests in `tests/framework/users/manual/unit/test_enter_token.py`: the terminal check happens before the prompt is called; whitespace and a trailing newline are stripped; an empty or whitespace-only value raises `NoTokenEnteredError` and stores nothing; the token is registered with `TOKEN_FILTER` before verification; dead and unverifiable tokens store nothing; `Registration` outcomes `CREATED`, `TOKEN_REPLACED`, `ADOPTED`; the token never appears in the result, `repr`, exceptions, logs or captured output, and no parameter, argument list or environment value carries it {C10}
-- [ ] T035 [P] [US3] Write integration tests in `tests/framework/users/manual/integration/test_enter_token_integration.py` with real stores and `fake_owner_of`: create, replace, adopt, refused duplicate {C10}
+- [x] T033 [P] [US3] Write BDD scenarios in `tests/framework/users/manual/bdd/features/enter_token.feature` and `tests/framework/users/manual/bdd/test_enter_token.py` for acceptance scenarios 1 to 6 of User Story 3 {C10}
+- [x] T034 [P] [US3] Write unit tests in `tests/framework/users/manual/unit/test_enter_token.py`: the terminal check happens before the prompt is called; whitespace and a trailing newline are stripped; an empty or whitespace-only value raises `NoTokenEnteredError` and stores nothing; the token is registered with `TOKEN_FILTER` before verification; dead and unverifiable tokens store nothing; `Registration` outcomes `CREATED`, `TOKEN_REPLACED`, `ADOPTED`; the token never appears in the result, `repr`, exceptions, logs or captured output, and no parameter, argument list or environment value carries it {C10}
+- [x] T035 [P] [US3] Write integration tests in `tests/framework/users/manual/integration/test_enter_token_integration.py` with real stores and `fake_owner_of`: create, replace, adopt, refused duplicate {C10}
 
 ### Implementation for User Story 3
 
-- [ ] T036 [US3] Implement `src/framework/users/manual.py` (`enter_token(*, prompt=getpass.getpass, owner_of=aocd_get_owner)`) using the shared registration path; export it from `__init__.py` and extend the public-API test {C10}
+- [x] T036 [US3] Implement `src/framework/users/manual.py` (`enter_token(*, prompt=getpass.getpass, owner_of=aocd_get_owner)`) using the shared registration path; export it from `__init__.py` and extend the public-API test {C10}
 
 **Checkpoint**: all three stories work independently.
 

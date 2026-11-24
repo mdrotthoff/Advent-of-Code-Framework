@@ -33,9 +33,12 @@ def _refresh_hint(*, name: str | None) -> str:
     """Return the text that names the step that signs in again.
 
     A sign-in that has no local name yet (``name`` is ``None``) is retried with
-    ``sign_in()``; a named user is refreshed with ``refresh_token``.
+    ``sign_in()`` (or ``enter_token()`` where there is no browser); a named user is
+    refreshed with ``refresh_token``.
     """
-    return "sign_in()" if name is None else f"refresh_token(name={name!r})"
+    if name is None:
+        return "sign_in() or enter_token()"
+    return f"refresh_token(name={name!r})"
 
 
 def _rebuild(

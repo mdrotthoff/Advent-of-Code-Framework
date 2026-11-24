@@ -30,6 +30,7 @@ EXPECTED_PARAMETERS = {
         "sleep",
         "owner_of",
     ],
+    "enter_token": ["prompt", "owner_of"],
     "derive_name": ["details", "taken"],
     "align_user_name": ["name"],
     "plain_firefox_factory": [
