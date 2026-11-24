@@ -23,7 +23,7 @@ unresolved.
 
 ## R-02 Store classes stay as views over the combined file
 
-- **Decision**: `TokenStore` and `AccountStore` keep their public methods (`names`, `token_for`,
+- **Decision**: the shared low-level pieces (name rules, lock, `JsonStore`, record checks) move to `store_core.py`, which `store.py` re-exports, so `accounts.py` and `store.py` never import each other (decided during slice C3). `TokenStore` and `AccountStore` keep their public methods (`names`, `token_for`,
   `add`, `replace`, `check_available`, `remove`; `get`, `set`, `set_wait_limit`,
   `record_verified`, `name_for_account`, `remove`) but each is a thin view that reads and writes
   the combined file through `AccountsFile`. Operations that must change several fields of one

@@ -1,12 +1,12 @@
 """BDD: the token file is private, atomic, and safe (US2-1/2/5, FR-004..006)."""
 
 import contextlib
+import os
 import stat
 
 import pytest
 from pytest_bdd import given, parsers, scenarios, then, when
 
-from framework.users import store as store_module
 from framework.users.store import LockSettings, TokenStore, exclusive_lock
 
 pytestmark = pytest.mark.bdd
@@ -55,7 +55,7 @@ def the_next_replacement_will_be_interrupted(
         message = "simulated interruption"
         raise OSError(message)
 
-    monkeypatch.setattr(store_module.os, "replace", interrupt)
+    monkeypatch.setattr(os, "replace", interrupt)
 
 
 @given("another process holds the token file lock", target_fixture="held_lock")

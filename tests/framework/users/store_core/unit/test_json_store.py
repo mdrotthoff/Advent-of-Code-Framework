@@ -1,14 +1,14 @@
 """Unit tests for the locked, atomic JSON file store (FR-005, FR-006, SC-007)."""
 
 import json
+import os
 import stat
 from typing import TYPE_CHECKING
 
 import pytest
 
-from framework.users import store as store_module
 from framework.users.errors import DamagedTokenFileError, LockTimeoutError
-from framework.users.store import JsonStore, LockSettings, exclusive_lock
+from framework.users.store_core import JsonStore, LockSettings, exclusive_lock
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -122,7 +122,7 @@ def test_a_crash_before_the_replace_keeps_the_original_and_leaves_no_temp_file(
         message = "simulated crash"
         raise OSError(message)
 
-    monkeypatch.setattr(store_module.os, "replace", crash)
+    monkeypatch.setattr(os, "replace", crash)
 
     with pytest.raises(OSError, match="simulated crash"):
         store.write({"lost": "update"})
