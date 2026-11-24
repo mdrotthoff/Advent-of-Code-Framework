@@ -84,6 +84,7 @@ src/framework/users/
 ├── naming.py        # NEW: derive_name (pure)
 ├── registration.py  # NEW: plan_registration (pure decision) and the result types
 ├── store_core.py    # NEW (moved from store.py): name rules, lock, JsonStore, account record checks; store.py re-exports them
+├── legacy.py        # NEW: readers of the two old files (tokens.json, users.json), used by the migration and the old stores
 ├── accounts.py      # NEW: Entry, AccountsFile (read, atomic write, migration), AccountBook (one-write operations)
 ├── manual.py        # NEW: enter_token (hidden prompt)
 ├── acquire.py       # CHANGED: sign_in; shared browser-wait helper; refresh_token uses one write

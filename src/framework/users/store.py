@@ -21,6 +21,7 @@ from framework.users.errors import (
     UnknownUserError,
     UserExistsError,
 )
+from framework.users.legacy import LegacyAccounts, LegacyTokens
 from framework.users.redaction import TOKEN_FILTER
 from framework.users.store_core import (
     ACCOUNT_ID_PATTERN,
@@ -45,7 +46,6 @@ from framework.users.store_core import (
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
-    from pathlib import Path
 
 __all__ = [
     "ACCOUNTS_FILENAME",
@@ -71,32 +71,12 @@ __all__ = [
 ]
 
 
-class TokenStore(JsonStore[str]):
+class TokenStore(LegacyTokens):
     """User names mapped to session tokens, in ``tokens.json``.
 
     An empty-string token means "registered without a token yet". Every token this
     store reads or writes is registered with the log redaction filter.
     """
-
-    def __init__(self, *, directory: Path, lock: LockSettings | None = None) -> None:
-        """Describe the token store.
-
-        Args:
-            directory: The private ``aoc-data`` folder.
-            lock: How to wait for the lock; the default waits five seconds.
-        """
-        super().__init__(directory=directory, filename=TOKENS_FILENAME, lock=lock)
-
-    def _validate(self, raw: dict[str, object]) -> dict[str, str]:
-        """Require valid names mapped to string tokens, and mask those tokens."""
-        tokens: dict[str, str] = {}
-        for name, token in raw.items():
-            if NAME_PATTERN.fullmatch(name) is None or not isinstance(token, str):
-                raise self._damaged()
-            tokens[name] = token
-            if token:
-                TOKEN_FILTER.register(token=token)
-        return tokens
 
     def names(self) -> list[str]:
         """Return the registered user names, sorted."""
@@ -220,27 +200,8 @@ def _keeping_settings(
     return new
 
 
-class AccountStore(JsonStore[AccountRecord]):
+class AccountStore(LegacyAccounts):
     """User names mapped to recorded account details, in ``users.json``."""
-
-    def __init__(self, *, directory: Path, lock: LockSettings | None = None) -> None:
-        """Describe the account store.
-
-        Args:
-            directory: The private ``aoc-data`` folder.
-            lock: How to wait for the lock; the default waits five seconds.
-        """
-        super().__init__(directory=directory, filename=ACCOUNTS_FILENAME, lock=lock)
-
-    def _validate(self, raw: dict[str, object]) -> dict[str, AccountRecord]:
-        """Require valid names mapped to well-formed account records."""
-        records: dict[str, AccountRecord] = {}
-        for name, value in raw.items():
-            record = check_record(record=value)
-            if NAME_PATTERN.fullmatch(name) is None or record is None:
-                raise self._damaged()
-            records[name] = record
-        return records
 
     def names(self) -> list[str]:
         """Return the names that have a recorded account, sorted."""

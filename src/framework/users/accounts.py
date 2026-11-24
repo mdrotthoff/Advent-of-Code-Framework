@@ -8,12 +8,19 @@ FR-016). Nothing here prints or logs a token, and a damaged file is reported by 
 but never repaired or overwritten (FR-006 of feature 001).
 """
 
+import contextlib
+import logging
+import threading
 from typing import TYPE_CHECKING, NotRequired, TypedDict, cast
 
+from framework.users.errors import DamagedTokenFileError, LockTimeoutError
+from framework.users.legacy import LegacyAccounts, LegacyTokens
 from framework.users.redaction import TOKEN_FILTER
 from framework.users.store_core import (
+    ACCOUNTS_FILENAME,
     NAME_PATTERN,
     RECORD_FIELDS,
+    TOKENS_FILENAME,
     AccountRecord,
     JsonStore,
     LockSettings,
@@ -21,12 +28,15 @@ from framework.users.store_core import (
 )
 
 if TYPE_CHECKING:
-    from collections.abc import Mapping
+    from collections.abc import Generator, Mapping
     from pathlib import Path
+
+log = logging.getLogger(__name__)
 
 FILENAME = "accounts.json"
 FORMAT = 1
 TOP_LEVEL_KEYS = frozenset({"format", "accounts"})
+LEGACY_FILES = f"{TOKENS_FILENAME} and {ACCOUNTS_FILENAME}"
 
 
 class Entry(TypedDict):
@@ -62,8 +72,27 @@ def account_of(entry: Entry) -> AccountRecord | None:
     return record
 
 
+def build_entries(
+    *, tokens: Mapping[str, str], records: Mapping[str, AccountRecord]
+) -> dict[str, Entry]:
+    """Merge the old token map and account records into combined entries.
+
+    Every name in ``tokens`` becomes an entry (an empty token stays an entry that needs
+    a sign-in); a name's account record supplies its account fields and ``wait_limit``.
+    A record with no token entry was never listed and is not carried.
+    """
+    return {
+        name: cast("Entry", {"token": token, **records.get(name, {})})
+        for name, token in tokens.items()
+    }
+
+
 class AccountsFile(JsonStore[Entry]):
-    """The combined account file in the private ``aoc-data`` folder."""
+    """The combined account file in the private ``aoc-data`` folder.
+
+    The first read, when ``accounts.json`` does not exist but an old file does, creates
+    it from the old files (feature 004, FR-026); the old files are never changed.
+    """
 
     def __init__(self, *, directory: Path, lock: LockSettings | None = None) -> None:
         """Describe the file; nothing is read or created yet.
@@ -73,6 +102,95 @@ class AccountsFile(JsonStore[Entry]):
             lock: How to wait for the shared lock; the default waits five seconds.
         """
         super().__init__(directory=directory, filename=FILENAME, lock=lock)
+        self._held = threading.local()  # per thread: is the shared lock held by us?
+
+    @contextlib.contextmanager
+    def locked(self) -> Generator[None]:
+        """Hold the shared lock; a read inside the block then migrates without it.
+
+        Yields:
+            Nothing; the lock is released when the block exits.
+
+        Raises:
+            LockTimeoutError: If the lock could not be taken in time.
+        """
+        with super().locked():
+            depth = getattr(self._held, "depth", 0)
+            self._held.depth = depth + 1
+            try:
+                yield
+            finally:
+                self._held.depth = depth
+
+    def read(self) -> dict[str, Entry]:
+        """Read the entries, creating the file from the old files on the first read.
+
+        Returns:
+            The validated entries; empty when no file exists at all.
+
+        Raises:
+            DamagedTokenFileError: If the combined file or an old file is damaged.
+        """
+        if self.path.exists() or not self._old_files_exist():
+            return JsonStore.read(self)
+        if getattr(self._held, "depth", 0):
+            return self._migrate()
+        try:
+            with self.locked():
+                return self._migrate()
+        except LockTimeoutError, OSError:
+            return self._use_old_files()
+
+    def _old_files_exist(self) -> bool:
+        """Return whether a file of feature 001 is present."""
+        return any(
+            (self.directory / name).exists()
+            for name in (TOKENS_FILENAME, ACCOUNTS_FILENAME)
+        )
+
+    def _old_entries(self) -> dict[str, Entry]:
+        """Read and validate both old files and merge them."""
+        tokens = LegacyTokens(directory=self.directory).read()
+        records = LegacyAccounts(directory=self.directory).read()
+        return build_entries(tokens=tokens, records=records)
+
+    def _migrate(self) -> dict[str, Entry]:
+        """Create ``accounts.json`` from the old files; the shared lock is held."""
+        if self.path.exists():  # another program migrated while we waited
+            return JsonStore.read(self)
+        entries = self._old_entries()
+        self._require_combinable(entries=entries)
+        try:
+            self.write(entries)
+            written = JsonStore.read(self)
+        except OSError, DamagedTokenFileError:
+            self.path.unlink(missing_ok=True)
+            return self._warn_and_use(entries=entries)
+        if written != entries:
+            self.path.unlink(missing_ok=True)
+            return self._warn_and_use(entries=entries)
+        return written
+
+    def _require_combinable(self, *, entries: Mapping[str, Entry]) -> None:
+        """Refuse old files whose merge would not make a valid combined file."""
+        try:
+            self._validate(cast("dict[str, object]", self._document(entries)))
+        except DamagedTokenFileError:
+            raise DamagedTokenFileError(path=LEGACY_FILES) from None
+
+    def _use_old_files(self) -> dict[str, Entry]:
+        """Serve the old files as they are, because the new file cannot be made now."""
+        return self._warn_and_use(entries=self._old_entries())
+
+    @staticmethod
+    def _warn_and_use(*, entries: dict[str, Entry]) -> dict[str, Entry]:
+        """Log one warning (naming the file, never a value) and return ``entries``."""
+        log.warning(
+            "could not create %s from the old files; using the old files as they "
+            "are for now",
+            FILENAME,
+        )
+        return entries
 
     def _document(self, data: Mapping[str, Entry]) -> object:
         """Wrap the entries with the format number."""
