@@ -104,8 +104,7 @@ def test_aocd_never_writes_the_token_to_id_memo_and_users_stay_apart(
         ".tokens.lock",
         "111",
         "222",
-        "tokens.json",
-        "users.json",
+        "accounts.json",
     ]
     assert [path.name for path in (configured_data_dir / "111").iterdir()] == ["2025"]
     assert [path.name for path in (configured_data_dir / "111" / "2025").iterdir()] == [

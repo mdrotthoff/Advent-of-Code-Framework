@@ -1,5 +1,7 @@
 # Contract: On-disk formats and permissions
 
+> **Superseded in part by feature 004** (`specs/004-account-identity/contracts/storage-format.md`): `aoc-data/accounts.json` replaces `tokens.json` and `users.json`. The first read creates it from them and leaves them untouched as a backup, so the table below remains the description of those two old files.
+
 All paths are under the gitignored `aoc-data/` (see [data-model.md](../data-model.md)). Nothing here is
 ever committed (constitution Principle IV).
 

@@ -1,5 +1,5 @@
 Feature: Settings live in config.json and in the account record
-  Program-level values are in config.json next to users.json; an account's own wait limit
+  Program-level values are in config.json next to accounts.json; an account's own wait limit
   is in its record. Reading never repairs a file; changes go through checked operations.
 
   # Covers: US1-6, FR-004

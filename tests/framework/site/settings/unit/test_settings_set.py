@@ -44,7 +44,7 @@ def config_path(data_dir: Path) -> Path:
 
 
 def register(data_dir: Path, *names: str) -> None:
-    """Register users (without tokens) in ``tokens.json``."""
+    """Register users (without tokens) in ``accounts.json``."""
     store = TokenStore(directory=data_dir)
     for name in names:
         store.add(name=name)
@@ -181,8 +181,9 @@ def test_set_wait_limit_changes_one_account_and_applies_at_once(
 
     assert wait_limit_for(name="alice") == 75.0
     assert wait_limit_for(name="bob") == 10.0
-    users = json.loads((configured_data_dir / "users.json").read_text())
+    users = json.loads((configured_data_dir / "accounts.json").read_text())["accounts"]
     assert users["alice"] == {
+        "token": "",
         "provider": "github",
         "account_name": "alice",
         "account_id": "111",
@@ -203,7 +204,7 @@ def test_clear_wait_limit_falls_back_to_the_default_and_removes_the_field(
     clear_wait_limit(name="bob")  # not set: harmless
 
     assert wait_limit_for(name="alice") == 120.0
-    users = json.loads((configured_data_dir / "users.json").read_text())
+    users = json.loads((configured_data_dir / "accounts.json").read_text())["accounts"]
     assert "wait_limit" not in users["alice"]
     assert "wait_limit" not in users["bob"]
 
@@ -226,6 +227,7 @@ def test_an_unregistered_user_is_refused(
     configured_data_dir: Path, operation: str
 ) -> None:
     register(configured_data_dir, "alice")
+    before = (configured_data_dir / "accounts.json").read_bytes()
 
     def act() -> None:
         if operation == "set":
@@ -236,7 +238,7 @@ def test_an_unregistered_user_is_refused(
     with pytest.raises(UnknownUserError):
         act()
 
-    assert not (configured_data_dir / "users.json").exists()
+    assert (configured_data_dir / "accounts.json").read_bytes() == before
 
 
 @pytest.mark.unit
@@ -257,11 +259,11 @@ def test_a_registered_user_with_no_recorded_account_is_refused(
 
 
 @pytest.mark.unit
-def test_a_damaged_users_file_is_refused_and_left_as_it_was(
+def test_a_damaged_accounts_file_is_refused_and_left_as_it_was(
     configured_data_dir: Path,
 ) -> None:
     register(configured_data_dir, "alice")
-    path = configured_data_dir / "users.json"
+    path = configured_data_dir / "accounts.json"
     path.write_text("{broken", encoding="utf-8")
 
     with pytest.raises(DamagedTokenFileError):

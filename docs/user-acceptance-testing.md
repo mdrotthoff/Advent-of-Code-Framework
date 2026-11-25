@@ -1,6 +1,8 @@
-# User acceptance testing: multi-user support (feature 001), page caching (feature 002), and site interaction (feature 003)
+# User acceptance testing: multi-user support (feature 001), page caching (feature 002), site interaction (feature 003), and account identity (feature 004)
 
 The automated suite (1,382 tests at the time of Run 4: unit, integration, and BDD, at 100% branch coverage) proves the behaviour with fakes and a loopback server. It never starts a real browser, never signs in to Advent of Code, and never touches a real account. The tests below need a person and real accounts, so they run by hand and are recorded here. They complete task T053 of `specs/001-multi-user-support/tasks.md` (and record T052).
+
+> **History note (feature 004).** Runs 1 to 4 are signed-off records and are kept as they were. Their commands were valid before feature 004: several call `add_user` (no longer a public function) or read `aoc-data/tokens.json` and `aoc-data/users.json` (replaced by `aoc-data/accounts.json`, migrated at the first read, the old files kept untouched). To repeat the intent of those cases today use Run 5, which has the equivalents: UAT-48 and UAT-49 (migration and names), UAT-50 to UAT-55 (sign-in, token entry, the window closed early), UAT-57 (wait limits and a damaged file) and UAT-58 (no token anywhere, modes and leftovers).
 
 ## Safety rules (read first)
 
@@ -405,7 +407,7 @@ Run them in order; later cases depend on earlier ones.
 
 | Actual result | Outcome | Date | Tester | Evidence | Notes |
 |---------------|---------|------|--------|----------|-------|
-| _not run_ | Not run | | | | |
+| Not run in Run 2; its intent is carried by UAT-54 (window closed early) and UAT-58 check 6 in Run 5. | Superseded by Run 5 | 2026-11-25 | David Rotthoff | See Run 5. | The owner folded these cases into Run 5; this is not a Pass. |
 
 ### UAT-23 The temporary profile is removed and nothing is left running (Run 2)
 
@@ -417,7 +419,7 @@ Run them in order; later cases depend on earlier ones.
 
 | Actual result | Outcome | Date | Tester | Evidence | Notes |
 |---------------|---------|------|--------|----------|-------|
-| _not run_ | Not run | | | | |
+| Not run in Run 2; its intent is carried by UAT-54 and UAT-58 check 6 (no leftover profile or process; the owner's own Firefox untouched) in Run 5. | Superseded by Run 5 | 2026-11-25 | David Rotthoff | See Run 5. | The owner folded these cases into Run 5; this is not a Pass. |
 
 ### UAT-24 GitHub or Reddit also work in the plain window (Run 2)
 
@@ -429,7 +431,7 @@ Run them in order; later cases depend on earlier ones.
 
 | Actual result | Outcome | Date | Tester | Evidence | Notes |
 |---------------|---------|------|--------|----------|-------|
-| _not run_ | Not run | | | | |
+| Not run in Run 2; its intent is carried by UAT-50, UAT-51 and UAT-52 (GitHub, Reddit and Google sign-ins) in Run 5. | Superseded by Run 5 | 2026-11-25 | David Rotthoff | See Run 5. | The owner folded these cases into Run 5; this is not a Pass. |
 
 ### UAT-25 No token in output, history, or project files (Run 2)
 
@@ -441,7 +443,7 @@ Run them in order; later cases depend on earlier ones.
 
 | Actual result | Outcome | Date | Tester | Evidence | Notes |
 |---------------|---------|------|--------|----------|-------|
-| _not run_ | Not run | | | | |
+| Not run in Run 2; its intent is carried by UAT-58 (no token anywhere) in Run 5. | Superseded by Run 5 | 2026-11-25 | David Rotthoff | See Run 5. | The owner folded these cases into Run 5; this is not a Pass. |
 
 ### UAT-26 Re-verification on the new default (Run 2)
 
@@ -453,7 +455,7 @@ Run them in order; later cases depend on earlier ones.
 
 | Actual result | Outcome | Date | Tester | Evidence | Notes |
 |---------------|---------|------|--------|----------|-------|
-| _not run_ | Not run | | | | |
+| Not run in Run 2; its intent is carried by UAT-50 to UAT-53 (the sign-in re-verification) in Run 5. | Superseded by Run 5 | 2026-11-25 | David Rotthoff | See Run 5. | The owner folded these cases into Run 5; this is not a Pass. |
 
 ### UAT-27 The window closes by itself after sign-in (Run 2)
 
@@ -889,7 +891,7 @@ finally:
 '@ | uv run python -
 ```
 
-2. Count how many records of `users.json` still hold a wait limit:
+2. Count how many records of `users.json` still hold a wait limit (valid before feature 004; the equivalent today is UAT-57):
 
 ```powershell
 (Select-String -Path aoc-data/users.json -Pattern wait_limit | Measure-Object).Count
@@ -993,6 +995,8 @@ Move-Item -Force local/config.json.saved aoc-data/config.json
 
 ### UAT-46 No token and no submitted answer in the DEBUG log (Run 4)
 
+> Valid before feature 004: step 2 reads the token from `aoc-data/tokens.json`, which is now `accounts.json` (never open it by hand; UAT-58 is the equivalent check).
+
 **Traces:** US2-8, FR-013, SC-007
 
 **Preconditions:** UAT-42 and UAT-43 were run with the logging setup, so `local/uat-debug.log` holds a DEBUG log of real submissions. If you skipped them, run UAT-41 with `import uat_logging` first (and `$env:PYTHONPATH = "src:local"`).
@@ -1024,6 +1028,8 @@ Remove-Item -Force local/uat-debug.log
 | The count script printed `0 0 True`: the DEBUG log of the real submissions of UAT-42 and UAT-43 (markers 1 to 9) was not empty, and neither the token nor any marker value appeared in it. | Pass | 2026-11-15 | David Rotthoff | Terminal output as described (counts only; the token was read inside the script). |  |
 
 ### UAT-47 Modes, leftovers, and tokens (Run 4)
+
+> Valid before feature 004: it names `tokens.json`; UAT-58 is the equivalent today.
 
 **Traces:** FR-017, FR-018, SC-007
 
@@ -1058,14 +1064,428 @@ Get-ChildItem "$HOME/snap/firefox/common/aoc-*", '/tmp/aoc-*' -Force -ErrorActio
 |---------------|---------|------|--------|----------|-------|
 | All six checks printed nothing: no folder that is not mode 700, no file that is not mode 600 (`config.json` included), no temporary file, no token-like text outside `tokens.json`, no `aoc-data/` path in `git status`, and no temporary profile or snapshot left behind. | Pass | 2026-11-15 | David Rotthoff | The checks printed nothing, as reported by the tester. | Run after the other cases, so it covered the log, the new records and the empty `2099` folder. |
 
+### Run 5: account identity and sign-in (feature 004)
+
+These cases cover `specs/004-account-identity`. They are added **not run**; the record is updated only from outcomes the owner reports. They complete task T045 of `specs/004-account-identity/tasks.md` (T046 to T049 follow the owner's run). They also carry the intent of the unrun Run 2 cases UAT-22 to UAT-26 (window closed early, profile removed, other providers, no token anywhere), which the owner decided to fold into this run (see the Run 2 rows).
+
+**Commands are for Bash**, run from the project root, as chosen for this run (Runs 3 and 4 used PowerShell 7). Python snippets that need no terminal input are quoted here-documents, so paste the whole block as it is. The cases that sign in or prompt (UAT-50 to UAT-55) use `python -c "..."` instead: a here-document replaces standard input, and `sign_in()` and `enter_token()` refuse to run unless standard input is a terminal (`NotInteractiveError`, FR-012). Start every session with:
+
+```bash
+cd /home/mdrotthoff/Advent-of-Code/Advent-of-Code
+export PYTHONPATH=src
+```
+
+**Safety for this run:** no command below prints a token. Snippets print local names, outcomes, booleans, counts, modes and the first 12 hex digits of a file fingerprint, never file contents. **Never `cat`, open or paste `aoc-data/accounts.json`** (it holds every token). The only time you handle a token is UAT-55, in a hidden prompt.
+
+**Leftover check (used by the browser cases).** Before and after every case that opens a browser, run it; it must not list any folder, so "No such file or directory" lines are the good result:
+
+```bash
+ls -d "$HOME"/snap/firefox/common/aoc-* /tmp/aoc-* 2>&1
+pgrep -af '[a]oc-firefox-'
+```
+
+**Setup (once, before UAT-48).** This run changes your real `aoc-data/` (it creates `accounts.json` and renames entries). Keep a copy of the old files so you can put everything back:
+
+```bash
+mkdir -p -m 700 local/uat5-backup
+cp -p aoc-data/tokens.json aoc-data/users.json local/uat5-backup/
+cp -p aoc-data/config.json local/uat5-backup/ 2>/dev/null
+ls -l local/uat5-backup
+```
+
+Delete `local/uat5-backup/` when the run is signed off (it holds a copy of your tokens; it is gitignored and never committed). To go back before the run is finished: delete `aoc-data/accounts.json`; the next read migrates the untouched old files again.
+
+### UAT-48 The first read migrates the two old files and keeps them untouched (Run 5)
+
+**Traces:** US2-9, FR-026, SC-008
+
+**Preconditions:** Setup done. `aoc-data/tokens.json` and `aoc-data/users.json` exist from the earlier runs (`uat-a` and `uat-b`), and `aoc-data/accounts.json` does not exist yet.
+
+**Steps:**
+
+1. Fingerprint the old files (first 12 hex digits only) and check that the new file is absent:
+
+```bash
+sha256sum aoc-data/tokens.json aoc-data/users.json | cut -c1-12,65-
+test -e aoc-data/accounts.json; echo $?
+```
+
+2. List the accounts (this first read creates `accounts.json`):
+
+```bash
+uv run python - <<'PY'
+from framework.users import list_users
+
+for user in list_users():
+    print(user.name, user.needs_sign_in, user.matches_account)
+PY
+```
+
+3. Check the new file's mode and that the old files are unchanged:
+
+```bash
+stat -c '%a %n' aoc-data aoc-data/accounts.json
+sha256sum aoc-data/tokens.json aoc-data/users.json | cut -c1-12,65-
+```
+
+**Expected:** Step 1 prints two fingerprint lines and `1` (the new file is absent). Step 2 prints one line per entry: an entry that was verified earlier prints `<name> False False` (verified, but its hand-chosen name does not match its account), for example `uat-a False False` and `uat-b False False`; an entry that was never verified would print `True False`. Step 3 prints `700 aoc-data` and `600 aoc-data/accounts.json`, then the same two fingerprint lines as step 1.
+
+| Actual result | Outcome | Date | Tester | Evidence | Notes |
+|---------------|---------|------|--------|----------|-------|
+| Step 1: fingerprints `fb2671c83c83` (tokens.json) and `1bc6574e048a` (users.json), then `1` (new file absent). Step 2: `uat-a False False`, `uat-b False False`. Step 3: `700 aoc-data`, `600 aoc-data/accounts.json`, the same two fingerprints. | Pass | 2026-11-25 | David Rotthoff | Terminal output as described. | Code under test: `004-000-account-identity` at `a28c4d9`. The old files were backed up first (`local/uat5-backup/`). |
+
+### UAT-49 `align_user_name` brings `uat-a` and `uat-b` to their derived names (Run 5)
+
+**Traces:** US2-1, US2-2, FR-017, FR-018, SC-005
+
+**Preconditions:** UAT-48 done. Cached data exists under the two account folders from the earlier runs.
+
+**Steps:**
+
+1. Print the two account ids and fingerprint each account folder (a hash of the hashes of its files; no file content is shown):
+
+```bash
+uv run python - <<'PY'
+from framework.users import list_users
+
+for user in list_users():
+    print(user.name, user.account.account_id if user.account else "-")
+PY
+fp() { find "aoc-data/$1" -type f | sort | xargs -r sha256sum | sha256sum | cut -c1-12; }
+fp ID_OF_UAT_A; fp ID_OF_UAT_B
+```
+
+(replace `ID_OF_UAT_A` and `ID_OF_UAT_B` with the ids printed by the first command).
+
+2. Align both names, then list again:
+
+```bash
+uv run python - <<'PY'
+from framework.users import align_user_name, list_users
+
+for old in ("uat-a", "uat-b"):
+    print(align_user_name(name=old))
+for user in list_users():
+    print(user.name, user.needs_sign_in, user.matches_account)
+PY
+```
+
+3. Fingerprint the two folders again (same `fp` function and ids as in step 1).
+
+**Expected:** Step 2 prints one `AlignResult(old='uat-a', new='<provider>-<account name>', changed=True)` line per name (with the earlier accounts: `new='google-david-rotthoff'` for `uat-a` and `new='reddit-drotthoff'` for `uat-b`; the names follow the real accounts), then each renamed entry with `False True`. Step 3 prints the same two fingerprints as step 1 (the cached data did not move or change). A second `align_user_name` for a name that already matches prints `changed=False`.
+
+| Actual result | Outcome | Date | Tester | Evidence | Notes |
+|---------------|---------|------|--------|----------|-------|
+| Before: folder fingerprints `184fea803cb6` (id 1656784) and `9ad37d44ca48` (id 5762008). `AlignResult(old='uat-a', new='google-david-rotthoff', changed=True)` and `AlignResult(old='uat-b', new='reddit-drotthoff', changed=True)`; both listed `False True`. After: the same two fingerprints. A second align of `google-david-rotthoff` printed `changed=False`. | Pass | 2026-11-25 | David Rotthoff | Terminal output as described. | Account `uat-a` is a Google account (the document had assumed GitHub), so its derived name is `google-david-rotthoff`. |
+
+### UAT-50 Signing in with GitHub creates the derived name (Run 5)
+
+**Traces:** US1-1, FR-008, FR-009, SC-001
+
+**Preconditions:** UAT-49 done. You hold a GitHub account that is not registered yet (account `uat-a` turned out to be the Google account). Interactive terminal in a graphical session; Firefox installed. Leftover check clean.
+
+**Steps:**
+
+1. Sign in with the GitHub account when the window opens (this creates a third entry):
+
+```bash
+uv run python -c "
+from framework.users import sign_in
+
+registration = sign_in()
+print(registration.name, registration.outcome.name, registration.account.describe())
+"
+```
+
+2. Run the leftover check and list the entries (`name needs_sign_in matches_account`; expect three lines, each `False True`).
+
+**Expected:** The window opens at the login page with a fresh profile and closes by itself after you sign in; the program prints `github-mdrotthoff CREATED github/mdrotthoff` (the derived name of your GitHub account) and no token; you typed no name. The leftover check lists nothing, and the listing shows three entries, each `False True`.
+
+| Actual result | Outcome | Date | Tester | Evidence | Notes |
+|---------------|---------|------|--------|----------|-------|
+| Leftover check clean before and after. `github-mdrotthoff CREATED github/mdrotthoff`; no token printed; the window closed by itself. Listing: `github-mdrotthoff`, `google-david-rotthoff`, `reddit-drotthoff`, each `False True`. | Pass | 2026-11-25 | David Rotthoff | Terminal output as described. | First attempt as a here-document stopped at `NotInteractiveError` before anything ran (standard input was not a terminal; nothing opened or changed); re-run with `python -c`. Run as a sign-in with a separate GitHub account, creating a third entry (no remove step). |
+
+### UAT-51 Signing in with Reddit creates the derived name (Run 5)
+
+**Traces:** US1-1, FR-009, SC-001
+
+**Preconditions:** UAT-49 done (account B, the Reddit account, is registered as `reddit-drotthoff`). Leftover check clean.
+
+**Steps:**
+
+1. Remove the entry (cached data is kept) so that the sign-in has to create it, then sign in with the Reddit account. If the sign-in fails after the removal, run `sign_in()` again; nothing else is lost:
+
+```bash
+uv run python -c "
+from framework.users import remove_user, sign_in
+
+remove_user(name='reddit-drotthoff')
+registration = sign_in()
+print(registration.name, registration.outcome.name, registration.account.describe())
+"
+```
+
+2. Run the leftover check.
+
+**Expected:** Same as UAT-50 with the Reddit account: `reddit-drotthoff CREATED reddit/drotthoff`, no token, nothing left behind.
+
+| Actual result | Outcome | Date | Tester | Evidence | Notes |
+|---------------|---------|------|--------|----------|-------|
+| `reddit-drotthoff CREATED reddit/drotthoff`; no token printed; the window closed by itself; leftover check clean. | Pass | 2026-11-25 | David Rotthoff | Terminal output as described. | The entry was removed first; the cached data under the account folder was kept. Reddit did not block the sign-in this time. |
+
+### UAT-52 (optional) Signing in with Google creates a derived name made of words (Run 5)
+
+**Traces:** US1-2, FR-003, SC-001
+
+**Preconditions:** You hold an Advent of Code account that signs in with Google. Leftover check clean.
+
+**Steps:**
+
+1. Sign in with the Google account:
+
+```bash
+uv run python -c "
+from framework.users import list_users, sign_in
+
+registration = sign_in()
+print(registration.name, registration.outcome.name, registration.account.describe())
+print(len(list_users()))
+"
+```
+
+2. Run the leftover check.
+
+**Expected:** The name is `google-` followed by the words of your Google display name, lower case and joined by hyphens (for example `google-david-rotthoff`), the outcome is `CREATED` (or `TOKEN_REPLACED` if that account was registered before), the account line shows `google/<display name>`, and the count is one more than before for `CREATED`.
+
+| Actual result | Outcome | Date | Tester | Evidence | Notes |
+|---------------|---------|------|--------|----------|-------|
+| `google-david-rotthoff TOKEN_REPLACED google/David Rotthoff`; count `3`; window closed by itself; leftover check clean. | Pass | 2026-11-25 | David Rotthoff | Terminal output as described. | Outcome `TOKEN_REPLACED` because the account was already registered (UAT-49). |
+
+### UAT-53 Signing in again with the same account replaces the token under the same name (Run 5)
+
+**Traces:** US1-3, FR-010, SC-004
+
+**Preconditions:** UAT-50 done. Leftover check clean.
+
+**Steps:**
+
+1. Count the entries, sign in with the same GitHub account again, and count again:
+
+```bash
+uv run python -c "
+from framework.users import list_users, sign_in
+
+before = len(list_users())
+registration = sign_in()
+print(registration.name, registration.outcome.name, registration.account.describe())
+print(before, len(list_users()))
+"
+```
+
+**Expected:** `github-mdrotthoff TOKEN_REPLACED github/mdrotthoff`, then two equal numbers (`3 3` with the three entries of this run; no second entry was created).
+
+| Actual result | Outcome | Date | Tester | Evidence | Notes |
+|---------------|---------|------|--------|----------|-------|
+| `github-mdrotthoff TOKEN_REPLACED github/mdrotthoff`, then `3 3`; leftover check clean. | Pass | 2026-11-25 | David Rotthoff | Terminal output as described. |  |
+
+### UAT-54 Closing the window before signing in stores nothing (Run 5)
+
+**Traces:** US1-6, FR-009, SC-002 (the intent of UAT-22 and UAT-23)
+
+**Preconditions:** UAT-50 done. Your own Firefox window (for example this repository's GitLab page) is open. Leftover check clean.
+
+**Steps:**
+
+1. Fingerprint the accounts file (first 12 hex digits), run `sign_in()`, and **close the new window at once without signing in**:
+
+```bash
+sha256sum aoc-data/accounts.json | cut -c1-12
+uv run python -c "
+from framework.users import sign_in
+
+try:
+    sign_in()
+except Exception as error:
+    print(type(error).__name__)
+    print(error)
+"
+sha256sum aoc-data/accounts.json | cut -c1-12
+```
+
+2. Run the leftover check and look at your own Firefox window.
+
+**Expected:** The program prints `BrowserClosedError` and a message that says the browser was closed before sign-in finished, that nothing was stored, and names `sign_in()`; the two fingerprints are equal; the leftover check lists nothing and `pgrep` prints nothing; your own Firefox window is still open and unchanged.
+
+| Actual result | Outcome | Date | Tester | Evidence | Notes |
+|---------------|---------|------|--------|----------|-------|
+| Accounts-file fingerprint `6405300cf3b4` before and after; `BrowserClosedError` with the message "The browser was closed before sign-in finished; nothing was stored. Run sign_in() or enter_token() again."; leftover check clean; the owner's own Firefox window stayed open. | Pass | 2026-11-25 | David Rotthoff | Terminal output as described. |  |
+
+### UAT-55 Token entry from the hidden prompt (Run 5)
+
+**Traces:** US3-1, US3-2, FR-013, FR-014
+
+**Preconditions:** UAT-50 done. In your own Firefox, signed in to adventofcode.com, open the developer tools, Storage, Cookies, `adventofcode.com`, and be ready to copy the value of the `session` cookie. Run this in a real terminal (not in an editor's output panel). The token stays on your clipboard afterwards: copy something else when done.
+
+**Steps:**
+
+1. Start the entry and paste the cookie value at the prompt (nothing is shown as you paste), then press Enter:
+
+```bash
+uv run python -c "
+from framework.users import enter_token
+
+registration = enter_token()
+print(registration.name, registration.outcome.name, registration.account.describe())
+"
+```
+
+2. Run it again and press Enter without typing anything:
+
+```bash
+uv run python -c "
+from framework.users import enter_token
+
+try:
+    enter_token()
+except Exception as error:
+    print(type(error).__name__)
+    print(error)
+"
+```
+
+**Expected:** Step 1 prints `<name> TOKEN_REPLACED <provider>/<account name>` for the registered account your Firefox is signed in as (in Run 5 the Google account: `google-david-rotthoff TOKEN_REPLACED google/David Rotthoff`) and nothing you pasted is echoed or printed. Step 2 prints `NoTokenEnteredError` and `No token was entered; nothing was stored.`
+
+| Actual result | Outcome | Date | Tester | Evidence | Notes |
+|---------------|---------|------|--------|----------|-------|
+| Step 1: prompt `Advent of Code session token (hidden):`, nothing echoed; `google-david-rotthoff TOKEN_REPLACED google/David Rotthoff`. Step 2 (Enter only): `NoTokenEnteredError`, `No token was entered; nothing was stored.` | Pass | 2026-11-25 | David Rotthoff | Terminal output as described; no token appeared on screen. | The owner's Firefox is signed in as the Google account. The clipboard was cleared afterwards by the owner. |
+
+### UAT-56 An entry that needs a sign-in is marked, cannot be aligned, and can be removed (Run 5)
+
+**Traces:** US2-6, FR-017, FR-019, FR-021
+
+**Preconditions:** None beyond the setup. No network is used and no real token is typed: the made-up value below is not a token.
+
+**Steps:**
+
+1. Create an unverified entry through the internal function, list it, try to align it, and remove it:
+
+```bash
+uv run python - <<'PY'
+from framework.users import align_user_name, list_users, remove_user
+from framework.users.errors import NeedsSignInError
+from framework.users.registry import add_user
+
+add_user(name="uat-x", token="made-up-not-a-real-token")
+print([(u.name, u.needs_sign_in) for u in list_users() if u.name == "uat-x"])
+try:
+    align_user_name(name="uat-x")
+except NeedsSignInError as error:
+    print(type(error).__name__)
+remove_user(name="uat-x")
+print([u.name for u in list_users() if u.name == "uat-x"])
+PY
+```
+
+**Expected:** `[('uat-x', True)]`, then `NeedsSignInError`, then `[]`.
+
+| Actual result | Outcome | Date | Tester | Evidence | Notes |
+|---------------|---------|------|--------|----------|-------|
+| `[('uat-x', True)]`, `NeedsSignInError`, `[]`. | Pass | 2026-11-25 | David Rotthoff | Terminal output as described. |  |
+
+### UAT-57 The wait-limit settings work from `accounts.json`, and a damaged file is left alone (Run 5)
+
+**Traces:** FR-016, FR-020, FR-026 (the intent of UAT-43 step 2, UAT-44 and UAT-45 for the account file)
+
+**Preconditions:** UAT-50 done (`github-mdrotthoff` exists). The setup backup exists.
+
+**Steps:**
+
+1. Set, read and clear the account's own wait limit:
+
+```bash
+uv run python - <<'PY'
+from framework.site import clear_wait_limit, set_wait_limit, wait_limit_for
+
+print(wait_limit_for(name="github-mdrotthoff"))
+set_wait_limit(name="github-mdrotthoff", seconds=45)
+print(wait_limit_for(name="github-mdrotthoff"))
+clear_wait_limit(name="github-mdrotthoff")
+print(wait_limit_for(name="github-mdrotthoff"))
+PY
+```
+
+2. Save a copy of `accounts.json`, damage the file, read it, and put the copy back:
+
+```bash
+cp -p aoc-data/accounts.json local/uat5-backup/accounts.json.saved
+sha256sum aoc-data/accounts.json | cut -c1-12
+printf '{broken' > aoc-data/accounts.json
+uv run python - <<'PY'
+from framework.users import list_users
+from framework.users.errors import DamagedTokenFileError
+
+try:
+    list_users()
+except DamagedTokenFileError as error:
+    print(type(error).__name__, "accounts.json" in str(error))
+PY
+cat aoc-data/accounts.json; echo
+cp -p local/uat5-backup/accounts.json.saved aoc-data/accounts.json
+sha256sum aoc-data/accounts.json | cut -c1-12
+```
+
+**Expected:** Step 1 prints your current limit (the default, `120.0`, unless the account has its own), then `45.0`, then the default again. Step 2 prints a fingerprint, then `DamagedTokenFileError True`, then `{broken` (the damaged file was left exactly as it was, not repaired), then the same fingerprint as the first line after the restore.
+
+| Actual result | Outcome | Date | Tester | Evidence | Notes |
+|---------------|---------|------|--------|----------|-------|
+| Step 1: `120.0`, `45.0`, `120.0`. Step 2: fingerprint `55a782bc3d53`, `DamagedTokenFileError True`, `{broken` (left as it was), fingerprint `55a782bc3d53` after the restore. | Pass | 2026-11-25 | David Rotthoff | Terminal output as described. | The saved copy is `local/uat5-backup/accounts.json.saved` (holds tokens; gitignored; delete after sign-off). |
+
+### UAT-58 No token anywhere, modes, leftovers and git (Run 5)
+
+**Traces:** FR-023, SC-006 (the intent of UAT-19, UAT-25, UAT-26 and UAT-47)
+
+**Preconditions:** UAT-48 to UAT-57 done (UAT-52 optional).
+
+**Steps:**
+
+1. Run every check; each one is expected to print nothing unless noted:
+
+```bash
+# 1. token-like text in the project tree outside the data and scratch folders
+grep -rIlE '[0-9a-f]{96,}' . --exclude-dir=.venv --exclude-dir=.git --exclude-dir=aoc-data --exclude-dir=local
+# 2. token-like text in aoc-data outside the two token-holding files
+grep -rIlE '[0-9a-f]{96,}' aoc-data --exclude=accounts.json --exclude=tokens.json
+# 3. long hex strings in your shell history (count only; expected 0)
+grep -cE '[0-9a-f]{64,}' ~/.bash_history
+# 4. folders that are not 700, and files that are not 600
+find aoc-data ! -perm 700 -type d
+find aoc-data ! -perm 600 -type f
+# 5. leftover temporary files in aoc-data
+find aoc-data -name '.*.tmp'
+# 6. leftover browser profiles
+ls -d "$HOME"/snap/firefox/common/aoc-* /tmp/aoc-* 2>&1
+pgrep -af '[a]oc-firefox-'
+# 7. nothing from aoc-data or local in git status
+git status --short | grep -E 'aoc-data|local/'
+```
+
+2. Look through this session's terminal output for any long hex string.
+
+**Expected:** Checks 1, 2, 4, 5 and 7 print nothing; check 3 prints `0`; check 6 prints only "No such file or directory" lines (no folder, no process); no token appears anywhere on screen. If check 3 is not `0`, find the line with `grep -nE '[0-9a-f]{64,}' ~/.bash_history | cut -c1-40` and treat that session as compromised (sign in again, UAT-50).
+
+| Actual result | Outcome | Date | Tester | Evidence | Notes |
+|---------------|---------|------|--------|----------|-------|
+| Re-run: checks 1, 2, 4, 5 and 7 printed nothing; check 3 printed `0`; check 6 printed only the two "No such file or directory" lines. First run: same except check 3 printed `2`. | Pass | 2026-11-25 | David Rotthoff | Terminal output as described; no long hex string on screen. | The first run's check 3 found two old `export AOC_SESSION=...` lines in the owner's shell history (they pre-date Run 5; the project rule is never to use `AOC_SESSION`). The owner deleted them and cleared history in all open terminals; the re-run was clean. Signing in again does not revoke the old token; re-issuing it is the owner's call. |
+
 ## Run record
 
 | Run | Date | Tester | Branch / commit | Environment | Summary |
 |-----|------|--------|-----------------|-------------|---------|
 | 1 | 2026-11-08 | David Rotthoff | `main` at `fe281dd` (feature 001, the docs, and the snap-Firefox fix from merge request !7 merged; first attempt of UAT-02 ran on `c50db54`, before the fix) | Linux 6.8.0-149-generic; Mozilla Firefox 158.0 (snap); geckodriver `/snap/bin/geckodriver` (snap-packaged) on PATH; X session (`DISPLAY=:0`); terminal: VS Code integrated terminal (AppArmor label `vscode`) | Complete: UAT-01 to UAT-20 all Pass (UAT-02 on the re-test after the snap-Firefox fix, issue #1 / !7; account roles swapped from UAT-08 after Reddit blocked repeated automated sign-ins). Open findings: issues #2 (Google sign-in unusable in the automated Firefox) and #3 (very long `BrowserStartError` message) |
-| 2 | 2026-11-08 | David Rotthoff | branch `001-006-plain-browser-signin` (UAT-21 at `e1d8519`, UAT-27 at `a3cf883`; merged as merge request !11, `8bf2bac`) and branch `001-007-remove-selenium` (UAT-28 at `ebdcf90`; merged as merge request !12, `62d368e`) | Run from a terminal outside VS Code; see the case rows for the account and the checks | Incomplete: UAT-21, UAT-27 and UAT-28 Pass; UAT-22 to UAT-26 not run. No sign-off for Run 2. |
+| 2 | 2026-11-08 | David Rotthoff | branch `001-006-plain-browser-signin` (UAT-21 at `e1d8519`, UAT-27 at `a3cf883`; merged as merge request !11, `8bf2bac`) and branch `001-007-remove-selenium` (UAT-28 at `ebdcf90`; merged as merge request !12, `62d368e`) | Run from a terminal outside VS Code; see the case rows for the account and the checks | Incomplete: UAT-21, UAT-27 and UAT-28 Pass; UAT-22 to UAT-26 not run, marked superseded by Run 5 on 2026-11-25. No sign-off for Run 2. |
 | 3 | 2026-11-15 | David Rotthoff | `main` at `1a6aac6` (feature 002 merged, merge request !13); results recorded on branch `002-001-uat-run-3` | Linux 6.8.0-149-generic; accounts: `uat-a` (Google) and `uat-b` (Reddit); no sign-in in this run (tokens already stored) | All nine cases Pass; UAT-37 failed first (issue #4: the account folder was created mode 775, not 700), was fixed in merge request !15 (`eaa571f`) and passed on re-run (2026-11-15). Signed off by the owner on 2026-11-15. |
 | 4 | 2026-11-15 | David Rotthoff | branch `003-000-site-interaction` at `54b21a1` (feature 003, merged as `539d190`, merge request !17) | Linux 6.8.0-149-generic; PowerShell 7.7.0 (`pwsh`); accounts `uat-a` (Google) and `uat-b` (Reddit, signed in again before UAT-39) | All ten cases Pass (UAT-42 and UAT-43, the optional ones, were run; UAT-43 needed four attempts because the site's wait expired between programs). Signed off by the owner on 2026-11-15. |
+| 5 | 2026-11-25 | David Rotthoff | branch `004-000-account-identity` at `a28c4d9` (feature 004) | Linux 6.8.0-151-generic; Bash; Firefox (snap) opened from a normal terminal outside VS Code; accounts `google-david-rotthoff` (Google, was `uat-a`), `reddit-drotthoff` (Reddit, was `uat-b`) and `github-mdrotthoff` (GitHub, added in UAT-50) | All eleven cases Pass (UAT-52, the optional one, was run). The interactive cases first failed as here-documents (`NotInteractiveError`), were re-run with `python -c`, and their commands are corrected. UAT-58 passed on a re-run after the owner removed two old `AOC_SESSION` lines from the shell history. Findings: the `NotInteractiveError` and `NoDisplayError` messages name `refresh_token` even when `sign_in()` or `enter_token()` raised them (follow-up, not fixed here). No sign-off yet. |
 
 ### Run 1 results
 
@@ -1097,11 +1517,11 @@ Get-ChildItem "$HOME/snap/firefox/common/aoc-*", '/tmp/aoc-*' -Force -ErrorActio
 | Case | Title | Outcome | Evidence |
 |------|-------|---------|----------|
 | UAT-21 | Google sign-in through the default plain window | Pass | 2026-11-08, code at `e1d8519`; see the case row. |
-| UAT-22 | Closing the plain window before signing in | Not run |  |
-| UAT-23 | The temporary profile is removed and nothing is left running | Not run |  |
-| UAT-24 | GitHub or Reddit also work in the plain window | Not run |  |
-| UAT-25 | No token in output, history, or project files | Not run |  |
-| UAT-26 | Re-verification on the new default | Not run |  |
+| UAT-22 | Closing the plain window before signing in | Superseded by Run 5 | Carried by UAT-54 (window closed early) and UAT-58 check 6. |
+| UAT-23 | The temporary profile is removed and nothing is left running | Superseded by Run 5 | Carried by UAT-54 and UAT-58 check 6 (no leftover profile or process; the owner's own Firefox untouched). |
+| UAT-24 | GitHub or Reddit also work in the plain window | Superseded by Run 5 | Carried by UAT-50, UAT-51 and UAT-52 (GitHub, Reddit and Google sign-ins). |
+| UAT-25 | No token in output, history, or project files | Superseded by Run 5 | Carried by UAT-58 (no token anywhere). |
+| UAT-26 | Re-verification on the new default | Superseded by Run 5 | Carried by UAT-50 to UAT-53 (the sign-in re-verification). |
 | UAT-27 | The window closes by itself after sign-in | Pass | 2026-11-08, code at `a3cf883`; see the case row. |
 | UAT-28 | Smoke test after the Selenium removal | Pass | 2026-11-08, code at `ebdcf90`; see the case row. |
 
@@ -1133,6 +1553,22 @@ Get-ChildItem "$HOME/snap/firefox/common/aoc-*", '/tmp/aoc-*' -Force -ErrorActio
 | UAT-45 | A damaged `config.json` is left alone | Pass | Warning naming `config.json`; `SettingsFileDamagedError`; size and time unchanged. |
 | UAT-46 | No token and no submitted answer in the DEBUG log | Pass | `0 0 True`. |
 | UAT-47 | Modes, leftovers, and tokens | Pass | All six checks printed nothing. |
+
+### Run 5 results
+
+| Case | Title | Outcome | Evidence |
+|------|-------|---------|----------|
+| UAT-48 | The first read migrates the two old files and keeps them untouched | Pass | Old-file fingerprints unchanged; `accounts.json` created, mode 600; `uat-a`/`uat-b` `False False`. |
+| UAT-49 | `align_user_name` brings `uat-a` and `uat-b` to their derived names | Pass | `google-david-rotthoff` and `reddit-drotthoff`, `changed=True`; folder fingerprints unchanged; second align `changed=False`. |
+| UAT-50 | Signing in with GitHub creates the derived name | Pass | `github-mdrotthoff CREATED github/mdrotthoff`; window closed by itself; no leftovers; three entries `False True`. |
+| UAT-51 | Signing in with Reddit creates the derived name | Pass | `reddit-drotthoff CREATED reddit/drotthoff`; no leftovers. |
+| UAT-52 | (optional) Signing in with Google creates a derived name made of words | Pass | `google-david-rotthoff TOKEN_REPLACED google/David Rotthoff`; count 3. |
+| UAT-53 | Signing in again with the same account replaces the token under the same name | Pass | `github-mdrotthoff TOKEN_REPLACED github/mdrotthoff`; `3 3`. |
+| UAT-54 | Closing the window before signing in stores nothing | Pass | `BrowserClosedError` naming `sign_in()`; accounts-file fingerprint unchanged; own Firefox survived. |
+| UAT-55 | Token entry from the hidden prompt | Pass | Hidden prompt, nothing echoed, `TOKEN_REPLACED`; empty entry gives `NoTokenEnteredError`. |
+| UAT-56 | An entry that needs a sign-in is marked, cannot be aligned, and can be removed | Pass | `[('uat-x', True)]`, `NeedsSignInError`, `[]`. |
+| UAT-57 | The wait-limit settings work from `accounts.json`, and a damaged file is left alone | Pass | `120.0`, `45.0`, `120.0`; damaged file reported and left alone; restore fingerprint equal. |
+| UAT-58 | No token anywhere, modes, leftovers and git | Pass | Pass on the re-run (check 3 `0`, all others clean); the first run found two old `AOC_SESSION` history lines, removed. |
 
 ## Sign-off
 

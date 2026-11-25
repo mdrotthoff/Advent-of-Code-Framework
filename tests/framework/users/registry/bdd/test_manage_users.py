@@ -128,7 +128,7 @@ def the_listing_shows_no_token(listing) -> None:
 
 @then(parsers.parse('the token of "{name}" is unchanged'))
 def the_token_is_unchanged(configured_data_dir, name: str) -> None:
-    text = (configured_data_dir / "tokens.json").read_text(encoding="utf-8")
+    text = (configured_data_dir / "accounts.json").read_text(encoding="utf-8")
     assert TOKENS[name] in text
 
 

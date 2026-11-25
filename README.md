@@ -20,16 +20,23 @@ Runtime data (tokens, cached pages, puzzle inputs, and the settings file `config
 
 ## Multi-user support
 
-Several Advent of Code accounts can be managed side by side; each user has a short local name (`^[a-z][a-z0-9_-]{0,31}$`), its own token, and its own cached puzzle data. Every call names its user: there is no default user, and `AOC_SESSION` and aocd's own token file are never used. Tokens are never printed or logged (at most the last four characters appear in messages), and the owner always signs in themselves in a real browser window.
+"Multi-user" means several Advent of Code **accounts** held by one owner (for example one through GitHub, one through Reddit, one through Google), not several people. Each account has a short local name, its own token, and its own cached puzzle data. The local name is **derived from the account, never typed**: `<provider>-<account name>`, for example `github-mdrotthoff`, `reddit-drotthoff` or `google-david-rotthoff` (lower-case letters, digits and hyphens, at most 32 characters; when a different account already holds the name, the end of the account id is added). Every call names its account: there is no default user, and `AOC_SESSION` and aocd's own token file are never used. Tokens are never printed or logged (at most the last four characters appear in messages), and an account is created only after Advent of Code has verified its session.
 
 Run these from the project root (`PYTHONPATH=src` is needed because this workspace is not an installable package):
 
 ```bash
-# register a user without a token (no network, nothing secret typed)
-PYTHONPATH=src uv run python -c "from framework.users import add_user; add_user(name='me')"
-# explicit assisted login: needs an interactive terminal and a display; a Firefox window opens
-PYTHONPATH=src uv run python -c "from framework.users import refresh_token; print(refresh_token(name='me'))"
-PYTHONPATH=src uv run python -c "from framework.users import list_users; print(list_users())"
+export PYTHONPATH=src
+# sign in: an ordinary Firefox window opens (needs an interactive terminal and a display);
+# sign in with any provider; the account is created under its derived name
+uv run python -c "from framework.users import sign_in; print(sign_in())"
+# no display or no Firefox: paste the session token into a hidden prompt instead
+uv run python -c "from framework.users import enter_token; print(enter_token())"
+# list the accounts: needs_sign_in and matches_account for each (no token is shown)
+uv run python -c "from framework.users import list_users; print(list_users())"
+# an expired token for a named account
+uv run python -c "from framework.users import refresh_token; print(refresh_token(name='github-me'))"
+# rename an older, hand-chosen name to the name derived from its account
+uv run python -c "from framework.users import align_user_name; print(align_user_name(name='uat-a'))"
 ```
 
 In solution or framework code:
@@ -37,22 +44,32 @@ In solution or framework code:
 ```python
 from framework.users import get_user, guard_dead_token
 
-user = get_user(name="me")  # name is required
+user = get_user(name="github-me")  # name is required
 puzzle = user.puzzle(year=2025, day=1)  # an aocd Puzzle bound to this user only
-with guard_dead_token(user=user):  # an expired token names refresh_token(name='me')
+# an expired token names refresh_token(name='github-me')
+with guard_dead_token(user=user):
     data = puzzle.input_data
 ```
 
-Also available: `replace_token`, `remove_user(name=..., purge_data=False)` (removing a user never deletes another user's data), `check_token`, and `configure_aocd`. Runtime data lives in the private, gitignored `aoc-data/` folder: `tokens.json` (mode 0600), `users.json` (recorded accounts) and one `<account id>/` folder per account, holding a folder for each puzzle year. See [the quickstart](specs/001-multi-user-support/quickstart.md) for the checks that prove it works.
+Also available: `remove_user(name=..., purge_data=False)` (removing a user never deletes another user's data), `check_token`, `derive_name`, and `configure_aocd`. (`add_user` and `replace_token` still exist inside `framework.users.registry` for the stores and the tests, but they are not part of the public interface: they would create an entry that Advent of Code never verified.)
+
+Runtime data lives in the private, gitignored `aoc-data/` folder: one file, `accounts.json` (mode 0600), holds every account's local name, token, recorded account (provider, account name, account id) and own settings such as `wait_limit`; each change is one atomic write, so a token and its account are never left apart. There is one `<account id>/` folder per account, holding a folder for each puzzle year. `accounts.json` replaces the two files of earlier versions (`tokens.json` and `users.json`): the first read creates it from them, automatically, and the old files are then left exactly as they were as a backup (the code never reads, changes or deletes them again). Do not open or paste `accounts.json`: it holds tokens. See [the quickstart](specs/001-multi-user-support/quickstart.md) and [the feature 004 quickstart](specs/004-account-identity/quickstart.md) for the checks that prove it works.
 
 ### Signing in (the browser login)
 
-`refresh_token(name=...)` opens an **ordinary Firefox window** (no automation, a new temporary profile) at the Advent of Code login page. Sign in with any provider, Google included; leave the window alone. As soon as the sign-in finishes (usually within a minute) the tool says `Signed in; closing the window.`, closes it, and deletes the temporary profile. Only the `session` cookie of that profile is read, from a private copy of its cookie files (Firefox keeps the live file locked while it runs). If Firefox does not close within a few seconds you are asked to close it; after about 60 seconds the profile is kept (owner-only) and its path printed. Your own Firefox profile is never opened. If Firefox exits within about two seconds of starting, the error says so, with its exit status and its last error message (`BrowserStartError`); with a snap Firefox the profile is placed under `~/snap/firefox/common/` because a snap cannot use `/tmp`. To choose the program or folder: `partial(plain_firefox_factory, firefox=Path(...))`.
+`sign_in()` opens an **ordinary Firefox window** (no automation, a new temporary profile) at the Advent of Code login page. Sign in with any provider, Google included; leave the window alone. As soon as the sign-in finishes (usually within a minute) the tool says `Signed in; closing the window.`, closes it, and deletes the temporary profile. Only the `session` cookie of that profile is read, from a private copy of its cookie files (Firefox keeps the live file locked while it runs). If Firefox does not close within a few seconds you are asked to close it; after about 60 seconds the profile is kept (owner-only) and its path printed. Your own Firefox profile is never opened. If Firefox exits within about two seconds of starting, the error says so, with its exit status and its last error message (`BrowserStartError`); with a snap Firefox the profile is placed under `~/snap/firefox/common/` because a snap cannot use `/tmp`. To choose the program or folder: `partial(plain_firefox_factory, firefox=Path(...))`. Signing in again with an account that is already registered replaces its token under its existing name; `refresh_token(name=...)` does the same for a named account and refuses a token from a different account unless you pass `allow_owner_change=True`.
+
+### Entering a token by hand
+
+On a machine with no display or no Firefox, `enter_token()` reads the `session` cookie value from a **hidden prompt** in an interactive terminal (copy it from your browser's developer tools; never put it on a command line or in an environment variable). The token is verified with Advent of Code before anything is stored, and the account is then registered exactly as by `sign_in()`. Leading and trailing whitespace is removed; an empty entry stores nothing.
 
 ### Signing in with Google
 
-Google works: the window is an ordinary one, not under automation control. An automated browser (Selenium) was tried first and removed, because Google refuses to sign in from a browser that identifies as automated ("This browser or app may not be secure", issue #2) and the tool does not try to hide automation. A manual, hidden-prompt token entry remains planned separately as a fallback.
+Google works: the window is an ordinary one, not under automation control. An automated browser (Selenium) was tried first and removed, because Google refuses to sign in from a browser that identifies as automated ("This browser or app may not be secure", issue #2) and the tool does not try to hide automation.
 
+### Names that no longer match
+
+`list_users()` marks an entry whose name is not the one derived from its account (`matches_account=False`) and an entry that was never verified (`needs_sign_in=True`). A name never changes by itself, even if the provider renames the account. `align_user_name(name=...)` renames one entry to its derived name in one atomic write; the token, the account, the wait limit and the cached data stay with the account.
 
 ## Page caching
 
@@ -96,7 +113,7 @@ Every request to adventofcode.com goes through one policy, installed on aocd's c
 }
 ```
 
-An account's own `wait_limit` (seconds) is an optional field of its record in `users.json`. The wait limit that applies is the account's own, else `default_wait_limit`, else 120 seconds. A value that is not a finite, non-negative number (or a contact that is not a simple address) is ignored with a warning that names the file and the key or account, never the value, and the default for that value is used.
+An account's own `wait_limit` (seconds) is an optional field of its entry in `accounts.json`. The wait limit that applies is the account's own, else `default_wait_limit`, else 120 seconds. A value that is not a finite, non-negative number (or a contact that is not a simple address) is ignored with a warning that names the file and the key or account, never the value, and the default for that value is used.
 
 The settings are read once; change them with these operations, which check the value first, keep every other entry, write the file all at once, and apply at once in the running program:
 
@@ -117,7 +134,7 @@ set_contact_email(address="")  # name and version only
 reload_settings()  # after editing the files by hand
 ```
 
-A bad value raises `InvalidSettingError` and changes nothing; a damaged `config.json` or `users.json` raises `SettingsFileDamagedError` or `DamagedTokenFileError` and is left as it is; an unknown user raises `UnknownUserError`, and a user whose account is not recorded yet raises `AccountNotRecordedError`.
+A bad value raises `InvalidSettingError` and changes nothing; a damaged `config.json` or `accounts.json` raises `SettingsFileDamagedError` or `DamagedTokenFileError` and is left as it is; an unknown user raises `UnknownUserError`, and a user whose account is not recorded yet raises `AccountNotRecordedError`.
 
 ### Submitting an answer
 

@@ -26,18 +26,6 @@ if TYPE_CHECKING:
 
 REPO_ROOT = Path(__file__).resolve().parents[5]
 TOKEN = "dddd4444dddd4444"
-# Every operation reads tokens.json; only these also read users.json.
-ALL_OPERATIONS = frozenset(
-    {
-        "add_user",
-        "replace_token",
-        "remove_user",
-        "list_users",
-        "get_user",
-        "check_token",
-    }
-)
-NEED_ACCOUNTS = frozenset({"remove_user", "list_users", "check_token"})
 HOLDER = """
 import sys
 from pathlib import Path
@@ -76,18 +64,15 @@ def operations(*, owner_of: OwnerLookup) -> dict[str, Callable[[], object]]:
 
 
 @pytest.mark.integration
-@pytest.mark.parametrize("filename", ["tokens.json", "users.json"])
 @pytest.mark.parametrize("content", [b"", b"{not json", b"[1]", b'{"alex": 5}'])
 def test_a_damaged_file_stops_every_operation_and_is_not_modified(
     configured_data_dir: Path,
     fake_owner_of,
-    filename: str,
     content: bytes,
 ) -> None:
     add_user(name="alex", token=TOKEN)
     fake_owner_of.owners[TOKEN] = "github.octocat.111"
-    (configured_data_dir / "users.json").write_bytes(b"{}")
-    damaged = configured_data_dir / filename
+    damaged = configured_data_dir / "accounts.json"
     damaged.write_bytes(content)
     before = {
         path.name: path.read_bytes()
@@ -95,11 +80,9 @@ def test_a_damaged_file_stops_every_operation_and_is_not_modified(
         if path.is_file()
     }
 
-    stopped = ALL_OPERATIONS if filename == "tokens.json" else NEED_ACCOUNTS
-    for name, operation in operations(owner_of=fake_owner_of).items():
-        if name in stopped:
-            with pytest.raises(DamagedTokenFileError):
-                operation()
+    for operation in operations(owner_of=fake_owner_of).values():
+        with pytest.raises(DamagedTokenFileError):
+            operation()
 
     after = {
         path.name: path.read_bytes()
@@ -115,7 +98,7 @@ def test_a_lock_held_by_another_process_makes_writes_fail_and_change_nothing(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     add_user(name="alex", token=TOKEN)
-    before = (configured_data_dir / "tokens.json").read_bytes()
+    before = (configured_data_dir / "accounts.json").read_bytes()
     clock = FakeClock()
     monkeypatch.setattr(
         registry,
@@ -146,5 +129,5 @@ def test_a_lock_held_by_another_process_makes_writes_fail_and_change_nothing(
             holder.stdin.write("\n")
             holder.stdin.close()
 
-    assert (configured_data_dir / "tokens.json").read_bytes() == before
+    assert (configured_data_dir / "accounts.json").read_bytes() == before
     assert clock.now >= 3.0

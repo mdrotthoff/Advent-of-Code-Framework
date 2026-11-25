@@ -36,7 +36,7 @@ def error_cases() -> list[tuple[type[errors.UserError], dict[str, object], list[
             {"name": "Alex", "reason": "upper case"},
             ["Alex", "upper case", "^[a-z][a-z0-9_-]{0,31}$"],
         ),
-        (errors.UserExistsError, {"name": "alex"}, ["alex", "replace_token"]),
+        (errors.UserExistsError, {"name": "alex"}, ["alex", "sign_in"]),
         (
             errors.UnknownUserError,
             {"name": "ghost", "known": ["alex", "sam"]},
@@ -108,6 +108,56 @@ def error_cases() -> list[tuple[type[errors.UserError], dict[str, object], list[
             errors.AccountAlreadyRegisteredError,
             {"name": "sam", "existing": "alex"},
             ["sam", "alex", "nothing was stored"],
+        ),
+        (
+            errors.LoginTimeoutError,
+            {"name": None, "seconds": 300.0},
+            ["300", "nothing was stored", "sign_in()"],
+        ),
+        (
+            errors.BrowserClosedError,
+            {"name": None},
+            ["closed", "nothing was stored", "sign_in()"],
+        ),
+        (
+            errors.ExpiredTokenError,
+            {"name": None, "token": FULL_TOKEN},
+            ["...cdef", "nothing was stored", "sign_in()"],
+        ),
+        (
+            errors.VerificationUnavailableError,
+            {"name": None},
+            ["could not be reached", "nothing was stored"],
+        ),
+        (
+            errors.AccountNotRecordedError,
+            {"name": None},
+            ["could not be determined", "nothing was stored", "sign_in()"],
+        ),
+        (
+            errors.NameNotDerivableError,
+            {"provider": "unknown"},
+            ["unknown", "nothing was stored", "github, google, twitter or reddit"],
+        ),
+        (
+            errors.NeedsSignInError,
+            {"name": "alex"},
+            ["alex", "no verified account", "sign_in()"],
+        ),
+        (
+            errors.NameInUseError,
+            {"name": "github-octocat"},
+            [
+                "github-octocat",
+                "no verified account",
+                "nothing was stored",
+                "remove_user(name='github-octocat')",
+            ],
+        ),
+        (
+            errors.NoTokenEnteredError,
+            {},
+            ["No token was entered", "nothing was stored"],
         ),
     ]
 
@@ -359,3 +409,32 @@ class FileMaker:
 def files() -> FileMaker:
     """Return a helper that creates launcher scripts, binaries, and links."""
     return FileMaker()
+
+
+# --- Scripted hidden prompt (feature 004) ---
+
+
+class FakePrompt:
+    """A scripted stand-in for ``getpass.getpass``; it records prompts, never values."""
+
+    def __init__(self, *, values: list[str]) -> None:
+        """Script the values returned by successive calls."""
+        self._values = list(values)
+        self.prompts: list[str] = []
+
+    def __call__(self, prompt: str = "", stream: object | None = None) -> str:
+        """Return the next scripted value; fail the test if none is left."""
+        del stream  # accepted only so the signature matches getpass
+        self.prompts.append(prompt)
+        assert self._values, "the prompt was called more often than scripted"
+        return self._values.pop(0)
+
+
+@pytest.fixture
+def fake_prompt() -> Callable[..., FakePrompt]:
+    """Return a builder of scripted hidden prompts: ``fake_prompt("value", ...)``."""
+
+    def build(*values: str) -> FakePrompt:
+        return FakePrompt(values=list(values))
+
+    return build

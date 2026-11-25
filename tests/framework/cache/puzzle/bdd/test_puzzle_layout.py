@@ -24,6 +24,9 @@ FLAT = {
 }
 
 
+FEATURE_ONE_FILES = {"accounts.json", "tokens.json", "users.json", ".tokens.lock"}
+
+
 def folder_of(root: Path, people, name: str) -> Path:
     """Return the account folder of the scenario person ``name``."""
     return root / people[name].account_id
@@ -169,6 +172,7 @@ def nothing_created(configured_data_dir: Path, people) -> None:
     created = [
         p
         for p in configured_data_dir.rglob("*")
-        if p.is_file() and p.name not in {"tokens.json", "users.json", ".tokens.lock"}
+        if p.is_file()
+        and p.name not in {"accounts.json", "tokens.json", "users.json", ".tokens.lock"}
     ]
     assert created == []

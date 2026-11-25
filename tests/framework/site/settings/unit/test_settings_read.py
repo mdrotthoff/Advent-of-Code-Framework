@@ -233,10 +233,10 @@ def test_a_bad_account_limit_falls_to_the_next_layer_for_that_account_only(
     write_account(configured_data_dir, "casey", "1111111", wait_limit=bad)
     write_account(configured_data_dir, "robin", "2222222", wait_limit=15)
     if bad is None:  # None means "no field" for the helper: write it explicitly
-        users = configured_data_dir / "users.json"
-        records = json.loads(users.read_text(encoding="utf-8"))
-        records["casey"]["wait_limit"] = None
-        users.write_text(json.dumps(records), encoding="utf-8")
+        accounts = configured_data_dir / "accounts.json"
+        document = json.loads(accounts.read_text(encoding="utf-8"))
+        document["accounts"]["casey"]["wait_limit"] = None
+        accounts.write_text(json.dumps(document), encoding="utf-8")
 
     with caplog.at_level(logging.WARNING):
         casey = wait_limit_for(name="casey")
@@ -244,23 +244,23 @@ def test_a_bad_account_limit_falls_to_the_next_layer_for_that_account_only(
 
     assert (casey, robin) == (90.0, 15.0)
     warned = messages(caplog)
-    assert any("casey" in m and "users.json" in m for m in warned)
+    assert any("casey" in m and "accounts.json" in m for m in warned)
     assert not any(SECRET in m for m in warned)
     assert not any("robin" in m for m in warned)
 
 
 @pytest.mark.unit
-def test_a_damaged_users_file_gives_the_defaults_and_a_warning(
+def test_a_damaged_accounts_file_gives_the_defaults_and_a_warning(
     configured_data_dir: Path, caplog: pytest.LogCaptureFixture
 ) -> None:
-    (configured_data_dir / "users.json").write_text("{ broken", encoding="utf-8")
+    (configured_data_dir / "accounts.json").write_text("{ broken", encoding="utf-8")
 
     with caplog.at_level(logging.WARNING):
         limit = wait_limit_for(name="casey")
 
     assert limit == DEFAULT_WAIT_LIMIT
-    assert any("users.json" in message for message in messages(caplog))
-    assert (configured_data_dir / "users.json").read_text() == "{ broken"
+    assert any("accounts.json" in message for message in messages(caplog))
+    assert (configured_data_dir / "accounts.json").read_text() == "{ broken"
 
 
 @pytest.mark.unit

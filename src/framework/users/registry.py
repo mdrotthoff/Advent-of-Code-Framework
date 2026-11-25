@@ -1,8 +1,11 @@
-"""The user registry: naming, adding, replacing, removing, listing, and checking users.
+"""The user registry: finding, removing, listing, aligning and checking users.
 
 Every function names its user explicitly; nothing here falls back to a default or
-ambient user (FR-001, FR-002). Adding and replacing never contact Advent of Code
-(FR-008); only :func:`check_token` and a user's first puzzle do (FR-015).
+ambient user (FR-001, FR-002). Accounts are created by signing in (``sign_in``) or by
+entering a token, both of which verify the account first. :func:`add_user` and
+:func:`replace_token` are internal: they change an entry without contacting Advent of
+Code, so they are not exported from ``framework.users``; tests and the stores use
+them. Only :func:`check_token` and a user's first puzzle contact the site (FR-015).
 """
 
 import contextlib
@@ -12,7 +15,14 @@ from typing import TYPE_CHECKING
 
 from framework.users import paths
 from framework.users._aocd import DeadTokenError, aocd_get_owner
-from framework.users.errors import MissingTokenError, UnknownUserError
+from framework.users.accounts import account_of
+from framework.users.book import AccountBook, derived_name_of
+from framework.users.errors import (
+    MissingTokenError,
+    NameNotDerivableError,
+    NeedsSignInError,
+    UnknownUserError,
+)
 from framework.users.models import (
     AccountDetails,
     AocUser,
@@ -28,7 +38,10 @@ from framework.users.store import (
 )
 
 if TYPE_CHECKING:
-    from collections.abc import Generator
+    from collections.abc import Generator, Mapping
+
+    from framework.users.accounts import Entry
+    from framework.users.registration import AlignResult
 
 # Tests replace this to use a short lock timeout instead of the five-second default.
 LOCK_SETTINGS = LockSettings()
@@ -36,15 +49,26 @@ LOCK_SETTINGS = LockSettings()
 
 @dataclass(frozen=True)
 class UserSummary:
-    """A registered user as shown by :func:`list_users`; never holds a token."""
+    """A registered user as shown by :func:`list_users`; never holds a token.
+
+    ``needs_sign_in`` is true for an entry with no verified account; ``matches_account``
+    is true when the entry is verified and its name is the one derived from its account.
+    """
 
     name: str
     account: AccountDetails | None
+    needs_sign_in: bool
+    matches_account: bool
 
 
 def token_store() -> TokenStore:
     """Open the token store in the configured data folder."""
     return TokenStore(directory=paths.data_dir(), lock=LOCK_SETTINGS)
+
+
+def account_book() -> AccountBook:
+    """Open the account book in the configured data folder."""
+    return AccountBook(directory=paths.data_dir(), lock=LOCK_SETTINGS)
 
 
 def account_store() -> AccountStore:
@@ -99,6 +123,9 @@ def guard_dead_token(*, user: AocUser) -> Generator[None]:
 def add_user(*, name: str, token: str | None = None) -> None:
     """Register a user, optionally with a token; Advent of Code is not contacted.
 
+    Internal: not part of the public interface (an account is created only after its
+    token has been verified, by ``sign_in`` or ``enter_token``).
+
     Args:
         name: The new user's local name.
         token: The session token, or ``None`` to register the name only.
@@ -113,6 +140,9 @@ def add_user(*, name: str, token: str | None = None) -> None:
 
 def replace_token(*, name: str, token: str) -> None:
     """Replace a user's token, keeping the recorded account; no network access.
+
+    Internal: not part of the public interface (a token is replaced only after it has
+    been verified, by ``sign_in``, ``enter_token`` or ``refresh_token``).
 
     Args:
         name: The user's local name.
@@ -163,14 +193,59 @@ def remove_user(*, name: str, purge_data: bool = False) -> None:
 
 
 def list_users() -> list[UserSummary]:
-    """List the registered users, sorted by name, with recorded account details."""
-    accounts = account_store()
+    """List the registered users, sorted by name, with their account and name status.
+
+    Nothing is written (apart from the one-time migration of the old files).
+    """
+    entries = account_book().entries()
     summaries: list[UserSummary] = []
-    for name in token_store().names():
-        record = accounts.get(name=name)
+    for name in sorted(entries):
+        record = account_of(entries[name])
         details = None if record is None else AccountDetails.from_record(record)
-        summaries.append(UserSummary(name=name, account=details))
+        summaries.append(
+            UserSummary(
+                name=name,
+                account=details,
+                needs_sign_in=record is None,
+                matches_account=_matches(entries=entries, name=name),
+            )
+        )
     return summaries
+
+
+def _matches(*, entries: Mapping[str, Entry], name: str) -> bool:
+    """Return whether ``name`` is the name derived from its entry's account."""
+    try:
+        return derived_name_of(entries=entries, name=name) == name
+    except NeedsSignInError, NameNotDerivableError:
+        return False
+
+
+def align_user_name(*, name: str) -> AlignResult:
+    """Rename a user to the name derived from its account, in one atomic write.
+
+    The token, account, wait limit and cached data stay with the account; only the
+    local name changes. Nothing is written when the name already matches.
+
+    Args:
+        name: The user's current local name.
+
+    Returns:
+        The old and the new name, and whether anything changed.
+
+    Raises:
+        UnknownUserError: If no name was given or the user is not registered.
+        InvalidUserNameError: If the name is not allowed.
+        NeedsSignInError: If the user has no verified account yet.
+        NameNotDerivableError: If the account's provider cannot be used.
+        NameInUseError: If an entry without a verified account uses the new name.
+        LockTimeoutError: If the shared lock was not free in time.
+    """
+    book = account_book()
+    if not name:
+        raise UnknownUserError(name=None, known=sorted(book.entries()))
+    validate_name(name=name)
+    return book.align(name=name)
 
 
 def check_token(

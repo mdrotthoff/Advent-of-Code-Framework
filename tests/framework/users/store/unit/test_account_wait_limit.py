@@ -9,6 +9,7 @@ from framework.users.errors import DamagedTokenFileError
 from framework.users.store import AccountRecord, AccountStore
 
 if TYPE_CHECKING:
+    from collections.abc import Mapping
     from pathlib import Path
 
 BASE: AccountRecord = {
@@ -28,10 +29,14 @@ def make_store(tmp_path: Path) -> AccountStore:
     return AccountStore(directory=tmp_path / "aoc-data")
 
 
-def write_users(store: AccountStore, records: dict[str, object]) -> None:
-    """Write ``users.json`` exactly as given, creating the folder."""
+def write_users(
+    store: AccountStore, records: Mapping[str, Mapping[str, object]]
+) -> None:
+    """Write ``accounts.json`` with each record as the account of a token-less entry."""
     store.directory.mkdir(parents=True, exist_ok=True)
-    store.path.write_text(json.dumps(records), encoding="utf-8")
+    entries = {name: {"token": "", **record} for name, record in records.items()}
+    document = {"format": 1, "accounts": entries}
+    store.path.write_text(json.dumps(document), encoding="utf-8")
 
 
 @pytest.mark.unit
@@ -60,14 +65,12 @@ def test_files_without_the_field_read_exactly_as_before(tmp_path: Path) -> None:
 @pytest.mark.parametrize(
     "bad",
     [
-        {**BASE, "extra": "x"},
-        {**BASE, "wait_limit": 1, "extra": "x"},
         {"provider": "github", "account_name": "octocat", "wait_limit": 1},
         {**BASE, "provider": "nowhere", "wait_limit": 1},
         {**BASE, "account_id": "12x", "wait_limit": 1},
     ],
 )
-def test_the_strict_rules_for_the_other_fields_still_apply(
+def test_the_strict_rules_for_the_account_fields_still_apply(
     tmp_path: Path, bad: dict[str, object]
 ) -> None:
     store = make_store(tmp_path)
