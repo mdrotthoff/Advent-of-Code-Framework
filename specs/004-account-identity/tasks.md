@@ -191,8 +191,8 @@ Task IDs are in dependency order within a phase; commit order is fixed by the ta
 
 ### Owner acceptance and merge {C13}
 
-- [ ] T046 Owner runs the Run 5 cases and reports the outcomes (the assistant never marks Pass)
-- [ ] T047 Record the Run 5 results and run-table row from the owner's reports only; mark the Run 2 rows UAT-22 to UAT-26 "Superseded by Run 5" from the owner's stated decision (never Pass); the Run 2 and Run 5 sign-offs are the owner's {C13}
+- [x] T046 Owner runs the Run 5 cases and reports the outcomes (the assistant never marks Pass)
+- [x] T047 Record the Run 5 results and run-table row from the owner's reports only; mark the Run 2 rows UAT-22 to UAT-26 "Superseded by Run 5" from the owner's stated decision (never Pass); the Run 2 and Run 5 sign-offs are the owner's {C13}
 - [ ] T048 `/gl-mr` (owner-invoked) after the title, description and target are approved; the owner merges in GitLab; `/gl-sync` afterwards
 - [ ] T049 Close-out docs: specs Status to Implemented, `local/to-do.md` (TODO-018, TODO-026, TODO-006 to Done), the memory and handoff notes {C13}
 
