@@ -7,7 +7,7 @@ Developer commands and the owner's acceptance sketch. Details of each contract a
 ```bash
 uv sync                                   # installs the framework as an editable package
 uv run pytest                             # whole suite, coverage gate 90% (branch)
-uv run pytest tests/aoc_framework/self_contained     # boundary guards and the three-situation scenario
+uv run pytest tests/aoc_framework/package     # boundary guards and the three-situation scenario
 uvx ruff@0.17.4 format --check . && ruff check . && pyrefly check
 ```
 

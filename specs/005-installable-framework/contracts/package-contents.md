@@ -26,7 +26,7 @@ module-root = "src"
 source-exclude = ["tests/**", "specs/**", "docs/**", "coverage/**", "local/**", "aoc-data/**"]
 ```
 
-`[tool.uv] package = false` is removed. `uv_build` joins the `dev` dependency group. All tool tables (pytest, coverage, ruff, pyrefly) stay; the `bdd` marker text says `src/aoc_framework only`. There is no `readme` key.
+`[tool.uv] package = false` is removed. `uv-build>=0.13.7,<0.14` (the PyPI name of the backend `uv_build`) joins the `dev` dependency group. All tool tables (pytest, coverage, ruff, pyrefly) stay; the `bdd` marker text says `src/aoc_framework only`. There is no `readme` key.
 
 ## What the wheel contains
 

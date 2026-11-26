@@ -16,7 +16,7 @@ Technical approach (details in [research.md](research.md)): rename first (mechan
 
 **Language/Version**: Python 3.15 (uv-managed; Ruff target `py315`)
 
-**Primary Dependencies**: runtime `advent-of-code-data` (imported as `aocd`), `aocd-example-parser` (plugin loaded by aocd), `urllib3`; build backend `uv_build` (dev group, so the build runs offline in tests); no other new dependency
+**Primary Dependencies**: runtime `advent-of-code-data` (imported as `aocd`), `aocd-example-parser` (plugin loaded by aocd), `urllib3`; build backend `uv_build` (installed from the dev-group dependency `uv-build`, so the build runs offline in tests); no other new dependency
 
 **Storage**: none new; runtime data keeps the formats of features 001 to 004; the package itself is a wheel and an sdist under `dist/` (gitignored)
 
@@ -39,13 +39,13 @@ Technical approach (details in [research.md](research.md)): rename first (mechan
 | Principle | Result | Note |
 |-----------|--------|------|
 | I. Installable Framework, Workspace Solutions | Pass | One project file describing `advent-of-code-framework`; only `aoc_framework` is built; `aoc` and `utils` stay in the repository; no CLI; the framework imports nothing from `aoc` or `utils` (enforced by the guards). |
-| II. Pinned Toolchain | Pass | uv 0.13.7 and Ruff 0.17.4 unchanged; `uv_build` is a dev-group dependency pinned by range (`>=0.13.7,<0.14`) and is not one of the forbidden global tools. |
+| II. Pinned Toolchain | Pass | uv 0.13.7 and Ruff 0.17.4 unchanged; `uv-build` (the backend `uv_build`) is a dev-group dependency pinned by range (`>=0.13.7,<0.14`) and is not one of the forbidden global tools. |
 | III. Typed, Tested Code | Pass | Full annotations; a `py.typed` marker is added; testing per VIII. |
 | IV. Secrets and Puzzle Content Stay Out of Git | Pass | Nothing from `aoc-data/`, tokens or puzzle text enters the package or the repository; the sdist excludes them (checked); tests use made-up data. |
 | V. Extend aocd, Don't Fork It | Pass | aocd is still reached only through the gateway and unmodified; the identification and throttling rules are unchanged. |
 | VI. Code Standards | Pass | Keyword-only parameters, Google docstrings, DRY (the allow-lists live in one file; helpers stay in `aoc_framework`). |
 | VII. Protected Main, Branch-and-MR Workflow, Branches Retained | Pass | Branch `005-000-installable-framework` (renamed locally from an unpushed name with the owner's approval); each commit and the merge request are approved separately. |
-| VIII. Testing Standards | Pass | New tests in `tests/aoc_framework/self_contained/{unit,integration}`; marks per folder; BDD scenarios for the identity and data-folder behaviour; no network (the wheel is built offline with `--no-build-isolation`); coverage stays at or above 90%. |
+| VIII. Testing Standards | Pass | New tests in `tests/aoc_framework/package/{unit,integration}`; marks per folder; BDD scenarios for the identity and data-folder behaviour; no network (the wheel is built offline with `--no-build-isolation`); coverage stays at or above 90%. |
 
 ## Project Structure
 
@@ -85,7 +85,8 @@ src/aoc_framework/              # RENAMED from src/framework (git mv)
 ├── private_files.py
 ├── cache/  site/  users/       # renamed; changed: site/identity.py, site/errors.py, site/__init__.py (table), users/paths.py, users/errors.py
 tests/aoc_framework/            # RENAMED from tests/framework (git mv)
-└── self_contained/
+├── _about/{unit,integration,bdd}/    # NEW: tests of the identity constants (Principle VIII: all three kinds)
+└── package/
     ├── allowlists.py           # NEW: the one typed allow-list file
     ├── unit/                   # NEW: scanner, rules on temporary trees and the real tree, version guard, declared-dependency check
     └── integration/            # NEW: source-copy and unpacked-wheel runs of the shared scenario, wheel contents
@@ -99,6 +100,6 @@ tests/conftest.py               # CHANGED: BDD_ROOT = "aoc_framework"
 | Departure | Why Needed | Simpler Alternative Rejected Because |
 |-----------|------------|-------------------------------------|
 | The project file carries distribution metadata and a build backend (the repository stops being `package = false`) | The owner asked for an installable package from the one project file (clarification Q5; constitution 2.0.0) | A second project file (workspace member) was rejected by the owner; keeping `package = false` cannot build a wheel |
-| `uv_build` as a dev-group dependency | The wheel must be built offline in tests (no network, Principle VIII) | Building with an isolated build environment fetches the backend over the network |
+| `uv-build` (backend `uv_build`) as a dev-group dependency | The wheel must be built offline in tests (no network, Principle VIII) | Building with an isolated build environment fetches the backend over the network |
 | Checkout detection narrower than "a project file above the source" | An installed copy inside another project's virtual environment would otherwise pick that project's `aoc-data/` silently | The nearest-ancestor search is simpler but unsafe for the installed case |
 | The identification text changes once in its name part (`advent-of-code` to `advent-of-code-framework`) | Clarification Q1: one rule in all three situations | Keeping the old name needs a second, hard-coded name in the package |

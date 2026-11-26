@@ -14,7 +14,7 @@ What `src/aoc_framework` and `tests/aoc_framework` may import and read.
 | Imports of the tests | `aoc_framework`, the standard library, installed test tools; never `aoc` or `utils`; documented exceptions for fresh-process tests | Test-tree scanner |
 | Declared dependencies | Each third-party import is backed by a dependency of the distribution | Allow-list test against the project file |
 
-## Allow-lists (one typed file, `tests/aoc_framework/self_contained/allowlists.py`)
+## Allow-lists (one typed file, `tests/aoc_framework/package/allowlists.py`)
 
 | List | Entries today | Rule for a new entry |
 |------|---------------|----------------------|

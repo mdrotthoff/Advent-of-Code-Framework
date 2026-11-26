@@ -24,7 +24,7 @@ A copy of `src/aoc_framework` alone (no project file, no `aoc`, no `utils`) impo
 
 ## Allow-lists
 
-One typed file, `tests/aoc_framework/self_contained/allowlists.py`. The README's "Framework boundary" section points to it.
+One typed file, `tests/aoc_framework/package/allowlists.py`. The README's "Framework boundary" section points to it.
 
 ## Planted violations (mutation set, at least eight)
 
