@@ -47,7 +47,7 @@ The owner changes the framework later. If that change makes the framework use so
 2. **Given** a framework module with a relative import that leaves the `aoc_framework` package, **When** the checks run, **Then** they fail.
 3. **Given** a framework module that imports a third-party library that is not on the allow-list, **When** the checks run, **Then** they fail; the two libraries imported today are on the list and are declared dependencies.
 4. **Given** a dynamic import whose target is not a `aoc_framework` module, or a dynamic import at a place that is not listed, **When** the checks run, **Then** they fail; the one dynamic import used today (lazy exports) passes.
-5. **Given** a new read of a file outside the source tree (other than the project file and the data folder), **When** the checks run, **Then** they fail until the read is added to the allow-list on purpose.
+5. **Given** a new reference to the project file or to a home or system path (for example `Path.home`, `expanduser`, `/etc`, `/usr`) outside the listed module, **When** the checks run, **Then** they fail until the reference is added to the allow-list on purpose.
 6. **Given** a test under `tests/aoc_framework` that imports `aoc` or `utils`, **When** the checks run, **Then** they fail; tests that deliberately start a fresh process or copy the project file are listed as documented exceptions.
 7. **Given** a copy of `src/aoc_framework` alone, **When** a fresh process imports the framework, **Then** the import succeeds.
 
@@ -101,10 +101,10 @@ Tokens, accounts and caches live in a private data folder. An installed package 
 
 **Acceptance Scenarios**:
 
-1. **Given** an explicit data folder argument, **When** the framework needs its data, **Then** it uses that folder.
+1. **Given** an explicit data folder passed to `configure_aocd(data_dir=...)`, **When** the framework needs its data, **Then** it uses that folder (this may be done after import).
 2. **Given** no argument and an environment variable naming a folder, **When** the framework needs its data, **Then** it uses that folder.
 3. **Given** neither, and the source is a checkout (the package folder is `<root>/src/aoc_framework` and `<root>/pyproject.toml` exists), **When** the framework needs its data, **Then** it uses the `aoc-data/` folder in that root, as today.
-4. **Given** none of the three (installed or source copy with no setting), **When** the framework needs its data, **Then** it stops with an error that names the argument and the variable, and creates no folder and no user.
+4. **Given** none of the three (installed or source copy with no setting), **When** the framework needs its data, **Then** the operation that needs the folder stops with an error that names `configure_aocd(data_dir=...)` and the variable, and creates no folder and no user; merely importing the framework never raises this error and creates nothing.
 5. **Given** any chosen folder, **When** data is written, **Then** the owner-only modes (0700 folders, 0600 files), atomic writes and the exclusive lock of features 001 to 004 apply, and there is still no default or ambient user.
 
 ---
@@ -132,7 +132,8 @@ The owner and any later contributor can find the rules without reading code: tha
 - A project file without a `[project]` table, or with a version that differs from the package's: the guard fails; the framework itself does not read the project file for its identity.
 - Tests that deliberately start a fresh process or copy the project file and `src`: they stay, and are listed as the documented exceptions to the test boundary.
 - Building from a repository with uncommitted changes, or with a version bumped but the lock file not refreshed: the guard reports the disagreement; the build does not hide it.
-- A data-folder environment variable that names a folder that does not exist or is not usable: the existing creation and mode rules apply, or the error names the variable.
+- A data-folder environment variable that names a folder that does not exist: the folder is created owner-only when data is first written (the existing rule); a relative or `~` value is refused with the error naming the variable; an empty value is ignored.
+- Importing any framework module in an installed or source-copy setting with no variable: the import succeeds and creates nothing; the error appears only when an operation needs the data folder.
 - Solutions may import the framework (a one-way dependency) and are not part of the package; the framework must never import them.
 - The source copy and the installed package both exist on the same machine: the import path decides which is used, and the identity read matches whichever is imported.
 - The rename changes logger names, the lazy-export table, patch-target strings in tests and the marker text; a stale `framework` folder or leftover compiled cache MUST NOT shadow the new package.
@@ -147,16 +148,16 @@ The owner and any later contributor can find the rules without reading code: tha
 - **FR-002**: Relative imports in `src/aoc_framework` MUST NOT leave the `aoc_framework` package.
 - **FR-003**: Third-party imports in `src/aoc_framework` MUST be limited to an allow-list (`aocd` and `urllib3` today, each a dependency declared by the distribution); a new library MUST join the list deliberately and be declared.
 - **FR-004**: Dynamic imports in `src/aoc_framework` MUST occur only at listed call sites and MUST target `aoc_framework` modules.
-- **FR-005**: The only run-time reads outside the source tree MUST be the project file (only to find the default data folder in a checkout) and the data folder, kept as an explicit allow-list that a new read must join deliberately.
-- **FR-006**: Modules under `tests/aoc_framework` MUST import only `aoc_framework`, the standard library and test tooling, never `aoc` or `utils`; tests that run a fresh process or copy the project file MUST be listed as documented exceptions.
-- **FR-007**: A copy of `src/aoc_framework` alone MUST import in a fresh process; every guard failure MUST name the file, the line and the rule.
+- **FR-005**: The only references to files outside the source tree MUST be the project file (only looked for, to find the default data folder in a checkout) and the data folder, kept as an explicit allow-list that a new reference (to the project file, a home or a system path) must join deliberately.
+- **FR-006**: Modules under `tests/aoc_framework` MUST NOT import `aoc` or `utils` (they may import `aoc_framework`, the standard library and installed test tools); tests that start a fresh process or touch the project file MUST be listed as documented exceptions; repository-level checks (project file, versions, build contents, the three-situation scenario) live in `tests/repository`, outside this boundary.
+- **FR-007**: A copy of `src/aoc_framework` alone MUST import in a fresh process; every source-code guard failure MUST name the file, the line and the rule, and every repository-level guard failure MUST name the compared files and the rule.
 
 **Two ways of use and the package**
 
-- **FR-008**: The framework MUST be usable, with the same public interface and behaviour, in a checkout, from a source copy, and installed; the tests MUST cover all three.
+- **FR-008**: The framework MUST be usable, with the same public interface and behaviour, in a checkout, from a source copy, and installed; the tests MUST cover all three (in automation the installed case is the unpacked wheel plus a test of the wheel's metadata; a real install into a throwaway environment is the owner's acceptance case).
 - **FR-009**: The owner MUST be able to build a wheel and a source distribution of the distribution `advent-of-code-framework` explicitly and locally; it MUST contain only the `aoc_framework` package, the package metadata and the licence; it MUST NOT contain `aoc`, `utils`, `aoc-data/`, tokens, puzzle text, tests, specs or docs.
 - **FR-010**: Building MUST NOT publish anything or contact a registry.
-- **FR-011**: The built package MUST install into an environment with no repository present and run the public interface there.
+- **FR-011**: The built package MUST install into an environment with no repository present and run the public interface there (verified by the owner's acceptance run; automation verifies the unpacked wheel and its metadata).
 
 **Identity, version and licence**
 
@@ -164,17 +165,17 @@ The owner and any later contributor can find the rules without reading code: tha
 - **FR-013**: The existing safety rule for the characters of the name and version MUST still apply, with the existing identity error when it fails.
 - **FR-014**: `aoc_framework.__version__` MUST report the version; the identification text MUST contain it; the project file MUST hold a copy of the version, and a guard MUST fail when the project file or the lock file records a different version from the package.
 - **FR-015**: The identification text MUST be the distribution name and the version (`advent-of-code-framework/<version>`) followed by the contact part exactly as before, the same in a checkout, a source copy and an installed package; it changes once, in the name part only, from the text before this feature (`advent-of-code/<version>`); the contact part, the length and the character rules are unchanged.
-- **FR-016**: The package metadata MUST carry the MIT licence and include the licence file; the licence line MUST read "Copyright (c) 2026 David Rotthoff"; the licence MUST cover this repository's own code only, and puzzle text and inputs MUST stay excluded.
+- **FR-016**: The package metadata MUST carry the MIT licence and include the licence file; the licence line MUST read "Copyright (c) 2026 David Rotthoff"; the licence MUST cover this repository's own code only, and puzzle text and inputs MUST stay excluded (the README states the licence scope and a test checks the sentence).
 - **FR-017**: Every place that states the current version or the identification text by hand (documents such as the README and the acceptance record, test data) MUST either derive it from the version held in the package or be updated together with it.
 
 **Data folder**
 
-- **FR-018**: The data folder MUST be chosen in this order: an explicit argument, then an environment variable, then the `aoc-data/` folder of the checkout (the package folder is `<root>/src/aoc_framework` and `<root>/pyproject.toml` exists); with none of them the framework MUST stop with an error naming the argument and the variable, and create nothing.
+- **FR-018**: The data folder MUST be chosen in this order: an explicit argument, then an environment variable, then the `aoc-data/` folder of the checkout (the package folder is `<root>/src/aoc_framework` and `<root>/pyproject.toml` exists); the argument is passed to `configure_aocd(data_dir=...)`, the variable must be an absolute path (an empty value is ignored); with none of them an operation that needs the folder MUST stop with an error naming `configure_aocd(data_dir=...)` and the variable, and create nothing; importing the framework MUST NOT resolve, create or require a data folder.
 - **FR-019**: The same order and error MUST apply to installed and source-copy use; there MUST be no default or ambient user.
 
 **Rules and documents**
 
-- **FR-020**: The constitution MUST be amended once, MAJOR (2.0.0): Principle I describes the framework as an installable package built from `src/aoc_framework`, solutions and helpers stay in the repository and are not built into the package, the no-CLI rule is unchanged, and the self-contained layout rule is added.
+- **FR-020**: (done in commit `cec6730`) The constitution MUST be amended once, MAJOR (2.0.0): Principle I describes the framework as an installable package built from `src/aoc_framework`, solutions and helpers stay in the repository and are not built into the package, the no-CLI rule is unchanged, and the self-contained layout rule is added.
 - **FR-021**: `CLAUDE.md` and the README MUST state the same, give the build, install and source-copy instructions, and drop every statement that the project is not installable; the two allow-lists MUST be documented in one place.
 
 **Rules that stay**
@@ -207,15 +208,15 @@ The owner and any later contributor can find the rules without reading code: tha
 
 ### Measurable Outcomes
 
-- **SC-001**: Every planted violation of a defined set of at least eight kinds (forbidden import at top level, in a function, under a type-checking condition, leaving relative import, undeclared library, bad dynamic import, new outside read, forbidden import in a test) is caught with file and line, and the real tree reports zero violations.
+- **SC-001**: Every planted violation of a defined set of at least eight kinds (forbidden import at top level, in a function, under a type-checking condition, leaving relative import, undeclared library, bad dynamic import, new reference outside the tree, forbidden import in a test) is caught with file and line, and the real tree reports zero violations.
 - **SC-002**: A copy of the framework alone, with no installation and no project file, imports in a fresh process and runs the shared small scenario with results equal to those of the installed package.
 - **SC-003**: A built wheel and source distribution contain the `aoc_framework` package, the metadata and the licence, and zero files from `aoc`, `utils`, `aoc-data/`, `tests/`, `specs/` or `docs/`.
-- **SC-004**: An environment with only the built wheel installed imports the framework and reports the same name and version as the package carries.
+- **SC-004**: The unpacked wheel (automation) and an environment with only the built wheel installed (owner acceptance) import the framework and report the same name and version as the package carries, and the wheel's metadata matches the declared dependencies and licence.
 - **SC-005**: The identification text is the same string in a checkout, a source copy and an installed package, and differs from the text before this feature only in the name part.
-- **SC-006**: A disagreement between the package's version, the project file's version and the lock file fails a check every time.
+- **SC-006**: A test fails whenever any two of the package's version, the project file's version and the lock file's version differ.
 - **SC-007**: With the data folder chosen by argument or by variable, the framework reads and writes only inside that folder, with the modes of features 001 to 004; with no setting and no checkout, it creates nothing.
-- **SC-008**: No token, puzzle text or network access is added to the repository, the tests or the built package.
-- **SC-009**: The owner can find the package rule, the self-contained rule, both allow-lists and the build and install instructions in the constitution, `CLAUDE.md`, the README and one documented place, without reading code.
+- **SC-008**: No token-like string appears in the built archives or the repository (a scan in the final gates and the owner's sweep), and automated builds run offline.
+- **SC-009**: The owner can find the package rule, the self-contained rule, both allow-lists and the build and install instructions in named places (the constitution Principle I text, the `CLAUDE.md` layout lines, the README sections "Framework boundary" and the build and install instructions, and `tests/aoc_framework/package/allowlists.py`).
 - **SC-010**: After the rename the repository holds zero references to the old import name outside the historical records, and the whole existing suite passes with the same results (the tests renamed, not rewritten).
 
 ## Assumptions

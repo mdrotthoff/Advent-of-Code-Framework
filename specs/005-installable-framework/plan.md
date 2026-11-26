@@ -30,7 +30,7 @@ Technical approach (details in [research.md](research.md)): rename first (mechan
 
 **Constraints**: owner-only modes (0700/0600), atomic writes, keyword-only parameters, no network or real browser in automated verification, coverage at least 90% (branch), Ruff `ALL`, Pyrefly clean, the cache layout, site rules and account rules of features 002 to 004 unchanged for callers in a checkout (except the name part of the identification text)
 
-**Scale/Scope**: about 30 source files and 150 test files renamed mechanically; about 8 new or rewritten modules and tests; one project-file rewrite; three new documents sections
+**Scale/Scope**: about 29 source files and 144 test files with import lines renamed mechanically (122 and 365 import lines); about 8 new or rewritten modules and tests; one project-file rewrite; three new documents sections
 
 ## Constitution Check
 
@@ -45,7 +45,7 @@ Technical approach (details in [research.md](research.md)): rename first (mechan
 | V. Extend aocd, Don't Fork It | Pass | aocd is still reached only through the gateway and unmodified; the identification and throttling rules are unchanged. |
 | VI. Code Standards | Pass | Keyword-only parameters, Google docstrings, DRY (the allow-lists live in one file; helpers stay in `aoc_framework`). |
 | VII. Protected Main, Branch-and-MR Workflow, Branches Retained | Pass | Branch `005-000-installable-framework` (renamed locally from an unpushed name with the owner's approval); each commit and the merge request are approved separately. |
-| VIII. Testing Standards | Pass | New tests in `tests/aoc_framework/package/{unit,integration}`; marks per folder; BDD scenarios for the identity and data-folder behaviour; no network (the wheel is built offline with `--no-build-isolation`); coverage stays at or above 90%. |
+| VIII. Testing Standards | Pass | New tests in `tests/aoc_framework/package/{unit,integration}`, `tests/aoc_framework/_about/{unit,integration,bdd}` and the repository-level `tests/repository/{unit,integration}` (documented next to `tests/infra`); marks per folder; BDD scenarios for the identity and data-folder behaviour; no network (the wheel is built offline with `--no-build-isolation`); coverage stays at or above 90%. |
 
 ## Project Structure
 
@@ -88,8 +88,13 @@ tests/aoc_framework/            # RENAMED from tests/framework (git mv)
 ├── _about/{unit,integration,bdd}/    # NEW: tests of the identity constants (Principle VIII: all three kinds)
 └── package/
     ├── allowlists.py           # NEW: the one typed allow-list file
-    ├── unit/                   # NEW: scanner, rules on temporary trees and the real tree, version guard, declared-dependency check
-    └── integration/            # NEW: source-copy and unpacked-wheel runs of the shared scenario, wheel contents
+    ├── conftest.py             # NEW: the boundary scanner and the allow-list loader
+    ├── unit/                   # NEW: scanner rules on temporary trees and the real source and test trees
+    └── integration/            # NEW: source-copy import in a fresh process (-S, explicit PYTHONPATH)
+tests/repository/               # NEW: repository-level checks (documented in CLAUDE.md next to tests/infra)
+├── conftest.py                 # NEW: loads allowlists.py by path
+├── unit/                       # NEW: project file, versions V1, rule B6, old-name and old-text scan
+└── integration/                # NEW: build contents and wheel metadata, the shared scenario in three situations
 tests/conftest.py               # CHANGED: BDD_ROOT = "aoc_framework"
 ```
 
@@ -102,4 +107,5 @@ tests/conftest.py               # CHANGED: BDD_ROOT = "aoc_framework"
 | The project file carries distribution metadata and a build backend (the repository stops being `package = false`) | The owner asked for an installable package from the one project file (clarification Q5; constitution 2.0.0) | A second project file (workspace member) was rejected by the owner; keeping `package = false` cannot build a wheel |
 | `uv-build` (backend `uv_build`) as a dev-group dependency | The wheel must be built offline in tests (no network, Principle VIII) | Building with an isolated build environment fetches the backend over the network |
 | Checkout detection narrower than "a project file above the source" | An installed copy inside another project's virtual environment would otherwise pick that project's `aoc-data/` silently | The nearest-ancestor search is simpler but unsafe for the installed case |
+| A new test tree `tests/repository` for repository-level checks | The project file, versions, build contents and the three-situation scenario test the repository, not a source module, and must not sit under `tests/aoc_framework` (whose boundary forbids touching the rest of the repository) | Putting them under `tests/aoc_framework/package` contradicts the self-contained rule for those tests; `tests/infra` is for the test tooling itself |
 | The identification text changes once in its name part (`advent-of-code` to `advent-of-code-framework`) | Clarification Q1: one rule in all three situations | Keeping the old name needs a second, hard-coded name in the package |

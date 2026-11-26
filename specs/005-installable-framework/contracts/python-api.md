@@ -18,12 +18,15 @@ aoc_framework.__version__: str            # the package's version, e.g. "0.2.0"
 aoc_framework._about.NAME: str            # "advent-of-code-framework" (private module)
 aoc_framework._about.VERSION: str         # the version (private module)
 
-aoc_framework.users.paths.find_checkout_root() -> Path | None
-# The repository root when the source is a checkout (package folder
-# <root>/src/aoc_framework and <root>/pyproject.toml exists), else None.
+aoc_framework.users.paths.find_checkout_root(*, start: Path | None = None) -> Path | None
+# The repository root when the source is a checkout: the resolved module path is
+# <root>/src/aoc_framework/users/paths.py (parents[2].name == "src") and
+# <root>/pyproject.toml exists, else None. `start` defaults to the module file.
 
 aoc_framework.users.errors.DataFolderNotFoundError(UserError)
-# Raised when no data folder can be chosen; names the argument and the variable.
+# Raised lazily (never by importing a module) when an operation needs the data folder
+# and none can be chosen; names configure_aocd(data_dir=...) and the variable.
+# Exported from aoc_framework.users.
 ```
 
 Environment variable (read by `resolve_data_dir`): `AOC_FRAMEWORK_DATA_DIR`.
@@ -32,7 +35,13 @@ Environment variable (read by `resolve_data_dir`): `AOC_FRAMEWORK_DATA_DIR`.
 
 ```python
 aoc_framework.users.paths.resolve_data_dir(*, data_dir: Path | None = None) -> Path
-# Order: argument, AOC_FRAMEWORK_DATA_DIR, checkout default aoc-data/, else DataFolderNotFoundError.
+# Order: argument, AOC_FRAMEWORK_DATA_DIR (absolute path; empty ignored), checkout default
+# aoc-data/, else DataFolderNotFoundError.
+
+aoc_framework.users.paths.configure_aocd(*, data_dir: Path | None = None, create: bool = True, required: bool = True) -> Path | None
+# The public entry point for the explicit argument; callable after import. With
+# required=False and no folder it changes nothing and returns None (used at import
+# by users/_aocd.py with create=False).
 
 aoc_framework.site.identity.project_identity() -> tuple[str, str]
 # Returns (NAME, VERSION); no file is read; the `root` parameter is removed.

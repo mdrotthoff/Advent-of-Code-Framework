@@ -50,9 +50,9 @@ The built package.
 | Step | Condition | Result |
 |------|-----------|--------|
 | 1 | Explicit `data_dir` argument | that folder |
-| 2 | Variable `AOC_FRAMEWORK_DATA_DIR` set and not empty | that folder |
+| 2 | Variable `AOC_FRAMEWORK_DATA_DIR` set, not empty and an absolute path (a relative or `~` value is an error naming the variable) | that folder |
 | 3 | Source is a checkout (package folder `<root>/src/aoc_framework` and `<root>/pyproject.toml` exists) | `<root>/aoc-data` |
-| 4 | None of the above | `DataFolderNotFoundError`; nothing is created |
+| 4 | None of the above | `DataFolderNotFoundError`, raised lazily by the operation that needs the folder (importing never raises it); nothing is created |
 
 The chosen folder keeps the owner-only modes (0700 folders, 0600 files), atomic writes and the exclusive lock. There is no default or ambient user.
 

@@ -4,8 +4,8 @@
 
 `DataFolderNotFoundError(UserError)` in `aoc_framework.users.errors`
 
-- Raised by `resolve_data_dir` when there is no argument, no `AOC_FRAMEWORK_DATA_DIR`, and the source is not a checkout.
-- Message (no secrets, nothing is created): "No data folder could be chosen. Pass `data_dir=` or set the environment variable AOC_FRAMEWORK_DATA_DIR to a folder." Constructed with keyword arguments only (`UserError` rebuild rule: details are kept for pickling).
+- Raised lazily by `resolve_data_dir` and `data_dir()` (never by importing a module, because the import-time `configure_aocd(create=False, required=False)` returns quietly) when there is no argument, no `AOC_FRAMEWORK_DATA_DIR`, and the source is not a checkout; also when the variable is a relative or `~` path (the message then names the variable).
+- Message (no secrets, nothing is created): "No data folder could be chosen. Call configure_aocd(data_dir=...) or set the environment variable AOC_FRAMEWORK_DATA_DIR to an absolute folder path." Constructed with keyword arguments only (`UserError` rebuild rule: details are kept for pickling).
 
 ## Changed
 

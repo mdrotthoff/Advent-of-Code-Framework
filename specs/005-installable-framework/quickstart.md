@@ -28,7 +28,8 @@ Offline form used by the tests: `uv build --wheel --no-build-isolation --out-dir
 AOC_FRAMEWORK_DATA_DIR=/tmp/aoc-demo-data uv run python -c "from aoc_framework.site.identity import user_agent; print(user_agent(contact_email=''))"
 # source copy (no installation, no project file next to it)
 mkdir -p /tmp/aoc-src-copy && cp -r src/aoc_framework /tmp/aoc-src-copy/
-(cd /tmp && AOC_FRAMEWORK_DATA_DIR=/tmp/aoc-demo-data PYTHONPATH=/tmp/aoc-src-copy uv run --no-project python -c "from aoc_framework.site.identity import user_agent; print(user_agent(contact_email=''))")
+SP=$(uv run python -c "import site; print(site.getsitepackages()[0])")   # third-party libraries only
+(cd /tmp && AOC_FRAMEWORK_DATA_DIR=/tmp/aoc-demo-data PYTHONPATH=/tmp/aoc-src-copy:$SP uv run --no-project python -S -c "from aoc_framework.site.identity import user_agent; print(user_agent(contact_email=''))")
 # installed (throwaway environment outside the repository)
 uv venv /tmp/aoc-venv && uv pip install --python /tmp/aoc-venv/bin/python dist/advent_of_code_framework-*.whl
 (cd /tmp && AOC_FRAMEWORK_DATA_DIR=/tmp/aoc-demo-data /tmp/aoc-venv/bin/python -c "from aoc_framework.site.identity import user_agent; print(user_agent(contact_email=''))")
@@ -39,10 +40,10 @@ Expected, in all three: `advent-of-code-framework/0.2.0`. Interactive commands (
 ## Data folder rules to try
 
 ```bash
-(cd /tmp && PYTHONPATH=/tmp/aoc-src-copy python -c "from aoc_framework.users.paths import resolve_data_dir; print(resolve_data_dir())")
+(cd /tmp && PYTHONPATH=/tmp/aoc-src-copy:$SP uv run --no-project python -S -c "import aoc_framework.users; from aoc_framework.users.paths import resolve_data_dir; print('imported'); print(resolve_data_dir())")
 ```
 
-With no variable, no argument and no checkout this stops with `DataFolderNotFoundError` and creates nothing. With `AOC_FRAMEWORK_DATA_DIR` set it prints that folder.
+With no variable, no argument and no checkout the import succeeds and prints `imported`, then `resolve_data_dir()` stops with `DataFolderNotFoundError` and creates nothing. With `AOC_FRAMEWORK_DATA_DIR` set to an absolute path it prints that folder; `configure_aocd(data_dir=...)` chooses a folder from code. (`-S` keeps the editable install's `.pth` from being applied; `SP` is set in the previous section.)
 
 ## Owner acceptance (Run 6, Bash)
 
