@@ -1,8 +1,8 @@
 # Quickstart: Self-Contained and Installable Framework
 
-Developer commands and the owner's acceptance sketch. Details of each contract are in `contracts/`.
+Developer commands and the owner's acceptance commands (Run 6, Bash, `python -c`, never a here-document for an interactive command). Details of each contract are in `contracts/`. Every block says its working folder.
 
-## Developer checks
+## Developer checks (working folder: the repository root)
 
 ```bash
 uv sync                                   # installs the framework as an editable package
@@ -11,40 +11,69 @@ uv run pytest tests/aoc_framework/package tests/repository     # boundary guards
 uvx ruff@0.17.4 format --check . && ruff check . && pyrefly check
 ```
 
-## Build and inspect
+## Build and inspect (working folder: the repository root)
 
 ```bash
-uv build                                  # wheel and sdist into dist/ (gitignored)
-unzip -l dist/advent_of_code_framework-*.whl          # only aoc_framework/ and the dist-info folder
+rm -rf dist                               # no stale wheel; dist/ is gitignored
+uv build                                  # wheel and sdist into dist/
+WHEEL=$(ls dist/advent_of_code_framework-*.whl)      # exactly one wheel after the clean-up
+unzip -l "$WHEEL"                         # only aoc_framework/ and the dist-info folder
+unzip -p "$WHEEL" '*/METADATA' | grep -E '^(Name|Version|License-Expression|Requires-Dist):'
 tar -tzf dist/advent_of_code_framework-*.tar.gz       # no aoc/, utils/, tests/, specs/, docs/, aoc-data/
 ```
 
-Offline form used by the tests: `uv build --wheel --no-build-isolation --out-dir <dir>`.
+The tests use the offline form `uv build <repository> --wheel --no-build-isolation --offline --python <python> --out-dir <tmp>/dist`.
 
-## The shared scenario in each situation
-
-```bash
-# checkout
-AOC_FRAMEWORK_DATA_DIR=/tmp/aoc-demo-data uv run python -c "from aoc_framework.site.identity import user_agent; print(user_agent(contact_email=''))"
-# source copy (no installation, no project file next to it)
-mkdir -p /tmp/aoc-src-copy && cp -r src/aoc_framework /tmp/aoc-src-copy/
-SP=$(uv run python -c "import site; print(site.getsitepackages()[0])")   # third-party libraries only
-(cd /tmp && AOC_FRAMEWORK_DATA_DIR=/tmp/aoc-demo-data PYTHONPATH=/tmp/aoc-src-copy:$SP uv run --no-project python -S -c "from aoc_framework.site.identity import user_agent; print(user_agent(contact_email=''))")
-# installed (throwaway environment outside the repository)
-uv venv /tmp/aoc-venv && uv pip install --python /tmp/aoc-venv/bin/python dist/advent_of_code_framework-*.whl
-(cd /tmp && AOC_FRAMEWORK_DATA_DIR=/tmp/aoc-demo-data /tmp/aoc-venv/bin/python -c "from aoc_framework.site.identity import user_agent; print(user_agent(contact_email=''))")
-```
-
-Expected, in all three: `advent-of-code-framework/<version>` (the version of `aoc_framework.__version__`). Interactive commands (sign-in, token entry) use `python -c`, never a here-document.
-
-## Data folder rules to try
+## The shared scenario (the same text in all three situations)
 
 ```bash
-(cd /tmp && PYTHONPATH=/tmp/aoc-src-copy:$SP uv run --no-project python -S -c "import aoc_framework.users; from aoc_framework.users.paths import resolve_data_dir; print('imported'); print(resolve_data_dir())")
+SCENARIO=$(cat <<'PY'
+import sys
+import aoc_framework
+from aoc_framework.site.identity import user_agent
+from aoc_framework.users import list_users
+from aoc_framework.users.paths import data_dir, find_checkout_root
+
+print("python", sys.version_info[:3])
+print("version", aoc_framework.__version__)
+print("agent", user_agent(contact_email=""))
+print("data", data_dir())
+print("users", list_users())
+print("file", aoc_framework.__file__)
+print("checkout", find_checkout_root())
+PY
+)
 ```
 
-With no variable, no argument and no checkout the import succeeds and prints `imported`, then `resolve_data_dir()` stops with `DataFolderNotFoundError` and creates nothing. With `AOC_FRAMEWORK_DATA_DIR` set to an absolute path it prints that folder; `configure_aocd(data_dir=...)` chooses a folder from code. (`-S` keeps the editable install's `.pth` from being applied; `SP` is set in the previous section.)
+Run it with `AOC_FRAMEWORK_DATA_DIR=/tmp/aoc-demo-data` set (an absolute path; the folder is created by the framework with owner-only modes).
+
+- **Checkout** (working folder: the repository root): `AOC_FRAMEWORK_DATA_DIR=/tmp/aoc-demo-data .venv/bin/python -c "$SCENARIO"`
+- **Source copy** (working folder: `/tmp`; no installation, no project file):
+
+```bash
+rm -rf /tmp/aoc-src-copy && mkdir -p /tmp/aoc-src-copy && cp -r src/aoc_framework /tmp/aoc-src-copy/      # from the repository root
+SP=$(.venv/bin/python -c "import sysconfig; print(sysconfig.get_paths()['purelib'])")                        # third-party libraries only
+cd /tmp && AOC_FRAMEWORK_DATA_DIR=/tmp/aoc-demo-data PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=/tmp/aoc-src-copy:$SP /path/to/repository/.venv/bin/python -S -c "$SCENARIO"
+```
+
+- **Installed** (working folder: `/tmp`; a throwaway environment outside the repository):
+
+```bash
+uv venv --python 3.15 /tmp/aoc-venv && uv pip install --python /tmp/aoc-venv/bin/python "$WHEEL"      # WHEEL from the build step, an absolute path
+cd /tmp && AOC_FRAMEWORK_DATA_DIR=/tmp/aoc-demo-data /tmp/aoc-venv/bin/python -c "$SCENARIO"
+```
+
+Expected in all three: the same `version`, the same `agent` line `advent-of-code-framework/<version>` (the version of `aoc_framework.__version__`), `data /tmp/aoc-demo-data`, `users []`; only the `python`, `file` and `checkout` lines differ (the source copy and the installed package print `checkout None`, and a `file` path inside the copy or the throwaway environment).
+
+## Data folder rules to try (working folder: `/tmp`, same `SP` as above)
+
+```bash
+cd /tmp && PYTHONPATH=/tmp/aoc-src-copy:$SP /path/to/repository/.venv/bin/python -S -c "import aoc_framework.users; from aoc_framework.users.paths import resolve_data_dir; print('imported'); print(resolve_data_dir())"
+cd /tmp && AOCD_DIR=/tmp/other PYTHONPATH=/tmp/aoc-src-copy:$SP /path/to/repository/.venv/bin/python -S -c "import aoc_framework.users; from aoc_framework.users.paths import data_dir; print(data_dir())"
+```
+
+With no variable, no argument and no checkout, the import succeeds and prints `imported`, then `resolve_data_dir()` stops with `DataFolderNotFoundError` and creates nothing. In the second command a raw `AOCD_DIR` is ignored: it also stops with the error. With `AOC_FRAMEWORK_DATA_DIR` set to an absolute path both print that folder; `configure_aocd(data_dir=...)` chooses a folder from code.
 
 ## Owner acceptance (Run 6, Bash)
 
-UAT-59 build and inspect, install the wheel in a throwaway environment and run the scenario; UAT-60 source copy; UAT-61 data folder by variable and the error with none; UAT-62 the identification text is the same in all three; UAT-63 no token anywhere, modes, leftovers, git. Results are recorded only from the owner's reports.
+Each case is written in full in `docs/user-acceptance-testing.md` (task T033): **UAT-59** build following the README, inspect the wheel (licence, dependencies) and install it; **UAT-60** source copy; **UAT-61** data folder by variable, the error with none, and a raw `AOCD_DIR` ignored; **UAT-62** the identification text is the same in all three situations; **UAT-63** no token anywhere (scan of tracked files, `dist/` and unpacked archives), modes, leftovers, git; **UAT-64** the boundary: copy the repository, append `import utils` to a framework module in the copy and run `BOUNDARY_SCAN_ROOT=<copy> uv run pytest tests/aoc_framework/package`, which must fail naming the file, the line and rule B1; optional **UAT-65** a version mismatch in a copy of the project file makes guard V1 fail. Results are recorded only from the owner's reports.

@@ -39,15 +39,17 @@ aoc_framework.users.paths.resolve_data_dir(*, data_dir: Path | None = None) -> P
 # aoc-data/, else DataFolderNotFoundError.
 
 aoc_framework.users.paths.data_dir() -> Path
-# Returns the folder this framework configured (a private record set by configure_aocd);
-# otherwise resolves lazily (resolve_data_dir) and aligns aocd with configure_aocd(
-# data_dir=<resolved>, create=False); never trusts a raw AOCD_DIR left by another aocd
-# installation. Raises DataFolderNotFoundError when nothing can be chosen. Called first by the
-# entry points that can reach aocd: aocd_get_owner (users/registry.py), AocUser.puzzle
-# (users/models.py) and CachedPuzzle construction (cache/puzzle.py).
+# Returns the explicit record _CONFIGURED when set (only configure_aocd(data_dir=...) sets it);
+# otherwise resolves on every call (variable, then checkout, else DataFolderNotFoundError) and
+# aligns aocd when its constants differ from the chosen folder. A raw AOCD_DIR is IGNORED.
+# A second explicit, different folder is last-wins; objects built earlier keep their folder.
+# Called first by the entry points that can reach aocd: the registry factories and
+# site/settings.py (already today), AocUser.puzzle (account store's folder) and the new call in
+# CachedPuzzle.__init__ (cache/puzzle.py).
 
 aoc_framework.users.paths.configure_aocd(*, data_dir: Path | None = None, create: bool = True, required: bool = True) -> Path | None
-# The public entry point for the explicit argument; callable after import. With
+# The public entry point for the explicit argument (absolute path, resolved when configured);
+# callable after import; with no argument: record, then variable, then checkout. With
 # required=False and no folder it changes nothing and returns None (used at import
 # by users/_aocd.py with create=False).
 

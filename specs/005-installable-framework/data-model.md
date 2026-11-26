@@ -49,7 +49,8 @@ The built package.
 
 | Step | Condition | Result |
 |------|-----------|--------|
-| 1 | Explicit `data_dir` argument | that folder |
+| 0 | A record set by an earlier explicit `configure_aocd(data_dir=...)` (last-wins) | that folder |
+| 1 | Explicit `data_dir` argument (absolute, resolved when configured) | that folder |
 | 2 | Variable `AOC_FRAMEWORK_DATA_DIR` set, not empty and an absolute path (a relative or `~` value is an error naming the variable) | that folder |
 | 3 | Source is a checkout (package folder `<root>/src/aoc_framework` and `<root>/pyproject.toml` exists) | `<root>/aoc-data` |
 | 4 | None of the above | `DataFolderNotFoundError`, raised lazily by the operation that needs the folder (importing never raises it); nothing is created |

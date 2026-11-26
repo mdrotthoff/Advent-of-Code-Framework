@@ -37,4 +37,5 @@
 - Clarification session 2026-11-26 (5 questions, all answered; the fifth: one project file, which becomes the framework's): identification name `advent-of-code-framework/<version>` in all three situations; version carried by the package with a guarded copy in the project file; distribution dependencies `advent-of-code-data`, `aocd-example-parser`, `urllib3`; licence line "Copyright (c) 2026 David Rotthoff". Re-validated after the edits; all items still pass.
 - Independent review (2026-11-26, three reviewers): 4 high, 12 medium and 5 low findings were verified and applied to the spec, design and tasks; the checklist items still pass.
 - Second independent review (2026-11-26): 6 high, 10 medium and 7 low findings were verified and applied; the checklist items still pass.
+- Third independent review (2026-11-26): 2 critical, 6 high, 17 medium and 5 low findings were verified and applied; owner decisions: a raw AOCD_DIR is ignored, and the work goes to GitLab as three merge requests; the checklist items still pass.
 - Items marked complete on the first validation pass; none required a spec change.

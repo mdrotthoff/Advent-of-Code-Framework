@@ -38,7 +38,7 @@ Technical approach (details in [research.md](research.md)): rename first (mechan
 
 | Principle | Result | Note |
 |-----------|--------|------|
-| I. Installable Framework, Workspace Solutions | Pass (the browser probe is named by the 2.1.0 follow-up, T031) | One project file describing `advent-of-code-framework`; only `aoc_framework` is built; `aoc` and `utils` stay in the repository; no CLI; the framework imports nothing from `aoc` or `utils` (enforced by the guards). |
+| I. Installable Framework, Workspace Solutions | Pass (the browser probe is named by the 2.1.0 follow-up, T031a, the first commit of merge request B; 2.0.0 merges with merge request A before the package exists, an accepted ordering) | One project file describing `advent-of-code-framework`; only `aoc_framework` is built; `aoc` and `utils` stay in the repository; no CLI; the framework imports nothing from `aoc` or `utils` (enforced by the guards). |
 | II. Pinned Toolchain | Pass | uv 0.13.7 and Ruff 0.17.4 unchanged; `uv-build` (the backend `uv_build`) is a dev-group dependency pinned by range (`>=0.13.7,<0.14`) and is not one of the forbidden global tools. |
 | III. Typed, Tested Code | Pass | Full annotations; a `py.typed` marker is added; testing per VIII. |
 | IV. Secrets and Puzzle Content Stay Out of Git | Pass (wording follow-up: constitution 2.1.0, T031) | Nothing from `aoc-data/`, tokens or puzzle text enters the package or the repository; the sdist excludes them (checked); tests use made-up data. |
