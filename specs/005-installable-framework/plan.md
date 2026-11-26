@@ -30,7 +30,7 @@ Technical approach (details in [research.md](research.md)): rename first (mechan
 
 **Constraints**: owner-only modes (0700/0600), atomic writes, keyword-only parameters, no network or real browser in automated verification, coverage at least 90% (branch), Ruff `ALL`, Pyrefly clean, the cache layout, site rules and account rules of features 002 to 004 unchanged for callers in a checkout (except the name part of the identification text)
 
-**Scale/Scope**: about 29 source files and 144 test files with import lines renamed mechanically (122 and 365 import lines); about 8 new or rewritten modules and tests; one project-file rewrite; three new documents sections
+**Scale/Scope**: 34 source files and 161 test files under the renamed trees (29 and 144 of them with import lines: 122 and 365 import lines) renamed mechanically; about 8 new or rewritten modules and tests; one project-file rewrite; three new documents sections
 
 ## Constitution Check
 
@@ -38,10 +38,10 @@ Technical approach (details in [research.md](research.md)): rename first (mechan
 
 | Principle | Result | Note |
 |-----------|--------|------|
-| I. Installable Framework, Workspace Solutions | Pass | One project file describing `advent-of-code-framework`; only `aoc_framework` is built; `aoc` and `utils` stay in the repository; no CLI; the framework imports nothing from `aoc` or `utils` (enforced by the guards). |
+| I. Installable Framework, Workspace Solutions | Pass (the browser probe is named by the 2.1.0 follow-up, T031) | One project file describing `advent-of-code-framework`; only `aoc_framework` is built; `aoc` and `utils` stay in the repository; no CLI; the framework imports nothing from `aoc` or `utils` (enforced by the guards). |
 | II. Pinned Toolchain | Pass | uv 0.13.7 and Ruff 0.17.4 unchanged; `uv-build` (the backend `uv_build`) is a dev-group dependency pinned by range (`>=0.13.7,<0.14`) and is not one of the forbidden global tools. |
 | III. Typed, Tested Code | Pass | Full annotations; a `py.typed` marker is added; testing per VIII. |
-| IV. Secrets and Puzzle Content Stay Out of Git | Pass | Nothing from `aoc-data/`, tokens or puzzle text enters the package or the repository; the sdist excludes them (checked); tests use made-up data. |
+| IV. Secrets and Puzzle Content Stay Out of Git | Pass (wording follow-up: constitution 2.1.0, T031) | Nothing from `aoc-data/`, tokens or puzzle text enters the package or the repository; the sdist excludes them (checked); tests use made-up data. |
 | V. Extend aocd, Don't Fork It | Pass | aocd is still reached only through the gateway and unmodified; the identification and throttling rules are unchanged. |
 | VI. Code Standards | Pass | Keyword-only parameters, Google docstrings, DRY (the allow-lists live in one file; helpers stay in `aoc_framework`). |
 | VII. Protected Main, Branch-and-MR Workflow, Branches Retained | Pass | Branch `005-000-installable-framework` (renamed locally from an unpushed name with the owner's approval); each commit and the merge request are approved separately. |
@@ -88,6 +88,7 @@ tests/aoc_framework/            # RENAMED from tests/framework (git mv)
 ├── _about/{unit,integration,bdd}/    # NEW: tests of the identity constants (Principle VIII: all three kinds)
 └── package/
     ├── allowlists.py           # NEW: the one typed allow-list file
+    ├── scanning.py             # NEW: the scanning functions shared with tests/repository (loaded by path)
     ├── conftest.py             # NEW: the boundary scanner and the allow-list loader
     ├── unit/                   # NEW: scanner rules on temporary trees and the real source and test trees
     └── integration/            # NEW: source-copy import in a fresh process (-S, explicit PYTHONPATH)

@@ -10,7 +10,7 @@ What `src/aoc_framework` and `tests/aoc_framework` may import and read.
 |------|------|-------------|
 | Imports of the framework | Standard library, `aoc_framework` itself, and the third-party names of the allow-list; never `aoc` or `utils`; relative imports stay inside the package | Source scanner (research R-05) |
 | Dynamic imports | Only at the listed call site; targets start with `aoc_framework.` | Source scanner |
-| Reads outside the tree | Only the project file (in the one listed module) and the data folder | Source scanner (string constants) |
+| References outside the tree | Only the project file (looked for, project name checked, in the one listed module), the data folder and the browser probe (two listed modules) | Source scanner (string constants and path calls) |
 | Imports of the tests | `aoc_framework`, the standard library, installed test tools; never `aoc` or `utils`; documented exceptions for fresh-process tests | Test-tree scanner |
 | Declared dependencies | Each third-party import is backed by a dependency of the distribution | Allow-list test against the project file |
 
@@ -19,7 +19,7 @@ What `src/aoc_framework` and `tests/aoc_framework` may import and read.
 | List | Entries today | Rule for a new entry |
 |------|---------------|----------------------|
 | Third-party imports | `aocd`, `urllib3` | Add it to the file and declare it as a dependency in the project file |
-| Reads outside the tree | `pyproject.toml` in `users/paths.py` | Add the module and the reason |
+| References outside the tree | `pyproject.toml` in `users/paths.py`; the browser probe in `users/browser.py` and `users/plain_browser.py` (stale entries fail a test) | Add the module and the reason |
 | Dynamic-import sites | `site/__init__.py` (lazy exports) | Add the module, the reason and the target rule |
 | Test exceptions | Tests that start a fresh process or copy the project file | Add the file and the reason |
 

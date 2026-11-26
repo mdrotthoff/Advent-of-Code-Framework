@@ -8,7 +8,7 @@
 | B2 | A relative import must not leave the `aoc_framework` package | `<file>:<line>: relative import leaves the package (rule B2)` |
 | B3 | A third-party import must be on the allow-list | `<file>:<line>: third-party import <name> is not on the allow-list (rule B3)` |
 | B4 | A dynamic import only at a listed site, with `aoc_framework.` targets | `<file>:<line>: dynamic import not allowed here / target <t> (rule B4)` |
-| B5 | The string `pyproject.toml` and home or system paths (`Path.home`, `expanduser`, `/etc`, `/usr`) only in the listed modules (the project file is only looked for, not read) | `<file>:<line>: new reference outside the tree (rule B5)` |
+| B5 | The string `pyproject.toml` and home or system paths (`Path.home`, `expanduser`, `/etc`, `/usr`) only in the listed modules (the project file is looked for and its project name checked; the browser probe (`Path.home()`, `/snap`, `/usr/lib/snapd/snapd`) is allowed only in `users/browser.py` and `users/plain_browser.py`) | `<file>:<line>: new reference outside the tree (rule B5)` |
 | B6 | Every third-party import is backed by a declared dependency (checked in `tests/repository`, from C5) | `<file>:<line>: <name> is imported but not declared in [project].dependencies (rule B6)` |
 | V1 | The package, project file and `uv.lock` versions are equal (checked in `tests/repository`, from C5) | `V1: _about.py=<a>, pyproject.toml=<b>, uv.lock=<c>` |
 
@@ -21,7 +21,7 @@
 
 ## Fresh-process check (integration)
 
-A copy of `src/aoc_framework` alone (no project file, no `aoc`, no `utils`) imports in a fresh process started with `-S` and an explicit `PYTHONPATH` (so the editable install's `.pth` is not applied) with no data-folder variable set, and runs the shared scenario in `tests/repository`; the same scenario runs from the unpacked wheel; the outputs are equal, `aoc_framework.__file__` lies inside the copy or the wheel, and `aoc` and `utils` cannot be found.
+A copy of `src/aoc_framework` alone (no project file, no `aoc`, no `utils`) imports in a fresh process (import-only test T013 in `tests/aoc_framework/package/integration`, committed in C4) started with `-S` and an explicit `PYTHONPATH` (so the editable install's `.pth` is not applied) with no data-folder variable set, and runs the shared scenario in `tests/repository`; the same scenario runs from the unpacked wheel; the outputs are equal, `aoc_framework.__file__` lies inside the copy or the wheel, and `aoc` and `utils` cannot be found.
 
 ## Allow-lists
 

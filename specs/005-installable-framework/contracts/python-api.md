@@ -38,6 +38,14 @@ aoc_framework.users.paths.resolve_data_dir(*, data_dir: Path | None = None) -> P
 # Order: argument, AOC_FRAMEWORK_DATA_DIR (absolute path; empty ignored), checkout default
 # aoc-data/, else DataFolderNotFoundError.
 
+aoc_framework.users.paths.data_dir() -> Path
+# Returns the folder this framework configured (a private record set by configure_aocd);
+# otherwise resolves lazily (resolve_data_dir) and aligns aocd with configure_aocd(
+# data_dir=<resolved>, create=False); never trusts a raw AOCD_DIR left by another aocd
+# installation. Raises DataFolderNotFoundError when nothing can be chosen. Called first by the
+# entry points that can reach aocd: aocd_get_owner (users/registry.py), AocUser.puzzle
+# (users/models.py) and CachedPuzzle construction (cache/puzzle.py).
+
 aoc_framework.users.paths.configure_aocd(*, data_dir: Path | None = None, create: bool = True, required: bool = True) -> Path | None
 # The public entry point for the explicit argument; callable after import. With
 # required=False and no folder it changes nothing and returns None (used at import
@@ -61,4 +69,4 @@ aoc_framework.site.errors.ProjectIdentityError(*, source: str, reason: str)
 
 ## Unchanged
 
-`configure_aocd`, `data_dir()` (honours `AOCD_DIR` after `configure_aocd`), the public interface of `aoc_framework.users`, `aoc_framework.cache` and `aoc_framework.site`, the account file and settings formats, the modes and the lock.
+The public interface of `aoc_framework.users`, `aoc_framework.cache` and `aoc_framework.site`, the account file and settings formats, the modes and the lock.

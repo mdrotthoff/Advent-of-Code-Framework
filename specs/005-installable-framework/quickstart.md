@@ -7,7 +7,7 @@ Developer commands and the owner's acceptance sketch. Details of each contract a
 ```bash
 uv sync                                   # installs the framework as an editable package
 uv run pytest                             # whole suite, coverage gate 90% (branch)
-uv run pytest tests/aoc_framework/package     # boundary guards and the three-situation scenario
+uv run pytest tests/aoc_framework/package tests/repository     # boundary guards, project file, build contents, three-situation scenario
 uvx ruff@0.17.4 format --check . && ruff check . && pyrefly check
 ```
 
@@ -35,7 +35,7 @@ uv venv /tmp/aoc-venv && uv pip install --python /tmp/aoc-venv/bin/python dist/a
 (cd /tmp && AOC_FRAMEWORK_DATA_DIR=/tmp/aoc-demo-data /tmp/aoc-venv/bin/python -c "from aoc_framework.site.identity import user_agent; print(user_agent(contact_email=''))")
 ```
 
-Expected, in all three: `advent-of-code-framework/0.2.0`. Interactive commands (sign-in, token entry) use `python -c`, never a here-document.
+Expected, in all three: `advent-of-code-framework/<version>` (the version of `aoc_framework.__version__`). Interactive commands (sign-in, token entry) use `python -c`, never a here-document.
 
 ## Data folder rules to try
 
