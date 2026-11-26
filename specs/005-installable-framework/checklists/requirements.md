@@ -1,0 +1,37 @@
+# Specification Quality Checklist: Self-Contained and Installable Framework
+
+**Purpose**: Validate specification completeness and quality before proceeding to planning
+**Created**: 2026-11-26
+**Feature**: [spec.md](../spec.md)
+
+## Content Quality
+
+- [x] No implementation details (languages, frameworks, APIs)
+- [x] Focused on user value and business needs
+- [x] Written for non-technical stakeholders
+- [x] All mandatory sections completed
+
+## Requirement Completeness
+
+- [x] No [NEEDS CLARIFICATION] markers remain
+- [x] Requirements are testable and unambiguous
+- [x] Success criteria are measurable
+- [x] Success criteria are technology-agnostic (no implementation details)
+- [x] All acceptance scenarios are defined
+- [x] Edge cases are identified
+- [x] Scope is clearly bounded
+- [x] Dependencies and assumptions identified
+
+## Feature Readiness
+
+- [x] All functional requirements have clear acceptance criteria
+- [x] User scenarios cover primary flows
+- [x] Feature meets measurable outcomes defined in Success Criteria
+- [x] No implementation details leak into specification
+
+## Notes
+
+- The "owner" is the stakeholder; names of public things the owner already uses (`framework`, `aoc`, `utils`, `framework.__version__`, the data folder) appear as in the specs of features 001 to 004, because this project's users are developers. The build tool, the version scheme, the data-folder variable name and the exact allow-lists are left to the planning step (see Assumptions).
+- No clarification markers: the owner settled the amendment (one MAJOR 2.0.0), the package scope (build and local install only, single-source version, licence metadata), the minimal data-folder override and the distribution name (`advent-of-code-framework`, framework only) on 2026-11-26, and asked that both the installed and the source-copy way of use be supported.
+- Rename decision (owner, 2026-11-26): the import name becomes `aoc_framework` (the distribution stays `advent-of-code-framework`); added as FR-024 and SC-010, with an edge case and assumption; re-validated after the edit, all items still pass.
+- Items marked complete on the first validation pass; none required a spec change.
