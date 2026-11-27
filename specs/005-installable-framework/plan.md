@@ -10,7 +10,7 @@
 
 The framework becomes a self-contained, installable package that also works from a plain copy of its source. Its import name changes from `framework` to `aoc_framework`; the repository's single project file becomes the framework's (`advent-of-code-framework`, built with `uv_build`, only `aoc_framework` inside, MIT licence, declared dependencies `advent-of-code-data`, `aocd-example-parser`, `urllib3`). The package carries its own name and version, so the request identification (`advent-of-code-framework/<version>`) is the same in a checkout, a source copy and an installed package, and a guard keeps the project file and `uv.lock` equal to it. The data folder is chosen by argument, then the variable `AOC_FRAMEWORK_DATA_DIR`, then the checkout's `aoc-data/`, else a clear error. Guard tests (an AST scanner with one typed allow-list file) keep the boundary: no `aoc` or `utils`, no undeclared library, no new read outside the tree. The constitution was already amended to 2.0.0.
 
-Technical approach (details in [research.md](research.md)): rename first (mechanical, full suite as the safety net), then the guards, the identity and version with the project file's name, version and dependencies (guards V1 and B6), the data folder, packaging, the three-situation scenario tests, documents and acceptance Run 6, in three merge requests.
+Technical approach (details in [research.md](research.md)): rename first (mechanical, full suite as the safety net), then the guards, the identity and version with the project file's name, version and dependencies (guards V1 and B6), the data folder, packaging, the three-situation scenario tests, documents and acceptance Run 6, in four merge requests (the documents first).
 
 ## Technical Context
 
@@ -38,13 +38,13 @@ Technical approach (details in [research.md](research.md)): rename first (mechan
 
 | Principle | Result | Note |
 |-----------|--------|------|
-| I. Installable Framework, Workspace Solutions | Pass (the browser probe is named by the 2.1.0 follow-up, T031a, the first commit of merge request B; 2.0.0 merges with merge request A before the package exists, an accepted ordering) | One project file describing `advent-of-code-framework`; only `aoc_framework` is built; `aoc` and `utils` stay in the repository; no CLI; the framework imports nothing from `aoc` or `utils` (enforced by the guards). |
+| I. Installable Framework, Workspace Solutions | Pass (the browser probe is named by the 2.1.0 follow-up, T031a, the first commit of merge request B; 2.0.0 merges with merge request A0 before the package exists, an accepted ordering) | One project file describing `advent-of-code-framework`; only `aoc_framework` is built; `aoc` and `utils` stay in the repository; no CLI; the framework imports nothing from `aoc` or `utils` (enforced by the guards). |
 | II. Pinned Toolchain | Pass | uv 0.13.7 and Ruff 0.17.4 unchanged; `uv-build` (the backend `uv_build`) is a dev-group dependency pinned by range (`>=0.13.7,<0.14`) and is not one of the forbidden global tools. |
 | III. Typed, Tested Code | Pass | Full annotations; a `py.typed` marker is added; testing per VIII. |
 | IV. Secrets and Puzzle Content Stay Out of Git | Pass (wording follow-up: constitution 2.1.0, T031a) | Nothing from `aoc-data/`, tokens or puzzle text enters the package or the repository; the sdist excludes them (checked); tests use made-up data. |
 | V. Extend aocd, Don't Fork It | Pass | aocd is still reached only through the gateway and unmodified; the identification and throttling rules are unchanged. |
 | VI. Code Standards | Pass | Keyword-only parameters, Google docstrings, DRY (the allow-lists live in one file; helpers stay in `aoc_framework`). |
-| VII. Protected Main, Branch-and-MR Workflow, Branches Retained | Pass | Branch `005-000-installable-framework` (renamed locally from an unpushed name with the owner's approval); each commit and the merge request are approved separately. |
+| VII. Protected Main, Branch-and-MR Workflow, Branches Retained | Pass | Branch `005-000-installable-framework` (renamed locally from an unpushed name with the owner's approval; the later merge requests use the branches `005-001` to `005-004`); each commit and the merge request are approved separately. |
 | VIII. Testing Standards | Pass | New tests in `tests/aoc_framework/package/{unit,integration}`, `tests/aoc_framework/_about/{unit,integration,bdd}` and the repository-level `tests/repository/{unit,integration}` (documented next to `tests/infra`); marks per folder; BDD scenarios for the identity and data-folder behaviour; no network (the wheel is built offline with `--no-build-isolation`); coverage stays at or above 90%. |
 
 ## Project Structure

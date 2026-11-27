@@ -72,7 +72,7 @@ Decisions for the design. Each has Decision, Rationale and Alternatives consider
 
 ## R-13 Order of the implementation slices
 
-- **Decision**: S0 the rename (merge request A); then in merge request B the constitution 2.1.0 clause, the boundary guards with the mutation run (S4), the identity and version with the project file's name, version and dependencies and the guards V1 and B6 (S1), and the data folder (S2); then in merge request C the packaging (S3), the three-situation scenario tests (S5), the documents and the Run 6 cases (S6) and the quality gates (S7); then the owner's Run 6, the results commit, the merges and the close-out. (Details in `plan.md` and `tasks.md`.)
+- **Decision**: S0 the documents (merge request A0) and then the rename (merge request A); then in merge request B the constitution 2.1.0 clause, the boundary guards with the mutation run (S4), the identity and version with the project file's name, version and dependencies and the guards V1 and B6 (S1), and the data folder (S2); then in merge request C the packaging (S3), the three-situation scenario tests (S5), the documents and the Run 6 cases (S6) and the quality gates (S7); then the owner's Run 6, the results commit, the merges and the close-out. (Details in `plan.md` and `tasks.md`.)
 
 ## R-15 No third-party import for a type only (`bs4`)
 

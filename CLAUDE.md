@@ -2,7 +2,7 @@
 
 The constitution (`.specify/memory/constitution.md`) governs; this file is runtime guidance only.
 
-Advent of Code solutions workspace. Not an installable package and not a CLI.
+Advent of Code solutions workspace. The framework package `aoc_framework` is being made installable by feature 005 (not yet built); there is no CLI.
 Remote: `git@gitlab.rotthoff.home:advent-of-code/advent-of-code.git`.
 
 ## Working agreements
