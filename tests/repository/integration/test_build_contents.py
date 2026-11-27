@@ -7,21 +7,15 @@ would fail here. Nothing is written to the repository's ``dist/``.
 """
 
 import email
-import os
-import re
-import shutil
-import subprocess
-import sys
 import tarfile
 import zipfile
-from pathlib import Path
+lazy from pathlib import Path
 
 import pytest
 from packaging.requirements import Requirement
 
 from aoc_framework import _about
 
-PINNED_UV = ((0, 13, 7), (0, 14, 0))
 EXPECTED_DEPENDENCIES = {
     "advent-of-code-data>=2.2.0,<3",
     "aocd-example-parser>=2025.12.12",
@@ -42,69 +36,6 @@ FORBIDDEN_IN_SDIST = (
     "uv.lock",
     "README.md",
 )
-
-
-def uv_version(*, uv: str) -> tuple[int, ...]:
-    """Return the version of the installed ``uv`` as a tuple of numbers."""
-    text = subprocess.run(  # noqa: S603  # fixed command
-        [uv, "--version"], capture_output=True, text=True, check=True
-    ).stdout
-    match = re.search(r"(\d+)\.(\d+)\.(\d+)", text)
-    assert match is not None, text
-    return tuple(int(part) for part in match.groups())
-
-
-@pytest.fixture(scope="module")
-def built(
-    tmp_path_factory: pytest.TempPathFactory, repository_root: Path
-) -> dict[str, Path]:
-    """Build the wheel and the sdist offline and return their paths."""
-    uv = shutil.which("uv")
-    if uv is None:
-        pytest.skip("uv is not on PATH, so the package cannot be built here")
-    found = uv_version(uv=uv)
-    if not PINNED_UV[0] <= found < PINNED_UV[1]:
-        pytest.fail(
-            f"uv {'.'.join(map(str, found))} is outside the pinned uv_build range "
-            ">=0.13.7,<0.14; update [build-system] and the dev group together"
-        )
-    work = tmp_path_factory.mktemp("build")
-    out = work / "dist"
-    environment = {
-        "PATH": os.environ["PATH"],
-        "HOME": str(work),
-        "UV_OFFLINE": "1",
-        "UV_CACHE_DIR": os.environ.get(
-            "UV_CACHE_DIR", str(Path.home() / ".cache" / "uv")
-        ),
-    }
-    if "UV_PYTHON_INSTALL_DIR" in os.environ:
-        environment["UV_PYTHON_INSTALL_DIR"] = os.environ["UV_PYTHON_INSTALL_DIR"]
-    for kind in ("--wheel", "--sdist"):
-        completed = subprocess.run(  # noqa: S603  # fixed command
-            [
-                uv,
-                "build",
-                str(repository_root),
-                kind,
-                "--no-build-isolation",
-                "--offline",
-                "--python",
-                sys.executable,
-                "--out-dir",
-                str(out),
-            ],
-            env=environment,
-            cwd=work,
-            capture_output=True,
-            text=True,
-            check=False,
-        )
-        assert completed.returncode == 0, completed.stderr
-    return {
-        "wheel": next(out.glob("*.whl")),
-        "sdist": next(out.glob("*.tar.gz")),
-    }
 
 
 def wheel_files(*, wheel: Path) -> list[str]:
