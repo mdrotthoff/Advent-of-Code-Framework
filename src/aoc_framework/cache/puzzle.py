@@ -63,6 +63,7 @@ from aoc_framework.site.unlock import (
     require_unlocked,
     time_until_unlock,
 )
+from aoc_framework.users import paths as paths_module
 from aoc_framework.users._aocd import (
     AOC_TZ,
     AocdError,
@@ -147,6 +148,8 @@ class CachedPuzzle(Puzzle):
             InvalidPuzzleDateError: If ``year`` or ``day`` is not a valid puzzle date.
             CacheDirectoryError: If the account or year folder cannot be created.
         """
+        # Establish the data folder first, so aocd's own default folder is never used.
+        paths_module.data_dir()
         # for_puzzle validates the date, so an invalid one fails before any I/O.
         paths = layout.for_puzzle(year=year, day=day)
         self._paths = paths

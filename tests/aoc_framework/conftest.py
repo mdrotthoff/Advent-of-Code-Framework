@@ -27,6 +27,7 @@ from aocd.exceptions import DeadTokenError
 from aocd.utils import get_owner, http
 from werkzeug.wrappers import Response
 
+from aoc_framework.users import paths
 from aoc_framework.users.models import AocUser
 from aoc_framework.users.paths import configure_aocd
 from aoc_framework.users.redaction import TOKEN_FILTER
@@ -46,6 +47,7 @@ if TYPE_CHECKING:
     from werkzeug.wrappers import Request
 
 AOCD_ENV_VARS = ("AOCD_DIR", "AOCD_CONFIG_DIR")
+FRAMEWORK_ENV_VAR = "AOC_FRAMEWORK_DATA_DIR"
 AOCD_MODULE_CONSTANTS = {
     "aocd.models": ("AOCD_DATA_DIR", "AOCD_CONFIG_DIR"),
     "aocd.cookies": ("AOCD_CONFIG_DIR",),
@@ -73,8 +75,18 @@ def aoc_data_dir(tmp_path: Path) -> Path:
 
 @pytest.fixture(autouse=True)
 def aocd_state() -> Iterator[None]:
-    """Save and restore all aocd process-wide state around each test."""
-    saved_env = {name: os.environ.get(name) for name in AOCD_ENV_VARS}
+    """Save and restore all aocd process-wide state around each test.
+
+    The chosen data folder (the private record of ``configure_aocd`` and the variable
+    ``AOC_FRAMEWORK_DATA_DIR``) is cleared at the start, so an exported variable on a
+    developer's machine can never change a test, and restored afterwards.
+    """
+    saved_env = {
+        name: os.environ.get(name) for name in (*AOCD_ENV_VARS, FRAMEWORK_ENV_VAR)
+    }
+    saved_record = paths._CONFIGURED  # noqa: SLF001  # the record is private on purpose
+    paths._CONFIGURED = None  # noqa: SLF001
+    os.environ.pop(FRAMEWORK_ENV_VAR, None)
     saved_constants = {
         (module_name, constant): getattr(sys.modules[module_name], constant)
         for module_name, constants in AOCD_MODULE_CONSTANTS.items()
@@ -90,6 +102,7 @@ def aocd_state() -> Iterator[None]:
             os.environ.pop(name, None)
         else:
             os.environ[name] = value
+    paths._CONFIGURED = saved_record  # noqa: SLF001
     for (module_name, constant), value in saved_constants.items():
         setattr(sys.modules[module_name], constant, value)
     if models:
@@ -97,6 +110,14 @@ def aocd_state() -> Iterator[None]:
     for logger in aocd_loggers():
         logger.filters[:] = saved_filters.get(logger.name, [])
     TOKEN_FILTER.clear()
+
+
+@pytest.fixture
+def no_data_folder(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Make "nothing chosen" true: no record, no variable, and not a checkout."""
+    monkeypatch.setattr(paths, "_CONFIGURED", None)
+    monkeypatch.delenv(FRAMEWORK_ENV_VAR, raising=False)
+    monkeypatch.setattr(paths, "find_checkout_root", lambda **_kwargs: None)
 
 
 USER_AGENT = "User-Agent"

@@ -59,6 +59,12 @@ TEST_EXCEPTIONS: dict[str, str] = {
     "users/plain_browser/integration/test_plain_firefox_process.py": (
         "starts a real child process for the plain Firefox session"
     ),
+    "users/errors/integration/test_data_folder_error_process.py": (
+        "raises the data-folder errors in a child process and rebuilds them"
+    ),
+    "users/paths/integration/test_data_folder_choice.py": (
+        "runs every entry point with nothing chosen in a fresh interpreter"
+    ),
     "users/public_api/integration/test_fresh_import.py": (
         "imports the public interface in a fresh interpreter"
     ),

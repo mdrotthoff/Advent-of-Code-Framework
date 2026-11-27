@@ -45,7 +45,7 @@ if TYPE_CHECKING:
 
 log = logging.getLogger(__name__)
 
-CONFIG_FILENAME = "config.json"
+CONFIG_FILENAME = paths.CONFIG_FILENAME
 DEFAULT_REQUEST_GAP = 2.0
 DEFAULT_WAIT_LIMIT = 120.0
 LOCK_SETTINGS = LockSettings()
