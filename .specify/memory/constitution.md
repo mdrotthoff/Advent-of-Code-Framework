@@ -2,16 +2,25 @@
 
 ## Core Principles
 
-### I. Workspace, Not a Package
-The project is a non-installable uv workspace (`package = false`) with no CLI. Source code MUST
+### I. Installable Framework, Workspace Solutions
+The repository has one project file, which describes the distribution
+`advent-of-code-framework`. Only the `aoc_framework` package is built into it; it is an
+installable package that is also usable from a copy of its source. The solutions and helpers stay
+in the repository, are not built into the package, and the project has no CLI. Source code MUST
 live under `src/` in exactly three packages:
 
 - `aoc` – puzzle solutions (`yYYYY/day_NN.py`, each exposing `part1` and `part2`) and common
-  solution code.
-- `framework` – local enhancements to aocd.
-- `utils` – shared helper modules used to solve puzzles.
+  solution code (repository only).
+- `aoc_framework` – local enhancements to aocd (the installable package). It is self-contained:
+  it imports only the Python standard library, itself, and the third-party libraries declared as
+  dependencies of the distribution (`advent-of-code-data`, `aocd-example-parser`, `urllib3`), and
+  never `aoc` or `utils`; its only run-time reads outside its own tree are the project file (to
+  find a checkout's data folder) and the data folder; automated guard tests enforce this, and its
+  tests under `tests/aoc_framework` follow the same boundary.
+- `utils` – shared helper modules used to solve puzzles (repository only).
 
-Tests live in `tests/` and MUST mirror the layout of `src/`.
+Solutions and helpers MAY import `aoc_framework`; the framework MUST NOT import them. Tests live in
+`tests/` and MUST mirror the layout of `src/`.
 
 ### II. Pinned Toolchain
 Python 3.15 is managed with uv. Ruff (lint and format) is the primary checker and MUST run with
@@ -31,9 +40,9 @@ gitignored root folder `local/`.
 
 ### V. Extend aocd, Don't Fork It
 The upstream `advent-of-code-data` and `aocd-example-parser` packages MUST remain unmodified. Local
-enhancements live in `src/framework` (`users`, `cache`, `site`). Multi-user support is mandatory:
-tokens, inputs, and caches are per user. Automation against the Advent of Code site MUST cache
-responses, throttle requests, and send a descriptive User-Agent.
+enhancements live in `src/aoc_framework` (`users`, `cache`, `site`). Multi-user support is
+mandatory: tokens, inputs, and caches are per user. Automation against the Advent of Code site MUST
+cache responses, throttle requests, and send a descriptive User-Agent.
 
 ### VI. Code Standards
 All Python MUST follow PEP 8 and general coding standards, enforced by Ruff with all rules enabled
@@ -44,9 +53,10 @@ and by `ruff format` through pre-commit.
 - Parameters MUST be passed as keyword arguments whenever possible. New functions declare
   keyword-only parameters (`*`) where practical; positional use is limited to single obvious
   arguments and well-known built-ins or library calls.
-- Code MUST follow DRY. Shared logic goes in `src/utils` (puzzle helpers) or `src/framework`
+- Code MUST follow DRY. Shared logic goes in `src/utils` (puzzle helpers) or `src/aoc_framework`
   (site and aocd support) and is never copy-pasted across days or modules. Repeated logic is
-  extracted on its second use.
+  extracted on its second use. Helpers the framework needs live in `src/aoc_framework`, never in
+  `src/utils`.
 
 ### VII. Protected Main, Branch-and-MR Workflow, Branches Retained
 `main` is protected. All changes MUST reach it through merge (pull) requests; nobody commits or
@@ -80,7 +90,7 @@ pushes to `main` directly.
 - Test-first: tests are written before the implementation, shown failing, then made to pass
   (red-green-refactor). The commit history of a branch SHOULD show tests before or together with
   the code.
-- BDD: `src/framework` modules MUST also have BDD tests (pytest-bdd, Gherkin `.feature` files in
+- BDD: `src/aoc_framework` modules MUST also have BDD tests (pytest-bdd, Gherkin `.feature` files in
   a `bdd/features/` folder, marked `@pytest.mark.bdd`) tied to their Spec Kit acceptance
   scenarios. `aoc` and `utils` do not use BDD.
 - Parallel, random, and async: tests MUST be independent and safe under pytest-xdist and
@@ -108,7 +118,10 @@ pushes to `main` directly.
   (`mocker` fixture), time-machine (clock control), pytest-httpserver (loopback HTTP server),
   hypothesis (property tests), pytest-randomly (random order), pytest-html (on-demand reports).
 - Approved runtime dependencies: advent-of-code-data (the puzzle library this project extends,
-  Principle V) and aocd-example-parser (its example-parser plugin).
+  Principle V), aocd-example-parser (its example-parser plugin) and urllib3 (imported directly by
+  the framework).
+- The distribution is built explicitly and locally; publishing it to a registry requires its own
+  amendment or decision.
 
 ## Development Workflow
 
@@ -129,4 +142,4 @@ contradict it.
   principle or materially expanding guidance, PATCH for clarifications and wording.
 - **Compliance**: every merge request reviewer verifies compliance with this constitution.
 
-**Version**: 1.4.0 | **Ratified**: 2026-11-07 | **Last Amended**: 2026-11-08
+**Version**: 2.0.0 | **Ratified**: 2026-11-07 | **Last Amended**: 2026-11-26
