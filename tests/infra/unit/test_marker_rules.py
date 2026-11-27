@@ -28,7 +28,7 @@ def load_conftest() -> ModuleType:
     [
         (("aoc", "y2025", "day_01", "unit"), {"unit"}),
         (("utils", "parsing", "integration"), {"integration"}),
-        (("framework", "cache", "store", "bdd"), {"bdd"}),
+        (("aoc_framework", "cache", "store", "bdd"), {"bdd"}),
     ],
 )
 def test_marker_rule_violation_accepts_matching_mark(
@@ -74,4 +74,4 @@ def test_marker_rule_violation_rejects_bdd_outside_framework() -> None:
         parts=("utils", "parsing", "bdd"), marks=frozenset({"bdd"})
     )
     assert message is not None
-    assert "framework" in message
+    assert "aoc_framework" in message

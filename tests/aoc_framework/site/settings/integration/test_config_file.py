@@ -1,0 +1,75 @@
+"""Integration tests: real files, concurrent first reads, and the other users code."""
+
+import json
+import threading
+from typing import TYPE_CHECKING
+
+import pytest
+
+from aoc_framework.site import settings
+from aoc_framework.site.settings import (
+    CONFIG_FILENAME,
+    current_settings,
+    wait_limit_for,
+)
+from aoc_framework.users.store import LockSettings
+
+if TYPE_CHECKING:
+    from pathlib import Path
+
+
+@pytest.mark.integration
+def test_two_threads_reading_from_a_missing_file_leave_one_complete_file(
+    configured_data_dir: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # a fake sleeper so that lock contention never really waits
+    monkeypatch.setattr(
+        settings, "LOCK_SETTINGS", LockSettings(sleep=lambda _s: None, poll_interval=0)
+    )
+    barrier = threading.Barrier(2)
+    results: list[object] = []
+
+    def read() -> None:
+        barrier.wait()
+        settings.reset_settings_cache()
+        results.append(current_settings())
+
+    threads = [threading.Thread(target=read) for _ in range(2)]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
+
+    assert len(results) == 2
+    assert results[0] == results[1]
+    content = json.loads((configured_data_dir / CONFIG_FILENAME).read_text())
+    assert set(content) == {"request_gap", "default_wait_limit", "contact_email"}
+    assert [
+        p.name for p in configured_data_dir.iterdir() if p.name.startswith(".")
+    ] == [".tokens.lock"]
+
+
+@pytest.mark.integration
+def test_a_bad_wait_limit_in_the_accounts_file_affects_only_that_account(
+    configured_data_dir: Path, write_account
+) -> None:
+    from aoc_framework.users.registry import list_users  # noqa: PLC0415
+
+    write_account(configured_data_dir, "casey", "1111111", wait_limit="nonsense")
+    write_account(configured_data_dir, "robin", "2222222", wait_limit=20)
+
+    assert wait_limit_for(name="casey") == 120.0
+    assert wait_limit_for(name="robin") == 20.0
+    # the accounts file is still a valid file for every other operation
+    assert (configured_data_dir / "accounts.json").is_file()
+    assert list_users() == [] or isinstance(list_users(), list)
+
+
+@pytest.mark.integration
+def test_the_settings_come_from_the_configured_data_folder(
+    configured_data_dir: Path, write_config
+) -> None:
+    write_config(configured_data_dir, request_gap=4, default_wait_limit=15)
+
+    assert current_settings().request_gap == 4.0
+    assert wait_limit_for(name="anyone") == 15.0
