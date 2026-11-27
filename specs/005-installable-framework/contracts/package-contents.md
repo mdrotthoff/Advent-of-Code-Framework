@@ -43,7 +43,7 @@ source-exclude = ["tests/**", "specs/**", "docs/**", "coverage/**", "local/**", 
 ## Commands
 
 - Before the first build `LICENSE` and `py.typed` must exist: `license-files` fails the build when the file is missing, and a missing `py.typed` is left out silently (the contents test catches it).
-- Build (explicit, local): `uv build` (wheel and sdist into `dist/`, which is gitignored); offline in tests: `uv build --wheel --no-build-isolation --out-dir <dir>`.
+- Build (explicit, local): `uv build` (wheel and sdist into `dist/`, which is gitignored); offline in tests: `uv build <repository> --wheel --no-build-isolation --offline --python <python> --out-dir <dir>`.
 - Install for use: `uv pip install <wheel>` in a throwaway or project environment.
 - Source copy: copy `src/aoc_framework` anywhere and put its parent folder on the import path.
 

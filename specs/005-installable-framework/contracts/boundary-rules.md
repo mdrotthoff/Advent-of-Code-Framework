@@ -25,8 +25,8 @@ A copy of `src/aoc_framework` alone (no project file, no `aoc`, no `utils`) impo
 
 ## Allow-lists
 
-One typed file, `tests/aoc_framework/package/allowlists.py`. The README's "Framework boundary" section points to it.
+One typed file, `tests/aoc_framework/package/allowlists.py`; its entries are keyed by (file, pattern), with the file relative to the scanned `src/aoc_framework` or `tests/aoc_framework` folder (for example `users/paths.py`). The README's "Framework boundary" section points to it.
 
 ## Planted violations (mutation set)
 
-In C2, eight kinds: forbidden import at top level, in a function, under `TYPE_CHECKING`; leaving relative import; undeclared third-party library; dynamic import to a non-framework target (also aliased) or at an unlisted site; a new reference to `pyproject.toml` or a home or system path; a test importing `utils`; a fresh-process test missing from the exception list. B6 (an undeclared dependency) is added to the mutation run in C3 (the 11th case, a ninth kind). Each must fail with the matching rule.
+In C2, ten cases of these kinds: forbidden import at top level, in a function, under `TYPE_CHECKING`; leaving relative import; undeclared third-party library; dynamic import to a non-framework target (also aliased) or at an unlisted site; a new reference to `pyproject.toml` or a home or system path; a test importing `utils`; a fresh-process test missing from the exception list. B6 (an undeclared dependency) is added to the mutation run in C3 (the 11th case). Each must fail with the matching rule.

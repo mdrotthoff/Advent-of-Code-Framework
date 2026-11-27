@@ -55,7 +55,7 @@ The built package.
 | 3 | Source is a checkout (package folder `<root>/src/aoc_framework` and `<root>/pyproject.toml` exists with `[project].name` = `advent-of-code-framework`) | `<root>/aoc-data` |
 | 4 | None of the above | `DataFolderNotFoundError`, raised lazily by the operation that needs the folder (importing never raises it); nothing is created |
 
-A folder from step 1 or 2 that exists must be a directory owned by the user and writable, and empty or already a data folder (`accounts.json` or `config.json` present); otherwise `DataFolderRejectedError` is raised before anything is written (a read-only check; the checkout default is not checked). `resolve_data_dir()` covers steps 1 to 4 and does not see the record; `data_dir()` is step 0, else `resolve_data_dir()`.
+A folder from step 1 or 2 that exists must be a directory owned by the user and writable, and empty or already a data folder (any of `accounts.json`, `config.json`, `tokens.json`, `users.json`, `token2id.json` or `.tokens.lock`, each a regular file owned by the user, `config.json` a JSON object); otherwise `DataFolderRejectedError` is raised before anything is written (a read-only check repeated on every call; the checkout default is not checked). `resolve_data_dir()` covers steps 1 to 4 and does not see the record; `data_dir()` is step 0, else `resolve_data_dir()`.
 
 The chosen folder keeps the owner-only modes (0700 folders, 0600 files), atomic writes and the exclusive lock. There is no default or ambient user.
 

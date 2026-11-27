@@ -16,7 +16,7 @@ Technical approach (details in [research.md](research.md)): rename first (mechan
 
 **Language/Version**: Python 3.15 (uv-managed; Ruff target `py315`)
 
-**Primary Dependencies**: runtime `advent-of-code-data` (imported as `aocd`), `aocd-example-parser` (plugin loaded by aocd), `urllib3`; build backend `uv_build` (installed from the dev-group dependency `uv-build`, so the build runs offline in tests); no other new dependency
+**Primary Dependencies**: runtime `advent-of-code-data` (imported as `aocd`), `aocd-example-parser` (plugin loaded by aocd), `urllib3`; build backend `uv_build` (bundled with uv 0.13.7; the dev-group dependency `uv-build` is the fallback for a newer global uv, so the build runs offline in tests); no other new dependency
 
 **Storage**: none new; runtime data keeps the formats of features 001 to 004; the package itself is a wheel and an sdist under `dist/` (gitignored)
 
@@ -76,7 +76,7 @@ LICENSE                         # NEW: MIT, "Copyright (c) 2026 David Rotthoff"
 README.md                       # CHANGED: build/install/source-copy/data-folder/licence, "Framework boundary"
 CLAUDE.md                       # CHANGED: layout, tooling, multi-user lines
 docs/working-agreements.md      # CHANGED: version and bump rule
-docs/user-acceptance-testing.md # CHANGED: history note, Run 6 cases (UAT-59 to UAT-63)
+docs/user-acceptance-testing.md # CHANGED: history note, Run 6 cases (UAT-59 to UAT-65)
 
 src/aoc_framework/              # RENAMED from src/framework (git mv)
 ├── __init__.py                 # CHANGED: __version__

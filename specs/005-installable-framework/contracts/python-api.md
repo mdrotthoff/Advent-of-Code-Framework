@@ -45,14 +45,17 @@ aoc_framework.users.paths.resolve_data_dir(*, data_dir: Path | None = None) -> P
 # The argument and the variable must be absolute (then Path.resolve()d); an empty or whitespace-only
 # variable is ignored; a relative, ~ or empty argument and a relative or ~ variable raise
 # DataFolderRejectedError. A folder from the argument or the variable that exists must be a
-# directory owned by the user and writable, and empty or already a data folder (accounts.json or
-# config.json present), else DataFolderRejectedError; the check creates and changes nothing.
+# directory owned by the user and writable, and empty or already a data folder (any of accounts.json,
+# config.json, tokens.json, users.json, token2id.json or .tokens.lock, each a regular file owned by
+# the user, config.json a JSON object), else DataFolderRejectedError; the check creates and changes
+# nothing and is repeated on every call.
 # It does not see the record below.
 
 aoc_framework.users.paths.data_dir() -> Path
 # Returns the explicit record _CONFIGURED when set (only configure_aocd(data_dir=...) sets it);
 # otherwise resolve_data_dir() on every call, and aligns aocd (AOCD_DATA_DIR, AOCD_CONFIG_DIR and
-# their module copies) when they differ from the chosen folder. A raw AOCD_DIR is IGNORED.
+# their module copies) when they differ from the chosen folder (it patches, and resets aocd's token
+# memo, only when something differs). A raw AOCD_DIR is IGNORED.
 # Called first by the entry points that can reach aocd: the registry factories and
 # site/settings.py (already today), AocUser.puzzle (account store's folder) and the new call in
 # CachedPuzzle.__init__ (cache/puzzle.py).
@@ -67,7 +70,7 @@ aoc_framework.users.paths.configure_aocd(*, data_dir: Path | None = None, create
 aoc_framework.users.paths._configure_if_chosen() -> None
 # Private. Called at import by users/_aocd.py: points aocd at a folder that is already determined
 # (variable or checkout), never raises, sets no record, creates nothing, and changes nothing when
-# no folder can be chosen or the variable is invalid.
+# no folder can be chosen or resolve_data_dir would raise (it runs the same read-only check).
 
 aoc_framework.site.identity.project_identity() -> tuple[str, str]
 # Returns (NAME, VERSION); no file is read; the `root` parameter is removed.
