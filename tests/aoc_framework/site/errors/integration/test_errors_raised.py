@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 
+from aoc_framework import _about
 from aoc_framework.site.errors import (
     InvalidSettingError,
     PuzzleNotUnlockedError,
@@ -126,15 +127,13 @@ def test_a_failed_request_comes_from_the_flow_and_records_nothing(
 
 
 @pytest.mark.integration
-def test_a_project_file_without_a_version_gives_the_identity_error(
-    tmp_path: Path,
+def test_an_unusable_package_version_gives_the_identity_error(
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    (tmp_path / "pyproject.toml").write_text(
-        '[project]\nname = "demo"\n', encoding="utf-8"
-    )
+    monkeypatch.setattr(_about, "VERSION", "1 (x)")
 
     with pytest.raises(ProjectIdentityError) as caught:
-        user_agent(contact_email="me@example.org", root=tmp_path)
+        user_agent(contact_email="me@example.org")
 
     assert "version" in str(caught.value)
-    assert "pyproject.toml" in str(caught.value)
+    assert "aoc_framework._about" in str(caught.value)

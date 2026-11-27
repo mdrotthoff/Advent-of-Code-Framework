@@ -4,19 +4,19 @@ Feature: The identification sent with every request
 
   # Covers: FR-001, SC-001
   Scenario: The identification holds the name, the version and the contact
-    Given a project named demo-app at version 1.2.3
+    Given a package named demo-app at version 1.2.3
     When the identification is built with the contact me@example.org
     Then the identification is "demo-app/1.2.3 (me@example.org)"
 
   # Covers: FR-001
   Scenario: An empty contact leaves the name and the version only
-    Given a project named demo-app at version 1.2.3
+    Given a package named demo-app at version 1.2.3
     When the identification is built with an empty contact
     Then the identification is "demo-app/1.2.3"
 
   # Covers: FR-001
   Scenario: A web address is not a usable contact
-    Given a project named demo-app at version 1.2.3
+    Given a package named demo-app at version 1.2.3
     When the identification is built with the contact https://example.org/me
     Then it is refused with InvalidSettingError
 
@@ -37,8 +37,8 @@ Feature: The identification sent with every request
     Then the contact is the owner's public address
     And a warning names "config.json" and "contact_email" and never "a b@example.org"
 
-  # Covers: FR-001, FR-002
-  Scenario: A project file without a version cannot give an identification
-    Given a project file with a name and no version
+  # Covers: FR-001, FR-013
+  Scenario: A version with unusable characters cannot give an identification
+    Given a package whose version has characters that are not allowed
     When the identification is built with the contact me@example.org
     Then it is refused with ProjectIdentityError

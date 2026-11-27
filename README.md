@@ -97,7 +97,7 @@ See [the quickstart](specs/002-page-caching/quickstart.md) for the checks that p
 
 Every request to adventofcode.com goes through one policy, installed on aocd's client when `aoc_framework.users` is first imported, so it holds whichever module you use first.
 
-- **Identification.** Every request, of any kind and for any user, carries `User-Agent: advent-of-code/0.1.0 (drotthoff@gmail.com)`: the project name and version from `pyproject.toml` and a contact address. The built-in contact is the owner's public address; set `contact_email` to an empty text to send the name and version only. It never holds a web address, a user name, or a token.
+- **Identification.** Every request, of any kind and for any user, carries `User-Agent: advent-of-code-framework/0.2.0 (drotthoff@gmail.com)`: the distribution name and version, which the package itself carries (`aoc_framework.__version__`, not `pyproject.toml`), and a contact address. The built-in contact is the owner's public address; set `contact_email` to an empty text to send the name and version only. It never holds a web address, a user name, or a token.
 - **Spacing.** At least `request_gap` seconds (default 2) pass between any two requests of the running program, whichever user or thread makes them. The first request is not delayed.
 - **Locked puzzles.** A puzzle opens at midnight New York time on its December day. Before that no request is made for its input or page, and the call raises `PuzzleNotUnlockedError` naming the puzzle and the time left. `puzzle.time_until_unlock()` and `puzzle.is_unlocked()` answer without any request; cached data keeps working offline.
 

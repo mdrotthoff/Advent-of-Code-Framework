@@ -15,12 +15,7 @@ Temporary entries say which task removes them.
 THIRD_PARTY: frozenset[str] = frozenset({"aocd", "urllib3"})
 
 # Third-party imports allowed in one file only: (file, top-level module) -> reason.
-THIRD_PARTY_EXCEPTIONS: dict[tuple[str, str], str] = {
-    ("cache/pages.py", "bs4"): (
-        "type-only import under TYPE_CHECKING; removed by T017 (C3), replaced by a "
-        "Protocol, because bs4 is not a declared dependency"
-    ),
-}
+THIRD_PARTY_EXCEPTIONS: dict[tuple[str, str], str] = {}
 
 # Reference patterns allowed in one file: (file, pattern) -> reason. The patterns are
 # the ones of rule B5 (see contracts/boundary-rules.md).
@@ -29,15 +24,6 @@ REFERENCES: dict[tuple[str, str], str] = {
         "the project file is looked for only to find a checkout's data folder"
     ),
     ("users/paths.py", "__file__"): "locates the module to detect a checkout",
-    ("site/identity.py", "pyproject.toml"): (
-        "reads the project identity today; removed by T017 (C3)"
-    ),
-    ("site/identity.py", "__file__"): (
-        "finds the project file today; removed by T017 (C3)"
-    ),
-    ("site/errors.py", "pyproject.toml"): (
-        "error text names the project file; removed by T017 (C3)"
-    ),
     ("users/browser.py", "/usr"): (
         "browser probe: the snap launcher paths of the sign-in (where Firefox lives)"
     ),
@@ -54,33 +40,17 @@ DYNAMIC_SITES: dict[str, str] = {
 # Tests that start a fresh process or read the project file: file -> reason. Generated
 # by the T2 scan of the real tree; a test added later that does the same adds its file.
 TEST_EXCEPTIONS: dict[str, str] = {
+    "_about/integration/test_about_fresh_process.py": (
+        "starts a fresh interpreter to read the version and the name"
+    ),
     "cache/errors/integration/test_errors_across_processes.py": (
         "raises an error in a child process and rebuilds it in the parent"
     ),
-    "site/errors/bdd/test_error_messages.py": (
-        "quotes the project-file identity error; removed by T016 (C3)"
-    ),
-    "site/errors/integration/test_errors_raised.py": (
-        "quotes the project-file identity error; removed by T016 (C3)"
-    ),
-    "site/errors/unit/test_errors.py": (
-        "quotes the project-file identity error; removed by T016 (C3)"
-    ),
-    "site/identity/bdd/test_request_identity.py": (
-        "reads the project file for the identity; removed by T016 (C3)"
-    ),
     "site/identity/integration/test_identity_real_project.py": (
-        "copies the project file and starts a child interpreter (stays as a "
-        "source-copy run after C3)"
-    ),
-    "site/identity/unit/test_identity.py": (
-        "reads the project file for the identity; removed by T016 (C3)"
+        "reads the project file to compare its name and version with the package"
     ),
     "site/package/integration/test_lazy_exports.py": (
         "imports each module first in a fresh interpreter"
-    ),
-    "site/policy/unit/test_policy.py": (
-        "builds the project-file identity error; removed by T016 (C3)"
     ),
     "users/_aocd/integration/test_gateway_order.py": (
         "checks the import order in a fresh interpreter"

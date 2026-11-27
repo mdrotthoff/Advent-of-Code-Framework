@@ -68,8 +68,8 @@ CASES: list[tuple[Callable[..., SiteError], dict[str, object], list[str]]] = [
     ),
     (
         ProjectIdentityError,
-        {"path": "/p/pyproject.toml", "reason": "no [project] name"},
-        ["/p/pyproject.toml", "no [project] name", "pyproject.toml"],
+        {"source": "aoc_framework._about", "reason": "the version is empty"},
+        ["aoc_framework._about", "the version is empty", "identification"],
     ),
 ]
 

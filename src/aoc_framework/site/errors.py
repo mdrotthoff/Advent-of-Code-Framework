@@ -177,20 +177,19 @@ class SubmissionRequestError(SiteError):
 
 
 class ProjectIdentityError(SiteError):
-    """The project name and version cannot be read from the project file."""
+    """The package name or version cannot be used in the identification."""
 
-    def __init__(self, *, path: str, reason: str) -> None:
-        """Name the file and the problem.
+    def __init__(self, *, source: str, reason: str) -> None:
+        """Name the place the value came from and the problem.
 
         Args:
-            path: The project file that was read (or should have existed).
-            reason: What is wrong with it.
+            source: Where the name and version are carried (``aoc_framework._about``).
+            reason: What is wrong with the value.
         """
         super().__init__(
-            f"Cannot read the project name and version from {path}: {reason}. The "
-            "identification sent to the site needs the name and version in the "
-            "[project] table of pyproject.toml.",
-            details={"path": path, "reason": reason},
+            f"The name or version carried by {source} cannot be used in the "
+            f"identification sent to the site: {reason}.",
+            details={"source": source, "reason": reason},
         )
-        self.path = path
+        self.source = source
         self.reason = reason

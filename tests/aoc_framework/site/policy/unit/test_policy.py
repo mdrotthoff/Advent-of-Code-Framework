@@ -204,7 +204,7 @@ def test_an_unreadable_project_file_stops_the_request(
 
     def broken(*, contact_email: str) -> str:
         message = f"unreadable for {contact_email!r}"
-        raise ProjectIdentityError(path="pyproject.toml", reason=message)
+        raise ProjectIdentityError(source="aoc_framework._about", reason=message)
 
     monkeypatch.setattr("aoc_framework.site.identity.user_agent", broken)
 
