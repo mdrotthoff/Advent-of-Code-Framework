@@ -121,3 +121,33 @@ def built(
         "wheel": next(out.glob("*.whl")),
         "sdist": next(out.glob("*.tar.gz")),
     }
+
+
+@pytest.fixture(scope="session")
+def tracked_text_files(repository_root: Path) -> dict[str, str]:
+    """Return ``{relative path: text}`` of every tracked file that is valid UTF-8.
+
+    Only files that git tracks are read, so the data folder, ``dist/``, caches and the
+    git-ignored solutions are never touched. The test is skipped with a reason when the
+    tree is not a git work tree (for example a plain copy).
+    """
+    git = shutil.which("git")
+    if git is None:
+        pytest.skip("git is not on PATH")
+    listed = subprocess.run(  # noqa: S603  # fixed command
+        [git, "-C", str(repository_root), "ls-files", "-z"],
+        capture_output=True,
+        check=False,
+    )
+    if listed.returncode != 0:
+        pytest.skip("the repository root is not a git work tree")
+    texts: dict[str, str] = {}
+    for name in listed.stdout.decode().split("\0"):
+        path = repository_root / name
+        if not name or not path.is_file():
+            continue
+        try:
+            texts[name] = path.read_text(encoding="utf-8")
+        except UnicodeDecodeError:
+            continue  # a binary file
+    return texts

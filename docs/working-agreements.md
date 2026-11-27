@@ -61,3 +61,13 @@ Tokens, cookies, `.env` files, puzzle text, and puzzle inputs are never committe
 ## 6. Shutting down a session
 
 When told to shut down or prepare to shut down, follow [session-handoff.md](session-handoff.md).
+
+## 7. Versions
+
+The framework (`advent-of-code-framework`, imported as `aoc_framework`) has one version, `aoc_framework.__version__`, kept in `src/aoc_framework/_about.py` and copied into `[project].version` of `pyproject.toml`.
+
+- Versions are semantic (`MAJOR.MINOR.PATCH`). While the major number is 0, a MINOR bump may break the interface and a PATCH is a fix.
+- The bump is made in the merge request of the change that needs it, never on its own.
+- A tag `vX.Y.Z` on `main` after the merge is optional; like branches, tags are never deleted. There is no `CHANGELOG.md`: the specifications and the merge requests are the record.
+- A guard (V1) fails when the package, the project file and the lock file disagree. The fix is to edit `_about.py` and `pyproject.toml` together and then run `uv lock`.
+- A new dependency or a uv bump follows the "Maintaining" block of the README.

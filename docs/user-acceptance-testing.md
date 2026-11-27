@@ -1,8 +1,10 @@
-# User acceptance testing: multi-user support (feature 001), page caching (feature 002), site interaction (feature 003), and account identity (feature 004)
+# User acceptance testing: multi-user support (feature 001), page caching (feature 002), site interaction (feature 003), account identity (feature 004), and the installable framework (feature 005)
 
 The automated suite (1,382 tests at the time of Run 4: unit, integration, and BDD, at 100% branch coverage) proves the behaviour with fakes and a loopback server. It never starts a real browser, never signs in to Advent of Code, and never touches a real account. The tests below need a person and real accounts, so they run by hand and are recorded here. They complete task T053 of `specs/001-multi-user-support/tasks.md` (and record T052).
 
 > **History note (feature 004).** Runs 1 to 4 are signed-off records and are kept as they were. Their commands were valid before feature 004: several call `add_user` (no longer a public function) or read `aoc-data/tokens.json` and `aoc-data/users.json` (replaced by `aoc-data/accounts.json`, migrated at the first read, the old files kept untouched). To repeat the intent of those cases today use Run 5, which has the equivalents: UAT-48 and UAT-49 (migration and names), UAT-50 to UAT-55 (sign-in, token entry, the window closed early), UAT-57 (wait limits and a damaged file) and UAT-58 (no token anywhere, modes and leftovers).
+
+> **History note (feature 005).** The import name of the framework changed from `framework` to `aoc_framework`, and the project is installed as an editable package by `uv sync`. Runs 1 to 5 are signed-off records and keep their commands as they were: they name the earlier module `framework` and set `PYTHONPATH=src`. To repeat their intent today, replace the module name by `aoc_framework` (the `PYTHONPATH=src` is then unnecessary). Run 6 covers the build, the install, the source copy and the data folder of feature 005.
 
 ## Safety rules (read first)
 
@@ -10,7 +12,7 @@ The automated suite (1,382 tests at the time of Run 4: unit, integration, and BD
 - Never paste, screenshot, or commit a token, a cookie, or puzzle input. Evidence fields hold only file modes, pass or fail, provider names, and local user names. Account ids are optional.
 - If a token is exposed, treat that session as compromised: replace it with a fresh sign-in (UAT-02) and do not reuse the exposed value.
 - The tests create the users `uat-a`, `uat-b`, and `uat-x` and data under `aoc-data/` (gitignored). Nothing here is committed.
-- Run every command from the project root. `PYTHONPATH=src` is needed because the workspace is not an installable package.
+- Run every command from the project root. Since feature 005 `uv sync` installs the framework as an editable package, so the commands of Run 6 need no `PYTHONPATH`; the commands of Runs 1 to 5 are history and keep `PYTHONPATH=src` and the old module name `framework`.
 
 ## Prerequisites
 
@@ -1477,6 +1479,337 @@ git status --short | grep -E 'aoc-data|local/'
 |---------------|---------|------|--------|----------|-------|
 | Re-run: checks 1, 2, 4, 5 and 7 printed nothing; check 3 printed `0`; check 6 printed only the two "No such file or directory" lines. First run: same except check 3 printed `2`. | Pass | 2026-11-25 | David Rotthoff | Terminal output as described; no long hex string on screen. | The first run's check 3 found two old `export AOC_SESSION=...` lines in the owner's shell history (they pre-date Run 5; the project rule is never to use `AOC_SESSION`). The owner deleted them and cleared history in all open terminals; the re-run was clean. Signing in again does not revoke the old token; re-issuing it is the owner's call. |
 
+### Run 6: the installable framework (feature 005)
+
+These cases cover `specs/005-installable-framework`. They are added **not run**; the record is updated only from outcomes the owner reports, and no case is marked Pass by the assistant. They complete the Run 6 cases of task T033 (the owner's run is T040 and T041 of `specs/005-installable-framework/tasks.md`).
+
+**Commands are for Bash**, run as written and only after you have confirmed the shell for this run (Runs 3 and 4 used PowerShell 7, Run 5 used Bash). The scenario is passed as one `python -c` string, never a here-document on standard input. Every case starts with its own definitions (`REPO`, `WHEEL`, `SP`, `SCENARIO`, whichever it uses), so each can be pasted into a fresh shell. **Every temporary path of this run starts with `/tmp/aocfw-run6-`**, so the leftover check of the earlier runs (`/tmp/aoc-*`) stays valid; UAT-63 removes them all.
+
+No command prints a token. The run needs no sign-in and no real account: the framework never reaches the network in these cases.
+
+**The shared scenario** (the same text in every case that uses it; it prints the Python version, the version, the identification text, the data folder, the registered users, where the code was loaded from and whether a checkout was found):
+
+```bash
+SCENARIO=$(cat <<'PY'
+import sys
+import aoc_framework
+from aoc_framework.site.identity import user_agent
+from aoc_framework.users import list_users
+from aoc_framework.users.paths import data_dir, find_checkout_root
+
+print("python", sys.version_info[:3])
+print("version", aoc_framework.__version__)
+print("agent", user_agent(contact_email=""))
+print("data", data_dir())
+print("users", list_users())
+print("file", aoc_framework.__file__)
+print("checkout", find_checkout_root())
+PY
+)
+```
+
+**Setup (once, before UAT-59).** Nothing here touches `aoc-data/`. `REPO` is the project root:
+
+```bash
+cd /home/mdrotthoff/Advent-of-Code/Advent-of-Code
+REPO=$PWD
+git status --short                # expected: nothing, or only your own work
+ls -d /tmp/aocfw-run6-* 2>&1      # expected: "No such file or directory"
+```
+
+### UAT-59 The package builds as documented, its contents are right, and it installs (Run 6)
+
+**Traces:** FR-009, FR-010, FR-011, FR-016, FR-025, SC-003, SC-004 (the build instructions are in the README, section "The framework package")
+
+**Preconditions:** `uv sync` done on the branch under test; `REPO` set as in the setup.
+
+**Steps:**
+
+1. Build as the README says, and name the wheel by its absolute path:
+
+```bash
+cd "$REPO"
+rm -rf dist
+uv build
+WHEEL=$(ls "$PWD"/dist/advent_of_code_framework-*.whl)
+echo "$WHEEL"
+```
+
+2. Inspect the wheel and the source distribution:
+
+```bash
+unzip -l "$WHEEL"
+unzip -p "$WHEEL" '*/METADATA' | grep -E '^(Name|Version|License-Expression|License-File|Requires-Python|Requires-Dist|Classifier):'
+unzip -p "$WHEEL" '*/licenses/LICENSE' | head -3
+tar -tzf dist/advent_of_code_framework-*.tar.gz | sed 's#^[^/]*/##' | awk -F/ '{print $1"/"$2}' | sort -u
+```
+
+3. Install the wheel into a throwaway environment outside the repository and import it there:
+
+```bash
+WHEEL=$(ls "$REPO"/dist/advent_of_code_framework-*.whl)
+uv venv --python 3.15 /tmp/aocfw-run6-venv
+uv pip install --python /tmp/aocfw-run6-venv/bin/python "$WHEEL"
+(cd /tmp && /tmp/aocfw-run6-venv/bin/python -c "import aoc_framework; print(aoc_framework.__version__, aoc_framework.__file__)")
+```
+
+**Expected:** `uv build` writes one wheel and one `.tar.gz` and publishes nothing. The wheel lists only files under `aoc_framework/` (including `py.typed`, no `__pycache__`) and under one `advent_of_code_framework-<version>.dist-info/` folder (including `licenses/LICENSE`). `Name: advent-of-code-framework`, `Version: 0.2.0` (the version of the package at the time of the run), `License-Expression: MIT`, `License-File: LICENSE`, `Requires-Python: >=3.15`, the classifier `Operating System :: POSIX` and exactly three `Requires-Dist` lines (`advent-of-code-data>=2.2.0,<3`, `aocd-example-parser>=2025.12.12`, `urllib3>=2`). The licence file starts with `MIT License`. The source distribution shows only `LICENSE/`, `PKG-INFO/`, `pyproject.toml/`, `pyproject.toml.orig/` and `src/aoc_framework`, and nothing from `src/aoc`, `src/utils`, `tests`, `specs`, `docs`, `aoc-data`, `local` or `.claude`. The installation succeeds and the import prints `0.2.0` and a path under `/tmp/aocfw-run6-venv/`.
+
+| Actual result | Outcome | Date | Tester | Evidence | Notes |
+|---------------|---------|------|--------|----------|-------|
+|  | Not run |  |  |  |  |
+
+### UAT-60 A copy of the source works with no installation and no project file (Run 6)
+
+**Traces:** FR-007, FR-008, SC-002
+
+**Preconditions:** `REPO` set; `/tmp/aocfw-run6-data` is a new folder created by the first step.
+
+**Steps:**
+
+1. Copy only the package, find the third-party libraries of the project interpreter, and run the scenario with `-S` (so the editable installation is not applied):
+
+```bash
+cd "$REPO"
+SCENARIO=$(cat <<'PY'
+import sys
+import aoc_framework
+from aoc_framework.site.identity import user_agent
+from aoc_framework.users import list_users
+from aoc_framework.users.paths import data_dir, find_checkout_root
+
+print("python", sys.version_info[:3])
+print("version", aoc_framework.__version__)
+print("agent", user_agent(contact_email=""))
+print("data", data_dir())
+print("users", list_users())
+print("file", aoc_framework.__file__)
+print("checkout", find_checkout_root())
+PY
+)
+mkdir -m 700 /tmp/aocfw-run6-data
+rm -rf /tmp/aocfw-run6-src && mkdir -p /tmp/aocfw-run6-src && cp -r src/aoc_framework /tmp/aocfw-run6-src/
+SP=$(.venv/bin/python -c "import sysconfig; print(sysconfig.get_paths()['purelib'])")
+(cd /tmp && AOC_FRAMEWORK_DATA_DIR=/tmp/aocfw-run6-data PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=/tmp/aocfw-run6-src:$SP "$REPO"/.venv/bin/python -S -c "$SCENARIO")
+```
+
+2. Check that nothing was written into the data folder or the copy's neighbourhood: `ls -A /tmp/aocfw-run6-data` and `ls -A /tmp/aocfw-run6-src`.
+
+**Expected:** seven lines: the Python version, `version 0.2.0`, `agent advent-of-code-framework/0.2.0`, `data /tmp/aocfw-run6-data`, `users []`, `file /tmp/aocfw-run6-src/aoc_framework/__init__.py` and `checkout None`. The data folder is empty and the copy holds only `aoc_framework`.
+
+| Actual result | Outcome | Date | Tester | Evidence | Notes |
+|---------------|---------|------|--------|----------|-------|
+|  | Not run |  |  |  |  |
+
+### UAT-61 The data folder: the variable, the error with none, a raw `AOCD_DIR` ignored, a foreign folder refused (Run 6)
+
+**Traces:** FR-018, FR-019, SC-007 (the rules are in the README, "Choosing the data folder")
+
+**Preconditions:** UAT-60 done (the copy in `/tmp/aocfw-run6-src` and the folder `/tmp/aocfw-run6-data` exist); `REPO` set.
+
+**Steps:**
+
+1. Define the paths, then ask for the data folder with the variable set:
+
+```bash
+cd "$REPO"
+SP=$(.venv/bin/python -c "import sysconfig; print(sysconfig.get_paths()['purelib'])")
+PY="$REPO/.venv/bin/python"
+COPYPATH=/tmp/aocfw-run6-src:$SP
+(cd /tmp && AOC_FRAMEWORK_DATA_DIR=/tmp/aocfw-run6-data PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=$COPYPATH $PY -S -c "import aoc_framework.users; from aoc_framework.users.paths import data_dir; print(data_dir())")
+```
+
+2. Nothing chosen (a temporary `HOME` shows that nothing is created): the import succeeds, the operation stops:
+
+```bash
+mkdir -p /tmp/aocfw-run6-home
+(cd /tmp && HOME=/tmp/aocfw-run6-home PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=$COPYPATH $PY -S -c "
+import aoc_framework.users as u
+print('imported')
+try: u.list_users()
+except u.DataFolderNotFoundError as e: print(type(e).__name__, '-', e)")
+ls -A /tmp/aocfw-run6-home /tmp/aocfw-run6-data
+```
+
+3. A raw `AOCD_DIR` is ignored:
+
+```bash
+(cd /tmp && AOCD_DIR=/tmp/aocfw-run6-other PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=$COPYPATH $PY -S -c "
+import aoc_framework.users as u
+try: u.list_users()
+except u.DataFolderNotFoundError as e: print(type(e).__name__)")
+ls -d /tmp/aocfw-run6-other 2>&1
+```
+
+4. A folder that is not ours is refused before anything is written:
+
+```bash
+(cd /tmp && AOC_FRAMEWORK_DATA_DIR=/tmp PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=$COPYPATH $PY -S -c "
+import aoc_framework.users as u
+try: u.list_users()
+except u.DataFolderRejectedError as e: print(type(e).__name__, '-', e)")
+```
+
+**Expected:** step 1 prints `/tmp/aocfw-run6-data`. Step 2 prints `imported`, then `DataFolderNotFoundError - No data folder could be chosen. Call configure_aocd(data_dir=...) or set the environment variable AOC_FRAMEWORK_DATA_DIR to an absolute folder path.`, and the `ls` prints nothing (no folder was created under the temporary `HOME` or in the data folder). Step 3 prints `DataFolderNotFoundError` and `ls` says "No such file or directory" (the raw variable was not used). Step 4 prints `DataFolderRejectedError - The data folder '/tmp' (from AOC_FRAMEWORK_DATA_DIR) cannot be used: not owned by the user. Choose a folder you own.`, and `/tmp` keeps its mode.
+
+| Actual result | Outcome | Date | Tester | Evidence | Notes |
+|---------------|---------|------|--------|----------|-------|
+|  | Not run |  |  |  |  |
+
+### UAT-62 The identification text is the same in the checkout, a source copy and an installed package (Run 6)
+
+**Traces:** FR-012, FR-015, SC-005
+
+**Preconditions:** UAT-59 and UAT-60 done (the throwaway environment `/tmp/aocfw-run6-venv`, the copy and the data folder exist); `REPO` set.
+
+**Steps:**
+
+1. Run the scenario in the three situations and keep each output:
+
+```bash
+cd "$REPO"
+SCENARIO=$(cat <<'PY'
+import sys
+import aoc_framework
+from aoc_framework.site.identity import user_agent
+from aoc_framework.users import list_users
+from aoc_framework.users.paths import data_dir, find_checkout_root
+
+print("python", sys.version_info[:3])
+print("version", aoc_framework.__version__)
+print("agent", user_agent(contact_email=""))
+print("data", data_dir())
+print("users", list_users())
+print("file", aoc_framework.__file__)
+print("checkout", find_checkout_root())
+PY
+)
+SP=$(.venv/bin/python -c "import sysconfig; print(sysconfig.get_paths()['purelib'])")
+AOC_FRAMEWORK_DATA_DIR=/tmp/aocfw-run6-data .venv/bin/python -c "$SCENARIO" > /tmp/aocfw-run6-out-checkout.txt
+(cd /tmp && AOC_FRAMEWORK_DATA_DIR=/tmp/aocfw-run6-data PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=/tmp/aocfw-run6-src:$SP "$REPO"/.venv/bin/python -S -c "$SCENARIO") > /tmp/aocfw-run6-out-copy.txt
+(cd /tmp && AOC_FRAMEWORK_DATA_DIR=/tmp/aocfw-run6-data /tmp/aocfw-run6-venv/bin/python -c "$SCENARIO") > /tmp/aocfw-run6-out-wheel.txt
+```
+
+2. Compare everything except the lines that show where the code was loaded from:
+
+```bash
+cd /tmp
+for f in checkout copy wheel; do grep -vE '^(file|checkout) ' aocfw-run6-out-$f.txt > aocfw-run6-cmp-$f.txt; done
+diff aocfw-run6-cmp-checkout.txt aocfw-run6-cmp-copy.txt && diff aocfw-run6-cmp-copy.txt aocfw-run6-cmp-wheel.txt && echo SAME
+grep '^agent ' aocfw-run6-out-*.txt
+grep -E '^(file|checkout) ' aocfw-run6-out-*.txt
+```
+
+**Expected:** `diff` prints nothing and `SAME` appears. The three `agent` lines are all `agent advent-of-code-framework/0.2.0` (the version of the package at the time of the run). The `file` lines name three different places (the repository, `/tmp/aocfw-run6-src`, the throwaway environment); `checkout` is the repository path only in the checkout run and `None` in the other two.
+
+| Actual result | Outcome | Date | Tester | Evidence | Notes |
+|---------------|---------|------|--------|----------|-------|
+|  | Not run |  |  |  |  |
+
+### UAT-63 No token anywhere, modes, leftovers, git, and cleanup (Run 6)
+
+**Traces:** SC-007, SC-008 (the intent of UAT-58)
+
+**Preconditions:** UAT-59 to UAT-62 done; `REPO` and `WHEEL` as below.
+
+**Steps:**
+
+1. Unpack the two archives and run every scan; each is expected to print nothing:
+
+```bash
+cd "$REPO"
+WHEEL=$(ls "$REPO"/dist/advent_of_code_framework-*.whl)
+rm -rf /tmp/aocfw-run6-unpack && mkdir -p /tmp/aocfw-run6-unpack/wheel /tmp/aocfw-run6-unpack/sdist
+unzip -q "$WHEEL" -d /tmp/aocfw-run6-unpack/wheel
+tar -xzf dist/advent_of_code_framework-*.tar.gz -C /tmp/aocfw-run6-unpack/sdist
+# 1. token-like text in the working tree (the 96-character pattern of Run 5; uv.lock holds shorter package hashes)
+grep -rlE '[0-9a-f]{96,}' . --exclude-dir=.venv --exclude-dir=.git --exclude-dir=aoc-data --exclude-dir=local
+# 2. token-like text and session cookies in the unpacked archives
+grep -rEn '[0-9a-f]{64,}|session=' /tmp/aocfw-run6-unpack
+# 3. a session cookie in the framework source
+grep -rn 'session=' src/aoc_framework
+# 4. the shutdown snapshots, which scan 1 excludes together with local/
+grep -rliE '[0-9a-f]{96,}' local/session-state
+```
+
+2. Modes and leftovers:
+
+```bash
+find /tmp/aocfw-run6-data ! -perm 700 -type d
+find /tmp/aocfw-run6-data ! -perm 600 -type f
+git status --short | grep -E 'aoc-data|local/|dist/'
+```
+
+3. Clean up everything this run created and check that nothing is left:
+
+```bash
+rm -rf /tmp/aocfw-run6-* "$REPO"/dist
+ls -d /tmp/aocfw-run6-* /tmp/aoc-* 2>&1
+git status --short
+```
+
+**Expected:** the four scans and the three checks of step 2 print nothing (the data folder is empty or holds only 0600 files and 0700 folders). After the cleanup `ls` says only "No such file or directory", and `git status` shows nothing from this run (`dist/` is git-ignored and removed). No token appears on the screen at any point.
+
+| Actual result | Outcome | Date | Tester | Evidence | Notes |
+|---------------|---------|------|--------|----------|-------|
+|  | Not run |  |  |  |  |
+
+### UAT-64 A planted violation of the boundary is caught with file, line and rule (Run 6)
+
+**Traces:** FR-001, FR-007, SC-001
+
+**Preconditions:** `REPO` set; no earlier copy of the repository in `/tmp/aocfw-run6-repo`.
+
+**Steps:**
+
+1. Copy the sources and the tests, plant an import of the helper package into a framework module of the copy, and run only the guards against the copy:
+
+```bash
+cd "$REPO"
+rm -rf /tmp/aocfw-run6-repo && mkdir /tmp/aocfw-run6-repo
+cp -r src tests pyproject.toml uv.lock LICENSE /tmp/aocfw-run6-repo/
+echo "import utils" >> /tmp/aocfw-run6-repo/src/aoc_framework/users/paths.py
+BOUNDARY_SCAN_ROOT=/tmp/aocfw-run6-repo uv run pytest --no-cov tests/aoc_framework/package
+```
+
+2. Run the same guards against the real tree and clean up:
+
+```bash
+uv run pytest --no-cov tests/aoc_framework/package
+rm -rf /tmp/aocfw-run6-repo
+```
+
+**Expected:** step 1 fails, and the failure text contains `users/paths.py:<line>: forbidden import of utils (rule B1)` with the line of the planted import (the last line of the copy's file). Step 2 passes with no failure. The repository itself is unchanged (`git status` shows nothing).
+
+| Actual result | Outcome | Date | Tester | Evidence | Notes |
+|---------------|---------|------|--------|----------|-------|
+|  | Not run |  |  |  |  |
+
+### UAT-65 (optional) A version mismatch is caught by guard V1 (Run 6)
+
+**Traces:** FR-014, SC-006
+
+**Preconditions:** `REPO` set; `/tmp/aocfw-run6-repo` does not exist (UAT-64 removed it).
+
+**Steps:**
+
+1. Copy what the guard reads, change the version in the copy's project file only, and run the guard against the copy:
+
+```bash
+cd "$REPO"
+rm -rf /tmp/aocfw-run6-repo && mkdir /tmp/aocfw-run6-repo
+cp -r src pyproject.toml uv.lock LICENSE /tmp/aocfw-run6-repo/
+sed -i 's/^version = "0.2.0"/version = "0.2.1"/' /tmp/aocfw-run6-repo/pyproject.toml
+REPOSITORY_ROOT=/tmp/aocfw-run6-repo uv run pytest --no-cov tests/repository/unit/test_project_consistency.py
+rm -rf /tmp/aocfw-run6-repo
+```
+
+**Expected:** the run fails and the failure text contains `V1: _about.py=advent-of-code-framework 0.2.0, pyproject.toml=advent-of-code-framework 0.2.1, uv.lock=advent-of-code-framework 0.2.0; edit _about.py and pyproject.toml together, then run uv lock`. (If the package has been bumped since, the numbers differ but the two files disagree in the same way.) The repository itself is unchanged.
+
+| Actual result | Outcome | Date | Tester | Evidence | Notes |
+|---------------|---------|------|--------|----------|-------|
+|  | Not run |  |  |  |  |
+
 ## Run record
 
 | Run | Date | Tester | Branch / commit | Environment | Summary |
@@ -1486,6 +1819,7 @@ git status --short | grep -E 'aoc-data|local/'
 | 3 | 2026-11-15 | David Rotthoff | `main` at `1a6aac6` (feature 002 merged, merge request !13); results recorded on branch `002-001-uat-run-3` | Linux 6.8.0-149-generic; accounts: `uat-a` (Google) and `uat-b` (Reddit); no sign-in in this run (tokens already stored) | All nine cases Pass; UAT-37 failed first (issue #4: the account folder was created mode 775, not 700), was fixed in merge request !15 (`eaa571f`) and passed on re-run (2026-11-15). Signed off by the owner on 2026-11-15. |
 | 4 | 2026-11-15 | David Rotthoff | branch `003-000-site-interaction` at `54b21a1` (feature 003, merged as `539d190`, merge request !17) | Linux 6.8.0-149-generic; PowerShell 7.7.0 (`pwsh`); accounts `uat-a` (Google) and `uat-b` (Reddit, signed in again before UAT-39) | All ten cases Pass (UAT-42 and UAT-43, the optional ones, were run; UAT-43 needed four attempts because the site's wait expired between programs). Signed off by the owner on 2026-11-15. |
 | 5 | 2026-11-25 | David Rotthoff | branch `004-000-account-identity` at `a28c4d9` (feature 004) | Linux 6.8.0-151-generic; Bash; Firefox (snap) opened from a normal terminal outside VS Code; accounts `google-david-rotthoff` (Google, was `uat-a`), `reddit-drotthoff` (Reddit, was `uat-b`) and `github-mdrotthoff` (GitHub, added in UAT-50) | All eleven cases Pass (UAT-52, the optional one, was run). The interactive cases first failed as here-documents (`NotInteractiveError`), were re-run with `python -c`, and their commands are corrected. UAT-58 passed on a re-run after the owner removed two old `AOC_SESSION` lines from the shell history. Findings: the `NotInteractiveError` and `NoDisplayError` messages name `refresh_token` even when `sign_in()` or `enter_token()` raised them (follow-up, not fixed here). Signed off by the owner on 2026-11-25. |
+| 6 | not run yet | | branch `005-003-package-and-acceptance` (feature 005) | | Planned: UAT-59 to UAT-65 are written and not run. |
 
 ### Run 1 results
 
@@ -1569,6 +1903,18 @@ git status --short | grep -E 'aoc-data|local/'
 | UAT-56 | An entry that needs a sign-in is marked, cannot be aligned, and can be removed | Pass | `[('uat-x', True)]`, `NeedsSignInError`, `[]`. |
 | UAT-57 | The wait-limit settings work from `accounts.json`, and a damaged file is left alone | Pass | `120.0`, `45.0`, `120.0`; damaged file reported and left alone; restore fingerprint equal. |
 | UAT-58 | No token anywhere, modes, leftovers and git | Pass | Pass on the re-run (check 3 `0`, all others clean); the first run found two old `AOC_SESSION` history lines, removed. |
+
+### Run 6 results
+
+| Case | Title | Outcome | Evidence |
+|------|-------|---------|----------|
+| UAT-59 | The package builds as documented, its contents are right, and it installs | Not run | |
+| UAT-60 | A copy of the source works with no installation and no project file | Not run | |
+| UAT-61 | The data folder: the variable, the error with none, a raw `AOCD_DIR` ignored, a foreign folder refused | Not run | |
+| UAT-62 | The identification text is the same in the checkout, a source copy and an installed package | Not run | |
+| UAT-63 | No token anywhere, modes, leftovers, git, and cleanup | Not run | |
+| UAT-64 | A planted violation of the boundary is caught with file, line and rule | Not run | |
+| UAT-65 | (optional) A version mismatch is caught by guard V1 | Not run | |
 
 ## Sign-off
 

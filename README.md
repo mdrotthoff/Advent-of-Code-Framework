@@ -1,6 +1,6 @@
 # Advent-of-Code
 
-Workspace for developing [Advent of Code](https://adventofcode.com) solutions. Not an installable package.
+Workspace for developing [Advent of Code](https://adventofcode.com) solutions, with a local framework (`aoc_framework`) that is also an installable package, `advent-of-code-framework` (see [The framework package](#the-framework-package)).
 
 ## Development
 
@@ -18,14 +18,42 @@ Layout: `src/aoc` (solutions in `yYYYY/day_NN.py` with `part1`/`part2`, plus com
 Runtime data (tokens, cached pages, puzzle inputs, and the settings file `config.json`) lives in `aoc-data/`, organised by account and year (see [Page caching](#page-caching) and [Site interaction](#site-interaction)), and is gitignored; never commit puzzle text or inputs.
 
 
+## The framework package
+
+The repository has one project file. It describes the distribution **`advent-of-code-framework`**, imported as **`aoc_framework`** (MIT licence, Python 3.15 or later, POSIX systems only: it uses file locks and owner-only modes). Only `aoc_framework` is built into it: the solutions (`aoc`) and helpers (`utils`) stay in the repository, the framework imports nothing from them, and there is no command-line program.
+
+```bash
+uv build                                     # a wheel and a source distribution in dist/ (git-ignored)
+uv pip install dist/advent_of_code_framework-*.whl    # into any environment, with no repository present
+```
+
+Building runs locally and publishes nothing. The wheel and the source distribution contain only the framework, its metadata and the licence; the build tool is part of uv, so no network is needed for it.
+
+The framework also works from a **source copy**: copy the folder `src/aoc_framework` anywhere and put its parent folder on the import path (`PYTHONPATH=/path/to/parent`); install the three dependencies first (`advent-of-code-data`, `aocd-example-parser`, `urllib3`), because the copy is self-contained with respect to this repository, not with respect to third-party libraries. An extracted source distribution counts as a checkout (it has `src/aoc_framework` beside `pyproject.toml`), so it keeps its data in `aoc-data/` beside it. The installed package and a source copy choose their data folder explicitly: see [Choosing the data folder](#multi-user-support). Solutions that imported the earlier name `framework` need `aoc_framework` instead.
+
+The version is `aoc_framework.__version__` and is the same everywhere: in a checkout, in a source copy, installed, and in the identification text sent to Advent of Code.
+
+### Framework boundary
+
+Automated guards keep the framework movable and installable: no module of `src/aoc_framework` imports `aoc` or `utils`, relative imports stay inside the package, third-party imports are limited to the declared dependencies, dynamic imports happen only at the one listed place, and the only files read outside the package are the project file (to find a checkout's data folder), the data folder and the Firefox probe of the sign-in. The tests of the framework follow the same boundary. The permitted entries live in **one** file, `tests/aoc_framework/package/allowlists.py`; a failing guard names the file, the line and the rule and points to that file. Keep a data folder that lies inside a git work tree gitignored.
+
+### Maintaining
+
+- **Version bump:** edit `VERSION` in `src/aoc_framework/_about.py` and `version` in `pyproject.toml` together, then run `uv lock`; a guard fails when the package, the project file and `uv.lock` differ and says so. While the major number is 0, a MINOR bump may break. See `docs/working-agreements.md`.
+- **New dependency:** add it to `pyproject.toml`, run `uv lock`, add its import name to the allow-list and its distribution name to the table in `tests/aoc_framework/package/allowlists.py`, and amend the constitution (Principle I and the Additional Constraints list the approved runtime dependencies).
+- **uv or `uv-build` bump:** change `.gitlab-ci.yml`, the dev dependency group and `[build-system]` together.
+
+## Licence
+
+MIT, `Copyright (c) 2026 David Rotthoff` (see `LICENSE`). This licence covers this repository's own code only; Advent of Code puzzle text and inputs are not included and are never committed or redistributed.
+
 ## Multi-user support
 
 "Multi-user" means several Advent of Code **accounts** held by one owner (for example one through GitHub, one through Reddit, one through Google), not several people. Each account has a short local name, its own token, and its own cached puzzle data. The local name is **derived from the account, never typed**: `<provider>-<account name>`, for example `github-mdrotthoff`, `reddit-drotthoff` or `google-david-rotthoff` (lower-case letters, digits and hyphens, at most 32 characters; when a different account already holds the name, the end of the account id is added). Every call names its account: there is no default user, and `AOC_SESSION` and aocd's own token file are never used. Tokens are never printed or logged (at most the last four characters appear in messages), and an account is created only after Advent of Code has verified its session.
 
-Run these from the project root (`PYTHONPATH=src` is needed because this workspace is not an installable package):
+Run these from the project root (`uv sync` has installed the framework into `.venv` as an editable package, so `uv run` finds `aoc_framework`):
 
 ```bash
-export PYTHONPATH=src
 # sign in: an ordinary Firefox window opens (needs an interactive terminal and a display);
 # sign in with any provider; the account is created under its derived name
 uv run python -c "from aoc_framework.users import sign_in; print(sign_in())"
@@ -99,7 +127,7 @@ See [the quickstart](specs/002-page-caching/quickstart.md) for the checks that p
 
 Every request to adventofcode.com goes through one policy, installed on aocd's client when `aoc_framework.users` is first imported, so it holds whichever module you use first.
 
-- **Identification.** Every request, of any kind and for any user, carries `User-Agent: advent-of-code-framework/0.2.0 (drotthoff@gmail.com)`: the distribution name and version, which the package itself carries (`aoc_framework.__version__`, not `pyproject.toml`), and a contact address. The built-in contact is the owner's public address; set `contact_email` to an empty text to send the name and version only. It never holds a web address, a user name, or a token.
+- **Identification.** Every request, of any kind and for any user, carries `User-Agent: advent-of-code-framework/<version> (drotthoff@gmail.com)`: the distribution name and version, which the package itself carries (`aoc_framework.__version__`, never read from the project file), and a contact address. The built-in contact (`DEFAULT_CONTACT_EMAIL`) is the owner's public address, so change it with `set_contact_email(address=...)` before you use the package yourself; set `contact_email` to an empty text to send the name and version only. It never holds a web address, a user name, or a token.
 - **Spacing.** At least `request_gap` seconds (default 2) pass between any two requests of the running program, whichever user or thread makes them. The first request is not delayed.
 - **Locked puzzles.** A puzzle opens at midnight New York time on its December day. Before that no request is made for its input or page, and the call raises `PuzzleNotUnlockedError` naming the puzzle and the time left. `puzzle.time_until_unlock()` and `puzzle.is_unlocked()` answer without any request; cached data keeps working offline.
 
