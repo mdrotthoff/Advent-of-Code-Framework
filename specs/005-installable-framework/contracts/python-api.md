@@ -21,11 +21,17 @@ aoc_framework._about.VERSION: str         # the version (private module)
 aoc_framework.users.paths.find_checkout_root(*, start: Path | None = None) -> Path | None
 # The repository root when the source is a checkout: the resolved module path is
 # <root>/src/aoc_framework/users/paths.py (parents[2].name == "src") and
-# <root>/pyproject.toml exists, else None. `start` defaults to the module file.
+# <root>/pyproject.toml exists with [project].name == "advent-of-code-framework" (taken from
+# _about.NAME), else None (also None when the file is unreadable or unparsable).
+# `start` defaults to the module file.
 
 aoc_framework.users.errors.DataFolderNotFoundError(UserError)
 # Raised lazily (never by importing a module) when an operation needs the data folder
 # and none can be chosen; names configure_aocd(data_dir=...) and the variable.
+# Exported from aoc_framework.users.
+
+aoc_framework.users.errors.DataFolderRejectedError(UserError)   # keyword arguments: source, folder, reason
+# Raised when a value or a folder is refused (see errors.md), before anything is written.
 # Exported from aoc_framework.users.
 ```
 
@@ -35,23 +41,33 @@ Environment variable (read by `resolve_data_dir`): `AOC_FRAMEWORK_DATA_DIR`.
 
 ```python
 aoc_framework.users.paths.resolve_data_dir(*, data_dir: Path | None = None) -> Path
-# Order: argument, AOC_FRAMEWORK_DATA_DIR (absolute path; empty ignored), checkout default
-# aoc-data/, else DataFolderNotFoundError.
+# Order: argument, AOC_FRAMEWORK_DATA_DIR, checkout default aoc-data/, else DataFolderNotFoundError.
+# The argument and the variable must be absolute (then Path.resolve()d); an empty or whitespace-only
+# variable is ignored; a relative, ~ or empty argument and a relative or ~ variable raise
+# DataFolderRejectedError. A folder from the argument or the variable that exists must be a
+# directory owned by the user and writable, and empty or already a data folder (accounts.json or
+# config.json present), else DataFolderRejectedError; the check creates and changes nothing.
+# It does not see the record below.
 
 aoc_framework.users.paths.data_dir() -> Path
 # Returns the explicit record _CONFIGURED when set (only configure_aocd(data_dir=...) sets it);
-# otherwise resolves on every call (variable, then checkout, else DataFolderNotFoundError) and
-# aligns aocd when its constants differ from the chosen folder. A raw AOCD_DIR is IGNORED.
-# A second explicit, different folder is last-wins; objects built earlier keep their folder.
+# otherwise resolve_data_dir() on every call, and aligns aocd (AOCD_DATA_DIR, AOCD_CONFIG_DIR and
+# their module copies) when they differ from the chosen folder. A raw AOCD_DIR is IGNORED.
 # Called first by the entry points that can reach aocd: the registry factories and
 # site/settings.py (already today), AocUser.puzzle (account store's folder) and the new call in
 # CachedPuzzle.__init__ (cache/puzzle.py).
 
-aoc_framework.users.paths.configure_aocd(*, data_dir: Path | None = None, create: bool = True, required: bool = True) -> Path | None
-# The public entry point for the explicit argument (absolute path, resolved when configured);
-# callable after import; with no argument: record, then variable, then checkout. With
-# required=False and no folder it changes nothing and returns None (used at import
-# by users/_aocd.py with create=False).
+aoc_framework.users.paths.configure_aocd(*, data_dir: Path | None = None, create: bool = True) -> Path
+# The public entry point for the explicit argument (absolute, then resolved); callable after import,
+# and meant to be called before the first use. A second call naming a DIFFERENT folder raises
+# DataFolderRejectedError (the same folder again is harmless); objects built earlier keep the folder
+# they were built with. With no argument: record, then variable, then checkout; with none,
+# DataFolderNotFoundError.
+
+aoc_framework.users.paths._configure_if_chosen() -> None
+# Private. Called at import by users/_aocd.py: points aocd at a folder that is already determined
+# (variable or checkout), never raises, sets no record, creates nothing, and changes nothing when
+# no folder can be chosen or the variable is invalid.
 
 aoc_framework.site.identity.project_identity() -> tuple[str, str]
 # Returns (NAME, VERSION); no file is read; the `root` parameter is removed.

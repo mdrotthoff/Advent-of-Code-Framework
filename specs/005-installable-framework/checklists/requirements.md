@@ -38,4 +38,5 @@
 - Independent review (2026-11-26, three reviewers): 4 high, 12 medium and 5 low findings were verified and applied to the spec, design and tasks; the checklist items still pass.
 - Second independent review (2026-11-26): 6 high, 10 medium and 7 low findings were verified and applied; the checklist items still pass.
 - Third independent review (2026-11-26): 2 critical, 6 high, 17 medium and 5 low findings were verified and applied; owner decisions: a raw AOCD_DIR is ignored, and the work goes to GitLab as three merge requests; the checklist items still pass.
+- Fourth independent review (2026-11-26, three reviewers: ground truth, executability, skeptical owner and maintainer): 1 high, 13 medium and about 15 low findings were verified and applied; owner decisions: a second, different explicit data folder is refused, an existing folder that is not a data folder is refused, the packaged contact address stays the owner's and is documented, and the dependency declaration (with the aocd bound) and the guards V1 and B6 move to C3; the checklist items still pass.
 - Items marked complete on the first validation pass; none required a spec change.

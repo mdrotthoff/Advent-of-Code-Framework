@@ -19,7 +19,7 @@ What `src/aoc_framework` and `tests/aoc_framework` may import and read.
 | List | Entries today | Rule for a new entry |
 |------|---------------|----------------------|
 | Third-party imports | `aocd`, `urllib3` | Add it to the file and declare it as a dependency in the project file |
-| References outside the tree | `pyproject.toml` in `users/paths.py`; the browser probe in `users/browser.py` and `users/plain_browser.py` (stale entries fail a test) | Add the module and the reason |
+| References outside the tree | `pyproject.toml` and `__file__` in `users/paths.py`; the browser probe (`/usr` in `users/browser.py`, `Path.home` in `users/plain_browser.py`); stale entries fail a test | Add the module and the reason |
 | Dynamic-import sites | `site/__init__.py` (lazy exports) | Add the module, the reason and the target rule |
 | Test exceptions | Tests that start a fresh process or copy the project file | Add the file and the reason |
 
@@ -33,7 +33,7 @@ The built package.
 | Import name | `aoc_framework` |
 | Version | the package's `VERSION` (first value `0.2.0`), copied in `[project].version`, guarded against the project file and `uv.lock` |
 | Licence | MIT, `Copyright (c) 2026 David Rotthoff`, file `LICENSE` included |
-| Dependencies | `advent-of-code-data`, `aocd-example-parser`, `urllib3` |
+| Dependencies | `advent-of-code-data` (`>=2.2.0,<3`), `aocd-example-parser`, `urllib3` |
 | Contents | `aoc_framework/` (with `py.typed`) and the metadata folder; nothing from `aoc`, `utils`, `aoc-data/`, tests, specs, docs |
 | Forms | wheel and source distribution, built explicitly and locally, never published |
 
@@ -49,14 +49,16 @@ The built package.
 
 | Step | Condition | Result |
 |------|-----------|--------|
-| 0 | A record set by an earlier explicit `configure_aocd(data_dir=...)` (last-wins) | that folder |
-| 1 | Explicit `data_dir` argument (absolute, resolved when configured) | that folder |
-| 2 | Variable `AOC_FRAMEWORK_DATA_DIR` set, not empty and an absolute path (a relative or `~` value is an error naming the variable) | that folder |
-| 3 | Source is a checkout (package folder `<root>/src/aoc_framework` and `<root>/pyproject.toml` exists) | `<root>/aoc-data` |
+| 0 | A record set by an earlier explicit `configure_aocd(data_dir=...)` (`data_dir()` only; a second, different explicit folder is refused with `DataFolderRejectedError`) | that folder |
+| 1 | Explicit `data_dir` argument (absolute, then resolved; a relative, `~` or empty argument is refused with `DataFolderRejectedError`) | that folder |
+| 2 | Variable `AOC_FRAMEWORK_DATA_DIR` set, not empty and an absolute path (a relative or `~` value is refused with `DataFolderRejectedError` naming the variable and the value) | that folder |
+| 3 | Source is a checkout (package folder `<root>/src/aoc_framework` and `<root>/pyproject.toml` exists with `[project].name` = `advent-of-code-framework`) | `<root>/aoc-data` |
 | 4 | None of the above | `DataFolderNotFoundError`, raised lazily by the operation that needs the folder (importing never raises it); nothing is created |
+
+A folder from step 1 or 2 that exists must be a directory owned by the user and writable, and empty or already a data folder (`accounts.json` or `config.json` present); otherwise `DataFolderRejectedError` is raised before anything is written (a read-only check; the checkout default is not checked). `resolve_data_dir()` covers steps 1 to 4 and does not see the record; `data_dir()` is step 0, else `resolve_data_dir()`.
 
 The chosen folder keeps the owner-only modes (0700 folders, 0600 files), atomic writes and the exclusive lock. There is no default or ambient user.
 
 ## Version consistency (guard)
 
-`aoc_framework._about.VERSION` = `[project].version` in the project file = the `advent-of-code-framework` entry of `uv.lock`. Any disagreement fails a test.
+`aoc_framework._about.VERSION` = `[project].version` in the project file = the `advent-of-code-framework` entry of `uv.lock`. Any disagreement fails a test (guard V1, from C3).

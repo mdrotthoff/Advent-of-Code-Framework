@@ -10,7 +10,7 @@
 
 The framework becomes a self-contained, installable package that also works from a plain copy of its source. Its import name changes from `framework` to `aoc_framework`; the repository's single project file becomes the framework's (`advent-of-code-framework`, built with `uv_build`, only `aoc_framework` inside, MIT licence, declared dependencies `advent-of-code-data`, `aocd-example-parser`, `urllib3`). The package carries its own name and version, so the request identification (`advent-of-code-framework/<version>`) is the same in a checkout, a source copy and an installed package, and a guard keeps the project file and `uv.lock` equal to it. The data folder is chosen by argument, then the variable `AOC_FRAMEWORK_DATA_DIR`, then the checkout's `aoc-data/`, else a clear error. Guard tests (an AST scanner with one typed allow-list file) keep the boundary: no `aoc` or `utils`, no undeclared library, no new read outside the tree. The constitution was already amended to 2.0.0.
 
-Technical approach (details in [research.md](research.md)): rename first (mechanical, full suite as the safety net), then identity and version, data folder, packaging, guards, the three-situation scenario tests, documents and acceptance Run 6.
+Technical approach (details in [research.md](research.md)): rename first (mechanical, full suite as the safety net), then the guards, the identity and version with the project file's name, version and dependencies (guards V1 and B6), the data folder, packaging, the three-situation scenario tests, documents and acceptance Run 6, in three merge requests.
 
 ## Technical Context
 
@@ -41,7 +41,7 @@ Technical approach (details in [research.md](research.md)): rename first (mechan
 | I. Installable Framework, Workspace Solutions | Pass (the browser probe is named by the 2.1.0 follow-up, T031a, the first commit of merge request B; 2.0.0 merges with merge request A before the package exists, an accepted ordering) | One project file describing `advent-of-code-framework`; only `aoc_framework` is built; `aoc` and `utils` stay in the repository; no CLI; the framework imports nothing from `aoc` or `utils` (enforced by the guards). |
 | II. Pinned Toolchain | Pass | uv 0.13.7 and Ruff 0.17.4 unchanged; `uv-build` (the backend `uv_build`) is a dev-group dependency pinned by range (`>=0.13.7,<0.14`) and is not one of the forbidden global tools. |
 | III. Typed, Tested Code | Pass | Full annotations; a `py.typed` marker is added; testing per VIII. |
-| IV. Secrets and Puzzle Content Stay Out of Git | Pass (wording follow-up: constitution 2.1.0, T031) | Nothing from `aoc-data/`, tokens or puzzle text enters the package or the repository; the sdist excludes them (checked); tests use made-up data. |
+| IV. Secrets and Puzzle Content Stay Out of Git | Pass (wording follow-up: constitution 2.1.0, T031a) | Nothing from `aoc-data/`, tokens or puzzle text enters the package or the repository; the sdist excludes them (checked); tests use made-up data. |
 | V. Extend aocd, Don't Fork It | Pass | aocd is still reached only through the gateway and unmodified; the identification and throttling rules are unchanged. |
 | VI. Code Standards | Pass | Keyword-only parameters, Google docstrings, DRY (the allow-lists live in one file; helpers stay in `aoc_framework`). |
 | VII. Protected Main, Branch-and-MR Workflow, Branches Retained | Pass | Branch `005-000-installable-framework` (renamed locally from an unpushed name with the owner's approval); each commit and the merge request are approved separately. |
@@ -62,7 +62,7 @@ specs/005-installable-framework/
 │   ├── python-api.md        # renames, additions, changes, removals
 │   ├── package-contents.md  # project file keys, wheel and sdist contents
 │   ├── boundary-rules.md    # guard rules B1-B6, T1-T2, messages, mutation set
-│   └── errors.md            # DataFolderNotFoundError, ProjectIdentityError change
+│   └── errors.md            # DataFolderNotFoundError, DataFolderRejectedError, ProjectIdentityError change
 ├── checklists/requirements.md
 └── tasks.md             # from /speckit-tasks (not created here)
 ```
@@ -106,7 +106,7 @@ tests/conftest.py               # CHANGED: BDD_ROOT = "aoc_framework"
 | Departure | Why Needed | Simpler Alternative Rejected Because |
 |-----------|------------|-------------------------------------|
 | The project file carries distribution metadata and a build backend (the repository stops being `package = false`) | The owner asked for an installable package from the one project file (clarification Q5; constitution 2.0.0) | A second project file (workspace member) was rejected by the owner; keeping `package = false` cannot build a wheel |
-| `uv-build` (backend `uv_build`) as a dev-group dependency | The wheel must be built offline in tests (no network, Principle VIII) | Building with an isolated build environment fetches the backend over the network |
+| `uv-build` (backend `uv_build`) as a dev-group dependency | The wheel must be built offline in tests (no network, Principle VIII); uv 0.13.7 bundles the backend, so the dependency is the fallback for a newer global uv | Building with an isolated build environment fetches the backend over the network |
 | Checkout detection narrower than "a project file above the source" | An installed copy inside another project's virtual environment would otherwise pick that project's `aoc-data/` silently | The nearest-ancestor search is simpler but unsafe for the installed case |
 | A new test tree `tests/repository` for repository-level checks | The project file, versions, build contents and the three-situation scenario test the repository, not a source module, and must not sit under `tests/aoc_framework` (whose boundary forbids touching the rest of the repository) | Putting them under `tests/aoc_framework/package` contradicts the self-contained rule for those tests; `tests/infra` is for the test tooling itself |
 | The identification text changes once in its name part (`advent-of-code` to `advent-of-code-framework`) | Clarification Q1: one rule in all three situations | Keeping the old name needs a second, hard-coded name in the package |
