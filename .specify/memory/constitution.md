@@ -14,13 +14,15 @@ live under `src/` in exactly three packages:
 - `aoc_framework` – local enhancements to aocd (the installable package). It is self-contained:
   it imports only the Python standard library, itself, and the third-party libraries declared as
   dependencies of the distribution (`advent-of-code-data`, `aocd-example-parser`, `urllib3`), and
-  never `aoc` or `utils`; its only run-time reads outside its own tree are the project file (to
-  find a checkout's data folder) and the data folder; automated guard tests enforce this, and its
-  tests under `tests/aoc_framework` follow the same boundary.
+  never `aoc` or `utils`; its only run-time reads outside its own tree are the project file
+  (looked for only to find a checkout's data folder), the data folder, and the browser probe (the
+  Firefox and snap locations that the sign-in looks for, in two listed modules); automated guard
+  tests enforce this, and its tests under `tests/aoc_framework` follow the same boundary.
 - `utils` – shared helper modules used to solve puzzles (repository only).
 
 Solutions and helpers MAY import `aoc_framework`; the framework MUST NOT import them. Tests live in
-`tests/` and MUST mirror the layout of `src/`.
+`tests/` and MUST mirror the layout of `src/`, except the non-mirroring trees named in
+Principle VIII.
 
 ### II. Pinned Toolchain
 Python 3.15 is managed with uv. Ruff (lint and format) is the primary checker and MUST run with
@@ -35,8 +37,10 @@ All code MUST carry full type annotations (Ruff `ANN`); testing is governed by P
 ### IV. Secrets and Puzzle Content Stay Out of Git
 Tokens, `.env` files, puzzle text, and puzzle inputs MUST NOT be committed; Advent of Code asks
 that puzzle text and inputs not be redistributed. Runtime data (per-user tokens, cached pages,
-inputs) lives in the gitignored root folder `aoc-data/`. Machine-local scratch files live in the
-gitignored root folder `local/`.
+inputs) lives in a private data folder that is never committed: `aoc-data/`, gitignored at the
+repository root, in a checkout, and a folder chosen by the user (an explicit argument or an
+environment variable) for an installed package or a source copy. Machine-local scratch files live in
+the gitignored root folder `local/`.
 
 ### V. Extend aocd, Don't Fork It
 The upstream `advent-of-code-data` and `aocd-example-parser` packages MUST remain unmodified. Local
@@ -77,7 +81,11 @@ pushes to `main` directly.
 ### VIII. Testing Standards
 - Every non-empty module MUST have both unit and integration tests. They live in `unit/` and
   `integration/` subfolders of a per-module test directory in a tree under `tests/` that mirrors
-  `src/` (e.g. `tests/utils/parsing/unit/test_parsing.py`). Every test carries
+  `src/` (e.g. `tests/utils/parsing/unit/test_parsing.py`); three trees do not mirror a source
+  module and are exempt from the mirror rule only: `tests/infra` (the test tooling itself),
+  `tests/repository` (repository-level checks of the project file, versions, build contents and
+  the three-situation scenario) and `tests/aoc_framework/package` (the guards of the framework
+  boundary). Every test carries
   `@pytest.mark.unit`, `@pytest.mark.integration`, or (framework only) `@pytest.mark.bdd`,
   matching its folder. Markers are registered and `--strict-markers` is on.
 - Tests MUST NOT use the network: no test may contact adventofcode.com or any non-loopback host.
@@ -142,4 +150,4 @@ contradict it.
   principle or materially expanding guidance, PATCH for clarifications and wording.
 - **Compliance**: every merge request reviewer verifies compliance with this constitution.
 
-**Version**: 2.0.0 | **Ratified**: 2026-11-07 | **Last Amended**: 2026-11-26
+**Version**: 2.1.0 | **Ratified**: 2026-11-07 | **Last Amended**: 2026-11-26
