@@ -1,0 +1,96 @@
+"""Unit tests: the build keys of the project file (FR-009, FR-016, FR-026).
+
+The name, version and dependencies are covered by ``test_project_consistency.py``; this
+file covers what makes the project buildable: the licence, the build backend, the module
+that is built, the typing marker and the ignored build folder.
+"""
+
+import tomllib
+lazy from pathlib import Path
+
+import pytest
+
+BACKEND_RANGE = "uv_build>=0.13.7,<0.14"
+LICENCE_LINE = "Copyright (c) 2026 David Rotthoff"
+MIT_PERMISSION = "Permission is hereby granted, free of charge, to any person obtaining"
+
+
+def read_project(*, root: Path) -> dict:
+    """Parse the project file under ``root``."""
+    return tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))
+
+
+@pytest.mark.unit
+def test_the_project_carries_the_mit_licence_and_its_file(
+    repository_root: Path,
+) -> None:
+    project = read_project(root=repository_root)["project"]
+
+    assert project["license"] == "MIT"
+    assert project["license-files"] == ["LICENSE"]
+
+
+@pytest.mark.unit
+def test_the_licence_file_names_the_holder_and_grants_the_mit_permission(
+    repository_root: Path,
+) -> None:
+    lines = (repository_root / "LICENSE").read_text(encoding="utf-8").splitlines()
+
+    assert LICENCE_LINE in lines
+    assert "MIT License" in lines[0]
+    assert any(MIT_PERMISSION in line for line in lines)
+
+
+@pytest.mark.unit
+def test_the_package_says_that_it_needs_a_posix_system(repository_root: Path) -> None:
+    project = read_project(root=repository_root)["project"]
+
+    assert "Operating System :: POSIX" in project["classifiers"]
+
+
+@pytest.mark.unit
+def test_the_repository_readme_is_not_shipped_as_the_package_description(
+    repository_root: Path,
+) -> None:
+    assert "readme" not in read_project(root=repository_root)["project"]
+
+
+@pytest.mark.unit
+def test_the_project_is_built_with_the_uv_backend(repository_root: Path) -> None:
+    build = read_project(root=repository_root)["build-system"]
+
+    assert build == {"requires": [BACKEND_RANGE], "build-backend": "uv_build"}
+
+
+@pytest.mark.unit
+def test_only_the_framework_module_is_built(repository_root: Path) -> None:
+    uv = read_project(root=repository_root)["tool"]["uv"]
+
+    assert "package" not in uv
+    assert uv["build-backend"]["module-name"] == "aoc_framework"
+    assert uv["build-backend"]["module-root"] == "src"
+    assert uv["build-backend"]["source-exclude"]
+
+
+@pytest.mark.unit
+def test_the_backend_is_also_a_dev_dependency_as_a_fallback(
+    repository_root: Path,
+) -> None:
+    dev = read_project(root=repository_root)["dependency-groups"]["dev"]
+
+    assert "uv-build>=0.13.7,<0.14" in dev
+
+
+@pytest.mark.unit
+def test_the_typing_marker_exists_and_is_empty(repository_root: Path) -> None:
+    marker = repository_root / "src" / "aoc_framework" / "py.typed"
+
+    assert marker.is_file()
+    assert marker.read_bytes() == b""
+
+
+@pytest.mark.unit
+def test_the_build_folder_is_ignored_by_git(repository_root: Path) -> None:
+    lines = (repository_root / ".gitignore").read_text(encoding="utf-8").splitlines()
+
+    assert "/dist/" in lines
