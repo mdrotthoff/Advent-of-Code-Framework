@@ -14,13 +14,38 @@ page's own, so a page for another puzzle can never be published under this one.
 """
 
 from copy import copy
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Protocol
 
 from aoc_framework.cache.errors import PageNotRecognisedError
 from aoc_framework.users._aocd import ExampleParserError, Page
 
 if TYPE_CHECKING:
-    from bs4 import Tag
+    from collections.abc import Iterable
+
+
+class ParagraphLike(Protocol):
+    """What the cleanup needs from a paragraph (a ``bs4.Tag`` satisfies it)."""
+
+    def get_text(self) -> str:
+        """Return the visible text of the paragraph."""
+        ...
+
+    def decompose(self) -> None:
+        """Remove the paragraph from its page."""
+        ...
+
+
+class ArticleLike(Protocol):
+    """What the cleanup needs from an article (a ``bs4.Tag`` satisfies it).
+
+    A structural type keeps ``bs4`` (a library that comes through aocd and is not a
+    declared dependency) out of the framework's own imports.
+    """
+
+    def find_all(self, name: str) -> Iterable[ParagraphLike]:
+        """Return the descendants with the given tag name."""
+        ...
+
 
 ANSWER_PREFIX = "Your puzzle answer was"
 TEMPLATE = (
@@ -73,7 +98,7 @@ def _build_page(*, html: str, year: int, day: int) -> str:
     )
 
 
-def _drop_answer_paragraphs(*, article: Tag) -> None:
+def _drop_answer_paragraphs(*, article: ArticleLike) -> None:
     """Remove every "Your puzzle answer was ..." paragraph from ``article``."""
     for paragraph in article.find_all("p"):
         if paragraph.get_text().startswith(ANSWER_PREFIX):

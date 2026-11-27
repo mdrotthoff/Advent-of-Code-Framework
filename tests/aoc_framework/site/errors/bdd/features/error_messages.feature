@@ -20,4 +20,4 @@ Feature: Error messages say what went wrong and what to do
       | a too soon reply comes beyond the limit    | does not fit in the wait limit | raise the limit with set_wait_limit |
       | an empty answer is submitted               | not an answer              | nothing was sent to the site |
       | the site answers with an error status      | HTTP status 503            | Try again later              |
-      | the project file has no version            | version                    | [project] table of pyproject.toml |
+      | the package version is unusable            | version                    | cannot be used in the identification |

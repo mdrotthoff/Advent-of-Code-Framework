@@ -5,6 +5,7 @@ import logging
 import pytest
 from pytest_bdd import given, parsers, scenarios, then, when
 
+from aoc_framework import _about
 from aoc_framework.site.identity import DEFAULT_CONTACT_EMAIL, user_agent
 from aoc_framework.site.settings import current_settings
 
@@ -13,20 +14,15 @@ pytestmark = pytest.mark.bdd
 scenarios("features/request_identity.feature")
 
 
-@given(parsers.parse("a project named {name} at version {version}"))
-def a_project(tmp_path, results, name: str, version: str) -> None:
-    (tmp_path / "pyproject.toml").write_text(
-        f'[project]\nname = "{name}"\nversion = "{version}"\n', encoding="utf-8"
-    )
-    results["root"] = tmp_path
+@given(parsers.parse("a package named {name} at version {version}"))
+def a_package(monkeypatch, name: str, version: str) -> None:
+    monkeypatch.setattr(_about, "NAME", name)
+    monkeypatch.setattr(_about, "VERSION", version)
 
 
-@given("a project file with a name and no version")
-def a_project_without_version(tmp_path, results) -> None:
-    (tmp_path / "pyproject.toml").write_text(
-        '[project]\nname = "demo"\n', encoding="utf-8"
-    )
-    results["root"] = tmp_path
+@given("a package whose version has characters that are not allowed")
+def a_package_with_an_unsafe_version(monkeypatch) -> None:
+    monkeypatch.setattr(_about, "VERSION", "1 (x)")
 
 
 @given(parsers.parse('the settings file holds the contact "{text}"'))
@@ -50,7 +46,7 @@ def build_with_empty_contact(results) -> None:
 def build(results: dict, address: str) -> None:
     """Build the identification, keeping the text or the error."""
     try:
-        results["agent"] = user_agent(contact_email=address, root=results["root"])
+        results["agent"] = user_agent(contact_email=address)
         results["error"] = None
     except Exception as error:  # noqa: BLE001  # the scenario inspects the error
         results["error"] = error

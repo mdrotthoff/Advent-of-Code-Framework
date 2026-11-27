@@ -5,6 +5,7 @@ import datetime as dt
 import pytest
 from pytest_bdd import parsers, scenarios, then, when
 
+from aoc_framework import _about
 from aoc_framework.site.identity import user_agent
 from aoc_framework.site.settings import set_request_gap
 
@@ -24,12 +25,10 @@ def submit(users, value: str, *, year: int = YEAR, day: int = DAY) -> None:
     )
 
 
-def project_without_version(folder) -> None:
-    """Build the identification from a project file that has no version."""
-    (folder / "pyproject.toml").write_text(
-        '[project]\nname = "demo"\n', encoding="utf-8"
-    )
-    user_agent(contact_email="me@example.org", root=folder)
+def unusable_version(monkeypatch) -> None:
+    """Build the identification while the package version has unsafe characters."""
+    monkeypatch.setattr(_about, "VERSION", "1 (x)")
+    user_agent(contact_email="me@example.org")
 
 
 @when(parsers.parse('the case "{case}" happens'))
@@ -39,7 +38,7 @@ def the_case_happens(
     fake_advent,
     replies,
     configured_data_dir,
-    tmp_path,
+    monkeypatch,
     time_machine,
     results,
 ) -> None:
@@ -67,7 +66,7 @@ def the_case_happens(
         "a too soon reply comes beyond the limit": too_soon,
         "an empty answer is submitted": lambda: submit(users, ""),
         "the site answers with an error status": error_status,
-        "the project file has no version": lambda: project_without_version(tmp_path),
+        "the package version is unusable": lambda: unusable_version(monkeypatch),
     }
     try:
         cases[case]()

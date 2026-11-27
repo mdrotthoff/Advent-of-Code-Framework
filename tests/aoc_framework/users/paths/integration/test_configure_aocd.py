@@ -8,7 +8,7 @@ import aocd.runner
 import pytest
 from aocd.models import Puzzle, User
 
-from aoc_framework.users.paths import configure_aocd
+from aoc_framework.users.paths import configure_aocd, data_dir
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -46,16 +46,21 @@ def test_the_real_aocd_reads_and_writes_inside_the_configured_directory(
 
 
 @pytest.mark.integration
-def test_reconfiguring_redirects_aocd_again(tmp_path: Path) -> None:
+def test_a_changed_variable_redirects_aocd_again(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # A second explicit configure_aocd is refused; the variable is what may change.
     first = tmp_path / "first"
     second = tmp_path / "second"
     write_memo(directory=first, owner=FIRST_OWNER)
     write_memo(directory=second, owner=SECOND_OWNER)
 
-    configure_aocd(data_dir=first)
+    monkeypatch.setenv("AOC_FRAMEWORK_DATA_DIR", str(first))
+    data_dir()
     assert User(TOKEN).id == FIRST_OWNER
 
-    configure_aocd(data_dir=second)
+    monkeypatch.setenv("AOC_FRAMEWORK_DATA_DIR", str(second))
+    data_dir()
     puzzle = Puzzle(2025, 2, user=User(TOKEN))
 
     assert puzzle.user.id == SECOND_OWNER

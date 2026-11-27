@@ -35,7 +35,7 @@ GitLab settings (changed in the UI by the project owner, never by Claude): `main
 - `src/aoc/` – puzzle solutions (`yYYYY/day_NN.py`, each with `part1(*, data)` / `part2(*, data)`) and common solution code. The root `.gitignore` ignores the whole `src/aoc/` folder, so a new solution file needs `git add -f` (tracked ones stay tracked).
 - `src/aoc_framework/` – local enhancements to aocd (`users`, `cache`, `site`). Extend aocd here; never modify the upstream package.
 - `src/utils/` – shared local helper modules used to solve puzzles.
-- `tests/` – mirrors `src/` (`tests/aoc`, `tests/aoc_framework`, `tests/utils`) plus `tests/infra` for the test tooling itself. See Testing.
+- `tests/` – mirrors `src/` (`tests/aoc`, `tests/aoc_framework`, `tests/utils`) plus `tests/infra` for the test tooling itself and `tests/repository` for repository-level checks (project file, versions, lock file; later build contents). See Testing.
 - `coverage/` – gitignored coverage reports (HTML, XML, data file), at the project root.
 - `aoc-data/` – gitignored runtime data at the project root: per-user tokens, the program settings `config.json`, private per-account caches in `<account id>/<year>/` (inputs, answers, solved pages), and the shared `prose/<year>/` (cleaned initial pages) and `examples/<year>/` (example data only).
 - `local/` – gitignored machine-local scratch files, at the project root.

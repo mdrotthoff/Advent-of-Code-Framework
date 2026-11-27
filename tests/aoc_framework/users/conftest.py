@@ -38,6 +38,25 @@ def error_cases() -> list[tuple[type[errors.UserError], dict[str, object], list[
         ),
         (errors.UserExistsError, {"name": "alex"}, ["alex", "sign_in"]),
         (
+            errors.DataFolderNotFoundError,
+            {},
+            ["configure_aocd(data_dir=...)", "AOC_FRAMEWORK_DATA_DIR", "absolute"],
+        ),
+        (
+            errors.DataFolderRejectedError,
+            {
+                "source": "AOC_FRAMEWORK_DATA_DIR",
+                "folder": "data",
+                "reason": "not an absolute path (empty, relative or home-relative)",
+            },
+            [
+                "'data'",
+                "AOC_FRAMEWORK_DATA_DIR",
+                "not an absolute path",
+                "absolute path",
+            ],
+        ),
+        (
             errors.UnknownUserError,
             {"name": "ghost", "known": ["alex", "sam"]},
             ["ghost", "alex", "sam"],

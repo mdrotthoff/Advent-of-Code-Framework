@@ -6,6 +6,7 @@ from pathlib import Path
 import pytest
 from aocd.utils import http
 
+from aoc_framework import _about
 from aoc_framework.site.identity import (
     DEFAULT_CONTACT_EMAIL,
     project_identity,
@@ -17,19 +18,22 @@ REPO_ROOT = Path(__file__).resolve().parents[5]
 
 
 @pytest.mark.integration
-def test_the_real_project_file_gives_the_documented_identification() -> None:
-    project = tomllib.loads((REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+def test_the_real_package_gives_the_documented_identification() -> None:
     name, version = project_identity()
 
-    assert (name, version) == (
-        project["project"]["name"],
-        project["project"]["version"],
-    )
+    assert (name, version) == (_about.NAME, _about.VERSION)
     assert user_agent(contact_email=DEFAULT_CONTACT_EMAIL) == (
-        f"{name}/{version} ({DEFAULT_CONTACT_EMAIL})"
+        f"advent-of-code-framework/{version} ({DEFAULT_CONTACT_EMAIL})"
     )
-    assert user_agent(contact_email=DEFAULT_CONTACT_EMAIL) == (
-        "advent-of-code/0.1.0 (drotthoff@gmail.com)"
+
+
+@pytest.mark.integration
+def test_the_project_file_holds_the_same_name_and_version() -> None:
+    project = tomllib.loads((REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+
+    assert (project["project"]["name"], project["project"]["version"]) == (
+        _about.NAME,
+        _about.VERSION,
     )
 
 

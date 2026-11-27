@@ -427,3 +427,78 @@ class NoTokenEnteredError(UserError):
             "No token was entered; nothing was stored.",
             details={},
         )
+
+
+class DataFolderNotFoundError(UserError):
+    """No data folder was chosen and the source is not a checkout."""
+
+    def __init__(self) -> None:
+        """Say how to choose a data folder; nothing is created."""
+        super().__init__(
+            "No data folder could be chosen. Call configure_aocd(data_dir=...) or "
+            "set the environment variable AOC_FRAMEWORK_DATA_DIR to an absolute "
+            "folder path.",
+            details={},
+        )
+
+
+# The reasons a chosen folder is refused, in the order they are checked, each with the
+# sentence that says how to fix it. No text here contains a tilde: a home-relative
+# value is refused as "not an absolute path" and never needs the character.
+REJECTION_REASONS: tuple[tuple[str, str], ...] = (
+    (
+        "not an absolute path (empty, relative or home-relative)",
+        "Use an absolute path.",
+    ),
+    (
+        "inside the package folder",
+        "Choose a folder outside the installed or source package.",
+    ),
+    (
+        "cannot be examined",
+        "Check that the folder exists and that you may read its parents.",
+    ),
+    ("not a directory", "Choose a folder, not a file."),
+    ("not owned by the user", "Choose a folder you own."),
+    ("not writable", "Fix the permissions of the folder."),
+    (
+        "not empty and not a data folder",
+        "Use a new or empty folder, or an existing data folder.",
+    ),
+    (
+        "different from the folder already configured",
+        "Use the folder you configured first, or start a new process.",
+    ),
+)
+SHOWN_FOLDER_LIMIT = 200
+
+
+def _fix_for(*, reason: str) -> str:
+    """Return the fix sentence of the rejection reason that ``reason`` starts with."""
+    return next(
+        (fix for text, fix in REJECTION_REASONS if reason.startswith(text)),
+        "Choose another folder.",
+    )
+
+
+class DataFolderRejectedError(UserError):
+    """A chosen data folder, or the value naming it, cannot be used."""
+
+    def __init__(self, *, source: str, folder: str, reason: str) -> None:
+        """Name the source of the value, the folder as given, and why it is refused.
+
+        Args:
+            source: ``argument`` (an explicit folder) or ``AOC_FRAMEWORK_DATA_DIR``.
+            folder: The value as given, a plain text (never a token).
+            reason: Why it is refused; starts with one of ``REJECTION_REASONS``.
+        """
+        shown = (
+            folder
+            if len(folder) <= SHOWN_FOLDER_LIMIT
+            else folder[:SHOWN_FOLDER_LIMIT] + "..."
+        )
+        super().__init__(
+            f"The data folder {shown!r} (from {source}) cannot be used: {reason}. "
+            f"{_fix_for(reason=reason)}",
+            details={"source": source, "folder": folder, "reason": reason},
+        )

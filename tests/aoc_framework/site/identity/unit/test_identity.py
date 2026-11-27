@@ -1,11 +1,11 @@
-"""Unit tests for the request identification (FR-001, FR-002)."""
-
-from typing import TYPE_CHECKING
+"""Unit tests for the request identification (FR-001, FR-002, FR-012, FR-013)."""
 
 import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
+from aoc_framework import _about
+from aoc_framework.site import identity
 from aoc_framework.site.errors import InvalidSettingError, ProjectIdentityError
 from aoc_framework.site.identity import (
     DEFAULT_CONTACT_EMAIL,
@@ -14,40 +14,32 @@ from aoc_framework.site.identity import (
     user_agent,
 )
 
-if TYPE_CHECKING:
-    from pathlib import Path
 
-PROJECT = '[project]\nname = "demo-app"\nversion = "1.2.3"\n'
-
-
-def write_project(folder: Path, text: str = PROJECT) -> Path:
-    """Write a ``pyproject.toml`` into ``folder`` and return the folder."""
-    (folder / "pyproject.toml").write_text(text, encoding="utf-8")
-    return folder
+@pytest.fixture
+def demo_package(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Make the package carry a made-up name and version."""
+    monkeypatch.setattr(_about, "NAME", "demo-app")
+    monkeypatch.setattr(_about, "VERSION", "1.2.3")
 
 
 @pytest.mark.unit
-def test_the_identification_has_name_version_and_contact(tmp_path: Path) -> None:
-    root = write_project(tmp_path)
-
+@pytest.mark.usefixtures("demo_package")
+def test_the_identification_has_name_version_and_contact() -> None:
     assert (
-        user_agent(contact_email="me@example.org", root=root)
-        == "demo-app/1.2.3 (me@example.org)"
+        user_agent(contact_email="me@example.org") == "demo-app/1.2.3 (me@example.org)"
     )
 
 
 @pytest.mark.unit
-def test_an_empty_contact_leaves_name_and_version_only(tmp_path: Path) -> None:
-    root = write_project(tmp_path)
-
-    assert user_agent(contact_email="", root=root) == "demo-app/1.2.3"
+@pytest.mark.usefixtures("demo_package")
+def test_an_empty_contact_leaves_name_and_version_only() -> None:
+    assert user_agent(contact_email="") == "demo-app/1.2.3"
 
 
 @pytest.mark.unit
-def test_the_identification_has_no_url_user_name_or_token(tmp_path: Path) -> None:
-    root = write_project(tmp_path)
-
-    text = user_agent(contact_email="me@example.org", root=root)
+@pytest.mark.usefixtures("demo_package")
+def test_the_identification_has_no_url_user_name_or_token() -> None:
+    text = user_agent(contact_email="me@example.org")
 
     assert "http" not in text
     assert "://" not in text
@@ -55,48 +47,70 @@ def test_the_identification_has_no_url_user_name_or_token(tmp_path: Path) -> Non
 
 
 @pytest.mark.unit
-def test_name_and_version_come_from_the_project_file(tmp_path: Path) -> None:
-    assert project_identity(root=write_project(tmp_path)) == ("demo-app", "1.2.3")
+@pytest.mark.usefixtures("demo_package")
+def test_name_and_version_come_from_the_package() -> None:
+    assert project_identity() == ("demo-app", "1.2.3")
+
+
+@pytest.mark.unit
+def test_a_changed_value_takes_effect_at_once(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(_about, "VERSION", "1.0.0")
+    first = project_identity()
+    monkeypatch.setattr(_about, "VERSION", "2.0.0")
+
+    assert (first[1], project_identity()[1]) == ("1.0.0", "2.0.0")
+
+
+@pytest.mark.unit
+def test_the_identity_reads_no_project_file(
+    tmp_path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.chdir(tmp_path)
+
+    assert project_identity() == (_about.NAME, _about.VERSION)
+    assert not hasattr(identity, "find_project_root")
 
 
 @pytest.mark.unit
 @pytest.mark.parametrize(
-    "text",
+    ("name", "version", "field"),
     [
-        "",
-        "[tool.x]\nname = 1\n",
-        '[project]\nversion = "1"\n',
-        '[project]\nname = "demo"\n',
-        '[project]\nname = 3\nversion = "1"\n',
-        '[project]\nname = "a b"\nversion = "1"\n',
-        '[project]\nname = "demo"\nversion = "1 (x)"\n',
-        '[project]\nname = "demo"\nversion = "1\\n2"\n',
-        "not toml [[[",
+        ("", "1", "name"),
+        ("a b", "1", "name"),
+        ("demo", "", "version"),
+        ("demo", "1 (x)", "version"),
+        ("demo", "1\n2", "version"),
     ],
 )
-def test_an_unreadable_project_raises_a_clear_error(tmp_path: Path, text: str) -> None:
-    root = write_project(tmp_path, text)
+def test_an_unsafe_name_or_version_raises_a_clear_error(
+    name: str, version: str, field: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(_about, "NAME", name)
+    monkeypatch.setattr(_about, "VERSION", version)
 
     with pytest.raises(ProjectIdentityError) as raised:
-        project_identity(root=root)
+        project_identity()
 
-    assert "pyproject.toml" in str(raised.value)
-
-
-@pytest.mark.unit
-def test_a_missing_project_file_raises_a_clear_error(tmp_path: Path) -> None:
-    with pytest.raises(ProjectIdentityError, match=r"pyproject\.toml"):
-        project_identity(root=tmp_path)
+    assert raised.value.source == "aoc_framework._about"
+    assert field in raised.value.reason
+    assert "aoc_framework._about" in str(raised.value)
 
 
 @pytest.mark.unit
-def test_an_invalid_contact_is_refused_before_it_can_reach_a_header(
-    tmp_path: Path,
+def test_an_unsafe_version_stops_the_identification_before_any_request(
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    root = write_project(tmp_path)
+    monkeypatch.setattr(_about, "VERSION", "1 (x)")
 
+    with pytest.raises(ProjectIdentityError):
+        user_agent(contact_email="me@example.org")
+
+
+@pytest.mark.unit
+@pytest.mark.usefixtures("demo_package")
+def test_an_invalid_contact_is_refused_before_it_can_reach_a_header() -> None:
     with pytest.raises(InvalidSettingError):
-        user_agent(contact_email="a b@c.org", root=root)
+        user_agent(contact_email="a b@c.org")
 
 
 @pytest.mark.unit
@@ -170,8 +184,9 @@ def test_inserting_a_forbidden_character_makes_an_address_invalid(
 
 
 @pytest.mark.unit
-def test_the_real_project_identification_today() -> None:
+def test_the_real_identification_is_the_distribution_name_and_version() -> None:
     assert (
         user_agent(contact_email=DEFAULT_CONTACT_EMAIL)
-        == "advent-of-code/0.1.0 (drotthoff@gmail.com)"
+        == f"{_about.NAME}/{_about.VERSION} (drotthoff@gmail.com)"
     )
+    assert _about.NAME == "advent-of-code-framework"

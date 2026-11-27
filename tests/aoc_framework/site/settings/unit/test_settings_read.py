@@ -279,18 +279,20 @@ def test_the_settings_are_read_once_until_the_cache_is_dropped(
 
 @pytest.mark.unit
 def test_each_data_folder_has_its_own_cached_settings(
-    configured_data_dir: Path,
     tmp_path: Path,
     write_config,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    write_config(configured_data_dir, request_gap=3)
+    # No explicit configuration here: the variable is the choice, and it may change.
+    one = tmp_path / "one"
     other = tmp_path / "other"
-    other.mkdir()
-    write_config(other, request_gap=8)
+    for folder, gap in ((one, 3), (other, 8)):
+        folder.mkdir()
+        write_config(folder, request_gap=gap)
 
+    monkeypatch.setenv("AOC_FRAMEWORK_DATA_DIR", str(one))
     first = current_settings().request_gap
-    monkeypatch.setenv("AOCD_DIR", str(other))
+    monkeypatch.setenv("AOC_FRAMEWORK_DATA_DIR", str(other))
     second = current_settings().request_gap
 
     assert (first, second) == (3.0, 8.0)
