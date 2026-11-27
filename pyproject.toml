@@ -40,7 +40,7 @@ asyncio_default_fixture_loop_scope = "function"
 markers = [
     "unit: tests of a single unit in isolation",
     "integration: tests of real collaborating modules",
-    "bdd: Gherkin behavior tests (src/framework only)",
+    "bdd: Gherkin behavior tests (src/aoc_framework only)",
 ]
 
 [tool.coverage.run]

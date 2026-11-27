@@ -14,7 +14,7 @@ pyrefly check                    # secondary type check
 pre-commit install               # enable git hooks
 ```
 
-Layout: `src/aoc` (solutions in `yYYYY/day_NN.py` with `part1`/`part2`, plus common solution code), `src/framework` (local aocd enhancements: `users`, `cache`, `site`), `src/utils` (shared helpers for solving puzzles), tests in `tests/` mirroring `src/`, project documents in `docs/`.
+Layout: `src/aoc` (solutions in `yYYYY/day_NN.py` with `part1`/`part2`, plus common solution code), `src/aoc_framework` (local aocd enhancements: `users`, `cache`, `site`), `src/utils` (shared helpers for solving puzzles), tests in `tests/` mirroring `src/`, project documents in `docs/`.
 Runtime data (tokens, cached pages, puzzle inputs, and the settings file `config.json`) lives in `aoc-data/`, organised by account and year (see [Page caching](#page-caching) and [Site interaction](#site-interaction)), and is gitignored; never commit puzzle text or inputs.
 
 
@@ -28,21 +28,21 @@ Run these from the project root (`PYTHONPATH=src` is needed because this workspa
 export PYTHONPATH=src
 # sign in: an ordinary Firefox window opens (needs an interactive terminal and a display);
 # sign in with any provider; the account is created under its derived name
-uv run python -c "from framework.users import sign_in; print(sign_in())"
+uv run python -c "from aoc_framework.users import sign_in; print(sign_in())"
 # no display or no Firefox: paste the session token into a hidden prompt instead
-uv run python -c "from framework.users import enter_token; print(enter_token())"
+uv run python -c "from aoc_framework.users import enter_token; print(enter_token())"
 # list the accounts: needs_sign_in and matches_account for each (no token is shown)
-uv run python -c "from framework.users import list_users; print(list_users())"
+uv run python -c "from aoc_framework.users import list_users; print(list_users())"
 # an expired token for a named account
-uv run python -c "from framework.users import refresh_token; print(refresh_token(name='github-me'))"
+uv run python -c "from aoc_framework.users import refresh_token; print(refresh_token(name='github-me'))"
 # rename an older, hand-chosen name to the name derived from its account
-uv run python -c "from framework.users import align_user_name; print(align_user_name(name='uat-a'))"
+uv run python -c "from aoc_framework.users import align_user_name; print(align_user_name(name='uat-a'))"
 ```
 
 In solution or framework code:
 
 ```python
-from framework.users import get_user, guard_dead_token
+from aoc_framework.users import get_user, guard_dead_token
 
 user = get_user(name="github-me")  # name is required
 puzzle = user.puzzle(year=2025, day=1)  # an aocd Puzzle bound to this user only
@@ -51,7 +51,7 @@ with guard_dead_token(user=user):
     data = puzzle.input_data
 ```
 
-Also available: `remove_user(name=..., purge_data=False)` (removing a user never deletes another user's data), `check_token`, `derive_name`, and `configure_aocd`. (`add_user` and `replace_token` still exist inside `framework.users.registry` for the stores and the tests, but they are not part of the public interface: they would create an entry that Advent of Code never verified.)
+Also available: `remove_user(name=..., purge_data=False)` (removing a user never deletes another user's data), `check_token`, `derive_name`, and `configure_aocd`. (`add_user` and `replace_token` still exist inside `aoc_framework.users.registry` for the stores and the tests, but they are not part of the public interface: they would create an entry that Advent of Code never verified.)
 
 Runtime data lives in the private, gitignored `aoc-data/` folder: one file, `accounts.json` (mode 0600), holds every account's local name, token, recorded account (provider, account name, account id) and own settings such as `wait_limit`; each change is one atomic write, so a token and its account are never left apart. There is one `<account id>/` folder per account, holding a folder for each puzzle year. `accounts.json` replaces the two files of earlier versions (`tokens.json` and `users.json`): the first read creates it from them, automatically, and the old files are then left exactly as they were as a backup (the code never reads, changes or deletes them again). Do not open or paste `accounts.json`: it holds tokens. See [the quickstart](specs/001-multi-user-support/quickstart.md) and [the feature 004 quickstart](specs/004-account-identity/quickstart.md) for the checks that prove it works.
 
@@ -95,7 +95,7 @@ See [the quickstart](specs/002-page-caching/quickstart.md) for the checks that p
 
 ## Site interaction
 
-Every request to adventofcode.com goes through one policy, installed on aocd's client when `framework.users` is first imported, so it holds whichever module you use first.
+Every request to adventofcode.com goes through one policy, installed on aocd's client when `aoc_framework.users` is first imported, so it holds whichever module you use first.
 
 - **Identification.** Every request, of any kind and for any user, carries `User-Agent: advent-of-code/0.1.0 (drotthoff@gmail.com)`: the project name and version from `pyproject.toml` and a contact address. The built-in contact is the owner's public address; set `contact_email` to an empty text to send the name and version only. It never holds a web address, a user name, or a token.
 - **Spacing.** At least `request_gap` seconds (default 2) pass between any two requests of the running program, whichever user or thread makes them. The first request is not delayed.
@@ -118,7 +118,7 @@ An account's own `wait_limit` (seconds) is an optional field of its entry in `ac
 The settings are read once; change them with these operations, which check the value first, keep every other entry, write the file all at once, and apply at once in the running program:
 
 ```python
-from framework.site import (
+from aoc_framework.site import (
     clear_wait_limit,
     reload_settings,
     set_contact_email,

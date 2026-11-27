@@ -33,9 +33,9 @@ GitLab settings (changed in the UI by the project owner, never by Claude): `main
 
 ## Layout
 - `src/aoc/` – puzzle solutions (`yYYYY/day_NN.py`, each with `part1(*, data)` / `part2(*, data)`) and common solution code. The root `.gitignore` ignores the whole `src/aoc/` folder, so a new solution file needs `git add -f` (tracked ones stay tracked).
-- `src/framework/` – local enhancements to aocd (`users`, `cache`, `site`). Extend aocd here; never modify the upstream package.
+- `src/aoc_framework/` – local enhancements to aocd (`users`, `cache`, `site`). Extend aocd here; never modify the upstream package.
 - `src/utils/` – shared local helper modules used to solve puzzles.
-- `tests/` – mirrors `src/` (`tests/aoc`, `tests/framework`, `tests/utils`) plus `tests/infra` for the test tooling itself. See Testing.
+- `tests/` – mirrors `src/` (`tests/aoc`, `tests/aoc_framework`, `tests/utils`) plus `tests/infra` for the test tooling itself. See Testing.
 - `coverage/` – gitignored coverage reports (HTML, XML, data file), at the project root.
 - `aoc-data/` – gitignored runtime data at the project root: per-user tokens, the program settings `config.json`, private per-account caches in `<account id>/<year>/` (inputs, answers, solved pages), and the shared `prose/<year>/` (cleaned initial pages) and `examples/<year>/` (example data only).
 - `local/` – gitignored machine-local scratch files, at the project root.
@@ -50,10 +50,10 @@ GitLab settings (changed in the UI by the project owner, never by Claude): `main
 - PEP 8 and general coding standards. Module, class, and method/function docstrings are required (Google convention).
 - Add short comments for complex code (explain why, not what).
 - Pass parameters as keyword arguments whenever possible; declare keyword-only parameters (`*`) in new functions.
-- DRY: put shared logic in `src/utils` or `src/framework`; never copy-paste it across days or modules.
+- DRY: put shared logic in `src/utils` or `src/aoc_framework`; never copy-paste it across days or modules.
 
 ## Testing
-- Layout: one folder per source module with `unit/` and `integration/` subfolders, e.g. `tests/utils/parsing/unit/test_parsing.py`. `bdd/` subfolders (Gherkin `.feature` files in `bdd/features/`, pytest-bdd) exist only for `src/framework` modules.
+- Layout: one folder per source module with `unit/` and `integration/` subfolders, e.g. `tests/utils/parsing/unit/test_parsing.py`. `bdd/` subfolders (Gherkin `.feature` files in `bdd/features/`, pytest-bdd) exist only for `src/aoc_framework` modules.
 - Every test carries exactly one mark matching its folder: `@pytest.mark.unit`, `@pytest.mark.integration`, or `@pytest.mark.bdd`. `tests/conftest.py` fails any test that breaks this. Async tests also get `@pytest.mark.asyncio` (pytest-asyncio, strict mode).
 - No network: pytest-socket blocks everything except loopback. Use mocks, made-up fixtures, or a loopback `pytest-httpserver`. Use time-machine for clocks, pytest-mock for mocking, hypothesis for property tests.
 - Coverage must be at least 90% (branch coverage over `src/`); the gate runs in pytest and pre-commit. Reports go to `coverage/`.
@@ -63,11 +63,11 @@ GitLab settings (changed in the UI by the project owner, never by Claude): `main
 - HTML report, on demand only: `uv run pytest --html=local/reports/report.html --self-contained-html` (never commit reports).
 
 ## Multi-user
-- "Multi-user" means several Advent of Code accounts of one owner, not several people. Project code obtains users only through `framework.users` (`get_user(name=...)`, always named). Never use `aocd.data`, `aocd.get_data()` without a session, the `AOC_SESSION` variable, or `aoc-data/token`.
-- Local names are derived from the account (`<provider>-<account name>`), never typed. Accounts are created only after verification, by `sign_in()` or `enter_token()`; `add_user` and `replace_token` are internal (`framework.users.registry`) and not public.
+- "Multi-user" means several Advent of Code accounts of one owner, not several people. Project code obtains users only through `aoc_framework.users` (`get_user(name=...)`, always named). Never use `aocd.data`, `aocd.get_data()` without a session, the `AOC_SESSION` variable, or `aoc-data/token`.
+- Local names are derived from the account (`<provider>-<account name>`), never typed. Accounts are created only after verification, by `sign_in()` or `enter_token()`; `add_user` and `replace_token` are internal (`aoc_framework.users.registry`) and not public.
 - Never log, print, read aloud, or commit tokens; messages show at most the last four characters. Do not read `aoc-data/accounts.json` (it holds every token; it replaced `tokens.json` and `users.json`, which are kept untouched as a backup).
 - `sign_in`, `enter_token` and `refresh_token` are explicit and interactive only: never call them automatically, from tests, CI, or background code.
-- Tests use the `fake_owner_of`, `loopback_advent`, and fake-driver fixtures in `tests/framework/users/conftest.py`; they never use the network or a real browser.
+- Tests use the `fake_owner_of`, `loopback_advent`, and fake-driver fixtures in `tests/aoc_framework/users/conftest.py`; they never use the network or a real browser.
 
 ## Rules
 - Never commit tokens, `.env` files, puzzle text, or puzzle inputs (Advent of Code asks that puzzle text and inputs not be redistributed). `.env` is gitignored.

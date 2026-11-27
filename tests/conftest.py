@@ -3,7 +3,7 @@
 Rules (constitution Principle VIII):
     * every test lives under a ``unit/``, ``integration/`` or ``bdd/`` folder;
     * its pytest mark must be exactly the one named by that folder;
-    * ``bdd/`` folders are allowed only under ``tests/framework``.
+    * ``bdd/`` folders are allowed only under ``tests/aoc_framework``.
 """
 
 from pathlib import Path
@@ -11,7 +11,7 @@ from pathlib import Path
 import pytest
 
 TEST_TYPES = frozenset({"unit", "integration", "bdd"})
-BDD_ROOT = "framework"
+BDD_ROOT = "aoc_framework"
 
 
 def expected_test_type(*, parts: tuple[str, ...]) -> str | None:
