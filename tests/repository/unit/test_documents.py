@@ -1,0 +1,115 @@
+"""Unit tests: the documents say what is true about the package.
+
+Covers FR-016, FR-017 and FR-021.
+
+They read the tracked files only. The acceptance record and the specifications are
+historical and excluded. Phrases that must not appear are built by concatenation, so
+this file never matches itself.
+"""
+
+import re
+
+import pytest
+
+OLD_NAME = "advent-of-code"
+OLD_TEXTS = (OLD_NAME + "/0.1.0", OLD_NAME + "/<version>")
+LITERAL_VERSION = OLD_NAME + "-framework/0."
+BANNED_PHRASES = ("not an " + "installable package", "non-" + "installable")
+FROM_FILE = "from `pyproject" + ".toml`"  # split, so this file never matches itself
+FROM_PROJECT_FILE = re.compile(r"(?<!not )from `pyproject\.toml`")
+SCOPE_SENTENCE = (
+    "This licence covers this repository's own code only; Advent of Code puzzle text "
+    "and inputs are not included and are never committed or redistributed."
+)
+DOCUMENTS = (
+    "README.md",
+    "CLAUDE.md",
+    "docs/working-agreements.md",
+    "docs/README.md",
+)
+README_HEADINGS = ("Framework boundary", "Maintaining", "Licence")
+
+
+def checked_files(*, texts: dict[str, str]) -> dict[str, str]:
+    """Return the documents and everything tracked under ``tests/``."""
+    return {
+        name: text
+        for name, text in texts.items()
+        if name in DOCUMENTS or name.startswith("tests/")
+    }
+
+
+def problems(*, texts: dict[str, str]) -> list[str]:
+    """Return one message per statement that is no longer true."""
+    found = []
+    for name, text in sorted(checked_files(texts=texts).items()):
+        for number, line in enumerate(text.splitlines(), start=1):
+            where = f"{name}:{number}"
+            found += [
+                f"{where}: old identification text {old}"
+                for old in OLD_TEXTS
+                if old in line
+            ]
+            if LITERAL_VERSION in line:
+                found.append(f"{where}: literal version in the identification text")
+            found += [
+                f"{where}: says {phrase!r}"
+                for phrase in BANNED_PHRASES
+                if phrase in line.lower()
+            ]
+            names_identity = "name and version" in line or "identification" in line
+            if names_identity and FROM_PROJECT_FILE.search(line):
+                found.append(f"{where}: says the identity comes from the project file")
+    return found
+
+
+@pytest.mark.unit
+def test_no_document_or_test_quotes_a_statement_that_is_no_longer_true(
+    tracked_text_files: dict[str, str],
+) -> None:
+    assert len(checked_files(texts=tracked_text_files)) >= 200
+    assert problems(texts=tracked_text_files) == []
+
+
+@pytest.mark.unit
+def test_the_readme_states_the_licence_scope_and_has_the_maintainer_sections(
+    tracked_text_files: dict[str, str],
+) -> None:
+    readme = tracked_text_files["README.md"]
+
+    assert SCOPE_SENTENCE in readme
+    for heading in README_HEADINGS:
+        assert re.search(rf"^#+ .*{heading}", readme, re.MULTILINE), heading
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    "line",
+    [
+        "the User-Agent is " + OLD_NAME + "/0.1.0 (me)",
+        "sends " + OLD_NAME + "/<version> (me)",
+        "sends " + LITERAL_VERSION + "2.0",
+        "This workspace is not an " + "installable package.",
+        "a non-" + "installable workspace",
+        "the identification comes " + FROM_FILE,
+        "the name and version " + FROM_FILE,
+    ],
+)
+def test_each_stale_statement_is_reported(line: str) -> None:
+    found = problems(texts={"README.md": line + "\n"})
+
+    assert len(found) == 1
+    assert found[0].startswith("README.md:1:")
+
+
+@pytest.mark.unit
+def test_the_current_statements_are_accepted_and_history_is_ignored() -> None:
+    texts = {
+        "README.md": (
+            "carries advent-of-code-framework/<version>, not from `pyproject.toml`\n"
+        ),
+        "docs/user-acceptance-testing.md": OLD_TEXTS[0] + "\n",
+        "specs/001/spec.md": "not an " + "installable package\n",
+    }
+
+    assert problems(texts=texts) == []

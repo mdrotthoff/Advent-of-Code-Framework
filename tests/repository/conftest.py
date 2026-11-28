@@ -9,6 +9,9 @@ build contents), not at one source module, so they live outside
 
 import importlib.util
 import os
+import re
+import shutil
+import subprocess
 import sys
 from pathlib import Path
 lazy from types import ModuleType
@@ -18,6 +21,7 @@ import pytest
 REPOSITORY = Path(__file__).resolve().parents[2]
 PACKAGE_DIR = REPOSITORY / "tests" / "aoc_framework" / "package"
 ROOT_VARIABLE = "REPOSITORY_ROOT"
+PINNED_UV = ((0, 13, 7), (0, 14, 0))
 
 
 def load_by_path(*, name: str, path: Path) -> ModuleType:
@@ -54,3 +58,96 @@ def repository_root() -> Path:
     """
     override = os.environ.get(ROOT_VARIABLE, "").strip()
     return Path(override) if override else REPOSITORY
+
+
+def uv_version(*, uv: str) -> tuple[int, ...]:
+    """Return the version of the installed ``uv`` as a tuple of numbers."""
+    text = subprocess.run(  # noqa: S603  # fixed command
+        [uv, "--version"], capture_output=True, text=True, check=True
+    ).stdout
+    match = re.search(r"(\d+)\.(\d+)\.(\d+)", text)
+    assert match is not None, text
+    return tuple(int(part) for part in match.groups())
+
+
+@pytest.fixture(scope="session")
+def built(
+    tmp_path_factory: pytest.TempPathFactory, repository_root: Path
+) -> dict[str, Path]:
+    """Build the wheel and the sdist offline once and return their paths."""
+    uv = shutil.which("uv")
+    if uv is None:
+        pytest.skip("uv is not on PATH, so the package cannot be built here")
+    found = uv_version(uv=uv)
+    if not PINNED_UV[0] <= found < PINNED_UV[1]:
+        pytest.fail(
+            f"uv {'.'.join(map(str, found))} is outside the pinned uv_build range "
+            ">=0.13.7,<0.14; update [build-system] and the dev group together"
+        )
+    work = tmp_path_factory.mktemp("build")
+    out = work / "dist"
+    environment = {
+        "PATH": os.environ["PATH"],
+        "HOME": str(work),
+        "UV_OFFLINE": "1",
+        "UV_CACHE_DIR": os.environ.get(
+            "UV_CACHE_DIR", str(Path.home() / ".cache" / "uv")
+        ),
+    }
+    if "UV_PYTHON_INSTALL_DIR" in os.environ:
+        environment["UV_PYTHON_INSTALL_DIR"] = os.environ["UV_PYTHON_INSTALL_DIR"]
+    for kind in ("--wheel", "--sdist"):
+        completed = subprocess.run(  # noqa: S603  # fixed command
+            [
+                uv,
+                "build",
+                str(repository_root),
+                kind,
+                "--no-build-isolation",
+                "--offline",
+                "--python",
+                sys.executable,
+                "--out-dir",
+                str(out),
+            ],
+            env=environment,
+            cwd=work,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        assert completed.returncode == 0, completed.stderr
+    return {
+        "wheel": next(out.glob("*.whl")),
+        "sdist": next(out.glob("*.tar.gz")),
+    }
+
+
+@pytest.fixture(scope="session")
+def tracked_text_files(repository_root: Path) -> dict[str, str]:
+    """Return ``{relative path: text}`` of every tracked file that is valid UTF-8.
+
+    Only files that git tracks are read, so the data folder, ``dist/``, caches and the
+    git-ignored solutions are never touched. The test is skipped with a reason when the
+    tree is not a git work tree (for example a plain copy).
+    """
+    git = shutil.which("git")
+    if git is None:
+        pytest.skip("git is not on PATH")
+    listed = subprocess.run(  # noqa: S603  # fixed command
+        [git, "-C", str(repository_root), "ls-files", "-z"],
+        capture_output=True,
+        check=False,
+    )
+    if listed.returncode != 0:
+        pytest.skip("the repository root is not a git work tree")
+    texts: dict[str, str] = {}
+    for name in listed.stdout.decode().split("\0"):
+        path = repository_root / name
+        if not name or not path.is_file():
+            continue
+        try:
+            texts[name] = path.read_text(encoding="utf-8")
+        except UnicodeDecodeError:
+            continue  # a binary file
+    return texts
