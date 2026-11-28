@@ -1,0 +1,221 @@
+# Feature Specification: Foundations for a Publishable Framework
+
+**Feature Branch**: `006-000-publishable-foundations`
+
+**Created**: 2026-11-27
+
+**Status**: Draft
+
+**Input**: User description: "Feature 006: foundations for a publishable framework (package `aoc_framework`, features 001 to 005 unchanged for callers that use keywords). Positional calls work everywhere (every function and method, public and private, accepts positional arguments, booleans included) while the project's own code and tests always call by keyword, enforced by a guard; annotations of public functions and methods resolve at run time; an explicit, owner-invoked `repair_settings()` repairs `config.json`; the terminal and display error messages name the operation that raised them; the flaky property test `test_any_valid_number_round_trips` is made deterministic; the plan-first rule becomes a numbered constitution principle; the shutdown snapshot is produced by a tested script. Out of scope: publishing (feature 007), the solution runner (feature 008), progress tracking (feature 009)."
+
+## Terms
+
+- **Public function or method**: a function or method that the package documents and that callers may use; it is exported by `aoc_framework.users`, `aoc_framework.cache` or `aoc_framework.site`, or is a method of an object those packages return. All other functions and methods are **private**.
+- **Call by keyword**: naming each argument in the call (`get_user(name="me")`). **Call positionally**: passing arguments by position (`get_user("me")`).
+- **Settings file**: `config.json` in the data folder, the program-level values of feature 003.
+- **Repair**: an explicit operation, started by the owner, that brings the settings file to a good state; never part of a read.
+- **Shutdown snapshot**: the restore folder under `local/session-state/` described in `docs/session-handoff.md`.
+
+## User Scenarios & Testing *(mandatory)*
+
+### User Story 1 - Positional calls work everywhere, and the project still calls by keyword (Priority: P1)
+
+A person who uses the framework from another project can call any function or method with positional arguments, as they would in any Python library, in the order the documentation gives. Inside this repository the code and the tests keep calling by keyword, so every call stays readable and survives a change of parameter order.
+
+**Why this priority**: It changes the public interface of every function, so it must be settled before the package is published and before anything else relies on it; the other stories do not depend on it.
+
+**Independent Test**: Call a sample of public functions and methods once by keyword and once positionally and get the same result; plant a positional call in a copy of the source and see the guard fail naming the file and line.
+
+**Acceptance Scenarios**:
+
+1. **Given** any function or method of the framework, public or private, **When** its parameters are inspected, **Then** none is marked keyword-only.
+2. **Given** a public function with a documented parameter order, **When** it is called positionally in that order, **Then** it gives the same result as the keyword call, for every public function.
+3. **Given** the source and the tests of the repository, **When** the guard runs, **Then** it passes: every call to a framework function names its arguments, apart from a short, documented allow-list.
+4. **Given** a planted positional call to a framework function in a copy, **When** the guard runs on the copy, **Then** it fails naming the file and the line.
+5. **Given** the constitution, **When** it is read after this feature, **Then** it says that the project's own code calls by keyword and that parameters may also be passed positionally.
+
+---
+
+### User Story 2 - Annotations of public functions resolve at run time (Priority: P2)
+
+A person who inspects the framework with `help()`, `inspect.signature`, `typing.get_type_hints`, an editor or a documentation tool sees complete signatures and never an error about an undefined name.
+
+**Why this priority**: It is a usability fault that appears as soon as the package is used by others; it does not change behaviour, so it comes after the interface change.
+
+**Independent Test**: Run `inspect.signature` and `typing.get_type_hints` on every public function and method of the three packages and see no error.
+
+**Acceptance Scenarios**:
+
+1. **Given** every public function and method of `aoc_framework.users`, `aoc_framework.cache` and `aoc_framework.site`, **When** its signature is inspected, **Then** no error is raised.
+2. **Given** the same set, **When** its type hints are resolved, **Then** no error is raised and each hint names the intended type.
+3. **Given** a new public function whose annotation cannot be resolved, **When** the tests run, **Then** a test fails naming the function.
+
+---
+
+### User Story 3 - The owner can repair the settings file on demand (Priority: P3)
+
+The owner can bring a missing, incomplete, unusable or damaged settings file to a good state with one explicit call, see what would change before it does, and read what it changed afterwards, without any value being shown.
+
+**Why this priority**: Today the owner must edit or delete the file by hand; it is a convenience that matters mostly once others use the package.
+
+**Independent Test**: For each of the four starting states, run the dry run (nothing changes, the report names what would), then the repair (the file is good, the report names what changed), and run it again (nothing to do).
+
+**Acceptance Scenarios**:
+
+1. **Given** no settings file, **When** the repair runs, **Then** the file is created with the defaults.
+2. **Given** a file that lacks some keys, **When** the repair runs, **Then** only the missing keys are added with their defaults and every valid value and every unknown key is kept.
+3. **Given** a file with an unusable value (negative, not a number, a bad address), **When** the repair runs, **Then** that key gets its default, the report names the key and never its value.
+4. **Given** a damaged file (empty, not text, not JSON, not an object), **When** the repair runs, **Then** the damaged file is kept as a backup, a good file with the defaults is written, and the report names the backup.
+5. **Given** any state, **When** the dry run is requested, **Then** nothing is written and the report says what the repair would do.
+6. **Given** a read of the settings, a test, or background code, **When** it runs, **Then** it never repairs anything.
+7. **Given** two repairs started at the same time, **When** both finish, **Then** one complete file remains and no backup is lost.
+
+---
+
+### User Story 4 - The terminal and display error messages name the operation (Priority: P4)
+
+A person who calls `sign_in()`, `enter_token()` or `refresh_token()` from a place that has no terminal or no display is told which of the three they called and what is wrong, including the case that a here-document or a pipe has replaced standard input.
+
+**Why this priority**: The messages are misleading today (they always name `refresh_token`); the fix changes wording only.
+
+**Independent Test**: Provoke each error from each of the three operations and read the message.
+
+**Acceptance Scenarios**:
+
+1. **Given** `sign_in()`, `enter_token()` or `refresh_token()` called with no interactive terminal, **When** the error is raised, **Then** its message names the operation that was called and says that a here-document or a pipe replaces standard input.
+2. **Given** the same operations with no display available, **When** the error is raised, **Then** its message names the operation that was called.
+3. **Given** the same situations as before this feature, **When** the operations run, **Then** the errors are raised exactly when they were raised before.
+
+---
+
+### User Story 5 - A property test that failed once is deterministic (Priority: P5)
+
+The test suite gives the same result every time. The property test `test_any_valid_number_round_trips`, which failed once and passed in later runs, is reproduced under load and fixed.
+
+**Why this priority**: It is a test-only fix with no effect on the package, but a test that fails at random hides real failures.
+
+**Independent Test**: Run the test many times in parallel under load and see no failure.
+
+**Acceptance Scenarios**:
+
+1. **Given** the test run repeatedly in parallel under load, **When** the runs finish, **Then** none fails.
+2. **Given** the cause is found, **When** the fix is read, **Then** it changes only the test (or its settings), and the cause is recorded.
+
+---
+
+### User Story 6 - The plan-first rule is a numbered principle (Priority: P6)
+
+The rule that every task is planned and approved before any file is edited, and that each commit and merge request is approved separately, is a numbered principle of the constitution, so it governs like the other principles.
+
+**Why this priority**: It is written down already in `CLAUDE.md` and the working agreements; making it a principle is a governance change.
+
+**Independent Test**: Read the constitution and find the principle, its rationale and its place in the numbering and the workflow section.
+
+**Acceptance Scenarios**:
+
+1. **Given** the constitution after this feature, **When** it is read, **Then** a numbered principle states the plan-first rule and the separate approval of each commit and merge request.
+2. **Given** `CLAUDE.md` and `docs/working-agreements.md`, **When** they are read, **Then** they agree with the principle and name it.
+
+---
+
+### User Story 7 - The shutdown snapshot is produced by a tested script (Priority: P7)
+
+When the owner says "shut down", the restore snapshot is written by a script that is covered by tests, instead of by hand from a document, and it never writes a token or the data folder.
+
+**Why this priority**: It removes a manual, error-prone procedure; it is tooling, independent of the package.
+
+**Independent Test**: Run the script in a temporary repository and compare the folder it writes with the layout of `docs/session-handoff.md`; plant a token-like string and see the script stop.
+
+**Acceptance Scenarios**:
+
+1. **Given** a repository state, **When** the script runs, **Then** it writes the snapshot folder with the files and layout that `docs/session-handoff.md` defines, owner-only, and updates `LATEST`.
+2. **Given** a token-like string among the files it would copy, **When** the script runs, **Then** it stops, reports the file, and leaves no complete snapshot behind.
+3. **Given** the data folder or the glab configuration, **When** the script runs, **Then** neither is read or copied.
+4. **Given** the document and the script, **When** both are read, **Then** they describe the same snapshot.
+
+### Edge Cases
+
+- A positional call passes a value that used to be a keyword-only boolean: the call works, and the guard still rejects it inside the repository.
+- A function whose parameters are all optional and was called positionally in the wrong order by an outside caller: the documented order is the contract; the order is part of the interface and is tested.
+- The aocd subclass `CachedPuzzle` keeps aocd's own positional signatures where it overrides aocd methods; those do not change.
+- A public function whose annotation names a type that is only imported for checking: the annotation must still resolve at run time.
+- The settings file is damaged while another program reads it: the repair works under the shared lock and the reader sees either the old or the new file, never a partial one.
+- A backup name that already exists: the earlier backup is never overwritten.
+- The snapshot is started while a file it would copy is unreadable: the script reports the file and stops.
+- A snapshot folder with the same timestamp already exists: it is not overwritten.
+
+## Requirements *(mandatory)*
+
+### Functional Requirements
+
+**Positional calls**
+
+- **FR-001**: No function or method of `aoc_framework`, public or private, MUST declare a keyword-only parameter, including boolean flags; every parameter MUST be positional-or-keyword.
+- **FR-002**: Each public function and method MUST document the order of its parameters, and a test MUST show that a positional call in that order gives the same result as the keyword call.
+- **FR-003**: The source and the tests of the repository MUST call framework functions and methods by keyword; a guard test MUST parse the calls and fail, naming the file and the line, on a positional argument, apart from a short, documented allow-list.
+- **FR-004**: The lint configuration MUST set the positional-argument and boolean-trap limits deliberately, with a stated reason, and MUST NOT otherwise grow its ignore list.
+- **FR-005**: The constitution MUST say that the project's own code calls by keyword and that parameters may also be passed positionally; the contracts of earlier features that state "keyword-only" MUST be marked as superseded where they are kept as history.
+
+**Annotations**
+
+- **FR-006**: `inspect.signature` and `typing.get_type_hints` MUST work on every public function and method of `aoc_framework.users`, `aoc_framework.cache` and `aoc_framework.site`, and a test MUST fail naming any that does not. The names that a public signature needs MUST be imported at run time, with a one-line justified lint exception per import and no wider relaxation of the lint rules, and a guard test MUST keep this true.
+
+**Settings repair**
+
+- **FR-007**: A public function `repair_settings` MUST bring the settings file to a good state: a missing file is created with the defaults; a file that lacks keys gets only those keys with their defaults and keeps every valid value and every unknown key; an unusable value is replaced by the default for that key; a damaged file (empty, not valid text, not JSON, not an object) is kept as a backup and replaced by a file with the defaults.
+- **FR-008**: The repair MUST return a report of what it did (created, added, replaced, backed up) that names keys and the backup but never a value, MUST support a dry run that writes nothing and reports what it would do, and MUST be idempotent (a second run finds nothing to do).
+- **FR-009**: The repair MUST write under the shared lock, atomically, with owner-only modes, MUST reload the cached settings afterwards, and MUST never overwrite or delete a backup: every repair of a damaged file writes a new backup with a unique name next to the settings file, owner-only, and the owner removes old ones by hand.
+- **FR-010**: Only an explicit call by the owner MAY repair; a read of the settings, a setter, a test, and background code MUST NOT, and the existing message of the damaged-file error MUST point to the repair.
+
+**Error messages**
+
+- **FR-011**: The terminal error and the display error MUST name the operation that raised them (`sign_in`, `enter_token` or `refresh_token`) and the terminal error MUST say that a here-document or pipe replaces standard input; the conditions that raise them MUST NOT change.
+
+**Test determinism**
+
+- **FR-012**: The property test `test_any_valid_number_round_trips` MUST be reproduced under load, its cause recorded, and the test changed so that it passes in every run, without changing the package.
+
+**Constitution and tooling**
+
+- **FR-013**: The constitution MUST contain a numbered principle for the plan-first rule (plan, approval, separate approval of each commit and merge request), with a rationale, and `CLAUDE.md` and `docs/working-agreements.md` MUST name it.
+- **FR-014**: The shutdown snapshot MUST be produced by a script with automated tests that writes exactly the folder layout of `docs/session-handoff.md`, owner-only, with `LATEST` updated, never overwrites an existing snapshot, scans what it wrote for token-like text and stops without leaving a complete snapshot if it finds any, and never reads or copies the data folder or the glab configuration; the script lives in the git-ignored `local/` folder (machine-local scratch, outside `src/`, outside the package and not committed), its tests live next to it, and `docs/session-handoff.md` names that place.
+
+**Rules that stay**
+
+- **FR-015**: Owner-only modes (0700 folders, 0600 files), atomic writes and the exclusive lock MUST be unchanged; no test MUST use the network or a real browser; coverage MUST stay at or above 90% (branch).
+- **FR-016**: The boundary guards of feature 005 MUST stay green: the framework imports only the standard library, itself and its declared dependencies, and any new file or reference outside the package tree is added to the allow-list on purpose.
+- **FR-017**: The cache layout of feature 002, the site rules of feature 003 and the account rules of feature 004 MUST be unchanged for callers that use keywords; the version of the package is bumped as feature 005's rule says (a MINOR bump, because positional parameters change the interface).
+
+### Key Entities
+
+- **Public interface**: the functions and methods of `aoc_framework.users`, `.cache` and `.site` with their documented parameter order.
+- **Call-site guard**: the test that parses calls in `src/` and `tests/` and reports positional arguments, with its allow-list.
+- **Repair report**: what a repair or dry run found or did, by key name, with the backup name when one was made; it holds no value.
+- **Shutdown snapshot**: the restore folder, its manifest and `LATEST` pointer.
+
+## Success Criteria *(mandatory)*
+
+### Measurable Outcomes
+
+- **SC-001**: For 100% of the public functions and methods, a positional call in the documented order gives the same result as the keyword call, and 0 functions or methods of the framework declare a keyword-only parameter.
+- **SC-002**: The call-site guard reports 0 positional calls in the repository and fails, naming file and line, on every planted case in a mutation run.
+- **SC-003**: 100% of the public functions and methods can be inspected and have their type hints resolved with no error.
+- **SC-004**: In each of the four starting states the repair reaches a good settings file in one run, a second run finds nothing to do, and no report or log line contains a settings value.
+- **SC-005**: Each of the three operations gives a message that names it in 100% of the terminal and display error cases, and the conditions that raise the errors are unchanged.
+- **SC-006**: The flaky test passes in 100 consecutive parallel runs under load.
+- **SC-007**: The constitution holds the plan-first principle and the two project documents name it.
+- **SC-008**: The script writes a snapshot identical in layout to the document in every test, and stops with no complete snapshot in 100% of the planted token cases.
+- **SC-009**: The whole suite, the boundary guards and the coverage gate (at least 90%) pass.
+
+## Assumptions
+
+- The keyword rule: the project's own code and tests call by keyword (guarded); the framework's functions accept positional arguments everywhere, so an outside caller is not forced to use keywords. A lint exception for boolean flags is not needed once the guard exists, and the limits for positional arguments are set to match the real signatures.
+- The documented parameter order of each public function is the order of its signature today with the bare `*` removed; changing an order later is a MAJOR (or, below 1.0, MINOR) change of the package.
+- Nothing outside the repository calls the framework, so no deprecation period is needed.
+- The settings repair applies to `config.json` only; account limits in `accounts.json` are not repaired by this feature.
+- A backup of a damaged settings file is a copy in the data folder next to it, owner-only, named so that it cannot clash with the settings file.
+- The error wording change is text only; `NotInteractiveError` and `NoDisplayError` keep their names, their details and the conditions that raise them.
+- The constitution amendment (keyword rule, plan-first principle) is made in its own step with the constitution skill; the version bump (MINOR or MAJOR) is settled there by the versioning policy.
+- Because `local/` is git-ignored, the snapshot script and its tests are not in version control, are not run by the pipeline and do not count in the coverage gate (which covers `src/`); the owner runs the tests on demand, and the committed document `docs/session-handoff.md` remains the definition of the snapshot (owner decision, 2026-11-27; to be revisited in the clarify step if a committed, pipeline-tested script is wanted).
+- The snapshot script follows `docs/session-handoff.md` as it stands; it is invoked by the owner's words "shut down" through the assistant, never automatically.
+- Publication, the solution runner and progress tracking are later features (007, 008, 009).
