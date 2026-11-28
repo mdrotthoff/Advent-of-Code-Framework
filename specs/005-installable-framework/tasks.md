@@ -185,18 +185,18 @@ After each merge: `/gl-sync`, then `/gl-branch --feature 5 <name>` for the next 
 
 ## Phase 8: Polish (no commit)
 
-- [ ] T037 Run `uv build` for real (network allowed on the owner's machine) and inspect both archives against `contracts/package-contents.md`; report the file lists.
-- [ ] T038 Run a fresh `uv sync --locked`, then the full gates: `uv run pytest` (coverage at least 90%; record the number), `uvx ruff@0.17.4 format --check .`, `ruff check .`, `pyrefly check`, and the token-like scans (SC-008): `grep -rlE '[0-9a-f]{96,}' . --exclude-dir=.venv --exclude-dir=.git --exclude-dir=aoc-data --exclude-dir=local` over the working tree, `grep -rEn '[0-9a-f]{64,}|session='` over the unpacked wheel and sdist (the compressed files cannot be searched), `grep -rn 'session=' src/aoc_framework`, and `grep -rliE '[0-9a-f]{96,}' local/session-state` (the shutdown snapshots, excluded from the first scan with `local`); each must print nothing (the 64-hex pattern is not used over the working tree because `uv.lock` holds package hashes).
-- [ ] T039 At the end of merge request C (A0, A and B were pushed at their checkpoints, T000, T007 and T022): push `005-003-package-and-acceptance` after approval (`git push -u origin 005-003-package-and-acceptance`) and check the pipeline with `glab ci status` (lint and test green).
+- [x] T037 Run `uv build` for real (network allowed on the owner's machine) and inspect both archives against `contracts/package-contents.md`; report the file lists.
+- [x] T038 Run a fresh `uv sync --locked`, then the full gates: `uv run pytest` (coverage at least 90%; record the number), `uvx ruff@0.17.4 format --check .`, `ruff check .`, `pyrefly check`, and the token-like scans (SC-008): `grep -rlE '[0-9a-f]{96,}' . --exclude-dir=.venv --exclude-dir=.git --exclude-dir=aoc-data --exclude-dir=local` over the working tree, `grep -rEn '[0-9a-f]{64,}|session='` over the unpacked wheel and sdist (the compressed files cannot be searched), `grep -rn 'session=' src/aoc_framework`, and `grep -rliE '[0-9a-f]{96,}' local/session-state` (the shutdown snapshots, excluded from the first scan with `local`); each must print nothing (the 64-hex pattern is not used over the working tree because `uv.lock` holds package hashes).
+- [x] T039 At the end of merge request C (A0, A and B were pushed at their checkpoints, T000, T007 and T022): push `005-003-package-and-acceptance` after approval (`git push -u origin 005-003-package-and-acceptance`) and check the pipeline with `glab ci status` (lint and test green).
 
 ---
 
 ## Phase 9: Owner acceptance and merge {C8, C9}
 
-- [ ] T040 Owner (after confirming the shell for Run 6, Bash being the plan) runs the Run 6 cases UAT-59 to UAT-64, and the optional UAT-65, and reports each outcome (the assistant never marks Pass); commands are given one test at a time.
-- [ ] T041 Record the Run 6 results and the run-table row from the owner's reports only; the sign-off row is the owner's {C8} After approval, push the C8 commit (its own approved push).
-- [ ] T042 `/gl-mr` (owner-invoked) for merge request C after the title, description and target are approved (A0, A and B had theirs at their checkpoints, T000, T007 and T022); the owner merges in GitLab; `/gl-sync` afterwards and `/gl-branch --feature 5 close-out` for the close-out
-- [ ] T043 Close-out on a new branch (`/gl-branch --feature 5 close-out`): spec Status to Implemented; `local/to-do.md` (TODO-014, 019, 020, 021 and 024 to Done; follow-ups); memory notes (the rename, `python -c` for interactive commands, the data-folder variable); delete scratch files {C9}
+- [ ] T040 Owner (after confirming the shell for Run 6, Bash being the plan) runs the Run 6 cases UAT-59 to UAT-64, and the optional UAT-65, and reports each outcome (the assistant never marks Pass); commands are given one test at a time. *(Deferred by the owner on 2026-11-27: Run 6 stays Not run; results are recorded later from the owner's reports.)*
+- [ ] T041 Record the Run 6 results and the run-table row from the owner's reports only; the sign-off row is the owner's {C8} After approval, push the C8 commit (its own approved push). *(Deferred by the owner on 2026-11-27: Run 6 stays Not run; results are recorded later from the owner's reports.)*
+- [x] T042 `/gl-mr` (owner-invoked) for merge request C after the title, description and target are approved (A0, A and B had theirs at their checkpoints, T000, T007 and T022); the owner merges in GitLab; `/gl-sync` afterwards and `/gl-branch --feature 5 close-out` for the close-out
+- [x] T043 Close-out on a new branch (`/gl-branch --feature 5 close-out`): spec Status to Implemented; `local/to-do.md` (TODO-014, 019, 020, 021 and 024 to Done; follow-ups); memory notes (the rename, `python -c` for interactive commands, the data-folder variable); delete scratch files {C9}
 - [ ] T044 Plan feature 006 (the remaining foundations: TODO-022, 017, 023, 031, 032 and the follow-ups)
 
 ---
