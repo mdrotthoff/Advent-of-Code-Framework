@@ -7,7 +7,7 @@ Developer commands and optional owner checks (Bash; the owner's shell default st
 ```bash
 uv sync                                    # editable framework, dev tools
 uv run pytest                              # whole suite, coverage gate 90% (branch) over src and tools
-uv run pytest --no-cov tests/repository tests/aoc_framework/public_api        # call-site guard, signature pin, annotation guard (--no-cov: a partial run cannot reach the 90% gate)
+uv run pytest --no-cov tests/repository tests/aoc_framework/users/public_api tests/aoc_framework/site/package tests/aoc_framework/cache/public_api        # call-site and keyword-only guards, signature pins, annotation guards (--no-cov: a partial run cannot reach the 90% gate)
 uv run pytest --no-cov tests/tools         # the snapshot script
 uvx ruff@0.17.4 format --check . && ruff check . && pyrefly check
 ```

@@ -30,7 +30,7 @@ Technical approach (details in [research.md](research.md)): a scripted, behaviou
 
 **Constraints**: owner-only modes (0700/0600), atomic writes, exclusive lock, no network and no real browser in automated verification, coverage at least 90% (branch) now over `src` and `tools`, Ruff `ALL` with one stated per-folder relaxation, Pyrefly clean, boundary guards of feature 005 green, cache layout, site rules and account rules unchanged for keyword callers
 
-**Scale/Scope**: 186 signatures plus the error classes and 2 keyword-only data classes swept mechanically; 24 modules with `TYPE_CHECKING` imports reviewed; 1 new framework module (`site/repair.py`), 1 new tool (`tools/session_snapshot.py`), 3 new test areas (`tests/aoc_framework/public_api`, the call-site guard in `tests/repository`, `tests/tools`)
+**Scale/Scope**: 186 signatures plus the error classes and 2 keyword-only data classes swept mechanically; 24 modules with `TYPE_CHECKING` imports reviewed; 1 new framework module (`site/repair.py`), 1 new tool (`tools/session_snapshot.py`), 3 new test areas (the public-interface tests in the three package `__init__` folders, the call-site and keyword-only guards in `tests/repository`, `tests/tools`)
 
 ## Constitution Check
 
@@ -45,7 +45,7 @@ Technical approach (details in [research.md](research.md)): a scripted, behaviou
 | V. Extend aocd, Don't Fork It | Pass | No change to the gateway or to aocd; `CachedPuzzle` keeps aocd's own signatures where it overrides aocd methods. |
 | VI. Code Standards | Pass | New rule: keyword calls inside the project (guard C1 to C3), positional-or-keyword parameters in the framework; docstrings state the parameter order; `tools/` held to the same standards. |
 | VII. Protected Main, Branch-and-MR Workflow, Branches Retained | Pass | Branch `006-000-publishable-foundations`; each commit and merge request approved separately; nothing deleted. |
-| VIII. Testing Standards | Pass | New tests mirror `src` and `tools` (`tests/tools/{unit,integration}`); the guard and the signature pin sit in `tests/repository` and `tests/aoc_framework/public_api`; BDD for the repair and the error wording; coverage over `src` and `tools` at least 90%. |
+| VIII. Testing Standards | Pass | New tests mirror `src` and `tools` (`tests/tools/{unit,integration}`); the guards sit in `tests/repository` (an exempt tree) and the signature pin and annotation tests in the folders that mirror the package `__init__` files (`users/public_api`, `site/package`, `cache/public_api`), so no tree outside the mirror rule is added; BDD for the repair and the error wording; coverage over `src` and `tools` at least 90%. |
 | IX. Plan First, Approve Separately | Pass | This plan was approved before any file was written. |
 
 ## Project Structure
@@ -91,7 +91,8 @@ tools/
 └── session_snapshot.py         # NEW: shutdown snapshot (standard library only)
 
 tests/
-├── aoc_framework/public_api/{unit,integration}/   # NEW: signature pin, positional-equals-keyword, annotation resolution
+├── aoc_framework/users/public_api/, aoc_framework/site/package/, aoc_framework/cache/public_api/ (new)   # {unit,integration}: per-package signature table and pin, positional-equals-keyword, annotation resolution (shared helpers in aoc_framework/conftest.py)
+├── repository/unit/test_no_keyword_only.py        # NEW: no bare * and no kw_only in src/aoc_framework
 ├── aoc_framework/site/repair/{unit,integration,bdd}/   # NEW
 ├── repository/unit/test_call_sites.py + callsites.py + excluded_names.py   # NEW: the call-site guard
 ├── repository/unit/test_tooling_settings.py       # NEW: tools in the settings; framework never imports tools

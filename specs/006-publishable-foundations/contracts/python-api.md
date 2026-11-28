@@ -1,6 +1,6 @@
 # Contract: Python interface changes
 
-Only what changes against features 001 to 005. Every function keeps its name, its parameters and their order; only the keyword-only marking goes. The parameter order of every public function is the order of its signature, documented in its docstring's Args section and pinned by the table `tests/aoc_framework/public_api/unit/expected_signatures.py`.
+Only what changes against features 001 to 005. Every function keeps its name, its parameters and their order; only the keyword-only marking goes. The parameter order of every public function is the order of its signature, documented in its docstring's Args section and pinned by one table per package (`expected_signatures.py` next to the pin test in `tests/aoc_framework/users/public_api/unit/`, `tests/aoc_framework/site/package/unit/` and `tests/aoc_framework/cache/public_api/unit/`).
 
 ## Changed for every function, method, error class and data class
 
