@@ -25,6 +25,8 @@
 - Q: How are Ruff's too-many-positional-arguments and boolean-positional-parameter rules set once the bare `*` is removed? → A: One deliberate per-folder setting for `src/aoc_framework` in `pyproject.toml`: the positional-argument limit is raised to match the real signatures and the boolean-positional rules are ignored there, with one stated reason (the call-site guard forces keyword calls inside the project); no per-line `# noqa` for them.
 - Q: How is the positional parameter order of each public function documented and protected from accidental change? → A: The order is the signature order, documented in each docstring's Args section, and one test pins the ordered parameter names of every public function and method so that a reorder fails it; the positional-equals-keyword behaviour test stays.
 - Q: Where in the constitution does the plan-first rule go? → A: A new principle appended after Principle VIII (Principle IX); Principles I to VIII keep their numbers, and the Development Workflow section points to the new principle.
+- Q: Do the constructors of the framework's data classes (dataclasses and named tuples, such as the two keyword-only ones in `cache/layout.py`) also accept positional arguments? → A: Yes: every dataclass and NamedTuple constructor of the framework accepts positional arguments in field order, `kw_only=True` is removed, and the field order is documented and pinned by the same test as the function order.
+- Q: How does the call-site guard decide that a call is to a framework method when a code scan cannot know an object's type? → A: It flags a positional argument on a call to an imported framework name, on a constructor, and on an attribute call whose method name is defined in the framework; a short list of names shared with the standard library or aocd (for example `get`, `open`, `write`) is excluded, and mutation cases check both the detection and the list. That list names calls that are not framework calls; it is not an allow-list for framework calls.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -38,7 +40,7 @@ A person who uses the framework from another project can call any function or me
 
 **Acceptance Scenarios**:
 
-1. **Given** any function or method of the framework, public or private, **When** its parameters are inspected, **Then** none is marked keyword-only.
+1. **Given** any function, method, dataclass constructor or named tuple of the framework, public or private, **When** its parameters are inspected, **Then** none is marked keyword-only.
 2. **Given** a public function with a documented parameter order, **When** it is called positionally in that order, **Then** it gives the same result as the keyword call, for every public function.
 3. **Given** the source and the tests of the repository, **When** the guard runs, **Then** it passes: every call to a framework function names every argument, with no exceptions.
 4. **Given** a planted positional call to a framework function in a copy, **When** the guard runs on the copy, **Then** it fails naming the file and the line.
@@ -148,6 +150,7 @@ When the owner says "shut down", the restore snapshot is written by a script tha
 
 - A positional call passes a value that used to be a keyword-only boolean: the call works, and the guard still rejects it inside the repository.
 - A function whose parameters are all optional and was called positionally in the wrong order by an outside caller: the documented order is the contract; the order is part of the interface and is pinned by a test, so changing it is a deliberate edit of that test.
+- A dataclass that is declared keyword-only today (`kw_only=True`): its constructor accepts positional arguments in field order after this feature, and adding or reordering a field later changes that order, so it is a deliberate edit of the pinning test.
 - The aocd subclass `CachedPuzzle` keeps aocd's own positional signatures where it overrides aocd methods; those do not change.
 - A public function whose annotation names a type that is only imported for checking: the annotation must still resolve at run time.
 - The settings file is damaged while another program reads it: the repair works under the shared lock and the reader sees either the old or the new file, never a partial one.
@@ -161,9 +164,9 @@ When the owner says "shut down", the restore snapshot is written by a script tha
 
 **Positional calls**
 
-- **FR-001**: No function or method of `aoc_framework`, public or private, MUST declare a keyword-only parameter, including boolean flags; every parameter MUST be positional-or-keyword.
+- **FR-001**: No function or method of `aoc_framework`, public or private, MUST declare a keyword-only parameter, including boolean flags; every parameter MUST be positional-or-keyword. The same holds for the constructor of every dataclass and named tuple of the framework, public or private: no `kw_only=True`, fields positional-or-keyword in the order they are declared, and the order of the public ones is documented and pinned like the function order (FR-002).
 - **FR-002**: Each public function and method MUST document the order of its parameters in its docstring's Args section (the order of its signature), a test MUST show that a positional call in that order gives the same result as the keyword call, and one test MUST pin the ordered parameter names of every public function and method, so that a reorder, a rename or a new public function without a pinned entry fails it.
-- **FR-003**: The source and the tests of the repository MUST call framework functions and methods by keyword; a guard test MUST parse the calls and fail, naming the file and the line, on any positional argument; there is no allow-list for calls, even for a function with one parameter.
+- **FR-003**: The source and the tests of the repository MUST call framework functions and methods by keyword; a guard test MUST parse the calls and fail, naming the file and the line, on any positional argument; there is no allow-list for framework calls, even for a function with one parameter. Because a scan cannot know an object's type, the guard recognises a framework call as a call to an imported framework name, a constructor, or an attribute call whose method name is defined in the framework; a short, documented list of names shared with the standard library or aocd (for example `get`, `open`, `write`) is excluded, and a mutation run MUST show that planted positional calls of each recognised kind fail and that the excluded names do not.
 - **FR-004**: The lint configuration MUST set the positional-argument and boolean-trap rules deliberately in one per-folder setting for `src/aoc_framework` in `pyproject.toml` (the positional-argument limit raised to match the real signatures, the boolean-positional rules ignored there), with one stated reason (the call-site guard of FR-003 forces keyword calls inside the project); it MUST NOT use per-line exceptions for them, MUST NOT apply the relaxation to any other folder, and MUST NOT otherwise grow its ignore list.
 - **FR-005**: The constitution MUST say that the project's own code calls by keyword and that parameters may also be passed positionally; the contracts of earlier features that state "keyword-only" MUST be marked as superseded where they are kept as history.
 
