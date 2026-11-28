@@ -134,7 +134,7 @@ Every request to adventofcode.com goes through one policy, installed on aocd's c
 
 ### Settings
 
-`aoc-data/config.json` holds the program-level values. It is created with the defaults the first time the settings are read (owner-only, written all at once) and is never repaired, completed, or overwritten afterwards.
+`aoc-data/config.json` holds the program-level values. It is created with the defaults the first time the settings are read (owner-only, written all at once). A read never changes it afterwards: a missing key, an unusable value or a damaged file is ignored with a warning, and only the owner's explicit [`repair_settings`](#repairing-the-settings-file) changes it.
 
 ```json
 {
@@ -166,6 +166,17 @@ reload_settings()  # after editing the files by hand
 ```
 
 A bad value raises `InvalidSettingError` and changes nothing; a damaged `config.json` or `accounts.json` raises `SettingsFileDamagedError` or `DamagedTokenFileError` and is left as it is; an unknown user raises `UnknownUserError`, and a user whose account is not recorded yet raises `AccountNotRecordedError`.
+
+#### Repairing the settings file
+
+```python
+from aoc_framework.site import repair_settings
+
+print(repair_settings(dry_run=True))  # reads only: says what would be done
+print(repair_settings())  # does it
+```
+
+`repair_settings` is explicit and owner-invoked: it is never called by a read, a setter, a test or background code. A missing `config.json` is created with the defaults; a missing key is added; an unusable value is replaced by its default; valid values and unknown keys are kept. A whole file that is damaged (empty, not text, not JSON, not an object) is first kept as a new backup `config.json.damaged-<UTC time>` next to it (owner-only, never overwritten) and then replaced by the defaults. It works under the shared lock, writes all at once, reloads the settings of the running program, and its report (`RepairReport`) names keys and files, never a value; a second run finds nothing to do. The framework never deletes a backup: remove old backups by hand. A folder chosen by `AOC_FRAMEWORK_DATA_DIR` whose `config.json` is damaged is accepted for the repair only (every other check stays).
 
 ### Submitting an answer
 

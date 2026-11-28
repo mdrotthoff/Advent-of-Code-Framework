@@ -183,3 +183,27 @@ def test_every_kept_contract_that_says_keyword_only_is_marked_superseded(
     assert len(contracts) >= MINIMUM_KEPT_CONTRACTS
     assert unmarked == []
     assert own == []
+
+
+@pytest.mark.unit
+def test_the_readme_describes_the_explicit_settings_repair(
+    tracked_text_files: dict[str, str],
+) -> None:
+    readme = tracked_text_files["README.md"]
+
+    assert "repair_settings" in readme
+    assert "dry_run=True" in readme
+    assert "never called by a read" in readme
+    assert "remove old backups by hand" in readme
+    assert "is never repaired" not in readme
+
+
+@pytest.mark.unit
+def test_claude_md_names_the_repair_as_explicit_and_owner_invoked(
+    tracked_text_files: dict[str, str],
+) -> None:
+    text = tracked_text_files["CLAUDE.md"]
+
+    assert "`repair_settings`" in text
+    assert "explicit and owner-invoked" in text
+    assert "dry run" in text

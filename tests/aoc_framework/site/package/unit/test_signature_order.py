@@ -13,7 +13,7 @@ if TYPE_CHECKING:
     from types import ModuleType
 
 PACKAGE = "site"
-MINIMUM_ENTRIES = 20
+MINIMUM_ENTRIES = 23
 
 EXPECTED_SIGNATURES: dict[str, tuple[str, ...]] = {
     "aoc_framework.site.errors.InvalidSettingError": ("setting", "value"),
@@ -26,6 +26,9 @@ EXPECTED_SIGNATURES: dict[str, tuple[str, ...]] = {
     "aoc_framework.site.errors.SubmissionTooSoonError": ("remaining", "limit"),
     "aoc_framework.site.gate.RequestGate": ("gap_provider", "clock", "sleeper"),
     "aoc_framework.site.gate.RequestGate.wait": (),
+    "aoc_framework.site.repair.RepairAction": ("kind", "subject"),
+    "aoc_framework.site.repair.RepairReport": ("dry_run", "actions"),
+    "aoc_framework.site.repair.repair_settings": ("dry_run",),
     "aoc_framework.site.settings.SiteSettings": (
         "request_gap",
         "default_wait_limit",

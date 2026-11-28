@@ -122,12 +122,14 @@ def _absolute(value: str, source: str) -> Path:
         raise _reject(source=source, value=value, reason=reason) from error
 
 
-def _is_data_folder(folder: Path) -> bool:
+def _is_data_folder(folder: Path, repairing: bool = False) -> bool:
     """Tell whether ``folder`` is empty or holds only trustworthy framework files.
 
     A data folder holds at least one of the files the framework itself writes; each
     such file must be a regular file owned by the user (never a symlink), and
-    ``config.json`` must be a JSON object. No token field is ever read.
+    ``config.json`` must be a JSON object, unless the folder is chosen for a repair
+    (``repairing``), which is exactly for a ``config.json`` that is not. No token field
+    is ever read.
     """
     names = os.listdir(folder)  # noqa: PTH208  # a name list is all that is needed
     if not names:
@@ -137,7 +139,11 @@ def _is_data_folder(folder: Path) -> bool:
         info = (folder / name).lstat()
         if not stat.S_ISREG(info.st_mode) or info.st_uid != os.getuid():
             return False
-        if name == CONFIG_FILENAME and not _is_json_object(path=folder / name):
+        if (
+            name == CONFIG_FILENAME
+            and not repairing
+            and not _is_json_object(path=folder / name)
+        ):
             return False
     return bool(markers)
 
@@ -150,7 +156,9 @@ def _is_json_object(path: Path) -> bool:
         return False
 
 
-def _check_folder(folder: Path, source: str, value: str) -> None:
+def _check_folder(
+    folder: Path, source: str, value: str, repairing: bool = False
+) -> None:
     """Refuse a chosen folder that cannot be used; create and change nothing."""
     if folder == PACKAGE_DIR or PACKAGE_DIR in folder.parents:
         raise _reject(source=source, value=value, reason=INSIDE_PACKAGE)
@@ -168,7 +176,7 @@ def _check_folder(folder: Path, source: str, value: str) -> None:
     if not os.access(folder, os.W_OK | os.X_OK):
         raise _reject(source=source, value=value, reason=NOT_WRITABLE)
     try:
-        usable = _is_data_folder(folder=folder)
+        usable = _is_data_folder(folder=folder, repairing=repairing)
     except OSError as error:
         reason = f"{CANNOT_EXAMINE} ({error.__class__.__name__})"
         raise _reject(source=source, value=value, reason=reason) from error
@@ -176,14 +184,14 @@ def _check_folder(folder: Path, source: str, value: str) -> None:
         raise _reject(source=source, value=value, reason=NOT_A_DATA_FOLDER)
 
 
-def _chosen(value: str, source: str) -> Path:
+def _chosen(value: str, source: str, repairing: bool = False) -> Path:
     """Return the folder named by an argument or the variable, after the checks."""
     folder = _absolute(value=value, source=source)
-    _check_folder(folder=folder, source=source, value=value)
+    _check_folder(folder=folder, source=source, value=value, repairing=repairing)
     return folder
 
 
-def resolve_data_dir(data_dir: Path | None = None) -> Path:
+def resolve_data_dir(data_dir: Path | None = None, repairing: bool = False) -> Path:
     """Return the runtime data folder; nothing is created.
 
     Args:
@@ -191,6 +199,8 @@ def resolve_data_dir(data_dir: Path | None = None) -> Path:
             ``AOC_FRAMEWORK_DATA_DIR`` (an absolute path; an empty value is ignored),
             then the ``aoc-data`` folder of a checkout. The record of an earlier
             :func:`configure_aocd` is not consulted (see :func:`data_dir`).
+        repairing: Choose the folder for ``repair_settings``: the check that
+            ``config.json`` is a JSON object is skipped, every other check stays.
 
     Returns:
         The folder path.
@@ -200,10 +210,12 @@ def resolve_data_dir(data_dir: Path | None = None) -> Path:
         DataFolderNotFoundError: If no folder can be chosen.
     """
     if data_dir is not None:
-        return _chosen(value=str(data_dir), source="argument")
+        return _chosen(value=str(data_dir), source="argument", repairing=repairing)
     variable = os.environ.get(ENV_FRAMEWORK_DATA_DIR, "")
     if variable.strip():
-        return _chosen(value=variable, source=ENV_FRAMEWORK_DATA_DIR)
+        return _chosen(
+            value=variable, source=ENV_FRAMEWORK_DATA_DIR, repairing=repairing
+        )
     root = find_checkout_root()
     if root is not None:
         return root / DATA_DIR_NAME
@@ -337,8 +349,12 @@ def _configure_if_chosen() -> None:
     _point_aocd_at(directory=directory)
 
 
-def data_dir() -> Path:
+def data_dir(repairing: bool = False) -> Path:
     """Return the runtime data folder and make sure aocd points at it.
+
+    Args:
+        repairing: Choose the folder for ``repair_settings`` (see
+            :func:`resolve_data_dir`).
 
     Returns:
         The explicit folder of :func:`configure_aocd` when one was configured,
@@ -349,6 +365,10 @@ def data_dir() -> Path:
         DataFolderRejectedError: If the variable names a folder that cannot be used.
         DataFolderNotFoundError: If no folder can be chosen.
     """
-    directory = _CONFIGURED if _CONFIGURED is not None else resolve_data_dir()
+    directory = (
+        _CONFIGURED
+        if _CONFIGURED is not None
+        else resolve_data_dir(repairing=repairing)
+    )
     _align_aocd(directory=directory)
     return directory

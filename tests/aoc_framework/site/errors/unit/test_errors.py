@@ -39,7 +39,7 @@ CASES: list[tuple[Callable[..., SiteError], dict[str, object], list[str]]] = [
     (
         SettingsFileDamagedError,
         {"path": "/data/config.json"},
-        ["/data/config.json", "damaged", "was not changed", "Repair"],
+        ["/data/config.json", "damaged", "was not changed", "repair_settings"],
     ),
     (
         PuzzleNotUnlockedError,

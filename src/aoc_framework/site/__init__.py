@@ -24,6 +24,7 @@ if TYPE_CHECKING:
         SubmissionTooSoonError,
     )
     from aoc_framework.site.gate import RequestGate
+    from aoc_framework.site.repair import RepairAction, RepairReport, repair_settings
     from aoc_framework.site.settings import (
         SiteSettings,
         clear_wait_limit,
@@ -51,6 +52,9 @@ _EXPORTS: dict[str, str] = {
     "require_unlocked": "aoc_framework.site.unlock",
     "time_until_unlock": "aoc_framework.site.unlock",
     "RequestGate": "aoc_framework.site.gate",
+    "RepairAction": "aoc_framework.site.repair",
+    "RepairReport": "aoc_framework.site.repair",
+    "repair_settings": "aoc_framework.site.repair",
     "InvalidSettingError": "aoc_framework.site.errors",
     "ProjectIdentityError": "aoc_framework.site.errors",
     "PuzzleNotUnlockedError": "aoc_framework.site.errors",
@@ -74,6 +78,8 @@ __all__ = [
     "InvalidSettingError",
     "ProjectIdentityError",
     "PuzzleNotUnlockedError",
+    "RepairAction",
+    "RepairReport",
     "RequestGate",
     "SettingsFileDamagedError",
     "SiteError",
@@ -88,6 +94,7 @@ __all__ = [
     "is_unlocked",
     "opening_moment",
     "reload_settings",
+    "repair_settings",
     "require_unlocked",
     "set_contact_email",
     "set_default_wait_limit",
