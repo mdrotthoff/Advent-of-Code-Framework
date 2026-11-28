@@ -17,6 +17,15 @@
 - **Shutdown snapshot**: the restore folder under `local/session-state/` described in `docs/session-handoff.md`.
 - **Repository tool**: a committed script in the `tools/` folder at the project root; it is not a package, not part of the installable framework and not imported by it.
 
+## Clarifications
+
+### Session 2026-11-27
+
+- Q: When the project's own code calls a framework function, must every argument be named, or may a single obvious argument be positional? → A: Strict with no exceptions: every argument is named, even for one-parameter helpers; the guard has no allow-list for calls.
+- Q: How are Ruff's too-many-positional-arguments and boolean-positional-parameter rules set once the bare `*` is removed? → A: One deliberate per-folder setting for `src/aoc_framework` in `pyproject.toml`: the positional-argument limit is raised to match the real signatures and the boolean-positional rules are ignored there, with one stated reason (the call-site guard forces keyword calls inside the project); no per-line `# noqa` for them.
+- Q: How is the positional parameter order of each public function documented and protected from accidental change? → A: The order is the signature order, documented in each docstring's Args section, and one test pins the ordered parameter names of every public function and method so that a reorder fails it; the positional-equals-keyword behaviour test stays.
+- Q: Where in the constitution does the plan-first rule go? → A: A new principle appended after Principle VIII (Principle IX); Principles I to VIII keep their numbers, and the Development Workflow section points to the new principle.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Positional calls work everywhere, and the project still calls by keyword (Priority: P1)
@@ -31,7 +40,7 @@ A person who uses the framework from another project can call any function or me
 
 1. **Given** any function or method of the framework, public or private, **When** its parameters are inspected, **Then** none is marked keyword-only.
 2. **Given** a public function with a documented parameter order, **When** it is called positionally in that order, **Then** it gives the same result as the keyword call, for every public function.
-3. **Given** the source and the tests of the repository, **When** the guard runs, **Then** it passes: every call to a framework function names its arguments, apart from a short, documented allow-list.
+3. **Given** the source and the tests of the repository, **When** the guard runs, **Then** it passes: every call to a framework function names every argument, with no exceptions.
 4. **Given** a planted positional call to a framework function in a copy, **When** the guard runs on the copy, **Then** it fails naming the file and the line.
 5. **Given** the constitution, **When** it is read after this feature, **Then** it says that the project's own code calls by keyword and that parameters may also be passed positionally.
 
@@ -114,7 +123,7 @@ The rule that every task is planned and approved before any file is edited, and 
 
 **Acceptance Scenarios**:
 
-1. **Given** the constitution after this feature, **When** it is read, **Then** a numbered principle states the plan-first rule and the separate approval of each commit and merge request.
+1. **Given** the constitution after this feature, **When** it is read, **Then** Principle IX (after Principle VIII) states the plan-first rule and the separate approval of each commit and merge request.
 2. **Given** `CLAUDE.md` and `docs/working-agreements.md`, **When** they are read, **Then** they agree with the principle and name it.
 
 ---
@@ -138,7 +147,7 @@ When the owner says "shut down", the restore snapshot is written by a script tha
 ### Edge Cases
 
 - A positional call passes a value that used to be a keyword-only boolean: the call works, and the guard still rejects it inside the repository.
-- A function whose parameters are all optional and was called positionally in the wrong order by an outside caller: the documented order is the contract; the order is part of the interface and is tested.
+- A function whose parameters are all optional and was called positionally in the wrong order by an outside caller: the documented order is the contract; the order is part of the interface and is pinned by a test, so changing it is a deliberate edit of that test.
 - The aocd subclass `CachedPuzzle` keeps aocd's own positional signatures where it overrides aocd methods; those do not change.
 - A public function whose annotation names a type that is only imported for checking: the annotation must still resolve at run time.
 - The settings file is damaged while another program reads it: the repair works under the shared lock and the reader sees either the old or the new file, never a partial one.
@@ -153,9 +162,9 @@ When the owner says "shut down", the restore snapshot is written by a script tha
 **Positional calls**
 
 - **FR-001**: No function or method of `aoc_framework`, public or private, MUST declare a keyword-only parameter, including boolean flags; every parameter MUST be positional-or-keyword.
-- **FR-002**: Each public function and method MUST document the order of its parameters, and a test MUST show that a positional call in that order gives the same result as the keyword call.
-- **FR-003**: The source and the tests of the repository MUST call framework functions and methods by keyword; a guard test MUST parse the calls and fail, naming the file and the line, on a positional argument, apart from a short, documented allow-list.
-- **FR-004**: The lint configuration MUST set the positional-argument and boolean-trap limits deliberately, with a stated reason, and MUST NOT otherwise grow its ignore list.
+- **FR-002**: Each public function and method MUST document the order of its parameters in its docstring's Args section (the order of its signature), a test MUST show that a positional call in that order gives the same result as the keyword call, and one test MUST pin the ordered parameter names of every public function and method, so that a reorder, a rename or a new public function without a pinned entry fails it.
+- **FR-003**: The source and the tests of the repository MUST call framework functions and methods by keyword; a guard test MUST parse the calls and fail, naming the file and the line, on any positional argument; there is no allow-list for calls, even for a function with one parameter.
+- **FR-004**: The lint configuration MUST set the positional-argument and boolean-trap rules deliberately in one per-folder setting for `src/aoc_framework` in `pyproject.toml` (the positional-argument limit raised to match the real signatures, the boolean-positional rules ignored there), with one stated reason (the call-site guard of FR-003 forces keyword calls inside the project); it MUST NOT use per-line exceptions for them, MUST NOT apply the relaxation to any other folder, and MUST NOT otherwise grow its ignore list.
 - **FR-005**: The constitution MUST say that the project's own code calls by keyword and that parameters may also be passed positionally; the contracts of earlier features that state "keyword-only" MUST be marked as superseded where they are kept as history.
 
 **Annotations**
@@ -179,7 +188,7 @@ When the owner says "shut down", the restore snapshot is written by a script tha
 
 **Constitution and tooling**
 
-- **FR-013**: The constitution MUST contain a numbered principle for the plan-first rule (plan, approval, separate approval of each commit and merge request), with a rationale, and `CLAUDE.md` and `docs/working-agreements.md` MUST name it.
+- **FR-013**: The constitution MUST contain a new Principle IX, appended after Principle VIII so that Principles I to VIII keep their numbers, for the plan-first rule (plan, approval, separate approval of each commit and merge request), with a rationale; its Development Workflow section MUST point to it, and `CLAUDE.md` and `docs/working-agreements.md` MUST name it.
 - **FR-014**: The shutdown snapshot MUST be produced by a script with automated tests that writes exactly the folder layout of `docs/session-handoff.md`, owner-only, with `LATEST` updated, never overwrites an existing snapshot, scans what it wrote for token-like text and stops without leaving a complete snapshot if it finds any, and never reads or copies the data folder or the glab configuration; the script lives in the `tools/` folder at the project root (repository tooling: not a package, not built into the distribution, not imported by the framework), its tests are mirrored under `tests/tools/` (unit and integration, marked like every other test), and `docs/session-handoff.md` names the script, its place and how it is run.
 
 **Rules that stay**
@@ -192,7 +201,7 @@ When the owner says "shut down", the restore snapshot is written by a script tha
 ### Key Entities
 
 - **Public interface**: the functions and methods of `aoc_framework.users`, `.cache` and `.site` with their documented parameter order.
-- **Call-site guard**: the test that parses calls in `src/` and `tests/` and reports positional arguments, with its allow-list.
+- **Call-site guard**: the test that parses calls in `src/` and `tests/` and reports positional arguments, with no allow-list.
 - **Repair report**: what a repair or dry run found or did, by key name, with the backup name when one was made; it holds no value.
 - **Shutdown snapshot**: the restore folder, its manifest and `LATEST` pointer.
 - **Repository tool**: a committed script in `tools/`, with its tests in `tests/tools/`.
@@ -213,7 +222,7 @@ When the owner says "shut down", the restore snapshot is written by a script tha
 
 ## Assumptions
 
-- The keyword rule: the project's own code and tests call by keyword (guarded); the framework's functions accept positional arguments everywhere, so an outside caller is not forced to use keywords. A lint exception for boolean flags is not needed once the guard exists, and the limits for positional arguments are set to match the real signatures.
+- The keyword rule: the project's own code and tests call by keyword (guarded); the framework's functions accept positional arguments everywhere, so an outside caller is not forced to use keywords. The lint relaxation for boolean flags and for the number of positional arguments is limited to `src/aoc_framework` (FR-004), because the guard makes keyword calls certain inside the project.
 - The documented parameter order of each public function is the order of its signature today with the bare `*` removed; changing an order later is a MAJOR (or, below 1.0, MINOR) change of the package.
 - Nothing outside the repository calls the framework, so no deprecation period is needed.
 - The settings repair applies to `config.json` only; account limits in `accounts.json` are not repaired by this feature.
