@@ -9,9 +9,16 @@ Rules (constitution Principle VIII):
 from pathlib import Path
 
 import pytest
+from hypothesis import settings
 
 TEST_TYPES = frozenset({"unit", "integration", "bdd"})
 BDD_ROOT = "aoc_framework"
+
+# Hypothesis fails an example that takes longer than a 200 ms deadline, and the suite
+# runs in parallel, so an example that is fast on replay can fail on a busy machine
+# ("Unreliable test timings"). One profile switches the deadline off for every test.
+settings.register_profile("project", deadline=None)
+settings.load_profile("project")
 
 
 def expected_test_type(*, parts: tuple[str, ...]) -> str | None:

@@ -92,8 +92,16 @@ def error_cases() -> list[tuple[type[errors.UserError], dict[str, object], list[
             {"path": "aoc-data/.tokens.lock", "seconds": 5.0},
             ["aoc-data/.tokens.lock", "5", "Nothing was changed"],
         ),
-        (errors.NotInteractiveError, {}, ["interactive terminal"]),
-        (errors.NoDisplayError, {}, ["display", "DISPLAY"]),
+        (
+            errors.NotInteractiveError,
+            {"operation": "refresh_token"},
+            ["interactive terminal"],
+        ),
+        (
+            errors.NoDisplayError,
+            {"operation": "refresh_token"},
+            ["display", "DISPLAY"],
+        ),
         (
             errors.LoginTimeoutError,
             {"name": "alex", "seconds": 300.0},

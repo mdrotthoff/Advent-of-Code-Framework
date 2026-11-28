@@ -42,6 +42,8 @@ Feature: Enter a session token by hand when no browser is available
     Given there is no interactive terminal
     When the owner enters the token "n3wn3wn3wn3wn3wn"
     Then it fails with a message containing "interactive terminal"
+    And it fails with a message containing "enter_token"
+    And it fails with a message containing "here-document"
     And the prompt was never used
 
   # Covers: US3-6, FR-014

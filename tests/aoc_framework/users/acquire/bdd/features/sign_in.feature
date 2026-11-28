@@ -83,6 +83,8 @@ Feature: Sign in creates the account under a name derived from it
     Given there is no interactive terminal
     When the owner signs in
     Then it fails with a message containing "interactive terminal"
+    And it fails with a message containing "sign_in"
+    And it fails with a message containing "here-document"
     And no browser was started
 
   # Covers: US1-8, FR-015
@@ -90,6 +92,7 @@ Feature: Sign in creates the account under a name derived from it
     Given there is no display
     When the owner signs in
     Then it fails with a message containing "display"
+    And it fails with a message containing "sign_in"
     And no browser was started
 
   # Covers: US1-9, FR-010
