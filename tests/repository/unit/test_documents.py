@@ -113,3 +113,70 @@ def test_the_current_statements_are_accepted_and_history_is_ignored() -> None:
     }
 
     assert problems(texts=texts) == []
+
+
+OLD_KEYWORD_RULE = "declare keyword-only " + "parameters"
+SUPERSEDED_NOTE = "Superseded for the framework's own signatures by feature 006"
+KEPT_CONTRACTS = re.compile(r"specs/00[1-5]-[^/]+/contracts/[^/]+\.md")
+MINIMUM_KEPT_CONTRACTS = 5
+
+
+@pytest.mark.unit
+def test_claude_md_states_the_keyword_rule_of_constitution_three(
+    tracked_text_files: dict[str, str],
+) -> None:
+    text = tracked_text_files["CLAUDE.md"]
+
+    assert OLD_KEYWORD_RULE not in text
+    assert "every argument named" in text
+    assert "positional-or-keyword" in text
+    assert "Principle IX" in text
+
+
+@pytest.mark.unit
+def test_the_working_agreements_name_principle_nine(
+    tracked_text_files: dict[str, str],
+) -> None:
+    text = tracked_text_files["docs/working-agreements.md"]
+
+    assert "Principle IX" in text
+    assert "Approval of a plan does not carry over" in text
+
+
+@pytest.mark.unit
+def test_the_readme_says_the_project_calls_the_framework_by_keyword(
+    tracked_text_files: dict[str, str],
+) -> None:
+    readme = tracked_text_files["README.md"]
+
+    assert (
+        "call framework functions and methods by keyword, every argument named"
+        in readme
+    )
+
+
+@pytest.mark.unit
+def test_every_kept_contract_that_says_keyword_only_is_marked_superseded(
+    tracked_text_files: dict[str, str],
+) -> None:
+    contracts = {
+        name: text
+        for name, text in tracked_text_files.items()
+        if KEPT_CONTRACTS.fullmatch(name) and "keyword-only" in text
+    }
+    unmarked = [
+        name
+        for name, text in sorted(contracts.items())
+        if SUPERSEDED_NOTE not in "\n".join(text.splitlines()[:3])
+    ]
+    own = [
+        name
+        for name, text in tracked_text_files.items()
+        if name.startswith("specs/006-")
+        and "/contracts/" in name
+        and SUPERSEDED_NOTE in text
+    ]
+
+    assert len(contracts) >= MINIMUM_KEPT_CONTRACTS
+    assert unmarked == []
+    assert own == []

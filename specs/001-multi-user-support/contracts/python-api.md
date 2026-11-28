@@ -1,5 +1,7 @@
 # Contract: `framework.users` Python API
 
+> Superseded for the framework's own signatures by feature 006: parameters are positional-or-keyword; this text is kept as history.
+
 Public surface of the feature, re-exported from `framework.users`. All parameters are keyword-only
 (constitution Principle VI). Names refer to [data-model.md](../data-model.md); errors are in
 [errors.md](errors.md). No function here reads `AOC_SESSION`, `AOC_USER`, or aocd's `token` file, and

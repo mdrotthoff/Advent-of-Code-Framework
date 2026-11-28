@@ -1,5 +1,7 @@
 # Contract: Python API of `framework.cache`
 
+> Superseded for the framework's own signatures by feature 006: parameters are positional-or-keyword; this text is kept as history.
+
 Library functions only; no command line (constitution I). Parameters are keyword-only. Types are
 illustrative; the signatures are what the tests pin. Related: [layout.md](layout.md),
 [data-model.md](data-model.md).
