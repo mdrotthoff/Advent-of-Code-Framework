@@ -36,10 +36,13 @@ aoc_framework.users.NotInteractiveError(operation: str)       # was NotInteracti
 aoc_framework.users.NoDisplayError(operation: str)            # was NoDisplayError()
 aoc_framework.users.acquire.require_terminal(operation: str) -> None      # internal
 aoc_framework.users.acquire._require_display(operation: str) -> None      # private
-aoc_framework.users.acquire.collect_session(..., operation: str, ...)     # internal; passes it to the checks
+aoc_framework.users.acquire._preconditions(operation: str) -> None        # private; collect_session does not change
+aoc_framework.users.errors.UserError.details -> dict[str, object]         # new read-only property (a copy)
+aoc_framework.users.paths: folder resolution gains `repairing: bool = False`   # skips only the "config.json is a JSON object" check; used by repair_settings only
+aoc_framework.private_files.private_path(path: Path) -> PrivatePath       # new keyword factory; PrivatePath derives from Path and cannot take keywords
 ```
 
-`sign_in`, `enter_token` and `refresh_token` keep their public signatures; each passes its own name. Wording: [errors.md](errors.md).
+`sign_in`, `enter_token` and `refresh_token` keep their public signatures; each passes its own name (`sign_in` and `refresh_token` through `_preconditions`, `enter_token` through `require_terminal`). Wording: [errors.md](errors.md).
 
 ## Annotations
 

@@ -59,7 +59,7 @@ ls local/session-state; cat local/session-state/LATEST
 grep -rEl 'session=[0-9a-fA-F]{20,}|glpat-[A-Za-z0-9_-]{10,}|[0-9a-fA-F]{64,}' local/session-state/$(cat local/session-state/LATEST)     # prints nothing
 ```
 
-The notes file holds the three judgement sections written by the assistant; the script copies them after its own scan.
+The notes file holds the three judgement sections written by the assistant; the script scans them before any copy, then writes them into the snapshot.
 
 ## Mutation run for the guards (scratch, not committed)
 

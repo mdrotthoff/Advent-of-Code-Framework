@@ -21,9 +21,9 @@ Three tables, each a module-level constant in the pin test of its package (`EXPE
 | `FUNCTIONS` | module-level function names of `src/aoc_framework` |
 | `CLASSES` | class names of `src/aoc_framework` (their constructors) |
 | `METHODS` | names of functions defined inside classes of `src/aoc_framework`, dunder methods excluded |
-| `EXCLUDED_NAMES` | method names the framework defines that the standard library, aocd or the test tools also have, each with a reason; stale entries fail a test |
+| `EXCLUDED_NAMES` | method names the framework defines that the standard library, aocd or the test tools also have, derived by running the guard, each with a reason; stale entries fail a test; they also exempt same-named framework methods (accepted limitation) |
 | Scope | every `.py` file under `src/`, `tests/`, `tools/` |
-| Rules | C1 imported or same-module function, C2 constructor, C3 attribute call with a framework method name not in `EXCLUDED_NAMES`; any positional argument (including `*args`) is a finding |
+| Rules | C1 imported or same-module function, C2 constructor (both strict), C3 attribute call with a framework method name not in `EXCLUDED_NAMES` (a documented name heuristic); any positional argument (including `*args`) is a finding |
 
 ## Repair report
 
@@ -68,7 +68,7 @@ Layout as in `docs/session-handoff.md`, written by `tools/session_snapshot.py`.
 | `RESTORE.md`, `expiring.md` | script | the standing text of the document with the "as of" date |
 | `git/` | script | `git` commands with fixed arguments; copies of small non-secret untracked files |
 | `plan/`, `memory/` | script | copies from `--claude-dir` |
-| `decisions.md`, `todo.md`, `gitlab.md` | assistant, via `--notes` | copied after the scan; "not supplied" when absent |
+| `decisions.md`, `todo.md`, `gitlab.md` | assistant, via `--notes` | the notes are scanned before any copy and written into the partial folder before the folder scan; "not supplied" when absent |
 | `local/session-state/LATEST` | script | one line, replaced atomically after the rename |
 
 Never written: tokens or cookies, `.env*`, `aoc-data/`, the glab configuration, puzzle text or inputs, transcripts. Scan patterns: `session=` plus 20 or more hex characters; `glpat-` plus 10 or more characters; 64 or more hex characters. A finding names the file and the pattern, never the text, and removes the partial folder.

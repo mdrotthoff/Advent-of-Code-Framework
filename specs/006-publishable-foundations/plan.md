@@ -30,7 +30,7 @@ Technical approach (details in [research.md](research.md)): a scripted, behaviou
 
 **Constraints**: owner-only modes (0700/0600), atomic writes, exclusive lock, no network and no real browser in automated verification, coverage at least 90% (branch) now over `src` and `tools`, Ruff `ALL` with one stated per-folder relaxation, Pyrefly clean, boundary guards of feature 005 green, cache layout, site rules and account rules unchanged for keyword callers
 
-**Scale/Scope**: 186 signatures plus the error classes and 2 keyword-only data classes swept mechanically; 24 modules with `TYPE_CHECKING` imports reviewed; 1 new framework module (`site/repair.py`), 1 new tool (`tools/session_snapshot.py`), 3 new test areas (the public-interface tests in the three package `__init__` folders, the call-site and keyword-only guards in `tests/repository`, `tests/tools`)
+**Scale/Scope**: 201 definitions with keyword-only parameters (error classes included) and 2 keyword-only data classes swept mechanically, and about 60 positional calls to framework names renamed to keywords; 24 modules with `TYPE_CHECKING` imports reviewed; 1 new framework module (`site/repair.py`), 1 new tool (`tools/session_snapshot.py`), 3 new test areas (the public-interface tests in the three package `__init__` folders, the call-site and keyword-only guards in `tests/repository`, `tests/tools`)
 
 ## Constitution Check
 
@@ -111,5 +111,5 @@ A. Documents (CLAUDE.md, working agreements, README, superseded notes). B. Flaky
 |-----------|------------|-------------------------------------|
 | A per-file Ruff relaxation (`PLR0917`, `FBT001`, `FBT002`) for `src/aoc_framework/**` | Positional-or-keyword parameters everywhere would otherwise trip those rules on about 150 signatures | Per-line `# noqa` is noise; rewriting signatures changes the interface for nothing (clarification Q2) |
 | A new root folder `tools/` with its own test tree and settings entries | The snapshot script is repository tooling, not framework and not a solution (owner decision 2026-11-27) | `local/` is git-ignored, so the script would be untracked and untested |
-| A scratch (uncommitted) codemod for the sweep | 186 signatures plus classes, no Ruff rule can do it, by hand is error-prone | Hand edits; a committed codemod nobody needs again |
+| A scratch (uncommitted) codemod for the sweep | 201 definitions plus classes, no Ruff rule can do it, by hand is error-prone | Hand edits; a committed codemod nobody needs again |
 | The call-site guard recognises calls by name | A code scan cannot know an object's type (clarification Q6) | A type-aware checker is a new tool; Pyrefly has no such rule |
