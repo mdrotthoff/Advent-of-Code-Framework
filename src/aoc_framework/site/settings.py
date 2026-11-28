@@ -54,7 +54,13 @@ _MISSING = object()
 
 @dataclass(frozen=True)
 class SiteSettings:
-    """The program-level settings of the site interaction."""
+    """The program-level settings of the site interaction.
+
+    Attributes:
+        request_gap: The minimum number of seconds between two requests.
+        default_wait_limit: The wait limit of an account that sets none, in seconds.
+        contact_email: The contact address in the identification, or empty.
+    """
 
     request_gap: float
     default_wait_limit: float

@@ -9,6 +9,7 @@ fake owner lookup and the loopback Advent of Code server are used by both the
 
 import contextlib
 import hashlib
+import importlib.util
 import json
 import logging
 import os
@@ -42,6 +43,7 @@ if TYPE_CHECKING:
         MutableMapping,
     )
     from pathlib import Path
+    from types import ModuleType
 
     from pytest_httpserver import HTTPServer
     from werkzeug.wrappers import Request
@@ -1154,3 +1156,20 @@ def write_accounts(
         return path
 
     return write
+
+
+@pytest.fixture(scope="session")
+def surface() -> ModuleType:
+    """Return the module that introspects the public surface of the framework.
+
+    It is a plain module loaded by path: tests run with ``--import-mode=importlib``, so
+    a test cannot import a sibling file by name.
+    """
+    path = os.path.join(os.path.dirname(__file__), "surface.py")  # noqa: PTH118, PTH120  # Path is type-only here
+    spec = importlib.util.spec_from_file_location("framework_surface", path)
+    assert spec is not None
+    assert spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    sys.modules["framework_surface"] = module
+    spec.loader.exec_module(module)
+    return module

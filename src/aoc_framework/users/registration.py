@@ -74,7 +74,13 @@ class Outcome(StrEnum):
 
 @dataclass(frozen=True)
 class Registration:
-    """The result of ``sign_in`` or ``enter_token``; it never holds a token."""
+    """The result of ``sign_in`` or ``enter_token``; it never holds a token.
+
+    Attributes:
+        name: The local name the account is stored under.
+        account: The account that was verified.
+        outcome: What was done: ``created``, ``token_replaced`` or ``adopted``.
+    """
 
     name: str
     account: AccountDetails
@@ -83,7 +89,13 @@ class Registration:
 
 @dataclass(frozen=True)
 class AlignResult:
-    """The result of ``align_user_name``."""
+    """The result of ``align_user_name``.
+
+    Attributes:
+        old: The local name before the call.
+        new: The local name derived from the account.
+        changed: Whether the entry was renamed.
+    """
 
     old: str
     new: str

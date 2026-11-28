@@ -92,7 +92,20 @@ def shared_examples_path(root: Path, year: int, day: int) -> Path:
 
 @dataclass(frozen=True)
 class PuzzlePaths:
-    """Every path the cache uses for one puzzle of one account."""
+    """Every path the cache uses for one puzzle of one account.
+
+    Attributes:
+        year_dir: The folder of the puzzle year.
+        input: The puzzle input.
+        answer_a: The remembered answer to part one.
+        answer_b: The remembered answer to part two.
+        submit_result: The remembered submission results.
+        solved_page_1: The page after part one is solved.
+        solved_page_2: The page after part two is solved.
+        initial_page_staging: Where the initial page is staged before it is shared.
+        shared_initial_page: The cleaned initial page shared by all accounts.
+        shared_examples: The example data shared by all accounts.
+    """
 
     year_dir: Path
     input: Path

@@ -70,7 +70,16 @@ JUDGED: Final = frozenset(
 
 @dataclass(frozen=True)
 class SubmitResult:
-    """The outcome of one ``submit_answer`` call."""
+    """The outcome of one ``submit_answer`` call.
+
+    Attributes:
+        kind: What the submission came to.
+        part: The part that was submitted, ``"a"`` or ``"b"``.
+        message: The site's reply, or the remembered one.
+        previous: What an earlier answer to this part came to, if known.
+        second_star: The result of the automatic second star on the final day.
+        stars_missing: The number of stars still missing, when known.
+    """
 
     kind: SubmitKind
     part: Part

@@ -51,8 +51,12 @@ LOCK_SETTINGS = LockSettings()
 class UserSummary:
     """A registered user as shown by :func:`list_users`; never holds a token.
 
-    ``needs_sign_in`` is true for an entry with no verified account; ``matches_account``
-    is true when the entry is verified and its name is the one derived from its account.
+    Attributes:
+        name: The local name.
+        account: The recorded account, or ``None`` before the first sign-in.
+        needs_sign_in: True for an entry with no verified account.
+        matches_account: True when the entry is verified and its name is the one
+            derived from its account.
     """
 
     name: str

@@ -40,7 +40,14 @@ OWNER_PARTS = re.compile(r"(?P<provider>[^.]*)\.(?P<name>.*)\.(?P<id>[^.]*)", re
 
 @dataclass(frozen=True)
 class AccountDetails:
-    """What is known about a user's Advent of Code account (never a token)."""
+    """What is known about a user's Advent of Code account (never a token).
+
+    Attributes:
+        provider: The sign-in provider (``github``, ``google``, ``reddit``,
+            ``twitter``), or ``unknown``.
+        account_name: The account name at that provider.
+        account_id: The Advent of Code account id; digits only.
+    """
 
     provider: str
     account_name: str
