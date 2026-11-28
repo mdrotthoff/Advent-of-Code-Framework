@@ -1,0 +1,57 @@
+"""Unit tests: a lint exception for a run-time import states its reason (FR-006).
+
+A name that a public annotation needs is imported at run time (``lazy from`` needs no
+exception at all). Should a ``# noqa: TC00x`` ever be needed, it carries its reason on
+the same line. The scan reads ``src/aoc_framework`` and honours ``REPOSITORY_ROOT``.
+"""
+
+import re
+from typing import TYPE_CHECKING
+
+import pytest
+
+if TYPE_CHECKING:
+    from pathlib import Path
+
+TC_NOQA = re.compile(r"#\s*noqa:\s*[^#]*\bTC00\d\b(?P<rest>.*)$")
+REASON = re.compile(r"#\s*\S")
+MINIMUM_FILES = 30
+
+
+def unjustified(*, text: str) -> list[int]:
+    """Return the line numbers of a ``TC`` noqa that has no reason after it."""
+    found = []
+    for number, line in enumerate(text.splitlines(), start=1):
+        match = TC_NOQA.search(line)
+        if match is not None and REASON.search(match.group("rest")) is None:
+            found.append(number)
+    return found
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    ("line", "expected"),
+    [
+        ("from x import y  # noqa: TC003\n", [1]),
+        ("from x import y  # noqa: TC003  # needed by a public annotation\n", []),
+        ("from x import y  # noqa: F401\n", []),
+        ("lazy from x import y\n", []),
+    ],
+)
+def test_a_tc_noqa_without_a_reason_is_found(line: str, expected: list[int]) -> None:
+    assert unjustified(text=line) == expected
+
+
+@pytest.mark.unit
+def test_every_tc_noqa_in_the_framework_states_its_reason(
+    repository_root: Path,
+) -> None:
+    files = sorted((repository_root / "src" / "aoc_framework").rglob("*.py"))
+    problems = [
+        f"{path.relative_to(repository_root).as_posix()}:{number}: no reason"
+        for path in files
+        for number in unjustified(text=path.read_text(encoding="utf-8"))
+    ]
+
+    assert len(files) >= MINIMUM_FILES
+    assert problems == []

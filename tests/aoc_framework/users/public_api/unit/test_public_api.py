@@ -6,7 +6,6 @@ The other tests keep the rules of the public API: no implicit default user, the
 errors are exported, and the functions that create unverified entries stay internal.
 """
 
-import annotationlib
 import inspect
 from typing import TYPE_CHECKING
 
@@ -179,11 +178,8 @@ def test_a_changed_table_is_reported_naming_the_key(
 
 
 def signature_of(function_name: str) -> inspect.Signature:
-    """Return a public function's signature without resolving type-only names."""
-    return inspect.signature(
-        getattr(users, function_name),
-        annotation_format=annotationlib.Format.FORWARDREF,
-    )
+    """Return a public function's signature."""
+    return inspect.signature(getattr(users, function_name))
 
 
 @pytest.mark.unit

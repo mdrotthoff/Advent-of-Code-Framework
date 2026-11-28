@@ -14,6 +14,7 @@ import os
 import sys
 import time
 from typing import TYPE_CHECKING, Protocol
+lazy from collections.abc import Callable
 
 from aoc_framework.users._aocd import aocd_get_owner
 from aoc_framework.users.browser import BrowserGoneError
@@ -29,11 +30,11 @@ from aoc_framework.users.plain_browser import plain_firefox_factory
 from aoc_framework.users.redaction import TOKEN_FILTER
 from aoc_framework.users.registry import account_book, token_store
 from aoc_framework.users.store import validate_name
+lazy from aoc_framework.users.registration import Registration
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Mapping
+    from collections.abc import Mapping
 
-    from aoc_framework.users.registration import Registration
 
 LOGIN_URL = "https://adventofcode.com/auth/login"
 SESSION_COOKIE = "session"

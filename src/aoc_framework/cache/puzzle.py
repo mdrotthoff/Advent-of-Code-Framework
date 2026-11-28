@@ -18,6 +18,8 @@ import time
 from dataclasses import replace
 from functools import cached_property
 from typing import TYPE_CHECKING
+lazy from collections.abc import Callable
+lazy from datetime import timedelta
 
 import urllib3
 
@@ -77,13 +79,11 @@ from aoc_framework.users._aocd import (
     load_example_parser,
 )
 from aoc_framework.users.store import LOCK_FILENAME, LockSettings, exclusive_lock
+lazy from aoc_framework.cache.layout import CacheLayout
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
-    from datetime import timedelta
     from pathlib import Path
 
-    from aoc_framework.cache.layout import CacheLayout
 
 log = logging.getLogger(__name__)
 

@@ -1,6 +1,5 @@
 """Unit tests for the error taxonomy (FR-004, FR-007, FR-010)."""
 
-import annotationlib
 import inspect
 import pickle
 
@@ -80,9 +79,7 @@ def test_unknown_user_error_with_no_registered_users_says_so() -> None:
 @pytest.mark.unit
 def test_every_error_accepts_keyword_and_positional_arguments(error_cases) -> None:
     for error_type, kwargs, _required in error_cases:
-        signature = inspect.signature(
-            error_type, annotation_format=annotationlib.Format.FORWARDREF
-        )
+        signature = inspect.signature(error_type)
         kinds = {parameter.kind for parameter in signature.parameters.values()}
         assert inspect.Parameter.KEYWORD_ONLY not in kinds
         bound = signature.bind(**kwargs)

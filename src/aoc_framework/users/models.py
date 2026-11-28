@@ -23,12 +23,12 @@ from aoc_framework.users.store import (
     AccountRecord,
     describe_record,
 )
+lazy from aoc_framework.users.store import AccountStore
 
 if TYPE_CHECKING:
     from collections.abc import Callable
     from pathlib import Path
 
-    from aoc_framework.users.store import AccountStore
 
 type OwnerLookup = Callable[[str], str]
 

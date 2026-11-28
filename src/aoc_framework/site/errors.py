@@ -8,12 +8,9 @@ shortened before it is shown.
 """
 
 import math
-from typing import TYPE_CHECKING
+lazy from datetime import timedelta
 
 from aoc_framework.users.errors import UserError, shorten
-
-if TYPE_CHECKING:
-    from datetime import timedelta
 
 SECONDS_PER_MINUTE = 60
 SECONDS_PER_HOUR = 3600

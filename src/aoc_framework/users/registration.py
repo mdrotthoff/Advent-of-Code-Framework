@@ -18,11 +18,10 @@ from aoc_framework.users.errors import (
     UserError,
 )
 from aoc_framework.users.naming import SUPPORTED_PROVIDERS, derive_name
+lazy from aoc_framework.users.models import AccountDetails
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
-
-    from aoc_framework.users.models import AccountDetails
 
 
 @dataclass(frozen=True)
