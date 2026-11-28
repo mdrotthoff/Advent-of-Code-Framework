@@ -61,6 +61,18 @@ def test_the_wheel_holds_only_the_framework_and_its_metadata(
 
 
 @pytest.mark.integration
+def test_neither_archive_holds_the_repository_tools(built: dict[str, Path]) -> None:
+    with tarfile.open(built["sdist"]) as archive:
+        sdist_names = archive.getnames()
+
+    wheel_names = wheel_files(wheel=built["wheel"])
+    assert not [name for name in wheel_names if "tools" in name.split("/")]
+    assert not [
+        name for name in sdist_names if "/tools/" in name or "session_snapshot" in name
+    ]
+
+
+@pytest.mark.integration
 def test_the_wheel_metadata_names_the_package_licence_and_dependencies(
     built: dict[str, Path],
 ) -> None:

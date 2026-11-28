@@ -20,7 +20,7 @@ from typing import Any
 lazy from collections.abc import Iterator
 
 HINT = "see tests/aoc_framework/package/allowlists.py"
-FORBIDDEN_TOP_LEVEL = frozenset({"aoc", "utils"})
+FORBIDDEN_TOP_LEVEL = frozenset({"aoc", "utils", "tools"})
 # The patterns are searched for, never opened: "/tmp" here is not a temporary file.
 STRING_PATTERNS = (
     "pyproject.toml",

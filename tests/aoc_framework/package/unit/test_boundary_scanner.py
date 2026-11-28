@@ -18,6 +18,8 @@ B1_CASES = [
     ("top level", "users/mod.py", "import utils\n", "utils"),
     ("from form", "mod.py", "from aoc.y2025 import day_01\n", "aoc"),
     ("in a function", "mod.py", "def run():\n    import aoc\n", "aoc"),
+    ("repository tool", "users/mod.py", "import tools.session_snapshot\n", "tools"),
+    ("repository tool, from form", "mod.py", "from tools import x\n", "tools"),
     (
         "under TYPE_CHECKING",
         "mod.py",
