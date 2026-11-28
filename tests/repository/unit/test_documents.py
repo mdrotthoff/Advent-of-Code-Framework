@@ -8,6 +8,10 @@ this file never matches itself.
 """
 
 import re
+import shlex
+import shutil
+import subprocess
+lazy from pathlib import Path
 
 import pytest
 
@@ -207,3 +211,88 @@ def test_claude_md_names_the_repair_as_explicit_and_owner_invoked(
     assert "`repair_settings`" in text
     assert "explicit and owner-invoked" in text
     assert "dry run" in text
+
+
+HANDOFF = "docs/session-handoff.md"
+NOTES_SECTIONS = ("## decisions", "## todo", "## gitlab", "## plans")
+MANUAL_CHECK = re.compile(r"^grep -rPl .+$", re.MULTILINE)
+PLANTED_HEX = "0123456789abcdef" * 6  # 96 hex characters, built at run time
+
+
+def manual_check_command(*, text: str, folder: Path) -> list[str]:
+    """Return the documented manual scan command, pointed at ``folder``."""
+    match = MANUAL_CHECK.search(text)
+    assert match is not None, "the handoff document has no grep -rPl command"
+    return shlex.split(
+        match.group(0).replace("local/session-state/<UTC timestamp>", str(folder))
+    )
+
+
+@pytest.mark.unit
+def test_the_handoff_document_names_the_script_and_how_to_run_it(
+    tracked_text_files: dict[str, str],
+) -> None:
+    text = tracked_text_files[HANDOFF]
+
+    assert "tools/session_snapshot.py" in text
+    assert "uv run python tools/session_snapshot.py" in text
+    assert "--notes" in text
+    for section in NOTES_SECTIONS:
+        assert section in text, section
+    assert "the script runs the same scan" in text
+    assert "ERE" in text
+
+
+@pytest.mark.unit
+def test_the_documented_manual_check_is_a_perl_pattern_grep(
+    tracked_text_files: dict[str, str],
+) -> None:
+    text = tracked_text_files[HANDOFF]
+
+    assert "grep -rPl" in text
+    assert "grep -rEl" not in text
+    assert "(?<!sha256:)" in text
+
+
+@pytest.mark.unit
+def test_the_documented_check_finds_tokens_and_ignores_lock_file_hashes(
+    tracked_text_files: dict[str, str], tmp_path: Path
+) -> None:
+    grep = shutil.which("grep")
+    if grep is None:
+        pytest.skip("grep is not on PATH")
+    (tmp_path / "hex.txt").write_text("x " + PLANTED_HEX, encoding="utf-8")
+    (tmp_path / "cookie.txt").write_text("session=" + "ab" * 12, encoding="utf-8")
+    (tmp_path / "gitlab.txt").write_text("glpat-" + "x" * 12, encoding="utf-8")
+    (tmp_path / "lock.txt").write_text("sha256:" + "a" * 64, encoding="utf-8")
+    (tmp_path / "commit.txt").write_text("a" * 40, encoding="utf-8")
+    command = manual_check_command(text=tracked_text_files[HANDOFF], folder=tmp_path)
+
+    done = subprocess.run(  # noqa: S603  # the documented command, fixed arguments
+        [grep, *command[1:]], capture_output=True, text=True, check=False
+    )
+
+    listed = sorted(Path(line).name for line in done.stdout.splitlines())
+    assert listed == ["cookie.txt", "gitlab.txt", "hex.txt"]
+
+
+@pytest.mark.unit
+def test_claude_md_names_the_tools_folder_and_the_script(
+    tracked_text_files: dict[str, str],
+) -> None:
+    text = tracked_text_files["CLAUDE.md"]
+
+    assert "- `tools/` " in text
+    assert "tests/tools" in text
+    assert "tools/session_snapshot.py" in text
+    assert "docs/session-handoff.md" in text
+
+
+@pytest.mark.unit
+def test_the_readme_has_a_line_on_the_tools_folder(
+    tracked_text_files: dict[str, str],
+) -> None:
+    readme = tracked_text_files["README.md"]
+
+    assert "`tools/`" in readme
+    assert "session_snapshot.py" in readme

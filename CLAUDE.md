@@ -8,7 +8,7 @@ Remote: `git@gitlab.rotthoff.home:advent-of-code/advent-of-code.git`.
 ## Working agreements
 Details in `docs/`; these apply to every task.
 - Plan first, then approve: plan every task (read-only exploration, a written plan, explicit approval via ExitPlanMode) before editing any file; each commit and merge request is then approved separately (constitution Principle IX). See `docs/working-agreements.md`.
-- On "shut down" / "prepare to shut down", write a restore snapshot to `local/session-state/<UTC timestamp>/` (no tokens or secrets; list what expires and must be reloaded). See `docs/session-handoff.md`.
+- On "shut down" / "prepare to shut down", write a notes file (`## decisions`, `## todo`, `## gitlab`, `## plans`; no secrets) and run `uv run python tools/session_snapshot.py --notes <file>`: it writes the restore snapshot to `local/session-state/<UTC timestamp>/` and scans it for token-like text (list what expires and must be reloaded). See `docs/session-handoff.md`.
 - Create branches only with `/gl-branch`. Update the user acceptance test record (`docs/user-acceptance-testing.md`) only from outcomes the owner reports; never mark a case Pass yourself.
 
 ## Git workflow
@@ -35,6 +35,7 @@ GitLab settings (changed in the UI by the project owner, never by Claude): `main
 - `src/aoc/` – puzzle solutions (`yYYYY/day_NN.py`, each with `part1(*, data)` / `part2(*, data)`) and common solution code. The root `.gitignore` ignores the whole `src/aoc/` folder, so a new solution file needs `git add -f` (tracked ones stay tracked).
 - `src/aoc_framework/` – local enhancements to aocd (`users`, `cache`, `site`); the installable package (distribution `advent-of-code-framework`, one project file, `uv build`). It never imports `aoc` or `utils`, and its only outside reads are the project file, the data folder and the browser probe; guard tests (`tests/aoc_framework/package`, one allow-list file) enforce this. Extend aocd here; never modify the upstream package.
 - `src/utils/` – shared local helper modules used to solve puzzles.
+- `tools/` – repository scripts (not a package, standard library only, no `__init__.py`, never built into the distribution or imported by the framework); today `tools/session_snapshot.py`, the shutdown snapshot. Its tests are in `tests/tools`.
 - `tests/` – mirrors `src/` (`tests/aoc`, `tests/aoc_framework`, `tests/utils`) plus `tests/infra` for the test tooling itself and `tests/repository` for repository-level checks (project file, versions, lock file, build contents, the three situations of checkout, source copy and installed package). See Testing.
 - `coverage/` – gitignored coverage reports (HTML, XML, data file), at the project root.
 - `aoc-data/` – gitignored runtime data at the project root: per-user tokens, the program settings `config.json` (repaired only by the explicit and owner-invoked `repair_settings`, with a dry run; never call it from code, tests or background jobs), private per-account caches in `<account id>/<year>/` (inputs, answers, solved pages), and the shared `prose/<year>/` (cleaned initial pages) and `examples/<year>/` (example data only).
@@ -43,7 +44,7 @@ GitLab settings (changed in the UI by the project owner, never by Claude): `main
 
 ## Tooling
 - Python 3.15 managed by uv: `uv sync`, `uv run pytest`.
-- Ruff (primary lint/format/type-annotation checks) and Pyrefly (secondary type checker) are used from the global install: `ruff check .`, `ruff format .`, `pyrefly check`. Same for `pre-commit` and `specify` (Spec Kit, skills `/speckit-*`). Do not add them as project dependencies.
+- Ruff (primary lint/format/type-annotation checks) and Pyrefly (secondary type checker) are used from the global install (both, pytest and coverage include `tools/`): `ruff check .`, `ruff format .`, `pyrefly check`. Same for `pre-commit` and `specify` (Spec Kit, skills `/speckit-*`). Do not add them as project dependencies.
 - Imports resolve through `pythonpath = ["src"]` (e.g. `from utils.parsing import parse_ints`); `uv sync` also installs `aoc_framework` as an editable package.
 - Build and install: `uv build` writes a wheel and an sdist to the git-ignored `dist/` (offline-capable, publishes nothing); `uv pip install dist/*.whl` installs the wheel. A version bump edits `_about.py` and `pyproject.toml` together, then `uv lock`; a new dependency also needs `allowlists.py` and a constitution amendment; a uv bump touches `.gitlab-ci.yml`, the dev group and `[build-system]` (README, "Maintaining").
 - Ruff runs with `select = ["ALL"]` plus a minimal justified ignore list; keep it that way.

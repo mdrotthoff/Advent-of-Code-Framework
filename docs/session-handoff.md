@@ -8,7 +8,7 @@ Only when the owner says to **shut down**, **shutdown**, **prepare to shut down*
 
 ## What is created
 
-A new private folder, never deleted automatically:
+The snapshot is written by the script `tools/session_snapshot.py` (standard library only; it calls only `git`, never changes the repository, and has its own tests in `tests/tools`). It creates a new private folder, never deleted automatically:
 
 ```text
 local/session-state/<UTC timestamp>/        # for example 20261107T180000Z, mode 0700
@@ -20,12 +20,12 @@ local/session-state/LATEST                  # one line: the name of the newest s
 | Path | Contents |
 |------|----------|
 | `RESTORE.md` | Manifest and step-by-step restore instructions, written for a fresh session that remembers nothing. |
-| `plan/` | Copies of the active plan file(s) from `~/.claude/plans/`. |
-| `memory/` | Copies of the memory files from `~/.claude/projects/<project>/memory/`. |
-| `git/` | Branch, HEAD, upstream, `git status`, `git stash list`, unpushed commits, `staged.patch`, `unstaged.patch`, the list of untracked files (`untracked.txt`), and copies of small untracked files that are not secret in `untracked/`. |
-| `gitlab.md` | Merge request and pipeline URLs and numbers with their last known state, marked "re-check on restore". |
-| `todo.md` | The task list with each item's status. |
-| `decisions.md` | Open questions, pending approvals, options rejected and why, and the **next step**. |
+| `plan/` | Copies of the plan files listed under `## plans` in the notes file (each must be below `~/.claude/plans/`). |
+| `memory/` | Copies of the memory files `~/.claude/projects/<project>/memory/*.md`. |
+| `git/` | `branch.txt` (branch, HEAD, upstream), `status.txt`, `stash.txt`, `unpushed.txt`, `staged.patch`, `unstaged.patch` (never `aoc-data` or `.env*`), the list of untracked files (`untracked.txt`), and copies of small untracked text files (`.py .md .toml .feature .yml .yaml .txt`, at most 1 MiB, never a symlink) in `untracked/`; what was not copied is listed in `RESTORE.md`. |
+| `gitlab.md` | Merge request and pipeline URLs and numbers with their last known state, marked "re-check on restore" (the script never calls `glab`; the assistant supplies this text). |
+| `todo.md` | The task list with each item's status (supplied by the assistant). |
+| `decisions.md` | Open questions, pending approvals, options rejected and why, and the **next step** (supplied by the assistant). |
 | `expiring.md` | Everything that expires, with the exact step to reload it (below). |
 
 The conversation transcript (`~/.claude/projects/<project>/<session>.jsonl`) is **referenced by path only**, never copied.
@@ -50,27 +50,27 @@ The conversation transcript (`~/.claude/projects/<project>/<session>.jsonl`) is 
 
 ## What is never written
 
-Tokens or cookies of any kind; `.env` and `.env.*`; `aoc-data/`; `~/.config/glab-cli/`; runner configuration; puzzle inputs or text; conversation transcripts. Before the snapshot is finished, the folder is scanned and the shutdown stops with a report if anything token-like is found:
+Tokens or cookies of any kind; `.env` and `.env.*`; `aoc-data/`; `~/.config/glab-cli/`; runner configuration; puzzle inputs or text; conversation transcripts. The script never opens them and refuses any input that resolves under them. It builds the snapshot in `<UTC timestamp>.partial`, scans the notes file before copying anything and the whole folder before the final rename, and stops with a report (file and pattern name, never the matching text) if anything token-like is found; the script runs the same scan as the manual check below. The manual check, for a snapshot written by hand or for a second look:
 
 ```bash
-grep -rEl 'session=[0-9a-fA-F]{20,}|glpat-[A-Za-z0-9_-]{10,}|[0-9a-fA-F]{64,}' local/session-state/<UTC timestamp>
+grep -rPl 'session=[0-9a-fA-F]{20,}|glpat-[A-Za-z0-9_-]{10,}|(?<!sha256:)[0-9a-fA-F]{64,}' local/session-state/<UTC timestamp>
 ```
 
-(Commit hashes are 40 hex characters, so the 64-character pattern does not match them.) The scan must print nothing.
+It must print nothing. Commit hashes are 40 hex characters, so the 64-character pattern does not match them; the hashes of `uv.lock`, which appear in patches whenever the lock changes, are written `sha256:<hex>` and are not tokens. The command needs `grep -P`: ERE (`grep -E`) has no lookbehind, so it would exit with an error and print nothing.
 
 ## Steps at shutdown
 
 1. Confirm the instruction, and say what is about to be written.
-2. Create the snapshot folder (mode 0700) and write the files above; do not change the repository, commit, or push.
-3. Run the secret scan; fix and rerun if it prints anything.
-4. Write `LATEST`.
+2. Write the notes file (a Markdown file, for example under `local/`, with no secret in it) with these sections, which only the assistant can supply: `## decisions` (open questions, pending approvals, options rejected and why, the next step), `## todo`, `## gitlab` (merge requests, pipelines, last known state) and `## plans` (one plan file path per line, each below `~/.claude/plans/`). A missing section is written as "not supplied".
+3. Run, from the project root, `uv run python tools/session_snapshot.py --notes <notes file>` (other arguments: `--repo`, `--out-root`, `--claude-dir`, `--now`). It does not change the repository, commit or push. The exit status is 0 (the snapshot path is printed), 1 (a token-like finding, an existing folder, a stale `.partial` folder or an unreadable file; one line names the problem and nothing is left behind) or 2 (a bad argument). Fix the cause and run it again; never copy a flagged file by hand.
+4. The script writes `LATEST` when the folder is complete.
 5. Report: the folder path, what was captured, what could not be captured, and the first three things to do on restore.
 
 ## Restore
 
 A new session, at the project root:
 
-1. Read `local/session-state/LATEST`, then `RESTORE.md` in that folder.
+1. Read `local/session-state/LATEST` (the name of the newest snapshot folder), then `RESTORE.md` in that folder.
 2. Verify the git state matches `git/` (`git branch --show-current`, `git rev-parse HEAD`, `git status`). Apply `staged.patch` or `unstaged.patch` only if the working tree is missing those changes.
 3. Re-enter plan mode (see [working-agreements.md](working-agreements.md)).
 4. Work through `expiring.md`, reloading each item.
