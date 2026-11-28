@@ -68,13 +68,15 @@ def derived_name_of(*, entries: Mapping[str, Entry], name: str) -> str:
     Raises:
         NameNotDerivableError: If the entry's provider cannot be used.
     """
-    record = account_of(entries[name])
+    record = account_of(entry=entries[name])
     if record is None:
         raise NeedsSignInError(name=name)
     others = {
-        other for other, entry in entries.items() if other != name and account_of(entry)
+        other
+        for other, entry in entries.items()
+        if other != name and account_of(entry=entry)
     }
-    return derive_name(details=AccountDetails.from_record(record), taken=others)
+    return derive_name(details=AccountDetails.from_record(record=record), taken=others)
 
 
 class AccountBook:
@@ -225,7 +227,7 @@ class AccountBook:
             require_free_account(
                 entries=entries, name=name, account_id=details.account_id
             )
-            recorded = account_of(entries[name])
+            recorded = account_of(entry=entries[name])
             if (
                 recorded is not None
                 and recorded["account_id"] != details.account_id

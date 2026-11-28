@@ -239,10 +239,10 @@ def _wrong_by_hint(*, message: str, earlier: str, value: str) -> SubmitKind | No
     """Return the earlier outcome when its hint makes ``value`` certainly wrong."""
     if _TOO_HIGH not in message and _TOO_LOW not in message:
         return None
-    bound = _as_int(earlier)
+    bound = _as_int(text=earlier)
     if bound is None:  # a stored value upstream could not have compared either
         return None
-    number = _as_int(value)
+    number = _as_int(text=value)
     if _TOO_HIGH in message:
         wrong = number is None or number > bound
         return SubmitKind.WRONG_TOO_HIGH if wrong else None
@@ -291,14 +291,23 @@ def decide_from_memory(
         is_right = _RIGHT in message
         previous = SubmitKind.CORRECT if is_right else None
         if is_right and value != earlier:
-            return SubmitResult(SubmitKind.KNOWN_WRONG, part, message, previous)
+            return SubmitResult(
+                kind=SubmitKind.KNOWN_WRONG,
+                part=part,
+                message=message,
+                previous=previous,
+            )
         hinted = _wrong_by_hint(message=message, earlier=earlier, value=value)
         if hinted is not None:
-            return SubmitResult(SubmitKind.KNOWN_WRONG, part, message, hinted)
+            return SubmitResult(
+                kind=SubmitKind.KNOWN_WRONG, part=part, message=message, previous=hinted
+            )
         if earlier == value:
             kind = SubmitKind.KNOWN_RIGHT if is_right else SubmitKind.KNOWN_WRONG
             if previous is None:
                 reply = classify_reply(message=message, part=part, part_one_known=True)
                 previous = SubmitKind.UNRECOGNISED if reply == TOO_SOON else reply
-            return SubmitResult(kind, part, message, previous)
+            return SubmitResult(
+                kind=kind, part=part, message=message, previous=previous
+            )
     return None

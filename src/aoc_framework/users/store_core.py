@@ -195,7 +195,7 @@ class JsonStore[ValueT]:
             raise self._damaged() from error
         if not isinstance(raw, dict):
             raise self._damaged()
-        return self._validate(raw)
+        return self._validate(raw=raw)
 
     def _document(self, data: Mapping[str, ValueT]) -> object:
         """Return what is written to the file for ``data`` (``data`` itself by default).
@@ -216,7 +216,7 @@ class JsonStore[ValueT]:
             data: The new contents.
         """
         ensure_private_dir(path=self.directory)
-        text = json.dumps(self._document(data), indent=2, sort_keys=True) + "\n"
+        text = json.dumps(self._document(data=data), indent=2, sort_keys=True) + "\n"
         write_private_atomic(path=self.path, text=text)
 
     @contextlib.contextmanager

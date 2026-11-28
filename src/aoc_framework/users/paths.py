@@ -298,7 +298,9 @@ def configure_aocd(*, data_dir: Path | None = None, create: bool = True) -> Path
     global _CONFIGURED  # noqa: PLW0603  # the one process-wide record
     if data_dir is not None:
         directory = _chosen(value=str(data_dir), source="argument")
-        if _CONFIGURED is not None and not _same_folder(_CONFIGURED, directory):
+        if _CONFIGURED is not None and not _same_folder(
+            first=_CONFIGURED, second=directory
+        ):
             raise _reject(
                 source="argument", value=str(data_dir), reason=DIFFERENT_FOLDER
             )

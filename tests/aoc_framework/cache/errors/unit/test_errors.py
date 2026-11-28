@@ -123,7 +123,7 @@ def test_a_short_account_id_is_shown_whole() -> None:
 
 @pytest.mark.unit
 def test_the_base_class_takes_a_message_and_details() -> None:
-    error = CacheError("something went wrong", details={"key": "value"})
+    error = CacheError(message="something went wrong", details={"key": "value"})
 
     assert str(error) == "something went wrong"
     assert isinstance(error, Exception)

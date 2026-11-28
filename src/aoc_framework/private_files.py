@@ -155,3 +155,19 @@ class PrivatePath(Path):
             encoding=encoding or DEFAULT_ENCODING,
             errors=errors or DEFAULT_ERRORS,
         )
+
+
+def private_path(path: Path) -> PrivatePath:
+    """Return ``path`` as a :class:`PrivatePath`.
+
+    ``PrivatePath`` derives from :class:`~pathlib.Path`, which takes no keyword
+    arguments, so this function is how the project builds one with the argument named.
+
+    Args:
+        path: The path to wrap.
+
+    Returns:
+        A ``PrivatePath`` for the same location.
+    """
+    build = PrivatePath  # a pathlib.Path subclass cannot take keywords
+    return build(path)

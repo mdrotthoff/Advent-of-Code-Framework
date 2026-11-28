@@ -200,8 +200,8 @@ def list_users() -> list[UserSummary]:
     entries = account_book().entries()
     summaries: list[UserSummary] = []
     for name in sorted(entries):
-        record = account_of(entries[name])
-        details = None if record is None else AccountDetails.from_record(record)
+        record = account_of(entry=entries[name])
+        details = None if record is None else AccountDetails.from_record(record=record)
         summaries.append(
             UserSummary(
                 name=name,

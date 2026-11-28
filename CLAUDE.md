@@ -50,7 +50,7 @@ GitLab settings (changed in the UI by the project owner, never by Claude): `main
 - Code is fully type-annotated (Ruff `ANN`). Tests use sample or made-up data only.
 - PEP 8 and general coding standards. Module, class, and method/function docstrings are required (Google convention).
 - Add short comments for complex code (explain why, not what).
-- The project's own code and tests call framework functions and methods by keyword, every argument named (Principle VI). Framework parameters are to be positional-or-keyword: a new function or method never declares a bare `*`.
+- The project's own code and tests call framework functions and methods by keyword, every argument named (Principle VI); a guard test enforces it (`tests/repository/unit/test_call_sites.py`: imported names and constructors strictly, method names by a documented name heuristic; a call through a local alias is not followed). Framework parameters are to be positional-or-keyword: a new function or method never declares a bare `*`.
 - DRY: put shared logic in `src/utils` or `src/aoc_framework`; never copy-paste it across days or modules.
 
 ## Testing

@@ -53,7 +53,7 @@ def test_the_built_in_defaults_are_the_documented_ones() -> None:
 @pytest.mark.unit
 @pytest.mark.parametrize("value", [0, 0.0, 1, 2.5, 120, 1e6])
 def test_numbers_that_are_finite_and_not_negative_are_valid(value: float) -> None:
-    assert is_valid_seconds(value)
+    assert is_valid_seconds(value=value)
 
 
 @pytest.mark.unit
@@ -62,19 +62,19 @@ def test_numbers_that_are_finite_and_not_negative_are_valid(value: float) -> Non
     [True, False, -1, -0.001, math.nan, math.inf, -math.inf, "5", None, [1], {}],
 )
 def test_everything_else_is_not_a_valid_number_of_seconds(value: object) -> None:
-    assert not is_valid_seconds(value)
+    assert not is_valid_seconds(value=value)
 
 
 @pytest.mark.unit
 @given(value=st.floats(min_value=0, max_value=1e9, allow_nan=False))
 def test_any_generated_non_negative_finite_float_is_valid(value: float) -> None:
-    assert is_valid_seconds(value)
+    assert is_valid_seconds(value=value)
 
 
 @pytest.mark.unit
 @given(value=st.floats(max_value=-1e-9, allow_nan=False, allow_infinity=False))
 def test_any_generated_negative_float_is_not_valid(value: float) -> None:
-    assert not is_valid_seconds(value)
+    assert not is_valid_seconds(value=value)
 
 
 @pytest.mark.unit

@@ -255,7 +255,7 @@ class FakeDriver:
         self.cookie_requests.append(name)
         if self.gone:
             message = "the window was closed"
-            raise BrowserGoneError(message)
+            raise BrowserGoneError(message=message)
         signed_in = len(self.cookie_requests) > self.polls_before_cookie
         if self.token is None or not signed_in:
             return None

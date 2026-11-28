@@ -110,7 +110,7 @@ def install(
 
     setattr(limiter, _MARK, the_gate)
     target.pool_manager.headers = IdentifiedHeaders(
-        target.pool_manager.headers, refresh=refresh
+        entries=target.pool_manager.headers, refresh=refresh
     )
     target._limiter = limiter  # noqa: SLF001  # aocd's one hook, called by get and post
     return the_gate

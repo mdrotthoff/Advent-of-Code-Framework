@@ -112,7 +112,7 @@ def _pick_number(*, data: dict[str, object], key: str, default: float) -> float:
     if key not in data:
         return default
     value = data[key]
-    if is_valid_seconds(value):
+    if is_valid_seconds(value=value):
         return float(cast("float", value))
     log.warning(
         "ignoring the unusable value of %s in %s; using the default",
@@ -205,7 +205,7 @@ def _read_account_limits(*, directory: Path) -> dict[str, float]:
         if "wait_limit" not in record:
             continue
         value = record["wait_limit"]
-        if is_valid_seconds(value):
+        if is_valid_seconds(value=value):
             limits[name] = float(cast("float", value))
         else:
             log.warning(
@@ -322,7 +322,7 @@ def _change_program_setting(
 
 def _checked_seconds(*, setting: str, value: object) -> float:
     """Return ``value`` as a float, or raise for a number that is not usable."""
-    if not is_valid_seconds(value):
+    if not is_valid_seconds(value=value):
         raise InvalidSettingError(setting=setting, value=value)
     return float(cast("float", value))
 

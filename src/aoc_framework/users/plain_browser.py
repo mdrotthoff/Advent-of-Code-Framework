@@ -235,7 +235,7 @@ class PlainFirefoxSession:
                     ),
                 )
             message = "the Firefox window was closed"
-            raise BrowserGoneError(message)
+            raise BrowserGoneError(message=message)
         return None
 
     def _start_failure_detail(

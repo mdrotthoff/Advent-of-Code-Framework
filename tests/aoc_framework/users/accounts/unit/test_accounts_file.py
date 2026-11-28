@@ -64,10 +64,10 @@ def test_valid_entries_read_back_with_and_without_accounts(tmp_path: Path) -> No
     entries = file.read()
 
     assert sorted(entries) == ["empty", "github-octocat", "legacy"]
-    assert is_verified(entries["github-octocat"])
-    assert account_of(entries["github-octocat"]) == {**ACCOUNT, "wait_limit": 90}
-    assert not is_verified(entries["legacy"])
-    assert account_of(entries["legacy"]) is None
+    assert is_verified(entry=entries["github-octocat"])
+    assert account_of(entry=entries["github-octocat"]) == {**ACCOUNT, "wait_limit": 90}
+    assert not is_verified(entry=entries["legacy"])
+    assert account_of(entry=entries["legacy"]) is None
     assert entries["empty"]["token"] == ""
 
 
@@ -75,7 +75,7 @@ def test_valid_entries_read_back_with_and_without_accounts(tmp_path: Path) -> No
 def test_account_of_leaves_out_wait_limit_when_none_is_set() -> None:
     entry = cast("Entry", {"token": SECRET, **ACCOUNT})
 
-    assert account_of(entry) == ACCOUNT
+    assert account_of(entry=entry) == ACCOUNT
 
 
 DAMAGED = {

@@ -103,7 +103,7 @@ def _holder_of_token(*, entries: Mapping[str, Entry], token: str) -> str | None:
 def _holder_of_account(*, entries: Mapping[str, Entry], account_id: str) -> str | None:
     """Return the entry whose recorded account has ``account_id``."""
     for name, entry in entries.items():
-        record = account_of(entry)
+        record = account_of(entry=entry)
         if record is not None and record["account_id"] == account_id:
             return name
     return None
@@ -116,14 +116,14 @@ def _plan_new_account(
     token_holder: str | None,
 ) -> Plan:
     """Plan for an account that no entry holds yet."""
-    verified = {name for name, entry in entries.items() if is_verified(entry)}
+    verified = {name for name, entry in entries.items() if is_verified(entry=entry)}
     derived = derive_name(details=details, taken=verified)
     if token_holder is not None and token_holder in verified:
-        return Refuse(DuplicateTokenError(name=derived, other=token_holder))
+        return Refuse(error=DuplicateTokenError(name=derived, other=token_holder))
     if token_holder == derived:
         return RecordAccount(name=derived)
     if derived in entries:
-        return Refuse(NameInUseError(name=derived))
+        return Refuse(error=NameInUseError(name=derived))
     if token_holder is not None:
         return Adopt(old_name=token_holder, new_name=derived)
     return Create(name=derived)
@@ -144,7 +144,7 @@ def plan_registration(
         holds the token, record the account on such an entry, or refuse.
     """
     if details.provider not in SUPPORTED_PROVIDERS:
-        return Refuse(NameNotDerivableError(provider=details.provider))
+        return Refuse(error=NameNotDerivableError(provider=details.provider))
     token_holder = _holder_of_token(entries=entries, token=token)
     account_holder = _holder_of_account(entries=entries, account_id=details.account_id)
     if account_holder is None:
@@ -153,4 +153,6 @@ def plan_registration(
         )
     if token_holder in (None, account_holder):
         return ReplaceToken(name=account_holder)
-    return Refuse(DuplicateTokenError(name=account_holder, other=str(token_holder)))
+    return Refuse(
+        error=DuplicateTokenError(name=account_holder, other=str(token_holder))
+    )

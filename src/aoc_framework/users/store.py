@@ -244,7 +244,7 @@ def _keeping_settings(
 
 def _with_account(*, entry: Entry | None, record: AccountRecord) -> Entry:
     """Return ``entry`` (or a token-less one) with ``record`` as its account."""
-    base = _without_account(entry) if entry is not None else {"token": ""}
+    base = _without_account(entry=entry) if entry is not None else {"token": ""}
     return cast("Entry", {**base, **record})
 
 
@@ -259,7 +259,7 @@ class AccountStore(_AccountsView):
         """Return the recorded account of every entry that has one."""
         records: dict[str, AccountRecord] = {}
         for name, entry in self._file.read().items():
-            record = account_of(entry)
+            record = account_of(entry=entry)
             if record is not None:
                 records[name] = record
         return records
@@ -305,7 +305,7 @@ class AccountStore(_AccountsView):
             )
             entry = entries.get(name)
             kept = _keeping_settings(
-                new=checked, old=None if entry is None else account_of(entry)
+                new=checked, old=None if entry is None else account_of(entry=entry)
             )
             entries[name] = _with_account(entry=entry, record=kept)
             self._file.write(entries)
@@ -327,7 +327,7 @@ class AccountStore(_AccountsView):
         with self.locked():
             entries = self._file.read()
             entry = entries.get(name)
-            if entry is None or not is_verified(entry):
+            if entry is None or not is_verified(entry=entry):
                 raise AccountNotRecordedError(name=name)
             kept = {key: value for key, value in entry.items() if key != "wait_limit"}
             if seconds is not None:
@@ -373,7 +373,7 @@ class AccountStore(_AccountsView):
                 entries=entries, name=name, account_id=checked["account_id"]
             )
             entry = entries.get(name)
-            recorded = None if entry is None else account_of(entry)
+            recorded = None if entry is None else account_of(entry=entry)
             if (
                 recorded is not None
                 and recorded["account_id"] != checked["account_id"]
@@ -399,9 +399,9 @@ class AccountStore(_AccountsView):
         with self.locked():
             entries = self._file.read()
             entry = entries.get(name)
-            if entry is None or not is_verified(entry):
+            if entry is None or not is_verified(entry=entry):
                 return
-            entries[name] = cast("Entry", _without_account(entry))
+            entries[name] = cast("Entry", _without_account(entry=entry))
             self._file.write(entries)
 
     def name_for_account(self, *, account_id: str) -> str | None:

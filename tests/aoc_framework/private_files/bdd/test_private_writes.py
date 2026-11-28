@@ -8,8 +8,8 @@ import pytest
 from pytest_bdd import given, parsers, scenarios, then, when
 
 from aoc_framework.private_files import (
-    PrivatePath,
     ensure_private_tree,
+    private_path,
     write_private_atomic,
 )
 
@@ -50,7 +50,7 @@ def write_through_private_path(
     workspace: Path, name: str, folder: str, text: str
 ) -> None:
     (workspace / folder).mkdir(parents=True, exist_ok=True)
-    PrivatePath(workspace / folder / name).write_text(text, encoding="utf-8")
+    private_path(path=workspace / folder / name).write_text(text, encoding="utf-8")
 
 
 @when(parsers.parse('writing "{name}" inside "{folder}" fails halfway'))

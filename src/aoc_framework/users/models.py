@@ -189,7 +189,7 @@ class AocUser:
     def account(self) -> AccountDetails | None:
         """The recorded account details, or ``None`` before the first verification."""
         record = self._accounts.get(name=self.name)
-        return None if record is None else AccountDetails.from_record(record)
+        return None if record is None else AccountDetails.from_record(record=record)
 
     @property
     def data_dir(self) -> Path:

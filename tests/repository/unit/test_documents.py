@@ -131,6 +131,7 @@ def test_claude_md_states_the_keyword_rule_of_constitution_three(
     assert "every argument named" in text
     assert "positional-or-keyword" in text
     assert "Principle IX" in text
+    assert "a guard test enforces it" in text
 
 
 @pytest.mark.unit

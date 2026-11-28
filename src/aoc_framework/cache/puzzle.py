@@ -34,8 +34,8 @@ from aoc_framework.cache.examples import (
 )
 from aoc_framework.cache.pages import clean_initial_page, sanitise_solved_page
 from aoc_framework.private_files import (
-    PrivatePath,
     ensure_private_tree,
+    private_path,
     write_private_atomic,
 )
 from aoc_framework.site.errors import (
@@ -162,13 +162,13 @@ class CachedPuzzle(Puzzle):
             raise CacheDirectoryError(
                 folder=paths.year_dir, reason=error.strerror or type(error).__name__
             ) from error
-        self.input_data_path = PrivatePath(paths.input)
-        self.answer_a_path = PrivatePath(paths.answer_a)
-        self.answer_b_path = PrivatePath(paths.answer_b)
-        self.submit_results_path = PrivatePath(paths.submit_result)
-        self.prose0_path = PrivatePath(paths.initial_page_staging)
-        self.prose1_path = PrivatePath(paths.solved_page_1)
-        self.prose2_path = PrivatePath(paths.solved_page_2)
+        self.input_data_path = private_path(path=paths.input)
+        self.answer_a_path = private_path(path=paths.answer_a)
+        self.answer_b_path = private_path(path=paths.answer_b)
+        self.submit_results_path = private_path(path=paths.submit_result)
+        self.prose0_path = private_path(path=paths.initial_page_staging)
+        self.prose1_path = private_path(path=paths.solved_page_1)
+        self.prose2_path = private_path(path=paths.solved_page_2)
         self._discard_damaged_files()
 
     @property
@@ -306,7 +306,7 @@ class CachedPuzzle(Puzzle):
             )
             sleeper(pause)
             waited += pause
-        kind = SubmitKind.UNRECOGNISED if reply == TOO_SOON else SubmitKind(reply)
+        kind = SubmitKind.UNRECOGNISED if reply == TOO_SOON else SubmitKind(value=reply)
         if kind in JUDGED:
             self._record_judgement(part=part, value=value, message=message, kind=kind)
         return SubmitResult(kind=kind, part=part, message=message)

@@ -66,7 +66,7 @@ def _is_valid(value: object) -> bool:
         and all(
             name in PARTS
             and isinstance(entries, list)
-            and all(_is_entry(entry) for entry in entries)
+            and all(_is_entry(value=entry) for entry in entries)
             for name, entries in parts.items()
         )
     )
@@ -88,7 +88,7 @@ def read_shared_examples(*, path: Path) -> SharedExamples | None:
         return None
     except OSError, UnicodeDecodeError, json.JSONDecodeError:
         value = None
-    if not _is_valid(value):
+    if not _is_valid(value=value):
         log.warning("ignoring the damaged shared example file %s", path.name)
         return None
     return value  # type: ignore[return-value]  # validated by _is_valid above
