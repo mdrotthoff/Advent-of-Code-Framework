@@ -78,13 +78,17 @@ def test_unknown_user_error_with_no_registered_users_says_so() -> None:
 
 
 @pytest.mark.unit
-def test_every_error_takes_keyword_only_arguments(error_cases) -> None:
-    for error_type, _kwargs, _required in error_cases:
+def test_every_error_accepts_keyword_and_positional_arguments(error_cases) -> None:
+    for error_type, kwargs, _required in error_cases:
         signature = inspect.signature(
             error_type, annotation_format=annotationlib.Format.FORWARDREF
         )
-        parameters = signature.parameters.values()
-        assert all(p.kind is inspect.Parameter.KEYWORD_ONLY for p in parameters)
+        kinds = {parameter.kind for parameter in signature.parameters.values()}
+        assert inspect.Parameter.KEYWORD_ONLY not in kinds
+        bound = signature.bind(**kwargs)
+        bound.apply_defaults()
+        build = error_type  # an alias: positional use is deliberate here
+        assert str(build(*bound.args)) == str(error_type(**kwargs))
 
 
 @pytest.mark.unit

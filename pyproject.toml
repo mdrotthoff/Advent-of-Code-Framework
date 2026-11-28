@@ -1,6 +1,6 @@
 [project]
 name = "advent-of-code-framework"
-version = "0.2.0"
+version = "0.3.0"
 description = "Local enhancements to aocd: multi-user support, page caching, site interaction."
 requires-python = ">=3.15"
 license = "MIT"
@@ -84,6 +84,10 @@ ignore = [
 convention = "google"
 
 [tool.ruff.lint.per-file-ignores]
+# The call-site guard (tests/repository/unit/test_call_sites.py) makes every call inside
+# the project name its arguments, so these three rules are ignored for the framework
+# only (Ruff's max-positional-args is global): outside callers may pass by position.
+"src/aoc_framework/**" = ["PLR0917", "FBT001", "FBT002"]
 "tests/**" = [
     "INP001",  # no __init__.py in tests: tests/aoc and tests/utils would shadow src packages
     "S101",    # assert is the pytest idiom

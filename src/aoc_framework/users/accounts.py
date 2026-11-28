@@ -77,9 +77,7 @@ def account_of(entry: Entry) -> AccountRecord | None:
     return record
 
 
-def require_unused_token(
-    *, entries: Mapping[str, Entry], name: str, token: str
-) -> None:
+def require_unused_token(entries: Mapping[str, Entry], name: str, token: str) -> None:
     """Refuse a non-empty token that another entry already holds.
 
     Raises:
@@ -93,7 +91,7 @@ def require_unused_token(
 
 
 def require_free_account(
-    *, entries: Mapping[str, Entry], name: str, account_id: str
+    entries: Mapping[str, Entry], name: str, account_id: str
 ) -> None:
     """Refuse an account that an entry other than ``name`` already holds.
 
@@ -107,7 +105,7 @@ def require_free_account(
 
 
 def build_entries(
-    *, tokens: Mapping[str, str], records: Mapping[str, AccountRecord]
+    tokens: Mapping[str, str], records: Mapping[str, AccountRecord]
 ) -> dict[str, Entry]:
     """Merge the old token map and account records into combined entries.
 
@@ -128,7 +126,7 @@ class AccountsFile(JsonStore[Entry]):
     it from the old files (feature 004, FR-026); the old files are never changed.
     """
 
-    def __init__(self, *, directory: Path, lock: LockSettings | None = None) -> None:
+    def __init__(self, directory: Path, lock: LockSettings | None = None) -> None:
         """Describe the file; nothing is read or created yet.
 
         Args:
@@ -205,7 +203,7 @@ class AccountsFile(JsonStore[Entry]):
             return self._warn_and_use(entries=entries)
         return written
 
-    def _require_combinable(self, *, entries: Mapping[str, Entry]) -> None:
+    def _require_combinable(self, entries: Mapping[str, Entry]) -> None:
         """Refuse old files whose merge would not make a valid combined file."""
         try:
             self._validate(raw=cast("dict[str, object]", self._document(data=entries)))
@@ -217,7 +215,7 @@ class AccountsFile(JsonStore[Entry]):
         return self._warn_and_use(entries=self._old_entries())
 
     @staticmethod
-    def _warn_and_use(*, entries: dict[str, Entry]) -> dict[str, Entry]:
+    def _warn_and_use(entries: dict[str, Entry]) -> dict[str, Entry]:
         """Log one warning (naming the file, never a value) and return ``entries``."""
         log.warning(
             "could not create %s from the old files; using the old files as they "
@@ -248,7 +246,7 @@ class AccountsFile(JsonStore[Entry]):
         self._require_unique(entries=checked)
         return checked
 
-    def _check_entry(self, *, name: str, value: object) -> Entry:
+    def _check_entry(self, name: str, value: object) -> Entry:
         """Return one entry if it is well formed, else raise the damaged-file error."""
         if NAME_PATTERN.fullmatch(name) is None or not isinstance(value, dict):
             raise self._damaged()
@@ -268,7 +266,7 @@ class AccountsFile(JsonStore[Entry]):
             TOKEN_FILTER.register(token=token)
         return cast("Entry", dict(value))
 
-    def _require_unique(self, *, entries: Mapping[str, Entry]) -> None:
+    def _require_unique(self, entries: Mapping[str, Entry]) -> None:
         """Refuse a file in which two entries share an account id or a token."""
         account_ids: set[str] = set()
         tokens: set[str] = set()

@@ -58,13 +58,13 @@ def signature_of(function_name: str) -> inspect.Signature:
 
 @pytest.mark.unit
 @pytest.mark.parametrize("function_name", sorted(EXPECTED_PARAMETERS))
-def test_every_public_function_takes_only_keyword_parameters(
+def test_every_public_function_takes_only_positional_or_keyword_parameters(
     function_name: str,
 ) -> None:
     signature = signature_of(function_name)
 
     kinds = {parameter.kind for parameter in signature.parameters.values()}
-    assert kinds <= {inspect.Parameter.KEYWORD_ONLY}
+    assert kinds <= {inspect.Parameter.POSITIONAL_OR_KEYWORD}
     assert list(signature.parameters) == EXPECTED_PARAMETERS[function_name]
 
 

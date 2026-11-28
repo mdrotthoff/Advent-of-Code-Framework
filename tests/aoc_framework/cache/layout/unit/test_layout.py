@@ -203,8 +203,7 @@ def test_the_layout_and_the_paths_are_frozen() -> None:
 
 
 @pytest.mark.unit
-def test_the_parameters_are_keyword_only() -> None:
-    factory: Callable[..., CacheLayout] = CacheLayout
+def test_the_parameters_accept_positional_arguments() -> None:
+    factory: Callable[..., CacheLayout] = CacheLayout  # an alias: deliberate
 
-    with pytest.raises(TypeError):
-        factory(ROOT, "1")
+    assert factory(ROOT, "1") == CacheLayout(root=ROOT, account_id="1")

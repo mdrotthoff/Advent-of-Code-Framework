@@ -18,7 +18,7 @@ VISIBLE_CHARACTERS = 4
 AOCD_LOGGER_NAME = "aocd"
 
 
-def mask_token(*, token: str) -> str:
+def mask_token(token: str) -> str:
     """Return the safe, short form of a token.
 
     Args:
@@ -33,7 +33,7 @@ def mask_token(*, token: str) -> str:
     return MASK_PREFIX + token[-VISIBLE_CHARACTERS:]
 
 
-def mask_text(*, text: str, tokens: Iterable[str]) -> str:
+def mask_text(text: str, tokens: Iterable[str]) -> str:
     """Replace every occurrence of each token in ``text`` with its masked form.
 
     Args:
@@ -62,7 +62,7 @@ class TokenRedactionFilter(logging.Filter):
         self._tokens: set[str] = set()
         self._lock = threading.Lock()
 
-    def register(self, *, token: str) -> None:
+    def register(self, token: str) -> None:
         """Start masking ``token`` in every record this filter sees.
 
         Args:
@@ -71,7 +71,7 @@ class TokenRedactionFilter(logging.Filter):
         with self._lock:
             self._tokens.add(token)
 
-    def unregister(self, *, token: str) -> None:
+    def unregister(self, token: str) -> None:
         """Stop masking ``token``.
 
         Args:

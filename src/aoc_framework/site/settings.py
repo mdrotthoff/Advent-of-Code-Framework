@@ -107,7 +107,7 @@ def _defaults_text() -> str:
     return json.dumps(data, indent=2, sort_keys=True) + "\n"
 
 
-def _pick_number(*, data: dict[str, object], key: str, default: float) -> float:
+def _pick_number(data: dict[str, object], key: str, default: float) -> float:
     """Return a valid number from ``data[key]``, else ``default`` with a warning."""
     if key not in data:
         return default
@@ -122,7 +122,7 @@ def _pick_number(*, data: dict[str, object], key: str, default: float) -> float:
     return default
 
 
-def _pick_contact(*, data: dict[str, object]) -> str:
+def _pick_contact(data: dict[str, object]) -> str:
     """Return a valid contact from the data, else the default with a warning."""
     key = "contact_email"
     if key not in data:
@@ -138,7 +138,7 @@ def _pick_contact(*, data: dict[str, object]) -> str:
     return DEFAULTS.contact_email
 
 
-def _parse_config(*, raw: str) -> SiteSettings:
+def _parse_config(raw: str) -> SiteSettings:
     """Turn the text of ``config.json`` into settings, falling back per value."""
     try:
         data = json.loads(raw)
@@ -160,7 +160,7 @@ def _parse_config(*, raw: str) -> SiteSettings:
     )
 
 
-def _load_config(*, path: Path) -> object:
+def _load_config(path: Path) -> object:
     """Read ``config.json``: the settings, or ``_MISSING`` when there is no file."""
     try:
         raw = path.read_text(encoding="utf-8")
@@ -172,7 +172,7 @@ def _load_config(*, path: Path) -> object:
     return _parse_config(raw=raw)
 
 
-def _create_defaults(*, directory: Path) -> None:
+def _create_defaults(directory: Path) -> None:
     """Create ``config.json`` with the defaults unless a file appeared meanwhile."""
     path = directory / CONFIG_FILENAME
     try:
@@ -183,7 +183,7 @@ def _create_defaults(*, directory: Path) -> None:
         log.warning("could not create %s; using the defaults", CONFIG_FILENAME)
 
 
-def _read_config(*, directory: Path) -> SiteSettings:
+def _read_config(directory: Path) -> SiteSettings:
     """Read the program-level settings, creating the file with defaults if absent."""
     path = directory / CONFIG_FILENAME
     loaded = _load_config(path=path)
@@ -193,7 +193,7 @@ def _read_config(*, directory: Path) -> SiteSettings:
     return DEFAULTS if loaded is _MISSING else cast("SiteSettings", loaded)
 
 
-def _read_account_limits(*, directory: Path) -> dict[str, float]:
+def _read_account_limits(directory: Path) -> dict[str, float]:
     """Read the accounts' own wait limits, ignoring unusable ones with a warning."""
     try:
         records = AccountStore(directory=directory).read()
@@ -217,7 +217,7 @@ def _read_account_limits(*, directory: Path) -> dict[str, float]:
     return limits
 
 
-def _ensure(*, directory: Path) -> _Loaded:
+def _ensure(directory: Path) -> _Loaded:
     """Return the cached entry of ``directory``, reading it first if needed.
 
     The caller holds ``_CACHE_LOCK``.
@@ -249,7 +249,7 @@ def current_settings() -> SiteSettings:
     return _loaded().settings
 
 
-def wait_limit_for(*, name: str) -> float:
+def wait_limit_for(name: str) -> float:
     """Return the wait limit that applies to a user.
 
     Args:
@@ -278,7 +278,7 @@ def reload_settings() -> SiteSettings:
     return current_settings()
 
 
-def _read_raw_config(*, path: Path) -> dict[str, object]:
+def _read_raw_config(path: Path) -> dict[str, object]:
     """Read ``config.json`` for a change: defaults when absent, an error if damaged."""
     try:
         raw = path.read_text(encoding="utf-8")
@@ -295,7 +295,7 @@ def _read_raw_config(*, path: Path) -> dict[str, object]:
     return data
 
 
-def _set_config_key(*, key: str, value: object, directory: Path) -> None:
+def _set_config_key(key: str, value: object, directory: Path) -> None:
     """Change one key of ``config.json`` under the lock, keeping every other entry."""
     path = directory / CONFIG_FILENAME
     ensure_private_dir(path=directory)
@@ -307,7 +307,6 @@ def _set_config_key(*, key: str, value: object, directory: Path) -> None:
 
 
 def _change_program_setting(
-    *,
     key: str,
     value: float | str,
     apply: Callable[[SiteSettings], SiteSettings],
@@ -320,14 +319,14 @@ def _change_program_setting(
         _CACHE[directory] = replace(entry, settings=apply(entry.settings))
 
 
-def _checked_seconds(*, setting: str, value: object) -> float:
+def _checked_seconds(setting: str, value: object) -> float:
     """Return ``value`` as a float, or raise for a number that is not usable."""
     if not is_valid_seconds(value=value):
         raise InvalidSettingError(setting=setting, value=value)
     return float(cast("float", value))
 
 
-def set_request_gap(*, seconds: float) -> None:
+def set_request_gap(seconds: float) -> None:
     """Change the minimum gap between requests, in ``config.json``, at once.
 
     Args:
@@ -346,7 +345,7 @@ def set_request_gap(*, seconds: float) -> None:
     )
 
 
-def set_default_wait_limit(*, seconds: float) -> None:
+def set_default_wait_limit(seconds: float) -> None:
     """Change the wait limit for accounts that set none, in ``config.json``, at once.
 
     Args:
@@ -365,7 +364,7 @@ def set_default_wait_limit(*, seconds: float) -> None:
     )
 
 
-def set_contact_email(*, address: str) -> None:
+def set_contact_email(address: str) -> None:
     """Change the contact address sent with requests, in ``config.json``, at once.
 
     Args:
@@ -385,7 +384,7 @@ def set_contact_email(*, address: str) -> None:
     )
 
 
-def _change_account_limit(*, name: str, seconds: float | None) -> None:
+def _change_account_limit(name: str, seconds: float | None) -> None:
     """Write (or remove) one account's limit, then apply it in this program."""
     known = registry.token_store().names()
     if name not in known:
@@ -400,7 +399,7 @@ def _change_account_limit(*, name: str, seconds: float | None) -> None:
             limits[name] = seconds
 
 
-def set_wait_limit(*, name: str, seconds: float) -> None:
+def set_wait_limit(name: str, seconds: float) -> None:
     """Give one account its own wait limit, in ``accounts.json``, at once.
 
     Args:
@@ -418,7 +417,7 @@ def set_wait_limit(*, name: str, seconds: float) -> None:
     _change_account_limit(name=name, seconds=value)
 
 
-def clear_wait_limit(*, name: str) -> None:
+def clear_wait_limit(name: str) -> None:
     """Remove an account's own wait limit so the default applies, at once.
 
     Args:

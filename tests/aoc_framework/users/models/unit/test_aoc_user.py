@@ -117,8 +117,8 @@ def test_the_puzzle_knows_its_users_local_name_and_the_signature_is_unchanged(
     parameters = inspect.signature(type(user).puzzle).parameters
     assert [(p.name, p.kind) for p in parameters.values()] == [
         ("self", inspect.Parameter.POSITIONAL_OR_KEYWORD),
-        ("year", inspect.Parameter.KEYWORD_ONLY),
-        ("day", inspect.Parameter.KEYWORD_ONLY),
+        ("year", inspect.Parameter.POSITIONAL_OR_KEYWORD),
+        ("day", inspect.Parameter.POSITIONAL_OR_KEYWORD),
     ]
 
 

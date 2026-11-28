@@ -27,7 +27,7 @@ CONTACT_RULE = (
 )
 
 
-def format_remaining(*, remaining: timedelta) -> str:
+def format_remaining(remaining: timedelta) -> str:
     """Show a remaining time in its largest units, rounded up to whole seconds.
 
     Args:
@@ -57,7 +57,7 @@ class SiteError(UserError):
 class InvalidSettingError(SiteError):
     """A setting was given a value that is not acceptable."""
 
-    def __init__(self, *, setting: str, value: object) -> None:
+    def __init__(self, setting: str, value: object) -> None:
         """Name the setting, show the value shortened, and state the rule.
 
         Args:
@@ -78,7 +78,7 @@ class InvalidSettingError(SiteError):
 class SettingsFileDamagedError(SiteError):
     """A settings file is damaged and cannot be changed safely."""
 
-    def __init__(self, *, path: str) -> None:
+    def __init__(self, path: str) -> None:
         """Name the file and say it was left alone.
 
         Args:
@@ -96,7 +96,7 @@ class SettingsFileDamagedError(SiteError):
 class PuzzleNotUnlockedError(SiteError):
     """A puzzle that has not opened yet was requested."""
 
-    def __init__(self, *, year: int, day: int, remaining: timedelta) -> None:
+    def __init__(self, year: int, day: int, remaining: timedelta) -> None:
         """Name the puzzle and the time left until it opens.
 
         Args:
@@ -118,7 +118,7 @@ class PuzzleNotUnlockedError(SiteError):
 class SubmissionTooSoonError(SiteError):
     """The site asks for a wait that does not fit in the wait limit."""
 
-    def __init__(self, *, remaining: float, limit: float) -> None:
+    def __init__(self, remaining: float, limit: float) -> None:
         """Say how long the site asks to wait and what the limit allows.
 
         Args:
@@ -139,7 +139,7 @@ class SubmissionTooSoonError(SiteError):
 class SubmissionRejectedError(SiteError):
     """A value was refused before anything was sent to the site."""
 
-    def __init__(self, *, reason: str) -> None:
+    def __init__(self, reason: str) -> None:
         """State why the value was refused.
 
         Args:
@@ -155,7 +155,7 @@ class SubmissionRejectedError(SiteError):
 class SubmissionRequestError(SiteError):
     """A submission failed before the site could judge the answer."""
 
-    def __init__(self, *, status: int | None, reason: str = "") -> None:
+    def __init__(self, status: int | None, reason: str = "") -> None:
         """Say what went wrong and that nothing was recorded.
 
         Args:
@@ -179,7 +179,7 @@ class SubmissionRequestError(SiteError):
 class ProjectIdentityError(SiteError):
     """The package name or version cannot be used in the identification."""
 
-    def __init__(self, *, source: str, reason: str) -> None:
+    def __init__(self, source: str, reason: str) -> None:
         """Name the place the value came from and the problem.
 
         Args:

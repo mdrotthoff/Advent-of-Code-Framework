@@ -132,6 +132,7 @@ def test_claude_md_states_the_keyword_rule_of_constitution_three(
     assert "positional-or-keyword" in text
     assert "Principle IX" in text
     assert "a guard test enforces it" in text
+    assert "are to be positional-or-keyword" not in text
 
 
 @pytest.mark.unit
@@ -154,6 +155,7 @@ def test_the_readme_says_the_project_calls_the_framework_by_keyword(
         "call framework functions and methods by keyword, every argument named"
         in readme
     )
+    assert "accept positional arguments in the documented order" in readme
 
 
 @pytest.mark.unit

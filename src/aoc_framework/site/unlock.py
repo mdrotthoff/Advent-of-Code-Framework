@@ -15,7 +15,7 @@ from aoc_framework.users._aocd import AOC_TZ
 NO_TIME = dt.timedelta(0)
 
 
-def _checked_date(*, year: object, day: object) -> tuple[int, int]:
+def _checked_date(year: object, day: object) -> tuple[int, int]:
     """Validate the date the same way the cache layout does (the year first)."""
     # Imported here: ``aoc_framework.cache`` imports this module (research R-08).
     from aoc_framework.cache.layout import validate_puzzle_date  # noqa: PLC0415
@@ -23,7 +23,7 @@ def _checked_date(*, year: object, day: object) -> tuple[int, int]:
     return validate_puzzle_date(year=year, day=day)
 
 
-def opening_moment(*, year: int, day: int) -> dt.datetime:
+def opening_moment(year: int, day: int) -> dt.datetime:
     """Return the moment a puzzle opens.
 
     Args:
@@ -41,7 +41,7 @@ def opening_moment(*, year: int, day: int) -> dt.datetime:
 
 
 def time_until_unlock(
-    *, year: int, day: int, now: dt.datetime | None = None
+    year: int, day: int, now: dt.datetime | None = None
 ) -> dt.timedelta:
     """Return how long is left until a puzzle opens.
 
@@ -66,7 +66,7 @@ def time_until_unlock(
     return max(opening - now, NO_TIME)
 
 
-def is_unlocked(*, year: int, day: int, now: dt.datetime | None = None) -> bool:
+def is_unlocked(year: int, day: int, now: dt.datetime | None = None) -> bool:
     """Tell whether a puzzle has opened (the opening instant itself counts as open).
 
     Args:
@@ -80,7 +80,7 @@ def is_unlocked(*, year: int, day: int, now: dt.datetime | None = None) -> bool:
     return time_until_unlock(year=year, day=day, now=now) == NO_TIME
 
 
-def require_unlocked(*, year: int, day: int, now: dt.datetime | None = None) -> None:
+def require_unlocked(year: int, day: int, now: dt.datetime | None = None) -> None:
     """Fail unless a puzzle has opened.
 
     Args:

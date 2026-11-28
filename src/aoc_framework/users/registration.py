@@ -90,7 +90,7 @@ class AlignResult:
     changed: bool
 
 
-def _holder_of_token(*, entries: Mapping[str, Entry], token: str) -> str | None:
+def _holder_of_token(entries: Mapping[str, Entry], token: str) -> str | None:
     """Return the entry that holds ``token``; an empty token is never held."""
     if not token:
         return None
@@ -100,7 +100,7 @@ def _holder_of_token(*, entries: Mapping[str, Entry], token: str) -> str | None:
     return None
 
 
-def _holder_of_account(*, entries: Mapping[str, Entry], account_id: str) -> str | None:
+def _holder_of_account(entries: Mapping[str, Entry], account_id: str) -> str | None:
     """Return the entry whose recorded account has ``account_id``."""
     for name, entry in entries.items():
         record = account_of(entry=entry)
@@ -110,7 +110,6 @@ def _holder_of_account(*, entries: Mapping[str, Entry], account_id: str) -> str 
 
 
 def _plan_new_account(
-    *,
     entries: Mapping[str, Entry],
     details: AccountDetails,
     token_holder: str | None,
@@ -130,7 +129,7 @@ def _plan_new_account(
 
 
 def plan_registration(
-    *, entries: Mapping[str, Entry], details: AccountDetails, token: str
+    entries: Mapping[str, Entry], details: AccountDetails, token: str
 ) -> Plan:
     """Decide how to register a verified account and its token.
 

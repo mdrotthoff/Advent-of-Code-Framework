@@ -91,7 +91,6 @@ def _require_display(operation: str) -> None:
 
 
 def _wait_for_session(
-    *,
     driver: DriverSession,
     name: str | None,
     login_timeout: float,
@@ -118,7 +117,7 @@ def _wait_for_session(
         waited += poll_interval
 
 
-def _opening_line(*, name: str | None, seconds: float) -> str:
+def _opening_line(name: str | None, seconds: float) -> str:
     """Say which window is opening and what the owner should do in it."""
     who = "a new sign-in" if name is None else f"user {name!r}"
     return (
@@ -129,7 +128,7 @@ def _opening_line(*, name: str | None, seconds: float) -> str:
     )
 
 
-def _close(*, driver: DriverSession) -> None:
+def _close(driver: DriverSession) -> None:
     """Close the browser; a failure here must never hide the real outcome."""
     try:
         driver.quit()
@@ -148,7 +147,6 @@ def _preconditions(operation: str) -> None:
 
 
 def collect_session(
-    *,
     name: str | None,
     driver_factory: DriverFactory,
     sleep: Callable[[float], None],
@@ -190,7 +188,6 @@ def collect_session(
 
 
 def sign_in(
-    *,
     login_timeout: float = DEFAULT_LOGIN_TIMEOUT,
     poll_interval: float = DEFAULT_POLL_INTERVAL,
     driver_factory: DriverFactory = plain_firefox_factory,
@@ -241,7 +238,6 @@ def sign_in(
 
 
 def refresh_token(  # noqa: PLR0913  # every collaborator is injectable for tests
-    *,
     name: str,
     allow_owner_change: bool = False,
     login_timeout: float = DEFAULT_LOGIN_TIMEOUT,

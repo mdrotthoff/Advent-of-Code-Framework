@@ -56,7 +56,6 @@ class IdentifiedHeaders(dict[str, str]):
     def __init__(
         self,
         entries: Mapping[str, str],
-        *,
         refresh: Callable[[dict[str, str]], None],
     ) -> None:
         """Copy ``entries``; ``refresh`` brings the ``User-Agent`` up to date."""
@@ -70,7 +69,6 @@ class IdentifiedHeaders(dict[str, str]):
 
 
 def install(
-    *,
     client: object,
     gate: RequestGate | None = None,
     settings_source: Callable[[], SiteSettings] | None = None,

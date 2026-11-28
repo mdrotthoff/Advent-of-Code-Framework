@@ -23,7 +23,7 @@ PROSE_FOLDER = "prose"
 EXAMPLES_FOLDER = "examples"
 
 
-def validate_puzzle_date(*, year: object, day: object) -> tuple[int, int]:
+def validate_puzzle_date(year: object, day: object) -> tuple[int, int]:
     """Check a puzzle's year and day, the year first.
 
     Args:
@@ -50,12 +50,12 @@ def validate_puzzle_date(*, year: object, day: object) -> tuple[int, int]:
     return year, day
 
 
-def _stem(*, year: int, day: int) -> str:
+def _stem(year: int, day: int) -> str:
     """Return the ``<year>_<DD>`` prefix of a puzzle's file names."""
     return f"{year}_{day:02d}"
 
 
-def shared_initial_page_path(*, root: Path, year: int, day: int) -> Path:
+def shared_initial_page_path(root: Path, year: int, day: int) -> Path:
     """Return where the shared (cleaned) initial page of a puzzle is kept.
 
     Args:
@@ -70,7 +70,7 @@ def shared_initial_page_path(*, root: Path, year: int, day: int) -> Path:
     return root / PROSE_FOLDER / str(year) / f"{_stem(year=year, day=day)}_prose.0.html"
 
 
-def shared_examples_path(*, root: Path, year: int, day: int) -> Path:
+def shared_examples_path(root: Path, year: int, day: int) -> Path:
     """Return where the shared example data of a puzzle is kept.
 
     Args:
@@ -90,7 +90,7 @@ def shared_examples_path(*, root: Path, year: int, day: int) -> Path:
     )
 
 
-@dataclass(frozen=True, kw_only=True)
+@dataclass(frozen=True)
 class PuzzlePaths:
     """Every path the cache uses for one puzzle of one account."""
 
@@ -106,7 +106,7 @@ class PuzzlePaths:
     shared_examples: Path
 
 
-@dataclass(frozen=True, kw_only=True)
+@dataclass(frozen=True)
 class CacheLayout:
     """The cache layout of one account under one ``aoc-data`` folder.
 
@@ -128,7 +128,7 @@ class CacheLayout:
         if not ACCOUNT_ID_PATTERN.fullmatch(self.account_id):
             raise InvalidAccountIdError(account_id=self.account_id)
 
-    def for_puzzle(self, *, year: int, day: int) -> PuzzlePaths:
+    def for_puzzle(self, year: int, day: int) -> PuzzlePaths:
         """Return the paths of one puzzle (nothing is created).
 
         Args:

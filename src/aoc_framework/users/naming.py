@@ -23,7 +23,7 @@ FIRST_SUFFIX_DIGITS = 4
 NON_NAME_RUN = re.compile(r"[^a-z0-9]+")
 
 
-def _slug(*, account_name: str) -> str:
+def _slug(account_name: str) -> str:
     """Fold an account name to lower-case ASCII words joined by single hyphens.
 
     Characters without an ASCII form (for example ``ø`` or Chinese characters) are
@@ -37,7 +37,7 @@ def _slug(*, account_name: str) -> str:
     return NON_NAME_RUN.sub("-", ascii_text).strip("-")
 
 
-def derive_name(*, details: AccountDetails, taken: Collection[str] = ()) -> str:
+def derive_name(details: AccountDetails, taken: Collection[str] = ()) -> str:
     """Return the local name for an account.
 
     The name is the provider, a hyphen and the folded account name, cut to 32
