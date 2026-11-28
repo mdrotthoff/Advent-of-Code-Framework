@@ -68,7 +68,7 @@ Layout as in `docs/session-handoff.md`, written by `tools/session_snapshot.py`.
 | `RESTORE.md`, `expiring.md` | script | the standing text of the document with the "as of" date |
 | `git/` | script | `git` commands with fixed arguments; copies of small non-secret untracked files |
 | `plan/`, `memory/` | script | copies from `--claude-dir` |
-| `decisions.md`, `todo.md`, `gitlab.md` | assistant, via `--notes` | the notes are scanned before any copy and written into the partial folder before the folder scan; "not supplied" when absent |
+| `decisions.md`, `todo.md`, `gitlab.md` (and the list of plan files to copy, `## plans`) | assistant, via `--notes` | the notes are scanned before any copy and written into the partial folder before the folder scan; "not supplied" when absent |
 | `local/session-state/LATEST` | script | one line, replaced atomically after the rename |
 
 Never written: tokens or cookies, `.env*`, `aoc-data/`, the glab configuration, puzzle text or inputs, transcripts. Scan patterns: `session=` plus 20 or more hex characters; `glpat-` plus 10 or more characters; 64 or more hex characters. A finding names the file and the pattern, never the text, and removes the partial folder.

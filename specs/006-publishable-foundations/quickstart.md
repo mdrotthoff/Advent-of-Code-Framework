@@ -56,10 +56,10 @@ Run a CPU burner in a second terminal (for example `yes > /dev/null` once per co
 ```bash
 uv run python tools/session_snapshot.py --notes local/session-notes.md
 ls local/session-state; cat local/session-state/LATEST
-grep -rEl 'session=[0-9a-fA-F]{20,}|glpat-[A-Za-z0-9_-]{10,}|[0-9a-fA-F]{64,}' local/session-state/$(cat local/session-state/LATEST)     # prints nothing
+grep -rPl 'session=[0-9a-fA-F]{20,}|glpat-[A-Za-z0-9_-]{10,}|(?<!sha256:)[0-9a-fA-F]{64,}' local/session-state/$(cat local/session-state/LATEST)     # prints nothing (-P: ERE has no lookbehind, grep -E would exit 2 and print nothing)
 ```
 
-The notes file holds the three judgement sections written by the assistant; the script scans them before any copy, then writes them into the snapshot.
+The notes file holds the judgement sections written by the assistant (`## decisions`, `## todo`, `## gitlab`, and `## plans` naming the active plan files under `~/.claude/plans/`); the script scans them before any copy, then writes them into the snapshot.
 
 ## Mutation run for the guards (scratch, not committed)
 
