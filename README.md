@@ -15,7 +15,7 @@ pre-commit install               # enable git hooks
 ```
 
 Layout: `src/aoc` (solutions in `yYYYY/day_NN.py` with `part1`/`part2`, plus common solution code), `src/aoc_framework` (local aocd enhancements: `users`, `cache`, `site`), `src/utils` (shared helpers for solving puzzles), tests in `tests/` mirroring `src/`, project documents in `docs/`.
-The project's own code and tests call framework functions and methods by keyword, every argument named (constitution Principle VI).
+Framework functions and methods accept positional arguments in the documented order (every parameter is positional-or-keyword); the project's own code and tests call framework functions and methods by keyword, every argument named (constitution Principle VI).
 Runtime data (tokens, cached pages, puzzle inputs, and the settings file `config.json`) lives in `aoc-data/`, organised by account and year (see [Page caching](#page-caching) and [Site interaction](#site-interaction)), and is gitignored; never commit puzzle text or inputs.
 
 

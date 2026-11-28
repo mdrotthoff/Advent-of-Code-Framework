@@ -23,7 +23,7 @@ PROSE_FOLDER = "prose"
 EXAMPLES_FOLDER = "examples"
 
 
-def validate_puzzle_date(*, year: object, day: object) -> tuple[int, int]:
+def validate_puzzle_date(year: object, day: object) -> tuple[int, int]:
     """Check a puzzle's year and day, the year first.
 
     Args:
@@ -50,12 +50,12 @@ def validate_puzzle_date(*, year: object, day: object) -> tuple[int, int]:
     return year, day
 
 
-def _stem(*, year: int, day: int) -> str:
+def _stem(year: int, day: int) -> str:
     """Return the ``<year>_<DD>`` prefix of a puzzle's file names."""
     return f"{year}_{day:02d}"
 
 
-def shared_initial_page_path(*, root: Path, year: int, day: int) -> Path:
+def shared_initial_page_path(root: Path, year: int, day: int) -> Path:
     """Return where the shared (cleaned) initial page of a puzzle is kept.
 
     Args:
@@ -70,7 +70,7 @@ def shared_initial_page_path(*, root: Path, year: int, day: int) -> Path:
     return root / PROSE_FOLDER / str(year) / f"{_stem(year=year, day=day)}_prose.0.html"
 
 
-def shared_examples_path(*, root: Path, year: int, day: int) -> Path:
+def shared_examples_path(root: Path, year: int, day: int) -> Path:
     """Return where the shared example data of a puzzle is kept.
 
     Args:
@@ -90,9 +90,22 @@ def shared_examples_path(*, root: Path, year: int, day: int) -> Path:
     )
 
 
-@dataclass(frozen=True, kw_only=True)
+@dataclass(frozen=True)
 class PuzzlePaths:
-    """Every path the cache uses for one puzzle of one account."""
+    """Every path the cache uses for one puzzle of one account.
+
+    Attributes:
+        year_dir: The folder of the puzzle year.
+        input: The puzzle input.
+        answer_a: The remembered answer to part one.
+        answer_b: The remembered answer to part two.
+        submit_result: The remembered submission results.
+        solved_page_1: The page after part one is solved.
+        solved_page_2: The page after part two is solved.
+        initial_page_staging: Where the initial page is staged before it is shared.
+        shared_initial_page: The cleaned initial page shared by all accounts.
+        shared_examples: The example data shared by all accounts.
+    """
 
     year_dir: Path
     input: Path
@@ -106,7 +119,7 @@ class PuzzlePaths:
     shared_examples: Path
 
 
-@dataclass(frozen=True, kw_only=True)
+@dataclass(frozen=True)
 class CacheLayout:
     """The cache layout of one account under one ``aoc-data`` folder.
 
@@ -128,7 +141,7 @@ class CacheLayout:
         if not ACCOUNT_ID_PATTERN.fullmatch(self.account_id):
             raise InvalidAccountIdError(account_id=self.account_id)
 
-    def for_puzzle(self, *, year: int, day: int) -> PuzzlePaths:
+    def for_puzzle(self, year: int, day: int) -> PuzzlePaths:
         """Return the paths of one puzzle (nothing is created).
 
         Args:

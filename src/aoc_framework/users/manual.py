@@ -26,7 +26,6 @@ PROMPT = "Advent of Code session token (hidden): "
 
 
 def enter_token(
-    *,
     prompt: Callable[[str], str] = getpass.getpass,
     owner_of: OwnerLookup = aocd_get_owner,
 ) -> Registration:

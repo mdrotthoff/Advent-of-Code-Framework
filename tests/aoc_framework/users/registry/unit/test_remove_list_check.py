@@ -144,7 +144,7 @@ def test_list_users_shows_details_or_not_yet_verified_and_never_a_token(
     summaries = list_users()
 
     assert [summary.name for summary in summaries] == ["alex", "sam", "zed"]
-    assert summaries[0].account == AccountDetails.from_record(OCTOCAT)
+    assert summaries[0].account == AccountDetails.from_record(record=OCTOCAT)
     assert summaries[1].account is None
     assert summaries[2].account is None
     assert TOKEN not in repr(summaries)
@@ -166,7 +166,7 @@ def test_check_token_records_the_account_on_first_success(
 
     details = check_token(name="alex", owner_of=fake_owner_of)
 
-    assert details == AccountDetails.from_record(OCTOCAT)
+    assert details == AccountDetails.from_record(record=OCTOCAT)
     assert fake_owner_of.calls == [TOKEN]
     assert AccountStore(directory=configured_data_dir).get(name="alex") == OCTOCAT
 

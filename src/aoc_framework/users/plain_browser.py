@@ -54,7 +54,7 @@ COOKIE_QUERY = (
 log = logging.getLogger(__name__)
 
 
-def read_session_cookie(*, profile: Path) -> str | None:
+def read_session_cookie(profile: Path) -> str | None:
     """Read the Advent of Code session cookie from a profile's cookie file.
 
     Firefox keeps its cookie database locked while it runs (every direct read fails
@@ -87,7 +87,7 @@ def read_session_cookie(*, profile: Path) -> str | None:
         shutil.rmtree(scratch, ignore_errors=True)
 
 
-def _query_cookie(*, database: Path) -> str | None:
+def _query_cookie(database: Path) -> str | None:
     """Run the one fixed cookie query against a snapshot of the database."""
     connection = sqlite3.connect(database, timeout=SQLITE_TIMEOUT_SECONDS)
     try:
@@ -100,7 +100,7 @@ def _query_cookie(*, database: Path) -> str | None:
     return value if isinstance(value, str) and value else None
 
 
-def build_command(*, firefox: str, profile: Path, url: str) -> list[str]:
+def build_command(firefox: str, profile: Path, url: str) -> list[str]:
     """Build the Firefox command line: a plain window with a given profile.
 
     No Marionette, remote-debugging, headless, or preference option is passed, so
@@ -118,7 +118,6 @@ def build_command(*, firefox: str, profile: Path, url: str) -> list[str]:
 
 
 def choose_profile_parent(
-    *,
     firefox: Path,
     home: Path | None = None,
     snap_root: Path | None = None,
@@ -163,7 +162,6 @@ class PlainFirefoxSession:
 
     def __init__(  # noqa: PLR0913  # every collaborator is injectable for tests
         self,
-        *,
         firefox: str,
         parent: Path | None,
         grace_seconds: float,
@@ -235,11 +233,11 @@ class PlainFirefoxSession:
                     ),
                 )
             message = "the Firefox window was closed"
-            raise BrowserGoneError(message)
+            raise BrowserGoneError(message=message)
         return None
 
     def _start_failure_detail(
-        self, *, process: subprocess.Popen[bytes], profile: Path
+        self, process: subprocess.Popen[bytes], profile: Path
     ) -> str:
         """Describe an immediate exit: its status and Firefox's last message."""
         detail = f"Firefox exited right after starting (status {process.poll()})"
@@ -247,7 +245,7 @@ class PlainFirefoxSession:
         return f"{detail}: {summarize_start_failure(text=last)}" if last else detail
 
     @staticmethod
-    def _last_log_line(*, profile: Path) -> str:
+    def _last_log_line(profile: Path) -> str:
         """Return the last non-empty line Firefox wrote to its start log."""
         try:
             text = (profile / START_LOG).read_text(errors="replace")
@@ -290,9 +288,7 @@ class PlainFirefoxSession:
             log.debug("could not delete the temporary profile")
             self._report_kept(profile=profile, reason="it could not be deleted")
 
-    def _wait_for_exit(
-        self, *, process: subprocess.Popen[bytes], seconds: float
-    ) -> None:
+    def _wait_for_exit(self, process: subprocess.Popen[bytes], seconds: float) -> None:
         """Wait up to ``seconds`` for Firefox to exit (counted, not timed)."""
         waited = 0.0
         while process.poll() is None and waited < seconds:
@@ -300,7 +296,7 @@ class PlainFirefoxSession:
             waited += CLOSE_POLL_SECONDS
 
     @staticmethod
-    def _report_kept(*, profile: Path, reason: str) -> None:
+    def _report_kept(profile: Path, reason: str) -> None:
         """Say where the kept profile is and that the owner should delete it."""
         sys.stderr.write(
             f"The temporary Firefox profile was kept ({reason}). It holds the "
@@ -310,7 +306,6 @@ class PlainFirefoxSession:
 
 
 def plain_firefox_factory(  # noqa: PLR0913  # every collaborator is injectable for tests
-    *,
     firefox: Path | None = None,
     profile_parent: Path | None = None,
     grace_seconds: float = DEFAULT_GRACE_SECONDS,
@@ -364,7 +359,7 @@ def plain_firefox_factory(  # noqa: PLR0913  # every collaborator is injectable 
     )
 
 
-def _default_parent(*, firefox: str, which: Which) -> Path | None:
+def _default_parent(firefox: str, which: Which) -> Path | None:
     """Return the profile folder for ``firefox`` (resolved through the ``PATH``)."""
     located = which(firefox) if "/" not in firefox else firefox
     if located is None:

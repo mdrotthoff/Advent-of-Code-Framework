@@ -64,7 +64,7 @@ TEMPLATE = (
 )
 
 
-def _build_page(*, html: str, year: int, day: int) -> str:
+def _build_page(html: str, year: int, day: int) -> str:
     """Build the fixed document from the articles of ``html``.
 
     Args:
@@ -98,14 +98,14 @@ def _build_page(*, html: str, year: int, day: int) -> str:
     )
 
 
-def _drop_answer_paragraphs(*, article: ArticleLike) -> None:
+def _drop_answer_paragraphs(article: ArticleLike) -> None:
     """Remove every "Your puzzle answer was ..." paragraph from ``article``."""
     for paragraph in article.find_all("p"):
         if paragraph.get_text().startswith(ANSWER_PREFIX):
             paragraph.decompose()
 
 
-def clean_initial_page(*, html: str, year: int, day: int) -> str:
+def clean_initial_page(html: str, year: int, day: int) -> str:
     """Build the shareable copy of a puzzle's initial page.
 
     Args:
@@ -122,7 +122,7 @@ def clean_initial_page(*, html: str, year: int, day: int) -> str:
     return _build_page(html=html, year=year, day=day)
 
 
-def sanitise_solved_page(*, html: str, year: int, day: int) -> str:
+def sanitise_solved_page(html: str, year: int, day: int) -> str:
     """Build the answer-free copy of an account's solved page.
 
     Args:

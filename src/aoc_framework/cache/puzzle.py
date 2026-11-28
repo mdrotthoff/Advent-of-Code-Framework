@@ -34,8 +34,8 @@ from aoc_framework.cache.examples import (
 )
 from aoc_framework.cache.pages import clean_initial_page, sanitise_solved_page
 from aoc_framework.private_files import (
-    PrivatePath,
     ensure_private_tree,
+    private_path,
     write_private_atomic,
 )
 from aoc_framework.site.errors import (
@@ -105,7 +105,7 @@ PRIVATE_FILE_ATTRIBUTES = (
 )
 
 
-def _is_damaged(*, path: Path) -> bool:
+def _is_damaged(path: Path) -> bool:
     """Tell whether ``path`` is empty or not valid UTF-8 text."""
     try:
         data = path.read_bytes()
@@ -125,7 +125,6 @@ class CachedPuzzle(Puzzle):
 
     def __init__(
         self,
-        *,
         year: int,
         day: int,
         user: User,
@@ -162,13 +161,13 @@ class CachedPuzzle(Puzzle):
             raise CacheDirectoryError(
                 folder=paths.year_dir, reason=error.strerror or type(error).__name__
             ) from error
-        self.input_data_path = PrivatePath(paths.input)
-        self.answer_a_path = PrivatePath(paths.answer_a)
-        self.answer_b_path = PrivatePath(paths.answer_b)
-        self.submit_results_path = PrivatePath(paths.submit_result)
-        self.prose0_path = PrivatePath(paths.initial_page_staging)
-        self.prose1_path = PrivatePath(paths.solved_page_1)
-        self.prose2_path = PrivatePath(paths.solved_page_2)
+        self.input_data_path = private_path(path=paths.input)
+        self.answer_a_path = private_path(path=paths.answer_a)
+        self.answer_b_path = private_path(path=paths.answer_b)
+        self.submit_results_path = private_path(path=paths.submit_result)
+        self.prose0_path = private_path(path=paths.initial_page_staging)
+        self.prose1_path = private_path(path=paths.solved_page_1)
+        self.prose2_path = private_path(path=paths.solved_page_2)
         self._discard_damaged_files()
 
     @property
@@ -219,12 +218,12 @@ class CachedPuzzle(Puzzle):
             self._require_unlocked()
         return Puzzle.input_data.func(self)
 
-    def _recorded_answer(self, *, part: Part) -> str | None:
+    def _recorded_answer(self, part: Part) -> str | None:
         """Return the part's recorded correct answer (from its file only), if any."""
         path = self.answer_a_path if part == "a" else self.answer_b_path
         return path.read_text(encoding="utf-8").strip() if path.is_file() else None
 
-    def _post_answer(self, *, part: Part, value: str) -> str:
+    def _post_answer(self, part: Part, value: str) -> str:
         """Post an answer through the gate and return the text of the reply.
 
         Raises:
@@ -249,7 +248,7 @@ class CachedPuzzle(Puzzle):
         return article.text if article is not None else ""
 
     def _record_judgement(
-        self, *, part: Part, value: str, message: str, kind: SubmitKind
+        self, part: Part, value: str, message: str, kind: SubmitKind
     ) -> None:
         """Record a judged reply and, if it was right, the answer, under one lock.
 
@@ -275,7 +274,6 @@ class CachedPuzzle(Puzzle):
 
     def _judge(
         self,
-        *,
         part: Part,
         value: str,
         part_one_known: bool,
@@ -306,13 +304,13 @@ class CachedPuzzle(Puzzle):
             )
             sleeper(pause)
             waited += pause
-        kind = SubmitKind.UNRECOGNISED if reply == TOO_SOON else SubmitKind(reply)
+        kind = SubmitKind.UNRECOGNISED if reply == TOO_SOON else SubmitKind(value=reply)
         if kind in JUDGED:
             self._record_judgement(part=part, value=value, message=message, kind=kind)
         return SubmitResult(kind=kind, part=part, message=message)
 
     def _with_last_day_stars(
-        self, *, result: SubmitResult, sleep: Callable[[float], None] | None
+        self, result: SubmitResult, sleep: Callable[[float], None] | None
     ) -> SubmitResult:
         """After a correct part one on the last day, finish or report the stars."""
         max_stars = (
@@ -330,7 +328,6 @@ class CachedPuzzle(Puzzle):
 
     def submit_answer(
         self,
-        *,
         part: object,
         value: object,
         sleep: Callable[[float], None] | None = None,
@@ -427,7 +424,7 @@ class CachedPuzzle(Puzzle):
                 )
         return None
 
-    def _get_prose(self, force_precheck: bool = False) -> str:  # noqa: ARG002, FBT001, FBT002
+    def _get_prose(self, force_precheck: bool = False) -> str:  # noqa: ARG002
         """Return the puzzle prose without ever reading another account's files.
 
         aocd's version searches every account's folder for solved pages and, with
@@ -455,7 +452,7 @@ class CachedPuzzle(Puzzle):
             raise AocdError(msg)
         return page
 
-    def _publish_initial_page(self, *, replace: bool) -> bool:
+    def _publish_initial_page(self, replace: bool) -> bool:
         """Clean the staged initial page, share it, and delete the staging file.
 
         Args:
@@ -521,7 +518,7 @@ class CachedPuzzle(Puzzle):
         if not self._publish_initial_page(replace=True):
             raise InitialPageUnavailableError(year=self.year, day=self.day)
 
-    def _extract_examples(self, *, parser_name: str) -> list[Example]:
+    def _extract_examples(self, parser_name: str) -> list[Example]:
         """Run the example parser on the puzzle prose, giving it no real input.
 
         Any failure gives an empty list and a warning naming only the kind of error,
@@ -581,7 +578,7 @@ class CachedPuzzle(Puzzle):
             write_shared_examples(root=self._layout.root, path=path, data=merged)
         return to_examples(data=merged)
 
-    def refresh_examples(self, *, parser_name: str = "reference") -> list[Example]:
+    def refresh_examples(self, parser_name: str = "reference") -> list[Example]:
         """Fetch the account's current page and replace the example parts it supplies.
 
         One authenticated request is made first, so a part solved on the website is

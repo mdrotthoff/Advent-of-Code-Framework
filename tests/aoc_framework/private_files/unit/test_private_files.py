@@ -13,6 +13,7 @@ from aoc_framework.private_files import (
     PrivatePath,
     ensure_private_dir,
     fsync_directory,
+    private_path,
     write_private_atomic,
 )
 
@@ -224,7 +225,7 @@ def test_fsync_directory_reports_a_missing_folder(tmp_path: Path) -> None:
 
 @pytest.mark.unit
 def test_private_path_write_text_is_an_atomic_owner_only_write(tmp_path: Path) -> None:
-    path = PrivatePath(tmp_path / "page.html")
+    path = private_path(path=tmp_path / "page.html")
 
     written = path.write_text(NEW, encoding="utf-8")
 
@@ -241,7 +242,7 @@ def test_private_path_write_text_keeps_the_old_file_when_it_fails(
     monkeypatch.setattr(Path, "replace", failing_replace)
 
     with pytest.raises(OSError, match="disk full"):
-        PrivatePath(target).write_text(NEW)
+        private_path(path=target).write_text(NEW)
 
     assert target.read_text(encoding="utf-8") == OLD
     assert names(target.parent) == ["target.txt"]
@@ -249,7 +250,7 @@ def test_private_path_write_text_keeps_the_old_file_when_it_fails(
 
 @pytest.mark.unit
 def test_private_path_write_text_defaults_to_utf8(tmp_path: Path) -> None:
-    path = PrivatePath(tmp_path / "u.txt")
+    path = private_path(path=tmp_path / "u.txt")
 
     path.write_text("☃")
 
@@ -258,8 +259,8 @@ def test_private_path_write_text_defaults_to_utf8(tmp_path: Path) -> None:
 
 @pytest.mark.unit
 def test_private_path_write_text_honours_encoding_and_errors(tmp_path: Path) -> None:
-    latin = PrivatePath(tmp_path / "latin.txt")
-    ascii_file = PrivatePath(tmp_path / "ascii.txt")
+    latin = private_path(path=tmp_path / "latin.txt")
+    ascii_file = private_path(path=tmp_path / "ascii.txt")
 
     latin.write_text("é", encoding="latin-1")
     ascii_file.write_text("é", encoding="ascii", errors="replace")
@@ -276,7 +277,7 @@ def test_private_path_write_text_honours_encoding_and_errors(tmp_path: Path) -> 
 def test_private_path_write_text_applies_the_newline_rule(
     tmp_path: Path, newline: str | None, expected: bytes
 ) -> None:
-    path = PrivatePath(tmp_path / "n.txt")
+    path = private_path(path=tmp_path / "n.txt")
 
     path.write_text("a\nb", newline=newline)
 
@@ -287,7 +288,7 @@ def test_private_path_write_text_applies_the_newline_rule(
 def test_private_path_behaves_like_a_path_and_derived_paths_keep_the_type(
     tmp_path: Path,
 ) -> None:
-    base = PrivatePath(tmp_path)
+    base = private_path(path=tmp_path)
     child = base / "x.txt"
     child.write_text(NEW)
 

@@ -25,7 +25,7 @@ class CacheError(UserError):
 class InvalidPuzzleDateError(CacheError):
     """A year or day is outside the range Advent of Code uses."""
 
-    def __init__(self, *, field: str, value: object) -> None:
+    def __init__(self, field: str, value: object) -> None:
         """Name the field, the rejected value, and the rule.
 
         Args:
@@ -43,7 +43,7 @@ class InvalidPuzzleDateError(CacheError):
 class InvalidAccountIdError(CacheError):
     """An account id is not made of ASCII digits only."""
 
-    def __init__(self, *, account_id: str) -> None:
+    def __init__(self, account_id: str) -> None:
         """Show the (shortened) id and the rule.
 
         Args:
@@ -59,7 +59,7 @@ class InvalidAccountIdError(CacheError):
 class CacheDirectoryError(CacheError):
     """A cache folder could not be created."""
 
-    def __init__(self, *, folder: str | Path, reason: str) -> None:
+    def __init__(self, folder: str | Path, reason: str) -> None:
         """Name the folder and the operating-system reason.
 
         Args:
@@ -78,7 +78,7 @@ class CacheDirectoryError(CacheError):
 class PageNotRecognisedError(CacheError):
     """A puzzle page has no readable title or puzzle text."""
 
-    def __init__(self, *, year: int, day: int) -> None:
+    def __init__(self, year: int, day: int) -> None:
         """Name the puzzle; the page text is never quoted.
 
         Args:
@@ -96,7 +96,7 @@ class PageNotRecognisedError(CacheError):
 class InitialPageUnavailableError(CacheError):
     """The initial page cannot be refreshed: the account already solved part one."""
 
-    def __init__(self, *, year: int, day: int) -> None:
+    def __init__(self, year: int, day: int) -> None:
         """Name the puzzle and say the shared page was left alone.
 
         Args:

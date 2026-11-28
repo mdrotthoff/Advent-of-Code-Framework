@@ -73,7 +73,7 @@ def test_describe_names_the_provider_and_account() -> None:
 def test_records_round_trip() -> None:
     details = AccountDetails.parse(owner="google.sam.42")
 
-    assert AccountDetails.from_record(details.to_record()) == details
+    assert AccountDetails.from_record(record=details.to_record()) == details
     assert details.to_record() == {
         "provider": "google",
         "account_name": "sam",

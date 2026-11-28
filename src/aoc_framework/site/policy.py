@@ -56,7 +56,6 @@ class IdentifiedHeaders(dict[str, str]):
     def __init__(
         self,
         entries: Mapping[str, str],
-        *,
         refresh: Callable[[dict[str, str]], None],
     ) -> None:
         """Copy ``entries``; ``refresh`` brings the ``User-Agent`` up to date."""
@@ -70,7 +69,6 @@ class IdentifiedHeaders(dict[str, str]):
 
 
 def install(
-    *,
     client: object,
     gate: RequestGate | None = None,
     settings_source: Callable[[], SiteSettings] | None = None,
@@ -110,7 +108,7 @@ def install(
 
     setattr(limiter, _MARK, the_gate)
     target.pool_manager.headers = IdentifiedHeaders(
-        target.pool_manager.headers, refresh=refresh
+        entries=target.pool_manager.headers, refresh=refresh
     )
     target._limiter = limiter  # noqa: SLF001  # aocd's one hook, called by get and post
     return the_gate

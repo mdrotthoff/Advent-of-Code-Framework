@@ -20,6 +20,7 @@ import pytest
 
 REPOSITORY = Path(__file__).resolve().parents[2]
 PACKAGE_DIR = REPOSITORY / "tests" / "aoc_framework" / "package"
+UNIT_DIR = REPOSITORY / "tests" / "repository" / "unit"
 ROOT_VARIABLE = "REPOSITORY_ROOT"
 PINNED_UV = ((0, 13, 7), (0, 14, 0))
 
@@ -48,6 +49,18 @@ def scanning() -> ModuleType:
 def allowlists() -> ModuleType:
     """Return the allow-lists module."""
     return load_by_path(name="boundary_allowlists", path=PACKAGE_DIR / "allowlists.py")
+
+
+@pytest.fixture(scope="session")
+def callsites() -> ModuleType:
+    """Return the call-site scanner module (rules C1 to C3)."""
+    return load_by_path(name="call_site_scanner", path=UNIT_DIR / "callsites.py")
+
+
+@pytest.fixture(scope="session")
+def excluded_names() -> ModuleType:
+    """Return the module that lists the method names rule C3 skips."""
+    return load_by_path(name="call_site_excluded", path=UNIT_DIR / "excluded_names.py")
 
 
 @pytest.fixture(scope="session")

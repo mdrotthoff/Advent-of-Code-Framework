@@ -43,7 +43,7 @@ DEFAULT_LOCK_TIMEOUT = 5.0
 DEFAULT_POLL_INTERVAL = 0.05
 
 
-def validate_name(*, name: str) -> str:
+def validate_name(name: str) -> str:
     """Check a user name against the allowed form.
 
     The form is ``^[a-z][a-z0-9_-]{0,31}$``: 1 to 32 characters, starting with a
@@ -89,7 +89,7 @@ class LockSettings:
 
 
 @contextlib.contextmanager
-def exclusive_lock(*, path: Path, settings: LockSettings) -> Generator[None]:
+def exclusive_lock(path: Path, settings: LockSettings) -> Generator[None]:
     """Hold an exclusive lock on ``path`` for the duration of the block.
 
     Args:
@@ -131,7 +131,7 @@ class JsonStore[ValueT]:
     """
 
     def __init__(
-        self, *, directory: Path, filename: str, lock: LockSettings | None = None
+        self, directory: Path, filename: str, lock: LockSettings | None = None
     ) -> None:
         """Describe the store; nothing is created or read yet.
 
@@ -195,7 +195,7 @@ class JsonStore[ValueT]:
             raise self._damaged() from error
         if not isinstance(raw, dict):
             raise self._damaged()
-        return self._validate(raw)
+        return self._validate(raw=raw)
 
     def _document(self, data: Mapping[str, ValueT]) -> object:
         """Return what is written to the file for ``data`` (``data`` itself by default).
@@ -216,7 +216,7 @@ class JsonStore[ValueT]:
             data: The new contents.
         """
         ensure_private_dir(path=self.directory)
-        text = json.dumps(self._document(data), indent=2, sort_keys=True) + "\n"
+        text = json.dumps(self._document(data=data), indent=2, sort_keys=True) + "\n"
         write_private_atomic(path=self.path, text=text)
 
     @contextlib.contextmanager
@@ -243,7 +243,7 @@ class AccountRecord(TypedDict):
     # the site settings reader, so a bad value never makes the whole file damaged
 
 
-def describe_record(*, record: AccountRecord) -> str:
+def describe_record(record: AccountRecord) -> str:
     """Return a short human description of an account, never including a token.
 
     Args:
@@ -255,7 +255,7 @@ def describe_record(*, record: AccountRecord) -> str:
     return f"{record['provider']}/{record['account_name']}"
 
 
-def check_record(*, record: object) -> AccountRecord | None:
+def check_record(record: object) -> AccountRecord | None:
     """Return ``record`` as an :class:`AccountRecord`, or ``None`` if it is invalid."""
     if not isinstance(record, dict):
         return None

@@ -47,7 +47,7 @@ if TYPE_CHECKING:
 ACCOUNT_KEYS = ("provider", "account_name", "account_id")
 
 
-def _with_account(*, entry: Entry, details: AccountDetails) -> Entry:
+def _with_account(entry: Entry, details: AccountDetails) -> Entry:
     """Return ``entry`` with ``details`` as its account, keeping its settings."""
     kept_limit = {"wait_limit": entry["wait_limit"]} if "wait_limit" in entry else {}
     base = {
@@ -59,7 +59,7 @@ def _with_account(*, entry: Entry, details: AccountDetails) -> Entry:
     return cast("Entry", {**base, **record, **kept_limit})
 
 
-def derived_name_of(*, entries: Mapping[str, Entry], name: str) -> str:
+def derived_name_of(entries: Mapping[str, Entry], name: str) -> str:
     """Return the name ``derive_name`` gives to the verified entry ``name``.
 
     The names of the *other* verified accounts count as taken, so an entry that was
@@ -68,19 +68,21 @@ def derived_name_of(*, entries: Mapping[str, Entry], name: str) -> str:
     Raises:
         NameNotDerivableError: If the entry's provider cannot be used.
     """
-    record = account_of(entries[name])
+    record = account_of(entry=entries[name])
     if record is None:
         raise NeedsSignInError(name=name)
     others = {
-        other for other, entry in entries.items() if other != name and account_of(entry)
+        other
+        for other, entry in entries.items()
+        if other != name and account_of(entry=entry)
     }
-    return derive_name(details=AccountDetails.from_record(record), taken=others)
+    return derive_name(details=AccountDetails.from_record(record=record), taken=others)
 
 
 class AccountBook:
     """Operations on the stored accounts that must change several fields at once."""
 
-    def __init__(self, *, directory: Path, lock: LockSettings | None = None) -> None:
+    def __init__(self, directory: Path, lock: LockSettings | None = None) -> None:
         """Describe the book; nothing is read or created yet.
 
         Args:
@@ -105,7 +107,7 @@ class AccountBook:
         """
         return self._file.read()
 
-    def align(self, *, name: str) -> AlignResult:
+    def align(self, name: str) -> AlignResult:
         """Rename one entry to the name derived from its account, in one write.
 
         Args:
@@ -134,7 +136,7 @@ class AccountBook:
             self._file.write(entries)
         return AlignResult(old=name, new=derived, changed=True)
 
-    def register(self, *, details: AccountDetails, token: str) -> Registration:
+    def register(self, details: AccountDetails, token: str) -> Registration:
         """Register a verified account and its token in one write.
 
         Args:
@@ -163,7 +165,6 @@ class AccountBook:
 
     @staticmethod
     def _apply(
-        *,
         plan: Plan,
         entries: dict[str, Entry],
         details: AccountDetails,
@@ -191,7 +192,6 @@ class AccountBook:
 
     def refresh(
         self,
-        *,
         name: str,
         details: AccountDetails,
         token: str,
@@ -225,7 +225,7 @@ class AccountBook:
             require_free_account(
                 entries=entries, name=name, account_id=details.account_id
             )
-            recorded = account_of(entries[name])
+            recorded = account_of(entry=entries[name])
             if (
                 recorded is not None
                 and recorded["account_id"] != details.account_id
@@ -240,7 +240,7 @@ class AccountBook:
             entries[name] = _with_account(entry=replaced, details=details)
             self._file.write(entries)
 
-    def rename(self, *, name: str, new_name: str) -> None:
+    def rename(self, name: str, new_name: str) -> None:
         """Move a whole entry (token, account, settings) to another local name.
 
         Args:
@@ -262,7 +262,7 @@ class AccountBook:
             entries[new_name] = entries.pop(name)
             self._file.write(entries)
 
-    def remove_entry(self, *, name: str) -> None:
+    def remove_entry(self, name: str) -> None:
         """Delete a whole entry: its token, account and settings go together.
 
         Args:

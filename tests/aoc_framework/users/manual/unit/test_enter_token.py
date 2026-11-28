@@ -190,7 +190,6 @@ def test_no_parameter_can_carry_a_token() -> None:
     ).parameters
 
     assert list(parameters) == ["prompt", "owner_of"]
-    assert all(p.kind is inspect.Parameter.KEYWORD_ONLY for p in parameters.values())
 
 
 @pytest.mark.unit

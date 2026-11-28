@@ -66,13 +66,13 @@ def _is_valid(value: object) -> bool:
         and all(
             name in PARTS
             and isinstance(entries, list)
-            and all(_is_entry(entry) for entry in entries)
+            and all(_is_entry(value=entry) for entry in entries)
             for name, entries in parts.items()
         )
     )
 
 
-def read_shared_examples(*, path: Path) -> SharedExamples | None:
+def read_shared_examples(path: Path) -> SharedExamples | None:
     """Read a shared example file.
 
     Args:
@@ -88,13 +88,13 @@ def read_shared_examples(*, path: Path) -> SharedExamples | None:
         return None
     except OSError, UnicodeDecodeError, json.JSONDecodeError:
         value = None
-    if not _is_valid(value):
+    if not _is_valid(value=value):
         log.warning("ignoring the damaged shared example file %s", path.name)
         return None
     return value  # type: ignore[return-value]  # validated by _is_valid above
 
 
-def from_examples(*, examples: list[Example]) -> SharedExamples:
+def from_examples(examples: list[Example]) -> SharedExamples:
     """Split parser output into stored parts.
 
     An example with an ``answer_a`` goes to part ``a``, one with an ``answer_b`` to part
@@ -120,7 +120,7 @@ def from_examples(*, examples: list[Example]) -> SharedExamples:
     return data
 
 
-def merge_parts(*, stored: SharedExamples, extracted: SharedExamples) -> SharedExamples:
+def merge_parts(stored: SharedExamples, extracted: SharedExamples) -> SharedExamples:
     """Add the parts that are not stored yet; a stored part is never replaced.
 
     Args:
@@ -135,9 +135,7 @@ def merge_parts(*, stored: SharedExamples, extracted: SharedExamples) -> SharedE
     return {"version": VERSION, "parts": parts}
 
 
-def replace_parts(
-    *, stored: SharedExamples, extracted: SharedExamples
-) -> SharedExamples:
+def replace_parts(stored: SharedExamples, extracted: SharedExamples) -> SharedExamples:
     """Replace exactly the parts that ``extracted`` supplies (for an explicit refresh).
 
     Args:
@@ -152,7 +150,7 @@ def replace_parts(
     return {"version": VERSION, "parts": parts}
 
 
-def to_examples(*, data: SharedExamples) -> list[Example]:
+def to_examples(data: SharedExamples) -> list[Example]:
     """Rebuild aocd ``Example`` tuples, joining entries with the same input.
 
     Args:
@@ -171,7 +169,7 @@ def to_examples(*, data: SharedExamples) -> list[Example]:
     ]
 
 
-def write_shared_examples(*, root: Path, path: Path, data: SharedExamples) -> None:
+def write_shared_examples(root: Path, path: Path, data: SharedExamples) -> None:
     """Write the shared file all-or-nothing, owner-only, with stable formatting.
 
     Args:

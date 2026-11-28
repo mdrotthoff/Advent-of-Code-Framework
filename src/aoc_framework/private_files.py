@@ -28,7 +28,7 @@ DEFAULT_ERRORS = "strict"
 PLAIN_NEWLINES = (None, "", "\n")
 
 
-def ensure_private_dir(*, path: Path) -> Path:
+def ensure_private_dir(path: Path) -> Path:
     """Create ``path`` owner-only (mode 0700), or tighten it if it is looser.
 
     Args:
@@ -42,7 +42,7 @@ def ensure_private_dir(*, path: Path) -> Path:
     return path
 
 
-def ensure_private_tree(*, root: Path, path: Path) -> Path:
+def ensure_private_tree(root: Path, path: Path) -> Path:
     """Make every folder from just below ``root`` down to ``path`` owner-only.
 
     ``mkdir(parents=True)`` gives the intermediate folders the default mode, so each
@@ -67,7 +67,7 @@ def ensure_private_tree(*, root: Path, path: Path) -> Path:
     return path
 
 
-def fsync_directory(*, path: Path) -> None:
+def fsync_directory(path: Path) -> None:
     """Flush a directory entry to disk so a rename survives a crash.
 
     Args:
@@ -81,7 +81,6 @@ def fsync_directory(*, path: Path) -> None:
 
 
 def write_private_atomic(
-    *,
     path: Path,
     text: str,
     encoding: str = DEFAULT_ENCODING,
@@ -155,3 +154,19 @@ class PrivatePath(Path):
             encoding=encoding or DEFAULT_ENCODING,
             errors=errors or DEFAULT_ERRORS,
         )
+
+
+def private_path(path: Path) -> PrivatePath:
+    """Return ``path`` as a :class:`PrivatePath`.
+
+    ``PrivatePath`` derives from :class:`~pathlib.Path`, which takes no keyword
+    arguments, so this function is how the project builds one with the argument named.
+
+    Args:
+        path: The path to wrap.
+
+    Returns:
+        A ``PrivatePath`` for the same location.
+    """
+    build = PrivatePath  # a pathlib.Path subclass cannot take keywords
+    return build(path)

@@ -28,7 +28,6 @@ class RequestGate:
 
     def __init__(
         self,
-        *,
         gap_provider: Callable[[], float],
         clock: Callable[[], float] = time.monotonic,
         sleeper: Callable[[float], None] = _real_sleep,

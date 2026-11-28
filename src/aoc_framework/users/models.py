@@ -40,14 +40,21 @@ OWNER_PARTS = re.compile(r"(?P<provider>[^.]*)\.(?P<name>.*)\.(?P<id>[^.]*)", re
 
 @dataclass(frozen=True)
 class AccountDetails:
-    """What is known about a user's Advent of Code account (never a token)."""
+    """What is known about a user's Advent of Code account (never a token).
+
+    Attributes:
+        provider: The sign-in provider (``github``, ``google``, ``reddit``,
+            ``twitter``), or ``unknown``.
+        account_name: The account name at that provider.
+        account_id: The Advent of Code account id; digits only.
+    """
 
     provider: str
     account_name: str
     account_id: str
 
     @classmethod
-    def parse(cls, *, owner: str) -> Self:
+    def parse(cls, owner: str) -> Self:
         """Parse aocd's ``"<provider>.<account name>.<account id>"`` owner string.
 
         The provider is everything before the first dot and the id everything after the
@@ -111,9 +118,7 @@ class AccountDetails:
         return describe_record(record=self.to_record())
 
 
-def verify_token(
-    *, name: str | None, token: str, owner_of: OwnerLookup
-) -> AccountDetails:
+def verify_token(name: str | None, token: str, owner_of: OwnerLookup) -> AccountDetails:
     """Ask Advent of Code who a token belongs to, turning failures into our errors.
 
     Args:
@@ -138,7 +143,7 @@ def verify_token(
     return AccountDetails.parse(owner=owner)
 
 
-def _prime_user_memo(*, token: str, account_id: str) -> None:
+def _prime_user_memo(token: str, account_id: str) -> None:
     """Teach aocd which account a token belongs to, so it never looks it up itself.
 
     aocd keeps a class-level token-to-id memo and otherwise asks Advent of Code (and
@@ -162,7 +167,6 @@ class AocUser:
 
     def __init__(
         self,
-        *,
         name: str,
         token: str,
         accounts: AccountStore,
@@ -189,7 +193,7 @@ class AocUser:
     def account(self) -> AccountDetails | None:
         """The recorded account details, or ``None`` before the first verification."""
         record = self._accounts.get(name=self.name)
-        return None if record is None else AccountDetails.from_record(record)
+        return None if record is None else AccountDetails.from_record(record=record)
 
     @property
     def data_dir(self) -> Path:
@@ -220,7 +224,7 @@ class AocUser:
         self._accounts.record_verified(name=self.name, record=details.to_record())
         return details
 
-    def puzzle(self, *, year: int, day: int) -> Puzzle:
+    def puzzle(self, year: int, day: int) -> Puzzle:
         """Build a puzzle for exactly this user, cached by account and year.
 
         The first call verifies the token and records the account (one request to

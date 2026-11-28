@@ -31,7 +31,7 @@ class LegacyTokens(JsonStore[str]):
     reader reads is registered with the log redaction filter.
     """
 
-    def __init__(self, *, directory: Path, lock: LockSettings | None = None) -> None:
+    def __init__(self, directory: Path, lock: LockSettings | None = None) -> None:
         """Describe the token file.
 
         Args:
@@ -55,7 +55,7 @@ class LegacyTokens(JsonStore[str]):
 class LegacyAccounts(JsonStore[AccountRecord]):
     """User names mapped to recorded account details, in the old ``users.json``."""
 
-    def __init__(self, *, directory: Path, lock: LockSettings | None = None) -> None:
+    def __init__(self, directory: Path, lock: LockSettings | None = None) -> None:
         """Describe the account file.
 
         Args:

@@ -70,7 +70,16 @@ JUDGED: Final = frozenset(
 
 @dataclass(frozen=True)
 class SubmitResult:
-    """The outcome of one ``submit_answer`` call."""
+    """The outcome of one ``submit_answer`` call.
+
+    Attributes:
+        kind: What the submission came to.
+        part: The part that was submitted, ``"a"`` or ``"b"``.
+        message: The site's reply, or the remembered one.
+        previous: What an earlier answer to this part came to, if known.
+        second_star: The result of the automatic second star on the final day.
+        stars_missing: The number of stars still missing, when known.
+    """
 
     kind: SubmitKind
     part: Part
@@ -80,7 +89,7 @@ class SubmitResult:
     stars_missing: int | None = None
 
 
-def normalise_part(*, part: object) -> Part:
+def normalise_part(part: object) -> Part:
     """Turn the caller's part into ``"a"`` or ``"b"``.
 
     Args:
@@ -103,7 +112,7 @@ def normalise_part(*, part: object) -> Part:
     raise SubmissionRejectedError(reason=reason)
 
 
-def normalise_value(*, value: object) -> str:
+def normalise_value(value: object) -> str:
     """Turn the caller's answer into the text that is posted.
 
     Args:
@@ -126,9 +135,7 @@ def normalise_value(*, value: object) -> str:
         raise SubmissionRejectedError(reason=reason) from None
 
 
-def refuse_part_one_repeat(
-    *, part: Part, value: str, part_one_answer: str | None
-) -> None:
+def refuse_part_one_repeat(part: Part, value: str, part_one_answer: str | None) -> None:
     """Refuse a part-two answer equal to the known part-one answer.
 
     Args:
@@ -144,7 +151,7 @@ def refuse_part_one_repeat(
         raise SubmissionRejectedError(reason=reason)
 
 
-def _wrong_kind(*, message: str) -> SubmitKind:
+def _wrong_kind(message: str) -> SubmitKind:
     """Return the kind of a "not the right answer" reply, by its hint."""
     if _TOO_HIGH in message:
         return SubmitKind.WRONG_TOO_HIGH
@@ -153,7 +160,7 @@ def _wrong_kind(*, message: str) -> SubmitKind:
     return SubmitKind.WRONG
 
 
-def classify_reply(*, message: str, part: Part, part_one_known: bool) -> Reply:
+def classify_reply(message: str, part: Part, part_one_known: bool) -> Reply:
     """Read the site's reply, in the order aocd tests it.
 
     The site uses one wording for both "already complete" and "not open yet", so that
@@ -180,7 +187,7 @@ def classify_reply(*, message: str, part: Part, part_one_known: bool) -> Reply:
     return SubmitKind.UNRECOGNISED
 
 
-def parse_wait(*, message: str) -> int | None:
+def parse_wait(message: str) -> int | None:
     """Read the number of seconds a "too soon" reply asks the caller to wait.
 
     Args:
@@ -196,7 +203,7 @@ def parse_wait(*, message: str) -> int | None:
     return int(seconds) + 60 * int(minutes or 0)
 
 
-def plan_wait(*, wait: int, waited: float, limit: float) -> float | None:
+def plan_wait(wait: int, waited: float, limit: float) -> float | None:
     """Decide whether a call may wait out a "too soon" reply.
 
     One second of margin is added to the wait the site asks for, and the whole of it
@@ -223,7 +230,7 @@ def _as_int(text: str) -> int | None:
         return None
 
 
-def _usable(*, entry: object, part: Part) -> tuple[str, str] | None:
+def _usable(entry: object, part: Part) -> tuple[str, str] | None:
     """Return ``(value, message)`` of a memory record for ``part``, else ``None``."""
     if not isinstance(entry, Mapping) or entry.get("part") != part:
         return None
@@ -235,14 +242,14 @@ def _usable(*, entry: object, part: Part) -> tuple[str, str] | None:
     return value, message
 
 
-def _wrong_by_hint(*, message: str, earlier: str, value: str) -> SubmitKind | None:
+def _wrong_by_hint(message: str, earlier: str, value: str) -> SubmitKind | None:
     """Return the earlier outcome when its hint makes ``value`` certainly wrong."""
     if _TOO_HIGH not in message and _TOO_LOW not in message:
         return None
-    bound = _as_int(earlier)
+    bound = _as_int(text=earlier)
     if bound is None:  # a stored value upstream could not have compared either
         return None
-    number = _as_int(value)
+    number = _as_int(text=value)
     if _TOO_HIGH in message:
         wrong = number is None or number > bound
         return SubmitKind.WRONG_TOO_HIGH if wrong else None
@@ -251,7 +258,6 @@ def _wrong_by_hint(*, message: str, earlier: str, value: str) -> SubmitKind | No
 
 
 def decide_from_memory(
-    *,
     part: Part,
     value: str,
     results: Sequence[object],
@@ -291,14 +297,23 @@ def decide_from_memory(
         is_right = _RIGHT in message
         previous = SubmitKind.CORRECT if is_right else None
         if is_right and value != earlier:
-            return SubmitResult(SubmitKind.KNOWN_WRONG, part, message, previous)
+            return SubmitResult(
+                kind=SubmitKind.KNOWN_WRONG,
+                part=part,
+                message=message,
+                previous=previous,
+            )
         hinted = _wrong_by_hint(message=message, earlier=earlier, value=value)
         if hinted is not None:
-            return SubmitResult(SubmitKind.KNOWN_WRONG, part, message, hinted)
+            return SubmitResult(
+                kind=SubmitKind.KNOWN_WRONG, part=part, message=message, previous=hinted
+            )
         if earlier == value:
             kind = SubmitKind.KNOWN_RIGHT if is_right else SubmitKind.KNOWN_WRONG
             if previous is None:
                 reply = classify_reply(message=message, part=part, part_one_known=True)
                 previous = SubmitKind.UNRECOGNISED if reply == TOO_SOON else reply
-            return SubmitResult(kind, part, message, previous)
+            return SubmitResult(
+                kind=kind, part=part, message=message, previous=previous
+            )
     return None

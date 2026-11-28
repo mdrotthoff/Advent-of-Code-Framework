@@ -15,7 +15,7 @@ if TYPE_CHECKING:
 MAX_SHOWN = 24
 
 
-def shorten(*, text: str) -> str:
+def shorten(text: str) -> str:
     """Cut ``text`` to a few characters so a long value is never shown in full.
 
     Args:
@@ -29,7 +29,7 @@ def shorten(*, text: str) -> str:
     return text if len(text) <= MAX_SHOWN else text[:MAX_SHOWN] + "..."
 
 
-def _refresh_hint(*, name: str | None) -> str:
+def _refresh_hint(name: str | None) -> str:
     """Return the text that names the step that signs in again.
 
     A sign-in that has no local name yet (``name`` is ``None``) is retried with
@@ -51,7 +51,7 @@ def _rebuild(
 class UserError(Exception):
     """Base class for all multi-user support errors."""
 
-    def __init__(self, message: str, *, details: Mapping[str, object]) -> None:
+    def __init__(self, message: str, details: Mapping[str, object]) -> None:
         """Store the message and the keyword arguments needed to rebuild the error.
 
         Args:
@@ -78,7 +78,7 @@ class UserError(Exception):
 class InvalidUserNameError(UserError):
     """A user name is empty, too long, or has characters outside the allowed form."""
 
-    def __init__(self, *, name: str, reason: str) -> None:
+    def __init__(self, name: str, reason: str) -> None:
         """Describe the invalid name and the allowed form.
 
         Args:
@@ -96,7 +96,7 @@ class InvalidUserNameError(UserError):
 class UserExistsError(UserError):
     """A user with this name is already registered."""
 
-    def __init__(self, *, name: str) -> None:
+    def __init__(self, name: str) -> None:
         """Name the existing user and the way to change its token.
 
         Args:
@@ -112,7 +112,7 @@ class UserExistsError(UserError):
 class UnknownUserError(UserError):
     """No user was named, or the named user is not registered."""
 
-    def __init__(self, *, name: str | None, known: Sequence[str]) -> None:
+    def __init__(self, name: str | None, known: Sequence[str]) -> None:
         """List the known users.
 
         Args:
@@ -135,7 +135,7 @@ class UnknownUserError(UserError):
 class DuplicateTokenError(UserError):
     """The token is already registered under a different user name."""
 
-    def __init__(self, *, name: str, other: str) -> None:
+    def __init__(self, name: str, other: str) -> None:
         """Name the user that already holds the token.
 
         Args:
@@ -152,7 +152,7 @@ class DuplicateTokenError(UserError):
 class MissingTokenError(UserError):
     """A registered user has no token."""
 
-    def __init__(self, *, name: str) -> None:
+    def __init__(self, name: str) -> None:
         """Name the user and the refresh step.
 
         Args:
@@ -168,7 +168,7 @@ class MissingTokenError(UserError):
 class ExpiredTokenError(UserError):
     """Advent of Code reports the user's token as expired or invalid."""
 
-    def __init__(self, *, name: str | None, token: str) -> None:
+    def __init__(self, name: str | None, token: str) -> None:
         """Name the user, show the masked token, and name the refresh step.
 
         Args:
@@ -193,7 +193,7 @@ class ExpiredTokenError(UserError):
 class AccountNotRecordedError(UserError):
     """The user's Advent of Code account has not been recorded yet."""
 
-    def __init__(self, *, name: str | None) -> None:
+    def __init__(self, name: str | None) -> None:
         """Name the user and the ways to record the account.
 
         Args:
@@ -216,7 +216,7 @@ class AccountNotRecordedError(UserError):
 class AccountMismatchError(UserError):
     """A refreshed token belongs to a different Advent of Code account."""
 
-    def __init__(self, *, name: str, recorded: str, found: str) -> None:
+    def __init__(self, name: str, recorded: str, found: str) -> None:
         """Name both accounts and the override.
 
         Args:
@@ -235,7 +235,7 @@ class AccountMismatchError(UserError):
 class DamagedTokenFileError(UserError):
     """A token or account file is empty, unreadable, or malformed."""
 
-    def __init__(self, *, path: str) -> None:
+    def __init__(self, path: str) -> None:
         """Name the file without revealing its contents.
 
         Args:
@@ -251,7 +251,7 @@ class DamagedTokenFileError(UserError):
 class LockTimeoutError(UserError):
     """The exclusive lock on the token files could not be taken in time."""
 
-    def __init__(self, *, path: str, seconds: float) -> None:
+    def __init__(self, path: str, seconds: float) -> None:
         """Say how long was waited and that nothing changed.
 
         Args:
@@ -268,7 +268,7 @@ class LockTimeoutError(UserError):
 class NotInteractiveError(UserError):
     """An operation that asks the owner something was started without a terminal."""
 
-    def __init__(self, *, operation: str) -> None:
+    def __init__(self, operation: str) -> None:
         """Name the operation and explain that a terminal is required.
 
         Args:
@@ -286,7 +286,7 @@ class NotInteractiveError(UserError):
 class NoDisplayError(UserError):
     """An operation that opens a browser window was started without a display."""
 
-    def __init__(self, *, operation: str) -> None:
+    def __init__(self, operation: str) -> None:
         """Name the operation and explain that a display is required.
 
         Args:
@@ -303,7 +303,7 @@ class NoDisplayError(UserError):
 class LoginTimeoutError(UserError):
     """The owner did not sign in within the allowed time."""
 
-    def __init__(self, *, name: str | None, seconds: float) -> None:
+    def __init__(self, name: str | None, seconds: float) -> None:
         """Say how long was waited and that nothing was stored.
 
         Args:
@@ -321,7 +321,7 @@ class LoginTimeoutError(UserError):
 class BrowserStartError(UserError):
     """The browser could not be started."""
 
-    def __init__(self, *, detail: str) -> None:
+    def __init__(self, detail: str) -> None:
         """Say what failed and that nothing was stored.
 
         Args:
@@ -339,7 +339,7 @@ class BrowserStartError(UserError):
 class BrowserClosedError(UserError):
     """The owner closed the browser before signing in."""
 
-    def __init__(self, *, name: str | None) -> None:
+    def __init__(self, name: str | None) -> None:
         """Say that nothing was stored and how to retry.
 
         Args:
@@ -356,7 +356,7 @@ class BrowserClosedError(UserError):
 class VerificationUnavailableError(UserError):
     """Advent of Code could not be reached while verifying a token."""
 
-    def __init__(self, *, name: str | None) -> None:
+    def __init__(self, name: str | None) -> None:
         """Say that nothing was stored or recorded.
 
         Args:
@@ -374,7 +374,7 @@ class VerificationUnavailableError(UserError):
 class AccountAlreadyRegisteredError(UserError):
     """The verified account already belongs to a different local user."""
 
-    def __init__(self, *, name: str, existing: str) -> None:
+    def __init__(self, name: str, existing: str) -> None:
         """Name the existing user and say that nothing was stored.
 
         Args:
@@ -391,7 +391,7 @@ class AccountAlreadyRegisteredError(UserError):
 class NameNotDerivableError(UserError):
     """No local name can be derived because the sign-in provider is not supported."""
 
-    def __init__(self, *, provider: str) -> None:
+    def __init__(self, provider: str) -> None:
         """Name the provider that was found and the supported ones.
 
         Args:
@@ -408,7 +408,7 @@ class NameNotDerivableError(UserError):
 class NeedsSignInError(UserError):
     """An operation needs a verified account and the user has none yet."""
 
-    def __init__(self, *, name: str) -> None:
+    def __init__(self, name: str) -> None:
         """Name the user and the sign-in step.
 
         Args:
@@ -424,7 +424,7 @@ class NeedsSignInError(UserError):
 class NameInUseError(UserError):
     """The wanted local name is used by an entry that has no verified account."""
 
-    def __init__(self, *, name: str) -> None:
+    def __init__(self, name: str) -> None:
         """Name the entry that uses the name and the fix.
 
         Args:
@@ -493,7 +493,7 @@ REJECTION_REASONS: tuple[tuple[str, str], ...] = (
 SHOWN_FOLDER_LIMIT = 200
 
 
-def _fix_for(*, reason: str) -> str:
+def _fix_for(reason: str) -> str:
     """Return the fix sentence of the rejection reason that ``reason`` starts with."""
     return next(
         (fix for text, fix in REJECTION_REASONS if reason.startswith(text)),
@@ -504,7 +504,7 @@ def _fix_for(*, reason: str) -> str:
 class DataFolderRejectedError(UserError):
     """A chosen data folder, or the value naming it, cannot be used."""
 
-    def __init__(self, *, source: str, folder: str, reason: str) -> None:
+    def __init__(self, source: str, folder: str, reason: str) -> None:
         """Name the source of the value, the folder as given, and why it is refused.
 
         Args:

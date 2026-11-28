@@ -74,7 +74,7 @@ CHECKOUT_DEPTH = 3
 _CONFIGURED: Path | None = None
 
 
-def find_checkout_root(*, start: Path | None = None) -> Path | None:
+def find_checkout_root(start: Path | None = None) -> Path | None:
     """Return the repository root when the source is a checkout, else ``None``.
 
     The module path must be ``<root>/src/aoc_framework/users/paths.py`` and
@@ -105,12 +105,12 @@ def find_checkout_root(*, start: Path | None = None) -> Path | None:
     return None
 
 
-def _reject(*, source: str, value: str, reason: str) -> DataFolderRejectedError:
+def _reject(source: str, value: str, reason: str) -> DataFolderRejectedError:
     """Build the refusal for ``value`` chosen through ``source``."""
     return DataFolderRejectedError(source=source, folder=value, reason=reason)
 
 
-def _absolute(*, value: str, source: str) -> Path:
+def _absolute(value: str, source: str) -> Path:
     """Return ``value`` as a resolved absolute path, or refuse it."""
     text = value.strip() if source == ENV_FRAMEWORK_DATA_DIR else value
     if not text or not Path(text).is_absolute():
@@ -122,7 +122,7 @@ def _absolute(*, value: str, source: str) -> Path:
         raise _reject(source=source, value=value, reason=reason) from error
 
 
-def _is_data_folder(*, folder: Path) -> bool:
+def _is_data_folder(folder: Path) -> bool:
     """Tell whether ``folder`` is empty or holds only trustworthy framework files.
 
     A data folder holds at least one of the files the framework itself writes; each
@@ -142,7 +142,7 @@ def _is_data_folder(*, folder: Path) -> bool:
     return bool(markers)
 
 
-def _is_json_object(*, path: Path) -> bool:
+def _is_json_object(path: Path) -> bool:
     """Tell whether ``path`` holds a JSON object."""
     try:
         return isinstance(json.loads(path.read_text(encoding="utf-8")), dict)
@@ -150,7 +150,7 @@ def _is_json_object(*, path: Path) -> bool:
         return False
 
 
-def _check_folder(*, folder: Path, source: str, value: str) -> None:
+def _check_folder(folder: Path, source: str, value: str) -> None:
     """Refuse a chosen folder that cannot be used; create and change nothing."""
     if folder == PACKAGE_DIR or PACKAGE_DIR in folder.parents:
         raise _reject(source=source, value=value, reason=INSIDE_PACKAGE)
@@ -176,14 +176,14 @@ def _check_folder(*, folder: Path, source: str, value: str) -> None:
         raise _reject(source=source, value=value, reason=NOT_A_DATA_FOLDER)
 
 
-def _chosen(*, value: str, source: str) -> Path:
+def _chosen(value: str, source: str) -> Path:
     """Return the folder named by an argument or the variable, after the checks."""
     folder = _absolute(value=value, source=source)
     _check_folder(folder=folder, source=source, value=value)
     return folder
 
 
-def resolve_data_dir(*, data_dir: Path | None = None) -> Path:
+def resolve_data_dir(data_dir: Path | None = None) -> Path:
     """Return the runtime data folder; nothing is created.
 
     Args:
@@ -210,7 +210,7 @@ def resolve_data_dir(*, data_dir: Path | None = None) -> Path:
     raise DataFolderNotFoundError
 
 
-def _align_aocd(*, directory: Path) -> None:
+def _align_aocd(directory: Path) -> None:
     """Point the imported aocd modules at ``directory``, changing only what differs.
 
     aocd keeps a class-level token-to-account memo; it is reset only when a constant
@@ -230,7 +230,7 @@ def _align_aocd(*, directory: Path) -> None:
         setattr(models.User, "_token2id", None)  # noqa: B010
 
 
-def _point_aocd_at(*, directory: Path) -> None:
+def _point_aocd_at(directory: Path) -> None:
     """Set aocd's environment variables, align imported modules, filter its logs."""
     os.environ[ENV_DATA_DIR] = str(directory)
     os.environ[ENV_CONFIG_DIR] = str(directory)
@@ -238,12 +238,12 @@ def _point_aocd_at(*, directory: Path) -> None:
     attach_to_aocd_loggers()
 
 
-def _nearest_existing(*, path: Path) -> Path:
+def _nearest_existing(path: Path) -> Path:
     """Return ``path`` or its nearest ancestor that exists."""
     return next(candidate for candidate in (path, *path.parents) if candidate.exists())
 
 
-def _create_private(*, directory: Path, source: str, value: str) -> None:
+def _create_private(directory: Path, source: str, value: str) -> None:
     """Create ``directory`` owner-only (or tighten an existing one) and verify it.
 
     Missing parents are made owner-only too; the leaf is created with ``mkdir`` that
@@ -272,7 +272,7 @@ def _create_private(*, directory: Path, source: str, value: str) -> None:
     ensure_private_dir(path=directory)
 
 
-def configure_aocd(*, data_dir: Path | None = None, create: bool = True) -> Path:
+def configure_aocd(data_dir: Path | None = None, create: bool = True) -> Path:
     """Choose the runtime data folder and redirect aocd to it.
 
     Sets ``AOCD_DIR`` and ``AOCD_CONFIG_DIR`` (effective for a later ``import aocd``),
@@ -298,7 +298,9 @@ def configure_aocd(*, data_dir: Path | None = None, create: bool = True) -> Path
     global _CONFIGURED  # noqa: PLW0603  # the one process-wide record
     if data_dir is not None:
         directory = _chosen(value=str(data_dir), source="argument")
-        if _CONFIGURED is not None and not _same_folder(_CONFIGURED, directory):
+        if _CONFIGURED is not None and not _same_folder(
+            first=_CONFIGURED, second=directory
+        ):
             raise _reject(
                 source="argument", value=str(data_dir), reason=DIFFERENT_FOLDER
             )

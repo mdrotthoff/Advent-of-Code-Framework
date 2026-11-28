@@ -23,8 +23,16 @@ type Which = Callable[[str], str | None]
 class BrowserGoneError(Exception):
     """Raised by a driver session when its browser window is no longer there."""
 
+    def __init__(self, message: str) -> None:
+        """Keep the message; the parameter is named so that callers can name it.
 
-def is_launcher_script(*, path: Path) -> bool:
+        Args:
+            message: What the driver reported.
+        """
+        super().__init__(message)
+
+
+def is_launcher_script(path: Path) -> bool:
     """Say whether ``path`` is a script (starts with ``#!``) rather than a program.
 
     Args:
@@ -42,7 +50,7 @@ def is_launcher_script(*, path: Path) -> bool:
 
 
 def is_snap_executable(
-    *, path: Path, snap_root: Path | None = None, snapd: Path | None = None
+    path: Path, snap_root: Path | None = None, snapd: Path | None = None
 ) -> bool:
     """Say whether ``path`` belongs to a snap package.
 
@@ -63,7 +71,7 @@ def is_snap_executable(
     return resolved == launcher.resolve() or root.resolve() in resolved.parents
 
 
-def summarize_start_failure(*, text: str, limit: int = START_FAILURE_LIMIT) -> str:
+def summarize_start_failure(text: str, limit: int = START_FAILURE_LIMIT) -> str:
     """Reduce the text of a browser start failure to one short line (issue #3).
 
     Firefox's own error output can be long and span several lines. The words are

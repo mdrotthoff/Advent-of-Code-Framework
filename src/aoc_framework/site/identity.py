@@ -19,7 +19,7 @@ _LABEL = r"[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?"
 CONTACT_PATTERN = re.compile(rf"[A-Za-z0-9._%+-]+@{_LABEL}(?:\.{_LABEL})+")
 
 
-def is_valid_contact(*, address: str) -> bool:
+def is_valid_contact(address: str) -> bool:
     """Tell whether ``address`` may be used as the contact in the identification.
 
     Args:
@@ -57,7 +57,7 @@ def project_identity() -> tuple[str, str]:
     return values[0], values[1]
 
 
-def user_agent(*, contact_email: str) -> str:
+def user_agent(contact_email: str) -> str:
     """Build the identification sent with every request.
 
     Args:

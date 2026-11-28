@@ -94,3 +94,50 @@ def test_the_build_folder_is_ignored_by_git(repository_root: Path) -> None:
     lines = (repository_root / ".gitignore").read_text(encoding="utf-8").splitlines()
 
     assert "/dist/" in lines
+
+
+FRAMEWORK_IGNORED_RULES = ["PLR0917", "FBT001", "FBT002"]
+FRAMEWORK_GLOB = '"src/aoc_framework/**"'
+GLOBAL_IGNORES = ["D203", "D213", "COM812", "ISC001", "CPY001"]
+
+
+@pytest.mark.unit
+def test_the_positional_argument_rules_are_ignored_for_the_framework_only(
+    repository_root: Path,
+) -> None:
+    lint = read_project(root=repository_root)["tool"]["ruff"]["lint"]
+    ignores = lint["per-file-ignores"]
+
+    assert sorted(ignores["src/aoc_framework/**"]) == sorted(FRAMEWORK_IGNORED_RULES)
+    others = {
+        glob: rules
+        for glob, rules in ignores.items()
+        if glob != "src/aoc_framework/**" and not glob.startswith("tests/")
+    }
+    assert all(
+        rule not in rules
+        for rules in others.values()
+        for rule in FRAMEWORK_IGNORED_RULES
+    )
+    assert all(rule not in ignores["tests/**"] for rule in FRAMEWORK_IGNORED_RULES[:1])
+
+
+@pytest.mark.unit
+def test_the_global_ignore_list_does_not_grow(repository_root: Path) -> None:
+    lint = read_project(root=repository_root)["tool"]["ruff"]["lint"]
+
+    assert lint["ignore"] == GLOBAL_IGNORES
+
+
+@pytest.mark.unit
+def test_the_framework_ignore_entry_states_its_reason(repository_root: Path) -> None:
+    lines = (
+        (repository_root / "pyproject.toml").read_text(encoding="utf-8").splitlines()
+    )
+    entry = next(i for i, line in enumerate(lines) if line.startswith(FRAMEWORK_GLOB))
+    reason = " ".join(
+        line for line in lines[max(0, entry - 3) : entry + 1] if "#" in line
+    )
+
+    assert "call-site guard" in reason
+    assert "max-positional-args" in reason

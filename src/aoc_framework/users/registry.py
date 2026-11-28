@@ -51,8 +51,12 @@ LOCK_SETTINGS = LockSettings()
 class UserSummary:
     """A registered user as shown by :func:`list_users`; never holds a token.
 
-    ``needs_sign_in`` is true for an entry with no verified account; ``matches_account``
-    is true when the entry is verified and its name is the one derived from its account.
+    Attributes:
+        name: The local name.
+        account: The recorded account, or ``None`` before the first sign-in.
+        needs_sign_in: True for an entry with no verified account.
+        matches_account: True when the entry is verified and its name is the one
+            derived from its account.
     """
 
     name: str
@@ -76,7 +80,7 @@ def account_store() -> AccountStore:
     return AccountStore(directory=paths.data_dir(), lock=LOCK_SETTINGS)
 
 
-def get_user(*, name: str, owner_of: OwnerLookup = aocd_get_owner) -> AocUser:
+def get_user(name: str, owner_of: OwnerLookup = aocd_get_owner) -> AocUser:
     """Return the named user.
 
     Args:
@@ -102,7 +106,7 @@ def get_user(*, name: str, owner_of: OwnerLookup = aocd_get_owner) -> AocUser:
 
 
 @contextlib.contextmanager
-def guard_dead_token(*, user: AocUser) -> Generator[None]:
+def guard_dead_token(user: AocUser) -> Generator[None]:
     """Report an expired token from aocd as the user's expired-token error.
 
     Args:
@@ -120,7 +124,7 @@ def guard_dead_token(*, user: AocUser) -> Generator[None]:
         raise user.expired_error() from None
 
 
-def add_user(*, name: str, token: str | None = None) -> None:
+def add_user(name: str, token: str | None = None) -> None:
     """Register a user, optionally with a token; Advent of Code is not contacted.
 
     Internal: not part of the public interface (an account is created only after its
@@ -138,7 +142,7 @@ def add_user(*, name: str, token: str | None = None) -> None:
     token_store().add(name=name, token=token or "")
 
 
-def replace_token(*, name: str, token: str) -> None:
+def replace_token(name: str, token: str) -> None:
     """Replace a user's token, keeping the recorded account; no network access.
 
     Internal: not part of the public interface (a token is replaced only after it has
@@ -156,7 +160,7 @@ def replace_token(*, name: str, token: str) -> None:
     token_store().replace(name=name, token=token)
 
 
-def _purge_account_folder(*, account_id: str) -> None:
+def _purge_account_folder(account_id: str) -> None:
     """Delete one account's cached data folder, and nothing else.
 
     The folder must be a real directory directly inside the data folder; a link or a
@@ -174,7 +178,7 @@ def _purge_account_folder(*, account_id: str) -> None:
         shutil.rmtree(folder)
 
 
-def remove_user(*, name: str, purge_data: bool = False) -> None:
+def remove_user(name: str, purge_data: bool = False) -> None:
     """Unregister a user; other users and, by default, cached data are untouched.
 
     Args:
@@ -200,8 +204,8 @@ def list_users() -> list[UserSummary]:
     entries = account_book().entries()
     summaries: list[UserSummary] = []
     for name in sorted(entries):
-        record = account_of(entries[name])
-        details = None if record is None else AccountDetails.from_record(record)
+        record = account_of(entry=entries[name])
+        details = None if record is None else AccountDetails.from_record(record=record)
         summaries.append(
             UserSummary(
                 name=name,
@@ -213,7 +217,7 @@ def list_users() -> list[UserSummary]:
     return summaries
 
 
-def _matches(*, entries: Mapping[str, Entry], name: str) -> bool:
+def _matches(entries: Mapping[str, Entry], name: str) -> bool:
     """Return whether ``name`` is the name derived from its entry's account."""
     try:
         return derived_name_of(entries=entries, name=name) == name
@@ -221,7 +225,7 @@ def _matches(*, entries: Mapping[str, Entry], name: str) -> bool:
         return False
 
 
-def align_user_name(*, name: str) -> AlignResult:
+def align_user_name(name: str) -> AlignResult:
     """Rename a user to the name derived from its account, in one atomic write.
 
     The token, account, wait limit and cached data stay with the account; only the
@@ -249,7 +253,6 @@ def align_user_name(*, name: str) -> AlignResult:
 
 
 def check_token(
-    *,
     name: str,
     owner_of: OwnerLookup = aocd_get_owner,
     allow_owner_change: bool = False,
