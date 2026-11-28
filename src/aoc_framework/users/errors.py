@@ -61,6 +61,15 @@ class UserError(Exception):
         super().__init__(message)
         self._details = dict(details)
 
+    @property
+    def details(self) -> dict[str, object]:
+        """The keyword arguments the error was built with (a copy).
+
+        Returns:
+            A new dictionary, so changing it never changes the error.
+        """
+        return dict(self._details)
+
     def __reduce__(self) -> tuple[object, ...]:
         """Support pickling although subclasses take keyword-only arguments."""
         return (_rebuild, (type(self), self._details))
@@ -257,26 +266,37 @@ class LockTimeoutError(UserError):
 
 
 class NotInteractiveError(UserError):
-    """The refresh was requested without an interactive terminal."""
+    """An operation that asks the owner something was started without a terminal."""
 
-    def __init__(self) -> None:
-        """Explain that a terminal is required."""
+    def __init__(self, *, operation: str) -> None:
+        """Name the operation and explain that a terminal is required.
+
+        Args:
+            operation: The public operation that was called (``sign_in``,
+                ``enter_token`` or ``refresh_token``).
+        """
         super().__init__(
-            "refresh_token needs an interactive terminal; run it from a terminal "
-            "session.",
-            details={},
+            f"{operation} needs an interactive terminal. A here-document or a pipe "
+            "replaces standard input, so run it from a terminal session where you "
+            "can type.",
+            details={"operation": operation},
         )
 
 
 class NoDisplayError(UserError):
-    """The refresh was requested without a display."""
+    """An operation that opens a browser window was started without a display."""
 
-    def __init__(self) -> None:
-        """Explain that a display is required."""
+    def __init__(self, *, operation: str) -> None:
+        """Name the operation and explain that a display is required.
+
+        Args:
+            operation: The public operation that was called (``sign_in`` or
+                ``refresh_token``).
+        """
         super().__init__(
-            "refresh_token needs a display (DISPLAY or WAYLAND_DISPLAY is not set); "
+            f"{operation} needs a display (DISPLAY or WAYLAND_DISPLAY is not set); "
             "run it from a desktop session.",
-            details={},
+            details={"operation": operation},
         )
 
 

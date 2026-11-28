@@ -63,17 +63,31 @@ class DriverSession(Protocol):
 type DriverFactory = Callable[[], DriverSession]
 
 
-def require_terminal() -> None:
-    """Refuse to run without an interactive terminal (never automatic, FR-012)."""
+def require_terminal(operation: str) -> None:
+    """Refuse to run without an interactive terminal (never automatic, FR-012).
+
+    Args:
+        operation: The public operation that was called, named in the error.
+
+    Raises:
+        NotInteractiveError: If standard input is not an interactive terminal.
+    """
     stdin = sys.stdin
     if stdin is None or not stdin.isatty():
-        raise NotInteractiveError
+        raise NotInteractiveError(operation=operation)
 
 
-def _require_display() -> None:
-    """Refuse to run without a display on which a browser window can open."""
+def _require_display(operation: str) -> None:
+    """Refuse to run without a display on which a browser window can open.
+
+    Args:
+        operation: The public operation that was called, named in the error.
+
+    Raises:
+        NoDisplayError: If neither ``DISPLAY`` nor ``WAYLAND_DISPLAY`` is set.
+    """
     if not (os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY")):
-        raise NoDisplayError
+        raise NoDisplayError(operation=operation)
 
 
 def _wait_for_session(
@@ -123,10 +137,14 @@ def _close(*, driver: DriverSession) -> None:
         log.debug("the browser did not close cleanly")
 
 
-def _preconditions() -> None:
-    """Refuse to run unless a person is at an interactive terminal with a display."""
-    require_terminal()
-    _require_display()
+def _preconditions(operation: str) -> None:
+    """Refuse to run unless a person is at an interactive terminal with a display.
+
+    Args:
+        operation: The public operation that was called, named in the error.
+    """
+    require_terminal(operation=operation)
+    _require_display(operation=operation)
 
 
 def collect_session(
@@ -208,7 +226,7 @@ def sign_in(
         DuplicateTokenError: If another entry holds the token.
         NameInUseError: If an entry without a verified account uses the name.
     """
-    _preconditions()
+    _preconditions(operation="sign_in")
     token = collect_session(
         name=None,
         driver_factory=driver_factory,
@@ -263,7 +281,7 @@ def refresh_token(  # noqa: PLR0913  # every collaborator is injectable for test
         AccountAlreadyRegisteredError: If another user already holds the account.
         DuplicateTokenError: If another user already holds the token.
     """
-    _preconditions()
+    _preconditions(operation="refresh_token")
     validate_name(name=name)
     token_store().token_for(name=name)  # fails for an unknown user before any browser
     token = collect_session(

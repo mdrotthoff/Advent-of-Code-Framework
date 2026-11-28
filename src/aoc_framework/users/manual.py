@@ -53,7 +53,7 @@ def enter_token(
         DuplicateTokenError: If another entry holds the token.
         NameInUseError: If an entry without a verified account uses the name.
     """
-    require_terminal()
+    require_terminal(operation="enter_token")
     try:
         token = prompt(PROMPT).strip()
     except EOFError:

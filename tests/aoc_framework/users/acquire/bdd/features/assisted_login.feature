@@ -87,6 +87,8 @@ Feature: Assisted login refreshes a user's token
     Given there is no interactive terminal
     When the owner refreshes the token for "alex"
     Then it fails with a message containing "terminal"
+    And it fails with a message containing "refresh_token"
+    And it fails with a message containing "here-document"
     And no browser was started
 
   # Covers: US3-8, FR-012
@@ -94,6 +96,7 @@ Feature: Assisted login refreshes a user's token
     Given there is no display
     When the owner refreshes the token for "alex"
     Then it fails with a message containing "display"
+    And it fails with a message containing "refresh_token"
     And no browser was started
 
   # Covers: US3-1, US3-8, FR-010, FR-012
