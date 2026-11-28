@@ -91,7 +91,7 @@ tools/
 └── session_snapshot.py         # NEW: shutdown snapshot (standard library only)
 
 tests/
-├── aoc_framework/users/public_api/, aoc_framework/site/package/, aoc_framework/cache/public_api/ (new)   # {unit,integration}: per-package signature table and pin, positional-equals-keyword, annotation resolution (shared helpers in aoc_framework/conftest.py)
+├── aoc_framework/users/public_api/, aoc_framework/site/package/, aoc_framework/cache/public_api/ (new)   # {unit,integration}: per-package signature table (a constant in the pin test; `users` generalises `test_public_api.py`) and pin, positional-equals-keyword, annotation resolution (shared helpers in aoc_framework/conftest.py)
 ├── repository/unit/test_no_keyword_only.py        # NEW: no bare * and no kw_only in src/aoc_framework
 ├── aoc_framework/site/repair/{unit,integration,bdd}/   # NEW
 ├── repository/unit/test_call_sites.py + callsites.py + excluded_names.py   # NEW: the call-site guard

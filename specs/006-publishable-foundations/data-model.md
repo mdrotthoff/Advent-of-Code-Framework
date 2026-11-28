@@ -10,9 +10,9 @@ Entities, rules and states. The runtime data formats of features 001 to 005 (`ac
 | Public order | The order of the signature, documented in each docstring's Args section | One pin test with a table (R-02) |
 | Project calls | Every call to a framework function, constructor or method names every argument | Call-site guard C1 to C3 (R-03) |
 
-### Signature tables (one `expected_signatures.py` per package)
+### Signature tables (one constant per package)
 
-Three tables, next to the pin test of each package (`tests/aoc_framework/users/public_api/unit/`, `tests/aoc_framework/site/package/unit/`, `tests/aoc_framework/cache/public_api/unit/`), each a `dict[str, tuple[str, ...]]`; key `module.qualname` (for example `aoc_framework.users.get_user`), value the ordered parameter names without `self` or `cls`. A dataclass or named tuple is listed by its class name with its fields in declaration order. Adding a public name needs a new entry; changing an order is a deliberate edit of this table.
+Three tables, each a module-level constant in the pin test of its package (`EXPECTED_PARAMETERS` generalised in `tests/aoc_framework/users/public_api/unit/test_public_api.py`, `EXPECTED_SIGNATURES` in `tests/aoc_framework/site/package/unit/test_signature_order.py` and `tests/aoc_framework/cache/public_api/unit/test_signature_order.py`), each a `dict[str, tuple[str, ...]]`; key `module.qualname` (for example `aoc_framework.users.get_user`), value the ordered parameter names without `self` or `cls`. A dataclass or named tuple is listed by its class name with its fields in declaration order. Adding a public name needs a new entry; changing an order is a deliberate edit of this table.
 
 ## Call-site guard
 
