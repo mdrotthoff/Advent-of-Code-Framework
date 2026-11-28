@@ -15,6 +15,7 @@
 - **Settings file**: `config.json` in the data folder, the program-level values of feature 003.
 - **Repair**: an explicit operation, started by the owner, that brings the settings file to a good state; never part of a read.
 - **Shutdown snapshot**: the restore folder under `local/session-state/` described in `docs/session-handoff.md`.
+- **Repository tool**: a committed script in the `tools/` folder at the project root; it is not a package, not part of the installable framework and not imported by it.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -120,7 +121,7 @@ The rule that every task is planned and approved before any file is edited, and 
 
 ### User Story 7 - The shutdown snapshot is produced by a tested script (Priority: P7)
 
-When the owner says "shut down", the restore snapshot is written by a script that is covered by tests, instead of by hand from a document, and it never writes a token or the data folder.
+When the owner says "shut down", the restore snapshot is written by a script that is committed in the `tools/` folder and covered by tests that run with the rest of the suite, instead of being written by hand from a document, and it never writes a token or the data folder.
 
 **Why this priority**: It removes a manual, error-prone procedure; it is tooling, independent of the package.
 
@@ -131,7 +132,8 @@ When the owner says "shut down", the restore snapshot is written by a script tha
 1. **Given** a repository state, **When** the script runs, **Then** it writes the snapshot folder with the files and layout that `docs/session-handoff.md` defines, owner-only, and updates `LATEST`.
 2. **Given** a token-like string among the files it would copy, **When** the script runs, **Then** it stops, reports the file, and leaves no complete snapshot behind.
 3. **Given** the data folder or the glab configuration, **When** the script runs, **Then** neither is read or copied.
-4. **Given** the document and the script, **When** both are read, **Then** they describe the same snapshot.
+4. **Given** the document and the script, **When** both are read, **Then** they describe the same snapshot, and the document names the script, where it lives and how to run it.
+5. **Given** the repository, **When** the pipeline runs the whole suite, **Then** the script's tests are part of it and count in the coverage gate.
 
 ### Edge Cases
 
@@ -178,11 +180,12 @@ When the owner says "shut down", the restore snapshot is written by a script tha
 **Constitution and tooling**
 
 - **FR-013**: The constitution MUST contain a numbered principle for the plan-first rule (plan, approval, separate approval of each commit and merge request), with a rationale, and `CLAUDE.md` and `docs/working-agreements.md` MUST name it.
-- **FR-014**: The shutdown snapshot MUST be produced by a script with automated tests that writes exactly the folder layout of `docs/session-handoff.md`, owner-only, with `LATEST` updated, never overwrites an existing snapshot, scans what it wrote for token-like text and stops without leaving a complete snapshot if it finds any, and never reads or copies the data folder or the glab configuration; the script lives in the git-ignored `local/` folder (machine-local scratch, outside `src/`, outside the package and not committed), its tests live next to it, and `docs/session-handoff.md` names that place.
+- **FR-014**: The shutdown snapshot MUST be produced by a script with automated tests that writes exactly the folder layout of `docs/session-handoff.md`, owner-only, with `LATEST` updated, never overwrites an existing snapshot, scans what it wrote for token-like text and stops without leaving a complete snapshot if it finds any, and never reads or copies the data folder or the glab configuration; the script lives in the `tools/` folder at the project root (repository tooling: not a package, not built into the distribution, not imported by the framework), its tests are mirrored under `tests/tools/` (unit and integration, marked like every other test), and `docs/session-handoff.md` names the script, its place and how it is run.
 
 **Rules that stay**
 
-- **FR-015**: Owner-only modes (0700 folders, 0600 files), atomic writes and the exclusive lock MUST be unchanged; no test MUST use the network or a real browser; coverage MUST stay at or above 90% (branch).
+- **FR-015**: Owner-only modes (0700 folders, 0600 files), atomic writes and the exclusive lock MUST be unchanged; no test MUST use the network or a real browser; coverage MUST stay at or above 90% (branch) and MUST now also cover `tools/`; the lint, type-check and formatting configuration, and the pre-commit scope, MUST include `tools/`.
+- **FR-013a**: The constitution MUST say where repository tooling lives: scripts live in `tools/` at the project root, are not packages, are never imported by the framework or built into the distribution, and follow the toolchain, typing, code-standard and testing principles (typed, tested, called by keyword); the mirror rule of the testing principle MUST name `tests/tools` as the tree for them.
 - **FR-016**: The boundary guards of feature 005 MUST stay green: the framework imports only the standard library, itself and its declared dependencies, and any new file or reference outside the package tree is added to the allow-list on purpose.
 - **FR-017**: The cache layout of feature 002, the site rules of feature 003 and the account rules of feature 004 MUST be unchanged for callers that use keywords; the version of the package is bumped as feature 005's rule says (a MINOR bump, because positional parameters change the interface).
 
@@ -192,6 +195,7 @@ When the owner says "shut down", the restore snapshot is written by a script tha
 - **Call-site guard**: the test that parses calls in `src/` and `tests/` and reports positional arguments, with its allow-list.
 - **Repair report**: what a repair or dry run found or did, by key name, with the backup name when one was made; it holds no value.
 - **Shutdown snapshot**: the restore folder, its manifest and `LATEST` pointer.
+- **Repository tool**: a committed script in `tools/`, with its tests in `tests/tools/`.
 
 ## Success Criteria *(mandatory)*
 
@@ -205,7 +209,7 @@ When the owner says "shut down", the restore snapshot is written by a script tha
 - **SC-006**: The flaky test passes in 100 consecutive parallel runs under load.
 - **SC-007**: The constitution holds the plan-first principle and the two project documents name it.
 - **SC-008**: The script writes a snapshot identical in layout to the document in every test, and stops with no complete snapshot in 100% of the planted token cases.
-- **SC-009**: The whole suite, the boundary guards and the coverage gate (at least 90%) pass.
+- **SC-009**: The whole suite (including the tests of `tools/`), the boundary guards and the coverage gate (at least 90%) pass.
 
 ## Assumptions
 
@@ -216,6 +220,6 @@ When the owner says "shut down", the restore snapshot is written by a script tha
 - A backup of a damaged settings file is a copy in the data folder next to it, owner-only, named so that it cannot clash with the settings file.
 - The error wording change is text only; `NotInteractiveError` and `NoDisplayError` keep their names, their details and the conditions that raise them.
 - The constitution amendment (keyword rule, plan-first principle) is made in its own step with the constitution skill; the version bump (MINOR or MAJOR) is settled there by the versioning policy.
-- Because `local/` is git-ignored, the snapshot script and its tests are not in version control, are not run by the pipeline and do not count in the coverage gate (which covers `src/`); the owner runs the tests on demand, and the committed document `docs/session-handoff.md` remains the definition of the snapshot (owner decision, 2026-11-27; to be revisited in the clarify step if a committed, pipeline-tested script is wanted).
+- The snapshot script is a single module in `tools/` that the owner (or the assistant on the owner's words "shut down") runs with `uv run python tools/<name>.py`; the exact file name is chosen in the plan. It imports only the standard library, so it needs no new dependency. `tools/` and `tests/tools/` are created in the implementation slice for this story; `pythonpath`, the coverage source and the Ruff, Pyrefly and pre-commit settings gain `tools` where needed (decided in the plan step). The snapshot itself is still written under the git-ignored `local/session-state/` (owner decision, 2026-11-27: the script is committed in `tools/`, not kept in `local/`).
 - The snapshot script follows `docs/session-handoff.md` as it stands; it is invoked by the owner's words "shut down" through the assistant, never automatically.
 - Publication, the solution runner and progress tracking are later features (007, 008, 009).
