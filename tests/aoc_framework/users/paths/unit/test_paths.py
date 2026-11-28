@@ -721,3 +721,68 @@ def test_a_folder_chosen_by_json_markers_survives_a_json_round_trip(
     (tmp_path / "config.json").write_text(json.dumps({"request_gap": 2}), "utf-8")
 
     assert resolve_data_dir(data_dir=tmp_path) == tmp_path
+
+
+# ------------------------------------------------------------------- repair mode
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("content", [b"", b"[]", b"{broken", b"\xff\x00"])
+def test_a_damaged_settings_file_is_refused_unless_the_folder_is_chosen_for_repair(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, content: bytes
+) -> None:
+    (tmp_path / "config.json").write_bytes(content)
+    monkeypatch.setenv(VARIABLE, str(tmp_path))
+
+    refusal(call=resolve_data_dir, source=VARIABLE, reason=NOT_A_DATA_FOLDER)
+    refusal(call=data_dir, source=VARIABLE, reason=NOT_A_DATA_FOLDER)
+
+    assert resolve_data_dir(repairing=True) == tmp_path
+    assert data_dir(repairing=True) == tmp_path
+
+
+@pytest.mark.unit
+def test_repair_mode_keeps_every_other_check(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    outside = tmp_path / "outside.json"
+    outside.write_text("{}", encoding="utf-8")
+    data = tmp_path / "data"
+    data.mkdir()
+    (data / "config.json").symlink_to(outside)  # a marker that is a symlink
+    monkeypatch.setenv(VARIABLE, str(data))
+
+    refusal(
+        call=lambda: resolve_data_dir(repairing=True),
+        source=VARIABLE,
+        reason=NOT_A_DATA_FOLDER,
+    )
+
+    (data / "config.json").unlink()
+    (data / "notes.txt").write_text("", encoding="utf-8")  # a foreign folder
+    refusal(
+        call=lambda: resolve_data_dir(repairing=True),
+        source=VARIABLE,
+        reason=NOT_A_DATA_FOLDER,
+    )
+
+
+@pytest.mark.unit
+def test_the_default_choice_is_not_repair_mode(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    (tmp_path / "config.json").write_bytes(b"[]")
+    monkeypatch.setenv(VARIABLE, str(tmp_path))
+
+    refusal(
+        call=lambda: resolve_data_dir(data_dir=None, repairing=False),
+        source=VARIABLE,
+        reason=NOT_A_DATA_FOLDER,
+    )
+
+
+@pytest.mark.unit
+def test_the_rejection_of_a_foreign_folder_points_to_the_repair() -> None:
+    (_reason, fix) = REJECTION_REASONS[6]
+
+    assert "If config.json is damaged, run repair_settings." in fix

@@ -40,6 +40,14 @@ def test_the_settings_names_are_the_objects_of_the_settings_module() -> None:
 
 
 @pytest.mark.unit
+def test_the_repair_names_are_the_objects_of_the_repair_module() -> None:
+    from aoc_framework.site import repair  # noqa: PLC0415
+
+    for name in ("RepairAction", "RepairReport", "repair_settings"):
+        assert getattr(site, name) is getattr(repair, name), name
+
+
+@pytest.mark.unit
 def test_all_matches_the_export_table_and_dir_lists_it() -> None:
     assert set(site.__all__) == set(site._EXPORTS)  # noqa: SLF001
     assert set(site.__all__) <= set(dir(site))

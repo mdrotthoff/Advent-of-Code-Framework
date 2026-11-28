@@ -484,7 +484,10 @@ REJECTION_REASONS: tuple[tuple[str, str], ...] = (
     ("not writable", "Fix the permissions of the folder."),
     (
         "not empty and not a data folder",
-        "Use a new or empty folder, or an existing data folder.",
+        (
+            "Use a new or empty folder, or an existing data folder. "
+            "If config.json is damaged, run repair_settings."
+        ),
     ),
     (
         "different from the folder already configured",

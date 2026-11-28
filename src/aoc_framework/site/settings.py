@@ -40,7 +40,7 @@ from aoc_framework.users.store import (
 )
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
+    from collections.abc import Callable, Mapping
     from pathlib import Path
 
 log = logging.getLogger(__name__)
@@ -103,14 +103,23 @@ def is_valid_seconds(value: object) -> bool:
     )
 
 
-def _defaults_text() -> str:
-    """Return the text of a freshly created ``config.json``."""
-    data = {
+def default_values() -> dict[str, object]:
+    """Return the three program-level settings with their default values."""
+    return {
         "contact_email": DEFAULTS.contact_email,
         "default_wait_limit": DEFAULTS.default_wait_limit,
         "request_gap": DEFAULTS.request_gap,
     }
+
+
+def config_text(data: Mapping[str, object]) -> str:
+    """Return ``data`` in the form in which ``config.json`` is always written."""
     return json.dumps(data, indent=2, sort_keys=True) + "\n"
+
+
+def defaults_text() -> str:
+    """Return the text of a freshly created ``config.json``."""
+    return config_text(data=default_values())
 
 
 def _pick_number(data: dict[str, object], key: str, default: float) -> float:
@@ -184,7 +193,7 @@ def _create_defaults(directory: Path) -> None:
     try:
         with exclusive_lock(path=directory / LOCK_FILENAME, settings=LOCK_SETTINGS):
             if not path.exists():  # another program may have created it just now
-                write_private_atomic(path=path, text=_defaults_text())
+                write_private_atomic(path=path, text=defaults_text())
     except OSError, LockTimeoutError:
         log.warning("could not create %s; using the defaults", CONFIG_FILENAME)
 
@@ -289,7 +298,7 @@ def _read_raw_config(path: Path) -> dict[str, object]:
     try:
         raw = path.read_text(encoding="utf-8")
     except FileNotFoundError:
-        return json.loads(_defaults_text())
+        return json.loads(defaults_text())
     except OSError, UnicodeDecodeError:
         raise SettingsFileDamagedError(path=path.name) from None
     try:
@@ -308,8 +317,7 @@ def _set_config_key(key: str, value: object, directory: Path) -> None:
     with exclusive_lock(path=directory / LOCK_FILENAME, settings=LOCK_SETTINGS):
         data = _read_raw_config(path=path)
         data[key] = value
-        text = json.dumps(data, indent=2, sort_keys=True) + "\n"
-        write_private_atomic(path=path, text=text)
+        write_private_atomic(path=path, text=config_text(data=data))
 
 
 def _change_program_setting(

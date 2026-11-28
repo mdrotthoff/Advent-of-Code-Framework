@@ -15,6 +15,8 @@ from aoc_framework.site import (
     InvalidSettingError,
     ProjectIdentityError,
     PuzzleNotUnlockedError,
+    RepairAction,
+    RepairReport,
     RequestGate,
     SettingsFileDamagedError,
     SiteError,
@@ -28,6 +30,7 @@ from aoc_framework.site import (
     current_settings,
     is_unlocked,
     opening_moment,
+    repair_settings,
     require_unlocked,
     set_contact_email,
     set_default_wait_limit,
@@ -133,6 +136,11 @@ def build_recipes(*, folder: Path, write_account) -> dict[str, Recipe]:
         key_of(SubmissionTooSoonError): constructing(
             SubmissionTooSoonError, remaining=300, limit=120
         ),
+        key_of(RepairAction): constructing(
+            RepairAction, kind="added", subject="request_gap"
+        ),
+        key_of(RepairReport): constructing(RepairReport, dry_run=True, actions=()),
+        key_of(repair_settings): calling(repair_settings, dry_run=False),
         key_of(RequestGate): gate,
         key_of(SiteSettings): constructing(
             SiteSettings,

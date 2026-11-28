@@ -55,7 +55,7 @@ def test_a_damaged_settings_file_comes_from_a_setter_and_is_left_alone(
         set_request_gap(seconds=1)
 
     assert "config.json" in str(caught.value)
-    assert "Repair it by hand" in str(caught.value)
+    assert "Run repair_settings" in str(caught.value)
     assert path.read_text(encoding="utf-8") == "{broken"
 
 

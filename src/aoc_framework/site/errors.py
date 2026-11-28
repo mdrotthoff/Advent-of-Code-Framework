@@ -83,8 +83,9 @@ class SettingsFileDamagedError(SiteError):
         """
         super().__init__(
             f"The settings file {path} is damaged (empty, not valid JSON, or not a "
-            "JSON object), so it was not changed. Repair it by hand, or delete it so "
-            "that it is created again with the defaults.",
+            "JSON object), so it was not changed. Run repair_settings to repair it "
+            "(a backup of the damaged file is kept), or delete the file so that it is "
+            "created again with the defaults.",
             details={"path": path},
         )
         self.path = path
