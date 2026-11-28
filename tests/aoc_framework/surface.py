@@ -8,11 +8,10 @@ docstring check compares the Args (or Attributes) section with the signature ord
 
 This is a plain module: ``tests/aoc_framework/conftest.py`` loads it by path (tests run
 with ``--import-mode=importlib``, so siblings cannot be imported). Signatures are read
-with ``annotationlib.Format.FORWARDREF`` because annotations of some public functions
-cannot be resolved at run time yet.
+in the default format: every annotation of the public API resolves at run time
+(feature 006, FR-006), so a regression shows.
 """
 
-import annotationlib
 import dataclasses
 import enum
 import importlib
@@ -20,6 +19,7 @@ import inspect
 import re
 import shutil
 import textwrap
+import typing
 from dataclasses import dataclass
 lazy from collections.abc import Callable, Mapping
 lazy from pathlib import Path
@@ -39,8 +39,8 @@ class Entry:
 
 
 def signature_of(*, target: Callable[..., object]) -> inspect.Signature:
-    """Return the signature of ``target`` without resolving type-only names."""
-    return inspect.signature(target, annotation_format=annotationlib.Format.FORWARDREF)
+    """Return the signature of ``target`` (annotations are resolved at run time)."""
+    return inspect.signature(target)
 
 
 def parameter_names(*, target: Callable[..., object]) -> tuple[str, ...] | None:
@@ -249,3 +249,24 @@ def caller(*, style: str) -> Callable[..., object]:
         return positional_call(target=target, kwargs=kwargs)
 
     return call
+
+
+def annotation_problem(*, entry: Entry) -> str | None:
+    """Tell which annotation of ``entry`` cannot be resolved at run time, if any.
+
+    Both ``inspect.signature`` and ``typing.get_type_hints`` are called with the
+    default format (a name that is only imported for type checking raises
+    ``NameError``). A constructor is checked through the ``__init__`` written in source,
+    or through the class when its fields are generated (a data class).
+    """
+    target = entry.target
+    if entry.kind == "constructor":
+        assert entry.owner is not None
+        target = _defining_init(cls=entry.owner) or entry.owner
+    target = getattr(target, "__func__", target)
+    try:
+        inspect.signature(entry.target)
+        typing.get_type_hints(target)
+    except Exception as error:  # noqa: BLE001  # any failure is the finding
+        return f"{entry.key}: {type(error).__name__}: {error}"
+    return None

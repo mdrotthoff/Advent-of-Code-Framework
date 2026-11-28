@@ -18,6 +18,7 @@ import tempfile
 import time
 from pathlib import Path
 from typing import TYPE_CHECKING
+lazy from collections.abc import Callable
 
 from aoc_framework.users import browser
 from aoc_framework.users.browser import (
@@ -29,9 +30,9 @@ from aoc_framework.users.browser import (
 from aoc_framework.users.errors import BrowserStartError
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Mapping
+    from collections.abc import Mapping
 
-    type Popen = Callable[..., subprocess.Popen[bytes]]
+type Popen = Callable[..., subprocess.Popen[bytes]]
 
 SESSION_COOKIE = "session"
 COOKIE_FILE = "cookies.sqlite"

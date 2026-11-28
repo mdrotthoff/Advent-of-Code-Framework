@@ -7,12 +7,9 @@ fix, quote no page text, and never show a token: an account id (which a caller c
 mix up with a token) is shortened before it is shown.
 """
 
-from typing import TYPE_CHECKING
+lazy from pathlib import Path
 
 from aoc_framework.users.errors import UserError, shorten
-
-if TYPE_CHECKING:
-    from pathlib import Path
 
 YEAR_RULE = "a year is an integer of 2015 or later (a bool is not accepted)"
 DAY_RULE = "a day is an integer from 1 to 25 (a bool is not accepted)"

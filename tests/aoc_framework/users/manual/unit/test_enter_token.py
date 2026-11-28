@@ -1,6 +1,5 @@
 """Unit tests for ``enter_token``: verified before anything is stored (feature 004)."""
 
-import annotationlib
 import inspect
 import logging
 from typing import TYPE_CHECKING
@@ -185,9 +184,7 @@ def test_a_token_held_by_another_entry_is_refused(entry, write_accounts) -> None
 
 @pytest.mark.unit
 def test_no_parameter_can_carry_a_token() -> None:
-    parameters = inspect.signature(
-        enter_token, annotation_format=annotationlib.Format.FORWARDREF
-    ).parameters
+    parameters = inspect.signature(enter_token).parameters
 
     assert list(parameters) == ["prompt", "owner_of"]
 

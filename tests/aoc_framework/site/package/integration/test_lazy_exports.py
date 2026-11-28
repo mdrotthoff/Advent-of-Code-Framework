@@ -34,6 +34,24 @@ site_error = site.SiteError
 assert site_error.__name__ == "SiteError"
 print("ok", len(site.__all__))
 """
+HINTS_SCRIPT = """
+import inspect
+import sys
+import typing
+
+import aoc_framework.site.gate as gate
+
+resolved = []
+for name, item in vars(gate).items():
+    if name.startswith("_") or getattr(item, "__module__", None) != gate.__name__:
+        continue
+    if inspect.isfunction(item) or inspect.isclass(item):
+        typing.get_type_hints(item)
+        resolved.append(name)
+loaded = [m for m in sys.modules if m == "aocd" or m.startswith("aocd.")]
+assert resolved and not loaded, (resolved, loaded)
+print("ok", len(resolved))
+"""
 FIRST_IMPORT_SCRIPT = "import {module}; print('ok')"
 
 
@@ -84,3 +102,11 @@ def test_each_module_can_be_the_first_import_without_a_cycle(
 
     assert completed.returncode == 0, completed.stderr
     assert completed.stdout.strip() == "ok"
+
+
+@pytest.mark.integration
+def test_the_gate_annotations_resolve_without_loading_aocd(tmp_path: Path) -> None:
+    completed = run(code=HINTS_SCRIPT, tmp_path=tmp_path)
+
+    assert completed.returncode == 0, completed.stderr
+    assert completed.stdout.startswith("ok ")

@@ -332,14 +332,11 @@ def test_the_failures_carry_no_provider_advice(
 
 @pytest.mark.unit
 def test_the_default_browser_is_the_plain_window() -> None:
-    import annotationlib  # noqa: PLC0415
     import inspect  # noqa: PLC0415
 
     from aoc_framework.users.plain_browser import plain_firefox_factory  # noqa: PLC0415
 
-    signature = inspect.signature(
-        refresh_token, annotation_format=annotationlib.Format.FORWARDREF
-    )
+    signature = inspect.signature(refresh_token)
     default = signature.parameters["driver_factory"].default
 
     assert default is plain_firefox_factory

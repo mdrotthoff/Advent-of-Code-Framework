@@ -12,6 +12,7 @@ import contextlib
 import shutil
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
+lazy from collections.abc import Generator
 
 from aoc_framework.users import paths
 from aoc_framework.users._aocd import DeadTokenError, aocd_get_owner
@@ -36,12 +37,12 @@ from aoc_framework.users.store import (
     TokenStore,
     validate_name,
 )
+lazy from aoc_framework.users.registration import AlignResult
 
 if TYPE_CHECKING:
-    from collections.abc import Generator, Mapping
+    from collections.abc import Mapping
 
     from aoc_framework.users.accounts import Entry
-    from aoc_framework.users.registration import AlignResult
 
 # Tests replace this to use a short lock timeout instead of the five-second default.
 LOCK_SETTINGS = LockSettings()

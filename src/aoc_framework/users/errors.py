@@ -5,11 +5,12 @@ the cause, and the fix, and show a token only in its masked form.
 """
 
 from typing import TYPE_CHECKING
+lazy from collections.abc import Mapping, Sequence
 
 from aoc_framework.users.redaction import mask_token
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Mapping, Sequence
+    from collections.abc import Callable
 
 
 MAX_SHOWN = 24
