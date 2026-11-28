@@ -102,7 +102,7 @@ tests/
 
 ## Order of the implementation slices (grouped into merge requests by `/speckit-tasks`)
 
-A. Documents (CLAUDE.md, working agreements, README, superseded notes). B. Flaky test (TODO-032). C. Signature sweep, pin test, call-site guard, Ruff settings. D. Error wording. E. Annotations and the run-time guard. F. `repair_settings`. G. `tools/` script, its settings and tests, `session-handoff.md`. H. Version 0.3.0 and close-out. Each slice is red-green, runs the whole suite, and is committed after approval.
+A. Documents (CLAUDE.md, working agreements, README, superseded notes). B. Flaky test (TODO-032) and error wording. C. Call-site guard, then the signature sweep with the pin test, the Ruff settings and the version bump to 0.3.0. D. Annotations and the run-time guard. E. `repair_settings`. F. `tools/` script with its settings and tests, then the `session-handoff.md` text. G. Close-out. Each slice is red-green, runs the whole suite, and is committed after approval; `tasks.md` has the commit tags C0 to C9 and the merge requests A0 and B to G.
 
 ## Complexity Tracking
 
