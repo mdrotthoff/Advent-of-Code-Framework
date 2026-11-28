@@ -37,6 +37,22 @@ def snapshot_of(workspace) -> Path:
     return workspace.out_root / workspace.snapshot_name
 
 
+def deny_reading(*, monkeypatch: pytest.MonkeyPatch, path: Path) -> None:
+    """Make opening ``path`` fail with PermissionError, even when running as root.
+
+    A file mode does not stop root (the CI container runs as root), so the open of
+    that one file is replaced; every other open is passed on unchanged.
+    """
+    real_open = os.open
+
+    def refusing(file, *args, **kwargs):
+        if Path(file) == path:
+            raise PermissionError(13, "Permission denied", str(file))
+        return real_open(file, *args, **kwargs)
+
+    monkeypatch.setattr(os, "open", refusing)
+
+
 def leftovers(workspace) -> list[str]:
     """Return what is in the out-root besides finished snapshots and ``LATEST``."""
     if not workspace.out_root.exists():
@@ -311,13 +327,11 @@ def test_a_credentials_file_listed_as_a_plan_is_refused(
 
 @pytest.mark.integration
 def test_an_unreadable_input_stops_the_run_naming_the_file(
-    workspace, run_args, capsys
+    workspace, run_args, capsys, monkeypatch
 ) -> None:
-    workspace.plan_file.chmod(0)
-    try:
-        code = snap.main(argv=run_args)
-    finally:
-        workspace.plan_file.chmod(0o600)
+    deny_reading(monkeypatch=monkeypatch, path=workspace.plan_file)
+
+    code = snap.main(argv=run_args)
 
     assert code == 1
     assert "wanted-plan.md" in capsys.readouterr().err
@@ -448,13 +462,11 @@ def test_a_notes_file_that_cannot_be_used_stops_the_run(
 
 @pytest.mark.integration
 def test_a_memory_file_that_cannot_be_read_stops_the_run(
-    workspace, run_args, capsys
+    workspace, run_args, capsys, monkeypatch
 ) -> None:
-    workspace.memory_file.chmod(0)
-    try:
-        code = snap.main(argv=run_args)
-    finally:
-        workspace.memory_file.chmod(0o600)
+    deny_reading(monkeypatch=monkeypatch, path=workspace.memory_file)
+
+    code = snap.main(argv=run_args)
 
     assert code == 1
     assert "MEMORY.md" in capsys.readouterr().err
