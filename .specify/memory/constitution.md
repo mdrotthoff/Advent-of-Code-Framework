@@ -20,7 +20,9 @@ live under `src/` in exactly three packages:
   tests enforce this, and its tests under `tests/aoc_framework` follow the same boundary.
 - `utils` – shared helper modules used to solve puzzles (repository only).
 
-Solutions and helpers MAY import `aoc_framework`; the framework MUST NOT import them. Tests live in
+Solutions and helpers MAY import `aoc_framework`; the framework MUST NOT import them. Repository
+tooling is not a package: scripts live in `tools/` at the project root, are not built into the
+distribution, and are never imported by the framework. Tests live in
 `tests/` and MUST mirror the layout of `src/`, except the non-mirroring trees named in
 Principle VIII.
 
@@ -54,9 +56,14 @@ and by `ruff format` through pre-commit.
 
 - Module, class, and method/function docstrings are REQUIRED (Google convention, Ruff `D`).
 - Short explanatory comments MUST be added for complex code; they explain why, not what.
-- Parameters MUST be passed as keyword arguments whenever possible. New functions declare
-  keyword-only parameters (`*`) where practical; positional use is limited to single obvious
-  arguments and well-known built-ins or library calls.
+- The project's own code and tests MUST call functions and methods of `aoc_framework` by keyword,
+  every argument named, with no exceptions (a guard test enforces this). Parameters of the
+  framework are positional-or-keyword: no function or method of `aoc_framework`, public or
+  private, declares keyword-only parameters, so outside callers may also pass arguments by
+  position, in the documented order of the public signatures. Calls to the standard library and to
+  other libraries follow their own conventions.
+- Repository tools in `tools/` are held to the same standards (typed, documented, tested, keyword
+  calls) and import only the standard library unless a dependency is approved below.
 - Code MUST follow DRY. Shared logic goes in `src/utils` (puzzle helpers) or `src/aoc_framework`
   (site and aocd support) and is never copy-pasted across days or modules. Repeated logic is
   extracted on its second use. Helpers the framework needs live in `src/aoc_framework`, never in
@@ -81,7 +88,8 @@ pushes to `main` directly.
 ### VIII. Testing Standards
 - Every non-empty module MUST have both unit and integration tests. They live in `unit/` and
   `integration/` subfolders of a per-module test directory in a tree under `tests/` that mirrors
-  `src/` (e.g. `tests/utils/parsing/unit/test_parsing.py`); three trees do not mirror a source
+  `src/` (e.g. `tests/utils/parsing/unit/test_parsing.py`) and, for repository tools, `tools/`
+  (`tests/tools`); three trees do not mirror a source
   module and are exempt from the mirror rule only: `tests/infra` (the test tooling itself),
   `tests/repository` (repository-level checks of the project file, versions, build contents and
   the three-situation scenario) and `tests/aoc_framework/package` (the guards of the framework
@@ -92,9 +100,10 @@ pushes to `main` directly.
   HTTP is mocked, replayed from made-up fixtures, or served by a loopback test server. This is
   enforced by pytest-socket (`--disable-socket --allow-hosts=127.0.0.1,::1`) in the pytest
   configuration.
-- Coverage MUST be at least 90% (branch coverage over `src/`), enforced by `--cov-fail-under=90`
-  in the pytest configuration and therefore by pre-commit. Coverage reports (HTML, XML, data
-  file) are written to the gitignored root `coverage/` folder and are never committed.
+- Coverage MUST be at least 90% (branch coverage over `src/` and `tools/`),
+  enforced by `--cov-fail-under=90` in the pytest configuration and therefore by pre-commit.
+  Coverage reports (HTML, XML, data file) are written to the gitignored root `coverage/` folder
+  and are never committed.
 - Test-first: tests are written before the implementation, shown failing, then made to pass
   (red-green-refactor). The commit history of a branch SHOULD show tests before or together with
   the code.
@@ -114,6 +123,14 @@ pushes to `main` directly.
   made-up data only (never real puzzle text or puzzle inputs); test names follow
   `test_<unit>_<behavior>`; tests follow Principle VI (docstrings per the Ruff configuration,
   keyword arguments).
+
+### IX. Plan First, Approve Separately
+Every task MUST be planned before any file is edited: read-only exploration, a written plan, and
+explicit approval of that plan. Each commit (its message) and each merge request (title,
+description, and target branch) MUST then be approved separately; approval of a plan does not carry
+over to a commit, a push, or a merge request, and approval of one commit does not carry over to the
+next. Rationale: edits, history, and the shared remote are hard to undo, so the owner decides each
+step.
 
 ## Additional Constraints
 
@@ -136,6 +153,8 @@ pushes to `main` directly.
 - Features follow the Spec Kit sequence: `/speckit-specify`, `/speckit-plan`, `/speckit-tasks`,
   `/speckit-implement`.
 - Tests are written first (Principle VIII).
+- Every task follows Principle IX: plan, approve, then edit; each commit and merge request is
+  approved separately.
 - Pre-commit hooks (ruff check, ruff format, pyrefly, pytest) MUST pass.
 - The 90% coverage gate MUST pass before a commit.
 - Each branch is reviewed through a merge request before it reaches `main`.
@@ -150,4 +169,4 @@ contradict it.
   principle or materially expanding guidance, PATCH for clarifications and wording.
 - **Compliance**: every merge request reviewer verifies compliance with this constitution.
 
-**Version**: 2.1.0 | **Ratified**: 2026-11-07 | **Last Amended**: 2026-11-26
+**Version**: 3.0.0 | **Ratified**: 2026-11-07 | **Last Amended**: 2026-11-27

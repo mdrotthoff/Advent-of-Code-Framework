@@ -1,5 +1,7 @@
 # Contract: errors
 
+> Superseded for the framework's own signatures by feature 006: parameters are positional-or-keyword; this text is kept as history.
+
 ## New
 
 `DataFolderNotFoundError(UserError)` in `aoc_framework.users.errors`

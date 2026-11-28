@@ -1,10 +1,10 @@
 # Working agreements
 
-These rules apply to every task. The constitution takes precedence if anything here conflicts with it (Principle VII covers branches, merge requests, and approvals).
+These rules apply to every task. The constitution takes precedence if anything here conflicts with it (Principle VII covers branches and merge requests; Principle IX is the plan-first rule below).
 
 ## 1. Plan first, then approve
 
-Every task is planned before any file is changed, however small it looks.
+This is Principle IX of the constitution. Every task is planned before any file is changed, however small it looks.
 
 1. **Explore read-only.** Read code, run read-only commands, ask clarifying questions.
 2. **Write the plan** to the plan file: context (why), the approach, the files involved, the steps, and how it will be verified. Include only the recommended approach.

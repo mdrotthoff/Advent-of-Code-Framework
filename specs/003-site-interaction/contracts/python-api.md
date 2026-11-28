@@ -1,5 +1,7 @@
 # Contract: Python API of `framework.site`
 
+> Superseded for the framework's own signatures by feature 006: parameters are positional-or-keyword; this text is kept as history.
+
 Library functions only; no command line (constitution I). Parameters are keyword-only unless one obvious
 argument. Related: [config-format.md](config-format.md), [../data-model.md](../data-model.md).
 

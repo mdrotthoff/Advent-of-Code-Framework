@@ -1,5 +1,7 @@
 # Contract: Public Python interface of `framework.users` (feature 004)
 
+> Superseded for the framework's own signatures by feature 006: parameters are positional-or-keyword; this text is kept as history.
+
 Only changes against feature 001's contract are listed. Every parameter is keyword-only; there is
 no default or ambient user; no function returns or prints a token.
 
