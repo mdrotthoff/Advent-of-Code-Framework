@@ -48,12 +48,19 @@ REFUSED_NAMES = frozenset(
 DATA_FOLDER_VARIABLE = "AOC_FRAMEWORK_DATA_DIR"
 PRIVATE_DIR_MODE = 0o700
 PRIVATE_FILE_MODE = 0o600
-# The three patterns of docs/session-handoff.md. Hashes of ``uv.lock`` are written
-# ``sha256:<hex>`` and appear in patches whenever the lock changes: they are not tokens.
+# The patterns of docs/session-handoff.md, shared with the history audit. The hashes of
+# ``uv.lock`` are written ``hash = "sha256:<hex>"`` and appear in patches whenever the
+# lock changes: only those 64 characters are exempt, so a secret behind a bare
+# ``sha256:`` prefix is still found. Known limits: exactly 64 hex characters inside a
+# ``hash = "sha256:`` entry are treated as a hash; other credential shapes, base64 and
+# split strings are not matched.
 PATTERNS: dict[str, re.Pattern[str]] = {
     "session cookie": re.compile(r"session=[0-9a-fA-F]{20,}"),
-    "GitLab token": re.compile(r"glpat-[A-Za-z0-9_-]{10,}"),
-    "long hex string": re.compile(r"(?<!sha256:)[0-9a-fA-F]{64,}"),
+    "GitLab token": re.compile(r"gl(?:pat|cbt|dt|rt)-[A-Za-z0-9_-]{10,}"),
+    "GitHub token": re.compile(r"gh[pousr]_[A-Za-z0-9]{20,}"),
+    "private key": re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----"),
+    "URL credentials": re.compile(r"://[^/\s:@]+:[^/\s@]+@"),
+    "long hex string": re.compile(r'(?<!hash = "sha256:)[0-9a-fA-F]{64,}'),
 }
 EXPIRING = """\
 # What expires and how to reload it (as of {as_of})

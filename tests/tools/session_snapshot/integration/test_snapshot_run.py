@@ -152,7 +152,7 @@ def test_the_patches_and_untracked_files_are_captured(workspace, run_args, kit) 
 
 @pytest.mark.integration
 def test_a_lock_file_diff_does_not_stop_the_run(workspace, run_args, kit) -> None:
-    kit.write(workspace.repo / "uv.lock", "sha256:" + "b" * 64 + "\n")
+    kit.write(workspace.repo / "uv.lock", 'hash = "sha256:' + "b" * 64 + '"\n')
     kit.git(workspace.repo, "add", "uv.lock")
 
     assert snap.main(argv=run_args) == 0
@@ -160,6 +160,21 @@ def test_a_lock_file_diff_does_not_stop_the_run(workspace, run_args, kit) -> Non
     assert "sha256:" in (snapshot_of(workspace) / "git" / "staged.patch").read_text(
         "utf-8"
     )
+
+
+@pytest.mark.integration
+def test_a_bare_sha256_secret_in_a_diff_stops_the_run(
+    workspace, run_args, kit, capsys
+) -> None:
+    kit.write(workspace.repo / "notes.txt", "sha256:" + "c" * 64 + "\n")
+    kit.git(workspace.repo, "add", "notes.txt")
+
+    assert snap.main(argv=run_args) == 1
+
+    err = capsys.readouterr().err
+    assert "long hex string" in err
+    assert "c" * 64 not in err
+    assert not snapshot_of(workspace).exists()
 
 
 @pytest.mark.integration
