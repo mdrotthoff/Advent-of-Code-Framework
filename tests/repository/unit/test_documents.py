@@ -11,6 +11,7 @@ import re
 import shlex
 import shutil
 import subprocess
+import tomllib
 lazy from pathlib import Path
 
 import pytest
@@ -341,3 +342,17 @@ def test_the_readme_and_claude_md_name_the_release_script_and_the_change_log(
 
         assert "tools/release.py" in text, name
         assert "CHANGELOG.md" in text, name
+
+
+@pytest.mark.unit
+def test_the_readme_says_the_sdist_holds_it_and_gives_the_project_address(
+    tracked_text_files: dict[str, str], repository_root: Path
+) -> None:
+    readme = tracked_text_files["README.md"]
+    project = tomllib.loads(
+        (repository_root / "pyproject.toml").read_text(encoding="utf-8")
+    )["project"]
+    address = project["urls"]["Repository"]
+
+    assert "the source distribution also holds this README" in readme
+    assert readme.count(address) == 1

@@ -3,14 +3,26 @@ name = "advent-of-code-framework"
 version = "0.3.0"
 description = "Local enhancements to aocd: multi-user support, page caching, site interaction."
 requires-python = ">=3.15"
+readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
-classifiers = ["Operating System :: POSIX"]
+authors = [{ name = "David Rotthoff", email = "drotthoff@gmail.com" }]
+keywords = ["advent-of-code", "aocd", "aoc", "puzzle", "cache", "multi-user"]
+classifiers = [
+    "Operating System :: POSIX",
+    "Programming Language :: Python :: 3.15",
+]
 dependencies = [
     "advent-of-code-data>=2.2.0,<3",
     "aocd-example-parser>=2025.12.12",
     "urllib3>=2",
 ]
+
+[project.urls]
+Homepage = "http://gitlab.rotthoff.home/advent-of-code/advent-of-code"
+Repository = "http://gitlab.rotthoff.home/advent-of-code/advent-of-code"
+Changelog = "http://gitlab.rotthoff.home/advent-of-code/advent-of-code/-/blob/main/CHANGELOG.md"
+Issues = "http://gitlab.rotthoff.home/advent-of-code/advent-of-code/-/issues"
 
 [build-system]
 requires = ["uv_build>=0.13.7,<0.14"]

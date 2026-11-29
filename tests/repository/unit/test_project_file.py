@@ -49,10 +49,10 @@ def test_the_package_says_that_it_needs_a_posix_system(repository_root: Path) ->
 
 
 @pytest.mark.unit
-def test_the_repository_readme_is_not_shipped_as_the_package_description(
+def test_the_repository_readme_is_the_package_description(
     repository_root: Path,
 ) -> None:
-    assert "readme" not in read_project(root=repository_root)["project"]
+    assert read_project(root=repository_root)["project"]["readme"] == "README.md"
 
 
 @pytest.mark.unit
