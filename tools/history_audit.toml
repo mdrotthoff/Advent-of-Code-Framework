@@ -18,3 +18,75 @@ text = "David Rotthoff"
 
 [[private_term]]
 text = "mdrotthoff"
+
+# Accepted findings: each entry was read and approved by the owner, one group at a
+# time (slice C2 of feature 007). Sorted by kind, then path.
+
+[[accepted]]
+kind = "token-like text"
+path = ".specify/integrations/claude.manifest.json"
+reason = "Spec Kit manifest holding SHA-256 hashes of generated files, not a credential."
+max_occurrences = 1
+
+[[accepted]]
+kind = "token-like text"
+path = ".specify/integrations/speckit.manifest.json"
+reason = "Spec Kit manifest holding SHA-256 hashes of generated files, not a credential."
+max_occurrences = 1
+
+[[accepted]]
+kind = "token-like text"
+path = ".specify/memory/.constitution-template.json"
+reason = "Spec Kit manifest holding SHA-256 hashes of generated files, not a credential."
+max_occurrences = 1
+
+[[accepted]]
+kind = "puzzle material"
+path = "src/aoc/y2025/day_01.py"
+reason = "The owner read the file and it holds only a placeholder solution skeleton, no puzzle text or input."
+max_occurrences = 2
+
+[[accepted]]
+kind = "private term"
+path = ".claude/gitlab-skill-rules.md"
+reason = "The working instructions give the project's own GitLab address, which the project already publishes."
+
+[[accepted]]
+kind = "private term"
+path = "CLAUDE.md"
+reason = "The working instructions give the project's own GitLab address, which the project already publishes."
+
+[[accepted]]
+kind = "private term"
+path = "LICENSE"
+reason = "The licence names the copyright holder, the owner."
+
+[[accepted]]
+kind = "private term"
+path = "README.md"
+reason = "The README gives the project's own GitLab address, which the project already publishes."
+
+[[accepted]]
+kind = "private term"
+path = "docs/**"
+reason = "Project documents name the owner and the project's own GitLab address, which the project already publishes."
+
+[[accepted]]
+kind = "private term"
+path = "specs/**"
+reason = "Feature specifications name the owner and the project's own GitLab address, which the project already publishes."
+
+[[accepted]]
+kind = "private term"
+path = "tests/aoc_framework/users/**"
+reason = "The tests of account naming and sign-in use the owner's own user name and the project's address as sample data, which the project already publishes."
+
+[[accepted]]
+kind = "private term"
+path = "tests/framework/users/**"
+reason = "The tests of account naming and sign-in use the owner's own user name and the project's address as sample data, which the project already publishes."
+
+[[accepted]]
+kind = "private term"
+path = "tests/repository/unit/test_project_file.py"
+reason = "The test checks the project's own address and author, which the project already publishes."
