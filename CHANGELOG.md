@@ -1,0 +1,81 @@
+# Changelog
+
+All notable changes to the framework (`advent-of-code-framework`, imported as
+`aoc_framework`) are recorded here, newest first. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the versions are
+semantic. Each feature is one MINOR release; a fix-only release is a PATCH. While the
+major number is 0, a MINOR release may change the interface.
+
+New entries are made by `tools/release.py` in the close-out merge request of a feature
+(see `docs/working-agreements.md`, section 7). The solutions (`aoc`), the helpers
+(`utils`) and the repository tools (`tools`) are not part of the package and are not
+listed here.
+
+## [0.3.0] - 2026-11-28
+
+Feature 006, foundations for a publishable framework.
+
+### Added
+
+- `repair_settings(dry_run=False)` in `aoc_framework.site`: an explicit, owner-invoked
+  repair of `config.json` (a missing file gets the defaults, missing keys are added,
+  an unusable value is replaced by its default, a damaged file is kept as a backup and
+  rewritten). It reports names and never values and is never called by a read.
+- Tests that guard the interface: the call-site guard (the project's own code and tests
+  call framework functions by keyword), the signature and annotation guards, and a
+  run-time import guard.
+
+### Changed
+
+- Every function and method of the framework accepts positional arguments (no
+  keyword-only marker remains) in a documented, tested parameter order; calls by
+  keyword work as before.
+- Annotations of public functions and methods resolve at run time, so
+  `inspect.signature` and `typing.get_type_hints` work on `aoc_framework.users`,
+  `.cache` and `.site`.
+- The terminal and display error messages name the operation that raised them
+  (`sign_in`, `enter_token` or `refresh_token`) and say that a here-document or pipe
+  replaces standard input.
+
+### Fixed
+
+- The flaky property test `test_any_valid_number_round_trips` is deterministic.
+
+## [0.2.0] - 2026-11-26
+
+Feature 005, a self-contained and installable framework.
+
+### Added
+
+- `aoc_framework` is an installable distribution, `advent-of-code-framework`, built
+  with `uv build` (wheel and source distribution, MIT licence). It carries its own name
+  and version in `aoc_framework._about`.
+- The data folder is chosen by `configure_aocd(data_dir=...)`, then the variable
+  `AOC_FRAMEWORK_DATA_DIR`, then the checkout's `aoc-data/`; with none the operation
+  raises `DataFolderNotFoundError`.
+- Boundary guards: the package imports only the standard library, itself and its
+  declared dependencies, and never `aoc` or `utils`; the permitted entries live in one
+  allow-list file. A guard compares the versions of the package, the project file and
+  the lock file.
+
+### Changed
+
+- The import name `framework` is now `aoc_framework`.
+- A raw `AOCD_DIR` is ignored.
+
+## [0.1.0] - 2026-11-07
+
+Initial release; features 001 to 004 were developed under this version.
+
+### Added
+
+- Multi-user support (feature 001): several Advent of Code accounts of one owner,
+  with private per-account tokens and plain-browser sign-in.
+- Page caching (feature 002): a per-account cache of inputs, answers and solved pages
+  and a shared cache of the initial pages and the examples, with an explicit refresh.
+- Site interaction (feature 003): identification and request spacing, program
+  settings in `config.json`, a per-account wait limit, an unlock guard and a typed
+  `submit_answer` that waits when an answer is too soon.
+- Account identity (feature 004): local names derived from the account
+  (`<provider>-<account name>`), `sign_in()`, `enter_token()` and `refresh_token()`,
+  and one combined private account file with automatic migration of the old files.

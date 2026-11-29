@@ -67,7 +67,9 @@ When told to shut down or prepare to shut down, follow [session-handoff.md](sess
 The framework (`advent-of-code-framework`, imported as `aoc_framework`) has one version, `aoc_framework.__version__`, kept in `src/aoc_framework/_about.py` and copied into `[project].version` of `pyproject.toml`.
 
 - Versions are semantic (`MAJOR.MINOR.PATCH`). While the major number is 0, a MINOR bump may break the interface and a PATCH is a fix.
-- The bump is made in the merge request of the change that needs it, never on its own.
-- A tag `vX.Y.Z` on `main` after the merge is optional; like branches, tags are never deleted. There is no `CHANGELOG.md`: the specifications and the merge requests are the record.
-- A guard (V1) fails when the package, the project file and the lock file disagree. The fix is to edit `_about.py` and `pyproject.toml` together and then run `uv lock`.
+- Each feature is one MINOR release by default; a fix-only release is a PATCH; a MAJOR release must be named. Work that changes nothing in the package (documents, repository tools, tests) makes no release.
+- `CHANGELOG.md` records every release, newest first, in the Keep a Changelog layout (`## [X.Y.Z] - YYYY-MM-DD`, then `### Added`, `### Changed`, `### Deprecated`, `### Removed`, `### Fixed` or `### Security` with `- ` bullets). There is no `[Unreleased]` section.
+- The bump and the change-log entry are made together, in the feature's close-out merge request, never on their own: the assistant writes the entry's body to a file, you approve it, and `uv run python -m tools.release --summary FILE` (`tools/release.py`) shows the plan as a dry run; `--apply` then writes `_about.py`, `pyproject.toml`, `uv.lock` and `CHANGELOG.md` all or nothing. It never commits, tags or pushes, and it refuses on `main`, with uncommitted changes to tracked files, and when the versions or the change log disagree. The commit and its message are approved as usual.
+- A tag `vX.Y.Z` on `main` after the merge is optional; like branches, tags are never deleted.
+- Guards fail when the package, the project file and the lock file disagree (V1) and when the newest change-log entry is not the current version (V2). By hand: edit `_about.py` and `pyproject.toml` together, then run `uv lock`, and add the entry.
 - A new dependency or a uv bump follows the "Maintaining" block of the README.
