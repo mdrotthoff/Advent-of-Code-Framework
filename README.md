@@ -36,19 +36,17 @@ The version is `aoc_framework.__version__` and is the same everywhere: in a chec
 
 ### Installing
 
-The package is published only to this project's own GitLab package registry; nothing is sent anywhere else. Install a version from it with your own GitLab credentials, which you pass through the environment and never write into a command or a file:
+The package is published only to this project's own GitLab package registry; nothing is sent anywhere else. The registry can be read without credentials (its access level is public; the project itself stays private), so installing a version needs no user name and no token:
 
 ```bash
-export UV_INDEX_GITLAB_USERNAME=<your GitLab user name>
-export UV_INDEX_GITLAB_PASSWORD=<a personal access token that may read the registry>
 uv pip install advent-of-code-framework \
     --index gitlab=http://gitlab.rotthoff.home/api/v4/projects/79/packages/pypi/simple \
     --allow-insecure-host gitlab.rotthoff.home
 ```
 
-The named index is used for this package; the other dependencies still come from the default index. `--allow-insecure-host` is needed because the project address is plain `http`. The registry holds only versions that the manual `publish` job uploaded (see "Maintaining").
+The named index is used for this package; the other dependencies still come from the default index. `--allow-insecure-host` is needed because the project address is plain `http`. The registry holds only versions that the manual `publish` job uploaded (see "Maintaining"). If the owner switches the registry back to project members only, installing needs GitLab credentials again.
 
-The **Git route** installs a tagged version straight from the repository, with no registry: `uv pip install git+http://gitlab.rotthoff.home/advent-of-code/advent-of-code.git@vX.Y.Z`. It works for a version that has a tag `vX.Y.Z` on `main` (a tag exists only after a release; see the release flow in `docs/working-agreements.md`).
+The **Git route** installs a tagged version straight from the repository, with no registry: `uv pip install git+http://gitlab.rotthoff.home/advent-of-code/advent-of-code.git@vX.Y.Z`. Because the repository is private, this route needs read access to the repository (a signed-in GitLab account or an SSH key); only the registry is open. It works for a version that has a tag `vX.Y.Z` on `main` (see the release flow in `docs/working-agreements.md`).
 
 ### Framework boundary
 

@@ -371,6 +371,7 @@ WORKING_AGREEMENT_PHRASES = (
     "never deleted",
     "manual `publish` job",
     "delete the uploaded file",
+    "needs no credentials",
     "TODO-011",
     "TODO-012",
     "stays out of the source distribution",
@@ -406,10 +407,12 @@ def test_the_readme_gives_the_registry_route_and_the_git_route(
     assert "uv pip install advent-of-code-framework" in readme
     assert f"--index gitlab={base}/api/v4/projects/79/packages/pypi/simple" in readme
     assert f"--allow-insecure-host {parsed.netloc}" in readme
-    assert "UV_INDEX_GITLAB_USERNAME" in readme
-    assert "UV_INDEX_GITLAB_PASSWORD" in readme
+    assert "UV_INDEX_GITLAB_USERNAME" not in readme
+    assert "UV_INDEX_GITLAB_PASSWORD" not in readme
+    assert "can be read without credentials" in readme
     assert "the other dependencies still come from the default index" in readme
     assert f"git+{address}.git@v" in readme
+    assert "needs read access to the repository" in readme
 
 
 @pytest.mark.unit
