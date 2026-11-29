@@ -1,0 +1,20 @@
+# Data of tools/history_audit.py: the private terms and the accepted findings.
+#
+# This file is reviewed by the owner, entry by entry, and is the only place where a
+# finding of the history audit can be accepted. Private terms are published already
+# (the host of the project's own GitLab, the owner's name and user name); never put a
+# secret here. An accepted entry names a kind, a path (an exact path, or a pattern for
+# the kind "private term" only), a reason, and a ceiling (max_occurrences) for every
+# kind except a private-term pattern. See specs/007-publication/contracts.
+
+[[private_term]]
+text = "gitlab.rotthoff.home"
+
+[[private_term]]
+text = "rotthoff.home"
+
+[[private_term]]
+text = "David Rotthoff"
+
+[[private_term]]
+text = "mdrotthoff"
