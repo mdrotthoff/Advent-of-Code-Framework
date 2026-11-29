@@ -1,0 +1,114 @@
+"""Unit tests: the small reader of the CI file, on made-up text."""
+
+lazy from types import ModuleType
+
+import pytest
+
+SAMPLE = """\
+# a comment
+stages:
+  - lint
+  - publish
+
+variables:
+  KEY: "value"
+
+job_one:
+  stage: lint
+  needs: ["lint", 'test']
+  script:
+    - echo one
+    - run "two"
+  rules:
+    - if: '$A == "b" && $C != "d"'
+      when: manual
+
+job_two:
+  stage: publish
+"""
+
+
+@pytest.mark.unit
+def test_the_top_level_keys_are_listed_in_order(ci_reader: ModuleType) -> None:
+    assert ci_reader.top_level_keys(text=SAMPLE) == [
+        "stages",
+        "variables",
+        "job_one",
+        "job_two",
+    ]
+
+
+@pytest.mark.unit
+def test_a_block_holds_the_lines_up_to_the_next_top_level_key(
+    ci_reader: ModuleType,
+) -> None:
+    lines = ci_reader.block(text=SAMPLE, key="job_two")
+
+    assert [line.strip() for line in lines if line.strip()] == ["stage: publish"]
+    assert ci_reader.block(text=SAMPLE, key="missing") == []
+    assert "stage: lint" in ci_reader.block(text=SAMPLE, key="job_one")[0]
+
+
+@pytest.mark.unit
+def test_a_scalar_is_found_with_or_without_quotes_or_a_dash(
+    ci_reader: ModuleType,
+) -> None:
+    job = ci_reader.block(text=SAMPLE, key="job_one")
+
+    assert ci_reader.scalar(lines=job, name="stage") == "lint"
+    assert ci_reader.scalar(lines=job, name="when") == "manual"
+    assert ci_reader.scalar(lines=job, name="if") == '$A == "b" && $C != "d"'
+    assert ci_reader.scalar(lines=job, name="nothing") is None
+    assert (
+        ci_reader.scalar(
+            lines=ci_reader.block(text=SAMPLE, key="variables"), name="KEY"
+        )
+        == "value"
+    )
+
+
+@pytest.mark.unit
+def test_lists_are_read_inline_or_as_dashed_lines(ci_reader: ModuleType) -> None:
+    job = ci_reader.block(text=SAMPLE, key="job_one")
+
+    assert ci_reader.list_items(lines=job, name="needs") == ["lint", "test"]
+    assert ci_reader.list_items(lines=job, name="script") == ["echo one", 'run "two"']
+    assert ci_reader.list_items(lines=job, name="nothing") == []
+    stages = ci_reader.block(text=SAMPLE, key="stages")
+    assert [s.strip() for s in stages if s.strip()] == ["- lint", "- publish"]
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    "line",
+    [
+        'UV_PUBLISH_PASSWORD="$CI_JOB_TOKEN" uv publish',
+        "UV_PUBLISH_USERNAME=gitlab-ci-token uv publish",
+        "  TOKEN_FOR_CHECK: $REGISTRY_CHECK_TOKEN",
+    ],
+)
+def test_an_allowed_credential_reference_is_not_a_problem(
+    ci_reader: ModuleType, line: str
+) -> None:
+    assert ci_reader.credential_problems(text=line + "\n") == []
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    "line",
+    [
+        "  PASSWORD: hunter2",
+        "UV_PUBLISH_PASSWORD=abc uv publish",
+        '  api_token: "xyz"',
+        "  user: someone",
+    ],
+)
+def test_a_literal_credential_is_a_problem(ci_reader: ModuleType, line: str) -> None:
+    assert len(ci_reader.credential_problems(text=line + "\n")) == 1
+
+
+@pytest.mark.unit
+def test_comments_and_unrelated_assignments_are_ignored(ci_reader: ModuleType) -> None:
+    text = "# PASSWORD: x\ncache:\n  key: uv-$CI_COMMIT_REF_SLUG\nA: b\n"
+
+    assert ci_reader.credential_problems(text=text) == []

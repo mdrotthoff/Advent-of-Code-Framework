@@ -5,6 +5,7 @@ image: python:3.15-bookworm
 stages:
   - lint
   - test
+  - publish
 
 variables:
   UV_CACHE_DIR: "$CI_PROJECT_DIR/.uv-cache"
@@ -41,3 +42,31 @@ test:
       coverage_report:
         coverage_format: cobertura
         path: coverage/coverage.xml
+
+# Manual and for the default branch only; never started by itself, never blocks a merge.
+# The credential is GitLab's job token, set on the `uv publish` line only (see
+# specs/007-publication/contracts/publish-job.md).
+publish:
+  stage: publish
+  needs: ["lint", "test"]
+  resource_group: publish
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_PIPELINE_SOURCE != "schedule"'
+      when: manual
+      allow_failure: true
+  script:
+    - uv build
+    - python -m tools.registry_check --require-tip
+    - UV_PUBLISH_USERNAME=gitlab-ci-token UV_PUBLISH_PASSWORD="$CI_JOB_TOKEN" uv publish --publish-url "$CI_API_V4_URL/projects/$CI_PROJECT_ID/packages/pypi" --allow-insecure-host "$CI_SERVER_FQDN" dist/*
+
+# Lists the registry only (no upload), to show that the job token may do so.
+registry_probe:
+  stage: publish
+  needs: ["lint", "test"]
+  resource_group: publish
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_PIPELINE_SOURCE != "schedule"'
+      when: manual
+      allow_failure: true
+  script:
+    - python -m tools.registry_check --probe
