@@ -145,8 +145,10 @@ step.
 - Approved runtime dependencies: advent-of-code-data (the puzzle library this project extends,
   Principle V), aocd-example-parser (its example-parser plugin) and urllib3 (imported directly by
   the framework).
-- The distribution is built explicitly and locally; publishing it to a registry requires its own
-  amendment or decision.
+- The distribution is built explicitly, locally or by the manual CI job of this project. It MAY be
+  published, by that job and only after the history audit passes with no unaccepted finding, to the
+  project's own GitLab package registry; publishing to any other registry or remote requires its own
+  amendment.
 
 ## Development Workflow
 
@@ -169,4 +171,4 @@ contradict it.
   principle or materially expanding guidance, PATCH for clarifications and wording.
 - **Compliance**: every merge request reviewer verifies compliance with this constitution.
 
-**Version**: 3.0.0 | **Ratified**: 2026-11-07 | **Last Amended**: 2026-11-27
+**Version**: 3.1.0 | **Ratified**: 2026-11-07 | **Last Amended**: 2026-11-28
