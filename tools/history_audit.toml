@@ -73,6 +73,11 @@ reason = "Project documents name the owner and the project's own GitLab address,
 
 [[accepted]]
 kind = "private term"
+path = "pyproject.toml"
+reason = "The project file names the author and the project's own GitLab address as public package metadata."
+
+[[accepted]]
+kind = "private term"
 path = "specs/**"
 reason = "Feature specifications name the owner and the project's own GitLab address, which the project already publishes."
 

@@ -28,7 +28,7 @@ uv build                                     # a wheel and a source distribution
 uv pip install dist/advent_of_code_framework-*.whl    # into any environment, with no repository present
 ```
 
-Building runs locally and publishes nothing. The wheel and the source distribution contain only the framework, its metadata and the licence; the build tool is part of uv, so no network is needed for it.
+Building runs locally and publishes nothing. The wheel contains only the framework, its metadata and the licence; the source distribution also holds this README and the project file. The build tool is part of uv, so no network is needed for it. The project lives at http://gitlab.rotthoff.home/advent-of-code/advent-of-code (the links in this README that point into the repository are relative and work there, not on a package page).
 
 The framework also works from a **source copy**: copy the folder `src/aoc_framework` anywhere and put its parent folder on the import path (`PYTHONPATH=/path/to/parent`); install the three dependencies first (`advent-of-code-data`, `aocd-example-parser`, `urllib3`), because the copy is self-contained with respect to this repository, not with respect to third-party libraries. An extracted source distribution counts as a checkout (it has `src/aoc_framework` beside `pyproject.toml`), so it keeps its data in `aoc-data/` beside it. The installed package and a source copy choose their data folder explicitly: see [Choosing the data folder](#multi-user-support). Solutions that imported the earlier name `framework` need `aoc_framework` instead.
 
