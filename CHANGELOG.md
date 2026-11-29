@@ -11,6 +11,24 @@ New entries are made by `tools/release.py` in the close-out merge request of a f
 (`utils`) and the repository tools (`tools`) are not part of the package and are not
 listed here.
 
+## [0.4.0] - 2026-11-29
+
+### Added
+
+- Package metadata for a registry page: the README as the long description, the
+  author, the keywords, the Python 3.15 classifier and the project URLs.
+- The source distribution now holds the README (the change log stays out and is
+  linked by address).
+- Install instructions in the README: from the project's own GitLab package registry
+  and, for a tagged version, straight from Git.
+
+### Changed
+
+- The distribution is published only to the project's own GitLab package registry,
+  by a manual CI job and only after an audit of the whole git history passes
+  (constitution 3.1.0). Version 0.3.0 was the first upload; nothing in the package
+  itself changes.
+
 ## [0.3.0] - 2026-11-28
 
 Feature 006, foundations for a publishable framework.

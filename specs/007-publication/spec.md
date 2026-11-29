@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-28
 
-**Status**: Draft
+**Status**: Implemented
 
 **Input**: User description: "Feature 007: publication readiness (package `aoc_framework`, features 001 to 006 unchanged for callers). A read-only, tested history audit script in `tools/` that scans every commit of every branch for token-like text, tracked secret-bearing paths, puzzle solutions, text and inputs, and private data, and reports commit, path and kind, never the text; findings are accepted only through one reviewed allow-list file; exit 0 clean, 1 findings. The package metadata of a publishable distribution, checked in the built wheel and sdist by tests. A manual, main-only CI job `publish` that uploads the built wheel and sdist to the project's own GitLab package registry with the job token; an already published version is never overwritten. A constitution amendment (MINOR, 3.1.0). Documents: README install section, the release flow, TODO-011/012 recorded as deferred. The release 0.4.0 made with `tools/release.py` in the close-out merge request. Out of scope: GitHub or any remote outside GitLab, PyPI or TestPyPI, a history rewrite, the solution runner (008), progress tracking (009)."
 
