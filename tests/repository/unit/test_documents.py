@@ -251,7 +251,7 @@ def test_the_documented_manual_check_is_a_perl_pattern_grep(
 
     assert "grep -rPl" in text
     assert "grep -rEl" not in text
-    assert "(?<!sha256:)" in text
+    assert '(?<!hash = "sha256:)' in text
 
 
 @pytest.mark.unit
@@ -264,7 +264,18 @@ def test_the_documented_check_finds_tokens_and_ignores_lock_file_hashes(
     (tmp_path / "hex.txt").write_text("x " + PLANTED_HEX, encoding="utf-8")
     (tmp_path / "cookie.txt").write_text("session=" + "ab" * 12, encoding="utf-8")
     (tmp_path / "gitlab.txt").write_text("glpat-" + "x" * 12, encoding="utf-8")
-    (tmp_path / "lock.txt").write_text("sha256:" + "a" * 64, encoding="utf-8")
+    (tmp_path / "lock.txt").write_text(
+        'hash = "sha256:' + "a" * 64 + '"', encoding="utf-8"
+    )
+    (tmp_path / "bare.txt").write_text("sha256:" + "a" * 64, encoding="utf-8")
+    (tmp_path / "gitlab2.txt").write_text("gl" + "cbt-" + "x" * 12, encoding="utf-8")
+    (tmp_path / "github.txt").write_text("gh" + "p_" + "A1" * 10, encoding="utf-8")
+    (tmp_path / "key.txt").write_text(
+        "-----BEGIN " + "RSA PRIVATE KEY" + "-----", encoding="utf-8"
+    )
+    (tmp_path / "url.txt").write_text(
+        "https" + "://" + "user" + ":" + "pass" + "@host/x", encoding="utf-8"
+    )
     (tmp_path / "commit.txt").write_text("a" * 40, encoding="utf-8")
     command = manual_check_command(text=tracked_text_files[HANDOFF], folder=tmp_path)
 
@@ -273,7 +284,16 @@ def test_the_documented_check_finds_tokens_and_ignores_lock_file_hashes(
     )
 
     listed = sorted(Path(line).name for line in done.stdout.splitlines())
-    assert listed == ["cookie.txt", "gitlab.txt", "hex.txt"]
+    assert listed == [
+        "bare.txt",
+        "cookie.txt",
+        "github.txt",
+        "gitlab.txt",
+        "gitlab2.txt",
+        "hex.txt",
+        "key.txt",
+        "url.txt",
+    ]
 
 
 @pytest.mark.unit

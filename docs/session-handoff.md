@@ -53,10 +53,10 @@ The conversation transcript (`~/.claude/projects/<project>/<session>.jsonl`) is 
 Tokens or cookies of any kind; `.env` and `.env.*`; `aoc-data/`; `~/.config/glab-cli/`; runner configuration; puzzle inputs or text; conversation transcripts. The script never opens them and refuses any input that resolves under them. It builds the snapshot in `<UTC timestamp>.partial`, scans the notes file before copying anything and the whole folder before the final rename, and stops with a report (file and pattern name, never the matching text) if anything token-like is found; the script runs the same scan as the manual check below. The manual check, for a snapshot written by hand or for a second look:
 
 ```bash
-grep -rPl 'session=[0-9a-fA-F]{20,}|glpat-[A-Za-z0-9_-]{10,}|(?<!sha256:)[0-9a-fA-F]{64,}' local/session-state/<UTC timestamp>
+grep -rPl 'session=[0-9a-fA-F]{20,}|gl(?:pat|cbt|dt|rt)-[A-Za-z0-9_-]{10,}|gh[pousr]_[A-Za-z0-9]{20,}|-----BEGIN [A-Z ]*PRIVATE KEY-----|://[^/\s:@]+:[^/\s@]+@|(?<!hash = "sha256:)[0-9a-fA-F]{64,}' local/session-state/<UTC timestamp>
 ```
 
-It must print nothing. Commit hashes are 40 hex characters, so the 64-character pattern does not match them; the hashes of `uv.lock`, which appear in patches whenever the lock changes, are written `sha256:<hex>` and are not tokens. The command needs `grep -P`: ERE (`grep -E`) has no lookbehind, so it would exit with an error and print nothing.
+It must print nothing. The patterns find a session cookie, a GitLab token (`glpat-`, `glcbt-`, `gldt-`, `glrt-`), a GitHub token, a private-key header, a URL with embedded credentials and a long hexadecimal string. Commit hashes are 40 hex characters, so the 64-character pattern does not match them; the hashes of `uv.lock`, which appear in patches whenever the lock changes, are written `hash = "sha256:<hex>"` and only those 64 characters are exempt, so a secret behind a bare `sha256:` prefix is still found. The command needs `grep -P`: ERE (`grep -E`) has no lookbehind, so it would exit with an error and print nothing.
 
 ## Steps at shutdown
 

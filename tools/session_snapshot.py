@@ -18,6 +18,7 @@ folder or an unreadable file (one line names the problem), 2 on a bad argument.
 """
 
 import argparse
+import contextlib
 import datetime as dt
 import os
 import re
@@ -26,7 +27,7 @@ import stat
 import subprocess
 import sys
 from pathlib import Path
-lazy from collections.abc import Sequence
+lazy from collections.abc import Iterator, Sequence
 
 SESSION_STATE = Path("local") / "session-state"
 STAMP_FORMAT = "%Y%m%dT%H%M%SZ"
@@ -48,12 +49,19 @@ REFUSED_NAMES = frozenset(
 DATA_FOLDER_VARIABLE = "AOC_FRAMEWORK_DATA_DIR"
 PRIVATE_DIR_MODE = 0o700
 PRIVATE_FILE_MODE = 0o600
-# The three patterns of docs/session-handoff.md. Hashes of ``uv.lock`` are written
-# ``sha256:<hex>`` and appear in patches whenever the lock changes: they are not tokens.
+# The patterns of docs/session-handoff.md, shared with the history audit. The hashes of
+# ``uv.lock`` are written ``hash = "sha256:<hex>"`` and appear in patches whenever the
+# lock changes: only those 64 characters are exempt, so a secret behind a bare
+# ``sha256:`` prefix is still found. Known limits: exactly 64 hex characters inside a
+# ``hash = "sha256:`` entry are treated as a hash; other credential shapes, base64 and
+# split strings are not matched.
 PATTERNS: dict[str, re.Pattern[str]] = {
     "session cookie": re.compile(r"session=[0-9a-fA-F]{20,}"),
-    "GitLab token": re.compile(r"glpat-[A-Za-z0-9_-]{10,}"),
-    "long hex string": re.compile(r"(?<!sha256:)[0-9a-fA-F]{64,}"),
+    "GitLab token": re.compile(r"gl(?:pat|cbt|dt|rt)-[A-Za-z0-9_-]{10,}"),
+    "GitHub token": re.compile(r"gh[pousr]_[A-Za-z0-9]{20,}"),
+    "private key": re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----"),
+    "URL credentials": re.compile(r"://[^/\s:@]+:[^/\s@]+@"),
+    "long hex string": re.compile(r'(?<!hash = "sha256:)[0-9a-fA-F]{64,}'),
 }
 EXPIRING = """\
 # What expires and how to reload it (as of {as_of})
@@ -300,6 +308,74 @@ def replace_latest(out_root: Path, name: str) -> None:
 # ------------------------------------------------------------------------- git
 
 
+def git_environment(*, isolate_config: bool = False) -> dict[str, str]:
+    """Return the environment of a git child: no ``GIT_*`` variable of the caller.
+
+    Args:
+        isolate_config: Also ignore the system-wide git configuration (the global
+            one is chosen by ``HOME``, which the caller controls).
+
+    Returns:
+        A copy of the environment, without any variable that starts with ``GIT_``.
+    """
+    environment = {
+        key: value for key, value in os.environ.items() if not key.startswith("GIT_")
+    }
+    if isolate_config:
+        environment["GIT_CONFIG_NOSYSTEM"] = "1"
+    return environment
+
+
+def git_command(*, repo: Path) -> list[str]:
+    """Return the fixed start of every git command on ``repo``."""
+    return ["git", "-C", str(repo), "-c", "core.fsmonitor=false", "--no-pager"]
+
+
+@contextlib.contextmanager
+def stream_git(
+    repo: Path, args: Sequence[str], *, isolate_config: bool = False
+) -> Iterator[Iterator[bytes]]:
+    """Run ``git`` and yield its standard output line by line, as bytes.
+
+    The output is never held in memory as a whole. Standard error is discarded
+    (never a pipe, so it cannot fill and block the child). When the block ends
+    normally the exit status is checked; when it ends with an error, or early,
+    the child is terminated and reaped.
+
+    Args:
+        repo: The working tree.
+        args: The git sub-command and its arguments (fixed by the caller).
+        isolate_config: Also ignore the system-wide git configuration.
+
+    Yields:
+        An iterator over the lines of standard output, newline included.
+
+    Raises:
+        SnapshotError: If git exits with a non-zero status after the block.
+    """
+    child = subprocess.Popen(  # noqa: S603  # fixed git arguments, no shell
+        [*git_command(repo=repo), *args],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.DEVNULL,
+        env=git_environment(isolate_config=isolate_config),
+    )
+    stream = child.stdout
+    if stream is None:  # pragma: no cover  # PIPE always gives a stream
+        message = "git gave no output stream"
+        raise SnapshotError(message)
+    try:
+        yield iter(stream.readline, b"")
+    except BaseException:
+        child.terminate()
+        raise
+    finally:
+        stream.close()
+        status = child.wait()
+    if status != 0:
+        message = f"git {args[0]} failed"
+        raise SnapshotError(message)
+
+
 def run_git(repo: Path, args: Sequence[str], *, check: bool = True) -> bytes | None:
     """Run ``git`` on ``repo`` with fixed arguments and no ``GIT_*`` variables.
 
@@ -314,12 +390,11 @@ def run_git(repo: Path, args: Sequence[str], *, check: bool = True) -> bytes | N
     Raises:
         SnapshotError: If ``check`` is true and git fails.
     """
-    environment = {
-        key: value for key, value in os.environ.items() if not key.startswith("GIT_")
-    }
-    command = ["git", "-C", str(repo), "-c", "core.fsmonitor=false", "--no-pager"]
     done = subprocess.run(  # noqa: S603  # fixed git arguments, no shell
-        [*command, *args], capture_output=True, check=False, env=environment
+        [*git_command(repo=repo), *args],
+        capture_output=True,
+        check=False,
+        env=git_environment(),
     )
     if done.returncode != 0:
         if check:

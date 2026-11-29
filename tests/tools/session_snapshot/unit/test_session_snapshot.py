@@ -17,6 +17,15 @@ from tools import session_snapshot as snap
 HEX64 = "0123456789abcdef" * 4
 COOKIE = "session=" + "ab" * 10
 GITLAB = "glpat-" + "x" * 12
+GITLAB_FAMILIES = [
+    "gl" + family + "-" + "x" * 12 for family in ("pat", "cbt", "dt", "rt")
+]
+GITHUB = ["gh" + prefix + "_" + "A1" * 10 for prefix in "pousr"]
+PRIVATE_KEYS = [
+    "-----BEGIN " + kind + "-----" for kind in ("PRIVATE KEY", "RSA PRIVATE KEY")
+]
+URL_CREDENTIALS = "https" + "://" + "user" + ":" + "pass" + "@host/x"
+LOCK_ENTRY = 'hash = "sha256:' + HEX64 + '"'
 
 
 def names_matching(text: str) -> list[str]:
@@ -34,6 +43,13 @@ def names_matching(text: str) -> list[str]:
         (COOKIE, ["session cookie"]),
         ("x " + COOKIE + " y", ["session cookie"]),
         (GITLAB, ["GitLab token"]),
+        *[(text, ["GitLab token"]) for text in GITLAB_FAMILIES],
+        *[(text, ["GitHub token"]) for text in GITHUB],
+        *[(text, ["private key"]) for text in PRIVATE_KEYS],
+        (URL_CREDENTIALS, ["URL credentials"]),
+        ("clone " + URL_CREDENTIALS + " now", ["URL credentials"]),
+        ("sha256:" + HEX64, ["long hex string"]),
+        ('hash = "sha256:' + HEX64 + "a" + '"', ["long hex string"]),
         (HEX64, ["long hex string"]),
         ("z" + HEX64 + "z", ["long hex string"]),
         ("a" * 80, ["long hex string"]),
@@ -51,7 +67,12 @@ def test_each_pattern_matches_its_case(text: str, expected: list[str]) -> None:
         "session=" + "ab" * 9,  # too short
         "glpat-" + "x" * 9,  # too short
         "0123456789abcdef" * 3 + "0123456789abcde",  # 63 hex characters
-        "sha256:" + HEX64,  # a lock-file hash
+        LOCK_ENTRY,  # the hash of a uv.lock entry
+        "ssh" + "://" + "git@host/x",  # a user without a password
+        "https" + "://" + "host/path",  # no credentials
+        "git@host:path",
+        "gh" + "p_" + "A1" * 9 + "A",  # 19 characters after the prefix
+        "-----BEGIN " + "PUBLIC KEY" + "-----",
         "plain words and numbers 12345",
         "",
     ],
@@ -61,8 +82,31 @@ def test_text_that_is_not_a_token_does_not_match(text: str) -> None:
 
 
 @pytest.mark.unit
-def test_a_bare_hash_matches_while_a_prefixed_one_does_not() -> None:
-    assert names_matching("sha256:" + HEX64 + "\n" + HEX64) == ["long hex string"]
+def test_a_bare_hash_matches_while_a_lock_file_entry_does_not() -> None:
+    assert names_matching(LOCK_ENTRY) == []
+    assert names_matching(LOCK_ENTRY + "\n" + HEX64) == ["long hex string"]
+
+
+@pytest.mark.unit
+def test_a_bare_sha256_prefix_no_longer_hides_a_secret() -> None:
+    assert names_matching("sha256:" + HEX64) == ["long hex string"]
+    assert names_matching("hash = sha256:" + HEX64) == ["long hex string"]
+
+
+@pytest.mark.unit
+def test_every_pattern_is_reported_in_its_fixed_order() -> None:
+    text = " ".join(
+        [HEX64, URL_CREDENTIALS, PRIVATE_KEYS[0], GITHUB[0], GITLAB, COOKIE]
+    )
+
+    assert names_matching(text) == [
+        "session cookie",
+        "GitLab token",
+        "GitHub token",
+        "private key",
+        "URL credentials",
+        "long hex string",
+    ]
 
 
 @pytest.mark.unit

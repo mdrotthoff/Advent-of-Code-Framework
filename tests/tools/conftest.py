@@ -93,7 +93,7 @@ def workspace(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Workspace:
     git(repo, "config", "user.email", "author@example.org")
     write(repo / ".gitignore", "/local/\n")
     write(repo / "README.md", "# repo\n")
-    write(repo / "uv.lock", "sha256:" + "a" * 64 + "\n")
+    write(repo / "uv.lock", 'hash = "sha256:' + "a" * 64 + '"\n')
     git(repo, "add", "-A")
     git(repo, "commit", "-q", "-m", "first")
 
