@@ -70,6 +70,18 @@ The framework (`advent-of-code-framework`, imported as `aoc_framework`) has one 
 - Each feature is one MINOR release by default; a fix-only release is a PATCH; a MAJOR release must be named. Work that changes nothing in the package (documents, repository tools, tests) makes no release.
 - `CHANGELOG.md` records every release, newest first, in the Keep a Changelog layout (`## [X.Y.Z] - YYYY-MM-DD`, then `### Added`, `### Changed`, `### Deprecated`, `### Removed`, `### Fixed` or `### Security` with `- ` bullets). There is no `[Unreleased]` section.
 - The bump and the change-log entry are made together, in the feature's close-out merge request, never on their own: the assistant writes the entry's body to a file, you approve it, and `uv run python -m tools.release --summary FILE` (`tools/release.py`) shows the plan as a dry run; `--apply` then writes `_about.py`, `pyproject.toml`, `uv.lock` and `CHANGELOG.md` all or nothing. It never commits, tags or pushes, and it refuses on `main`, with uncommitted changes to tracked files, and when the versions or the change log disagree. The commit and its message are approved as usual.
-- A tag `vX.Y.Z` on `main` after the merge is optional; like branches, tags are never deleted.
 - Guards fail when the package, the project file and the lock file disagree (V1) and when the newest change-log entry is not the current version (V2). By hand: edit `_about.py` and `pyproject.toml` together, then run `uv lock`, and add the entry.
 - A new dependency or a uv bump follows the "Maintaining" block of the README.
+
+### Release and publishing flow
+
+Publishing is only to this project's own GitLab package registry; GitHub and any other registry are deferred (TODO-011, TODO-012) and need their own decision. A published version is never overwritten.
+
+1. In the feature's close-out merge request the assistant writes the entry body to a file; you approve it; `python -m tools.release --summary FILE` is run as a dry run, then with `--apply` (see above). The close-out merge request is merged by you.
+2. On `main` after the merge you run `uv run python -m tools.history_audit` (read-only, in your own terminal, never from CI): the status must be 0 before anything is published. Record the `audited HEAD` line.
+3. You create the tag `vX.Y.Z` on `main` as a lightweight tag with no message; its target must equal the audited HEAD. The tag is optional for the registry and needed for the Git route; like branches, tags are never deleted.
+4. In the GitLab pipeline for `main` you start the manual `publish` job. It needs the passed `lint` and `test` jobs, builds, checks that the commit is the tip of `main` and that the version is not already in the registry (`tools/registry_check.py`), and uploads the wheel and the source distribution with the job token. `registry_probe` is the read-only variant that only lists the registry.
+5. You install the version in a fresh environment (README, "Installing") and import `aoc_framework`; starting the job a second time must fail at the registry check.
+6. If a run fails after the wheel but before the source distribution is uploaded, the version is already listed and the check blocks every rerun: delete the uploaded file on the project's package registry page in GitLab, then start the job again.
+
+`CHANGELOG.md` stays out of the source distribution and is linked by address from the project URLs; the source distribution holds the README. Version 0.3.0 was published by the first manual run of the job, before this flow was written down; the next release is 0.4.0.

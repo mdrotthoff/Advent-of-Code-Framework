@@ -34,6 +34,22 @@ The framework also works from a **source copy**: copy the folder `src/aoc_framew
 
 The version is `aoc_framework.__version__` and is the same everywhere: in a checkout, in a source copy, installed, and in the identification text sent to Advent of Code.
 
+### Installing
+
+The package is published only to this project's own GitLab package registry; nothing is sent anywhere else. Install a version from it with your own GitLab credentials, which you pass through the environment and never write into a command or a file:
+
+```bash
+export UV_INDEX_GITLAB_USERNAME=<your GitLab user name>
+export UV_INDEX_GITLAB_PASSWORD=<a personal access token that may read the registry>
+uv pip install advent-of-code-framework \
+    --index gitlab=http://gitlab.rotthoff.home/api/v4/projects/79/packages/pypi/simple \
+    --allow-insecure-host gitlab.rotthoff.home
+```
+
+The named index is used for this package; the other dependencies still come from the default index. `--allow-insecure-host` is needed because the project address is plain `http`. The registry holds only versions that the manual `publish` job uploaded (see "Maintaining").
+
+The **Git route** installs a tagged version straight from the repository, with no registry: `uv pip install git+http://gitlab.rotthoff.home/advent-of-code/advent-of-code.git@vX.Y.Z`. It works for a version that has a tag `vX.Y.Z` on `main` (a tag exists only after a release; see the release flow in `docs/working-agreements.md`).
+
 ### Framework boundary
 
 Automated guards keep the framework movable and installable: no module of `src/aoc_framework` imports `aoc` or `utils`, relative imports stay inside the package, third-party imports are limited to the declared dependencies, dynamic imports happen only at the one listed place, and the only files read outside the package are the project file (to find a checkout's data folder), the data folder and the Firefox probe of the sign-in. The tests of the framework follow the same boundary. The permitted entries live in **one** file, `tests/aoc_framework/package/allowlists.py`; a failing guard names the file, the line and the rule and points to that file. Keep a data folder that lies inside a git work tree gitignored.
@@ -41,6 +57,7 @@ Automated guards keep the framework movable and installable: no module of `src/a
 ### Maintaining
 
 - **Version bump and change log:** each feature is one MINOR release. In the feature's close-out merge request write the entry's body (`### Added`, `### Changed`, `### Fixed` and so on, each with `- ` bullets) to a file and run `uv run python -m tools.release --summary FILE` (`tools/release.py`; a dry run that prints the plan and the entry), then add `--apply` to write `src/aoc_framework/_about.py`, `pyproject.toml`, `uv.lock` and `CHANGELOG.md` together (`--bump patch` for a fix-only release). The script never commits or tags. By hand: edit `VERSION` in `_about.py` and `version` in `pyproject.toml` together, run `uv lock` and add the `CHANGELOG.md` entry; guards fail when the package, the project file and `uv.lock` differ (V1) or when the newest change-log entry is not the version (V2) and say so. While the major number is 0, a MINOR bump may break. See `docs/working-agreements.md`.
+- **Release and publishing:** the release flow end to end (the change-log entry, the audit of the whole history, the tag, the manual `publish` job and the install check) is in `docs/working-agreements.md`, section 7. Publishing is only to this project's own registry.
 - **New dependency:** add it to `pyproject.toml`, run `uv lock`, add its import name to the allow-list and its distribution name to the table in `tests/aoc_framework/package/allowlists.py`, and amend the constitution (Principle I and the Additional Constraints list the approved runtime dependencies).
 - **uv or `uv-build` bump:** change `.gitlab-ci.yml`, the dev dependency group and `[build-system]` together.
 

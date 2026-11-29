@@ -12,9 +12,12 @@ import shlex
 import shutil
 import subprocess
 import tomllib
+import urllib.parse
 lazy from pathlib import Path
 
 import pytest
+
+from tools import session_snapshot
 
 OLD_NAME = "advent-of-code"
 OLD_TEXTS = (OLD_NAME + "/0.1.0", OLD_NAME + "/<version>")
@@ -355,4 +358,83 @@ def test_the_readme_says_the_sdist_holds_it_and_gives_the_project_address(
     address = project["urls"]["Repository"]
 
     assert "the source distribution also holds this README" in readme
-    assert readme.count(address) == 1
+    assert readme.count(f"The project lives at {address} ") == 1
+
+
+WORKING_AGREEMENT_PHRASES = (
+    "python -m tools.release",
+    "dry run",
+    "close-out merge request",
+    "python -m tools.history_audit",
+    "audited HEAD",
+    "lightweight tag",
+    "never deleted",
+    "manual `publish` job",
+    "delete the uploaded file",
+    "TODO-011",
+    "TODO-012",
+    "stays out of the source distribution",
+    "never overwritten",
+)
+CLAUDE_PHRASES = (
+    "tools/history_audit.py",
+    "tools/history_audit.toml",
+    "tools/registry_check.py",
+    "manual `publish` job",
+    "never from CI",
+    "Nothing leaves",
+)
+EDITED_DOCUMENTS = ("README.md", "docs/working-agreements.md", "CLAUDE.md")
+
+
+def project_address(*, root: Path) -> str:
+    """Return the repository address of the project file."""
+    project = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))
+    return project["project"]["urls"]["Repository"]
+
+
+@pytest.mark.unit
+def test_the_readme_gives_the_registry_route_and_the_git_route(
+    tracked_text_files: dict[str, str], repository_root: Path
+) -> None:
+    readme = tracked_text_files["README.md"]
+    address = project_address(root=repository_root)
+    parsed = urllib.parse.urlparse(address)
+    base = f"{parsed.scheme}://{parsed.netloc}"
+
+    assert "### Installing" in readme
+    assert "uv pip install advent-of-code-framework" in readme
+    assert f"--index gitlab={base}/api/v4/projects/79/packages/pypi/simple" in readme
+    assert f"--allow-insecure-host {parsed.netloc}" in readme
+    assert "UV_INDEX_GITLAB_USERNAME" in readme
+    assert "UV_INDEX_GITLAB_PASSWORD" in readme
+    assert "the other dependencies still come from the default index" in readme
+    assert f"git+{address}.git@v" in readme
+
+
+@pytest.mark.unit
+def test_the_working_agreements_describe_the_release_flow_end_to_end(
+    tracked_text_files: dict[str, str],
+) -> None:
+    text = tracked_text_files["docs/working-agreements.md"]
+    section = text[text.index("## 7. Versions") :]
+
+    missing = [phrase for phrase in WORKING_AGREEMENT_PHRASES if phrase not in section]
+    assert missing == []
+
+
+@pytest.mark.unit
+def test_claude_md_names_the_audit_the_registry_check_and_the_publish_job(
+    tracked_text_files: dict[str, str],
+) -> None:
+    text = tracked_text_files["CLAUDE.md"]
+
+    assert [phrase for phrase in CLAUDE_PHRASES if phrase not in text] == []
+
+
+@pytest.mark.unit
+def test_the_edited_documents_hold_no_token_like_text(
+    tracked_text_files: dict[str, str],
+) -> None:
+    for name in EDITED_DOCUMENTS:
+        assert session_snapshot.scan_text(tracked_text_files[name]) == [], name
