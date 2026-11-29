@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-27
 
-**Status**: Draft
+**Status**: Implemented
 
 **Input**: User description: "Feature 006: foundations for a publishable framework (package `aoc_framework`, features 001 to 005 unchanged for callers that use keywords). Positional calls work everywhere (every function and method, public and private, accepts positional arguments, booleans included) while the project's own code and tests always call by keyword, enforced by a guard; annotations of public functions and methods resolve at run time; an explicit, owner-invoked `repair_settings()` repairs `config.json`; the terminal and display error messages name the operation that raised them; the flaky property test `test_any_valid_number_round_trips` is made deterministic; the plan-first rule becomes a numbered constitution principle; the shutdown snapshot is produced by a tested script. Out of scope: publishing (feature 007), the solution runner (feature 008), progress tracking (feature 009)."
 
