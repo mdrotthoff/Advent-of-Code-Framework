@@ -58,6 +58,12 @@ def callsites() -> ModuleType:
 
 
 @pytest.fixture(scope="session")
+def ci_reader() -> ModuleType:
+    """Return the small reader of ``.gitlab-ci.yml`` (no YAML library)."""
+    return load_by_path(name="ci_file_reader", path=UNIT_DIR / "ci_reader.py")
+
+
+@pytest.fixture(scope="session")
 def excluded_names() -> ModuleType:
     """Return the module that lists the method names rule C3 skips."""
     return load_by_path(name="call_site_excluded", path=UNIT_DIR / "excluded_names.py")
