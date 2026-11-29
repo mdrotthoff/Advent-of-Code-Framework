@@ -40,7 +40,7 @@ Automated guards keep the framework movable and installable: no module of `src/a
 
 ### Maintaining
 
-- **Version bump:** edit `VERSION` in `src/aoc_framework/_about.py` and `version` in `pyproject.toml` together, then run `uv lock`; a guard fails when the package, the project file and `uv.lock` differ and says so. While the major number is 0, a MINOR bump may break. See `docs/working-agreements.md`.
+- **Version bump and change log:** each feature is one MINOR release. In the feature's close-out merge request write the entry's body (`### Added`, `### Changed`, `### Fixed` and so on, each with `- ` bullets) to a file and run `uv run python -m tools.release --summary FILE` (`tools/release.py`; a dry run that prints the plan and the entry), then add `--apply` to write `src/aoc_framework/_about.py`, `pyproject.toml`, `uv.lock` and `CHANGELOG.md` together (`--bump patch` for a fix-only release). The script never commits or tags. By hand: edit `VERSION` in `_about.py` and `version` in `pyproject.toml` together, run `uv lock` and add the `CHANGELOG.md` entry; guards fail when the package, the project file and `uv.lock` differ (V1) or when the newest change-log entry is not the version (V2) and say so. While the major number is 0, a MINOR bump may break. See `docs/working-agreements.md`.
 - **New dependency:** add it to `pyproject.toml`, run `uv lock`, add its import name to the allow-list and its distribution name to the table in `tests/aoc_framework/package/allowlists.py`, and amend the constitution (Principle I and the Additional Constraints list the approved runtime dependencies).
 - **uv or `uv-build` bump:** change `.gitlab-ci.yml`, the dev dependency group and `[build-system]` together.
 

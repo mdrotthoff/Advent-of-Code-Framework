@@ -296,3 +296,28 @@ def test_the_readme_has_a_line_on_the_tools_folder(
 
     assert "`tools/`" in readme
     assert "session_snapshot.py" in readme
+
+
+@pytest.mark.unit
+def test_the_working_agreements_describe_the_change_log_and_the_release_script(
+    tracked_text_files: dict[str, str],
+) -> None:
+    text = tracked_text_files["docs/working-agreements.md"]
+
+    assert "There is no `CHANGELOG.md`" not in text
+    assert "`CHANGELOG.md`" in text
+    assert "tools/release.py" in text
+    assert "dry run" in text
+    assert "each feature is one minor release" in text.lower()
+    assert "close-out merge request" in text
+
+
+@pytest.mark.unit
+def test_the_readme_and_claude_md_name_the_release_script_and_the_change_log(
+    tracked_text_files: dict[str, str],
+) -> None:
+    for name in ("README.md", "CLAUDE.md"):
+        text = tracked_text_files[name]
+
+        assert "tools/release.py" in text, name
+        assert "CHANGELOG.md" in text, name

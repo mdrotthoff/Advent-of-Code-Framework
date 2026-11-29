@@ -35,6 +35,7 @@ FORBIDDEN_IN_SDIST = (
     ".claude/",
     "uv.lock",
     "README.md",
+    "CHANGELOG.md",
 )
 
 
