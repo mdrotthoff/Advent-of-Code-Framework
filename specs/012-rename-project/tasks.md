@@ -41,6 +41,8 @@ description: "Task list for feature 012 - project rename and GitHub hosting"
 | C2 | `docs: allow a GitHub remote for code and the project site` (US4; MR B; constitution 3.2.0, `CLAUDE.md`, working agreements, skill rules, with their tests) |
 | C3a | `feat: point the project site to GitHub` (US3; MR C; the project file, README and metadata tests) |
 | C3b | `release: 0.5.0, project rename and GitHub hosting` (US3; MR C; `tools/release.py`, spec Status, tasks ticked) |
+| D0 | `docs: add GitHub release files to feature 012` (US5; MR D; spec, contract, research, plan, this task list) |
+| D1 | `feat: attach the published files to a GitHub Release` (US5; MR D; the tool and its tests, constitution 3.3.0, documents and their tests) |
 
 ## Merge requests
 
@@ -50,6 +52,7 @@ description: "Task list for feature 012 - project rename and GitHub hosting"
 | A | `012-001-rename-addresses` | **C1** |
 | B | `012-002-github-rules` | **C2** |
 | C | `012-003-project-site` | **C3a**, **C3b** |
+| D | `012-004-release-files` | **D0**, **D1** |
 
 ## Phase 1: Setup (C0)
 
@@ -135,11 +138,32 @@ description: "Task list for feature 012 - project rename and GitHub hosting"
 
 ## Phase 7: Final owner steps (recorded only from the owner's report)
 
-- [ ] T027 After the merge of MR C: the owner runs `uv run python -m tools.history_audit` on `main` (exit 0; record `audited HEAD`); the owner creates the lightweight tag `v0.5.0` on that commit (no message) and pushes it to `origin`; the audit is run again (exit 0; the tag adds no content); then the assistant, with approved text, pushes `main` and the new tags to `github` per `contracts/mirror-push.md`. (FR-008, FR-009)
-- [ ] T028 The owner starts the manual `publish` job in the `main` pipeline, installs 0.5.0 from the GitLab package registry in a fresh environment and imports `aoc_framework`, and starts the job again: it must fail at the registry check with the published files unchanged; report whether the metadata shows the GitHub addresses. (FR-013, FR-014)
+- [x] T027 After the merge of MR C: the owner runs `uv run python -m tools.history_audit` on `main` (exit 0; record `audited HEAD`); the owner creates the lightweight tag `v0.5.0` on that commit (no message) and pushes it to `origin`; the audit is run again (exit 0; the tag adds no content); then the assistant, with approved text, pushes `main` and the new tags to `github` per `contracts/mirror-push.md`. (FR-008, FR-009)
+- [x] T028 The owner starts the manual `publish` job in the `main` pipeline, installs 0.5.0 from the GitLab package registry in a fresh environment and imports `aoc_framework`, and starts the job again: it must fail at the registry check with the published files unchanged; report whether the metadata shows the GitHub addresses. (FR-013, FR-014)
 - [ ] T029 Plan feature 008 (the solution framework and runner) only when the owner asks.
 
 **Checkpoint**: feature 012 is released and installable; GitHub is the project site and a mirror.
+
+---
+
+## Phase 8: User Story 5 - The published files are on a GitHub Release (Priority: P5) {D0} {D1}
+
+**Goal**: each tagged version has a GitHub Release with the registry's own wheel and source distribution (same sha256) and its change-log entry; the rules allow it (constitution 3.3.0); no version bump (FR-021 to FR-025, SC-009, SC-010).
+
+**Independent Test**: `prepare` for 0.5.0 writes two files whose hashes match the registry and the notes; after the approved upload `verify` exits 0; a fresh environment installs the wheel from the release address.
+
+- [x] T030 [US5] Spec (User Story 5, FR-021 to FR-025, SC-009, SC-010, terms, edge cases, clarification), `contracts/github-release.md`, research R-09, plan slices and this phase; T027 and T028 ticked from the owner's report. {D0}
+- [ ] T031 [US5] Write `tests/tools/release_files/unit` and `integration` per `contracts/github-release.md`: a loopback simple index and a fake GitHub API (pytest-httpserver), made-up wheel and sdist bytes; cases: success, a hash mismatch, no or two wheels, the wrong version in the metadata, a missing tag, no change-log entry, the printed command (`--verify-tag`, no `--clobber`, no token), and `verify` with a matching release, a changed hash, a missing and a third asset. Run them and record why they fail. {D1}
+- [ ] T032 [US5] Write `tools/release_files.py` (`prepare`, `verify`; standard library only; read-only towards the registry and GitHub; exit 0/1/2). {D1}
+- [ ] T033 [P] [US5] Change `tests/repository/unit/test_constitution.py` to 3.3.0 with the release-files sentence, and extend `tests/repository/unit/test_documents.py` for `CLAUDE.md` (rule, Publishing, the tool in the layout), the working agreements (the flow step and the "GitHub release files" subsection with the never-list), skill rule 9 and the README third install route. Run them and record why they fail. {D1}
+- [ ] T034 [US5] Amend the constitution to 3.3.0 (the publishing bullet and the version line only); edit `CLAUDE.md`, `docs/working-agreements.md` section 7, `.claude/gitlab-skill-rules.md` rule 9 and the README "Installing" section. {D1}
+- [ ] T035 [US5] Scratch mutation run over the tool checks and the text checks; each must fail; the numbers go into the commit message. {D1}
+- [ ] T036 [US5] Whole-tree gates, the token scans, the staged audit; present the D1 commit message for approval and commit. **MR D checkpoint**: push, check the pipeline, the owner runs `/gl-mr` and merges; then `/gl-sync`. {D1}
+- [ ] T037 [US5] After the merge: the audit on `main` (exit 0, `audited HEAD` = `main`), then the approved mirror push of `main` to `github`. Recorded.
+- [ ] T038 [US5] Back-fill 0.5.0, then 0.4.0: `prepare` (the assistant), the approved `gh release create … --verify-tag` (the assistant with the owner's `gh`, or the owner), `verify` (exit 0), and a fresh install from the release address with `import aoc_framework`. Recorded from the results and the owner's report. (SC-009)
+- [ ] T039 Tick T031 to T038 and set the spec Status to Implemented in the next commit that touches this feature's documents.
+
+**Checkpoint**: GitHub shows each released version with its files; the registry stays the source of the bytes.
 
 ---
 
@@ -175,6 +199,13 @@ description: "Task list for feature 012 - project rename and GitHub hosting"
 | SC-006 | T025, T028 |
 | SC-007 | T011 to T015 |
 | SC-008 | T002, T004, T016, T020, T027, T028 |
+| FR-021 (constitution 3.3.0) | T033, T034, T035 |
+| FR-022 (the tool: registry files, hashes, notes, command) | T031, T032, T035 |
+| FR-023 (approved upload, `--verify-tag`, nothing replaced or deleted) | T031, T034, T038 |
+| FR-024 (check after the upload) | T031, T032, T038 |
+| FR-025 (back-fill 0.5.0 and 0.4.0, no bump) | T038 |
+| SC-009 | T038 |
+| SC-010 | T031, T036, T038 |
 
 ## Dependencies and order
 
@@ -183,6 +214,7 @@ description: "Task list for feature 012 - project rename and GitHub hosting"
 - Phase 5 needs MR B merged (the rules allow the remote) and a clean audit on `main` (T017) before T018 and T019.
 - Phase 6 needs Phase 5 complete (T020 reported) so the project site names a repository that exists.
 - Phase 7 needs MR C merged.
+- Phase 8 needs Phase 7 (the published 0.5.0 and its tag on both remotes); T037 and T038 need MR D merged.
 
 ## Parallel opportunities
 
