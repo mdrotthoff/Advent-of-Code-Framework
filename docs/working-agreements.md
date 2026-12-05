@@ -26,7 +26,7 @@ Nothing is committed or pushed unless it was asked for. Hooks are never skipped 
 
 ## 3. Creating a branch
 
-`main` is protected: nobody commits or pushes to it, and all changes reach it through merge requests that the owner merges in the GitLab web UI.
+`main` is protected: nobody commits or pushes to it, and all changes reach it through merge requests that the owner merges in the GitLab web UI (the GitHub mirror only copies `origin/main`, section 7).
 
 Branch names are `<feature#>-<NNN>-<descriptive-name>`, with both numbers zero-padded to three digits:
 
@@ -75,13 +75,35 @@ The framework (`advent-of-code-framework`, imported as `aoc_framework`) has one 
 
 ### Release and publishing flow
 
-Publishing is only to this project's own GitLab package registry; GitHub and any other registry are deferred (TODO-011, TODO-012) and need their own decision. A published version is never overwritten.
+Distributions are published only to this project's own GitLab package registry. The code and the tags are also pushed to the public GitHub repository (remote `github`), a read-only mirror; GitLab stays the only place where changes are made. TODO-011 and TODO-012 were done by feature 012. A published version is never overwritten.
 
 1. In the feature's close-out merge request the assistant writes the entry body to a file; you approve it; `python -m tools.release --summary FILE` is run as a dry run, then with `--apply` (see above). The close-out merge request is merged by you.
 2. On `main` after the merge you run `uv run python -m tools.history_audit` (read-only, in your own terminal, never from CI): the status must be 0 before anything is published. Record the `audited HEAD` line.
-3. You create the tag `vX.Y.Z` on `main` as a lightweight tag with no message; its target must equal the audited HEAD. The tag is optional for the registry and needed for the Git route; like branches, tags are never deleted.
-4. In the GitLab pipeline for `main` you start the manual `publish` job. It needs the passed `lint` and `test` jobs, builds, checks that the commit is the tip of `main` and that the version is not already in the registry (`tools/registry_check.py`), and uploads the wheel and the source distribution with the job token. `registry_probe` is the read-only variant that only lists the registry.
-5. You install the version in a fresh environment (README, "Installing") and import `aoc_framework`; starting the job a second time must fail at the registry check. The install needs no credentials because you set the package registry access level to public in the GitLab UI (the assistant never changes project settings); if it is switched back, installs need credentials again.
-6. If a run fails after the wheel but before the source distribution is uploaded, the version is already listed and the check blocks every rerun: delete the uploaded file on the project's package registry page in GitLab, then start the job again.
+3. You create the tag `vX.Y.Z` on `main` as a lightweight tag with no message; its target must equal the audited HEAD. The tag is optional for the registry and needed for the Git route; like branches, tags are never deleted. You push the tag to `origin`.
+4. You run the audit again (status 0; a tag adds no content); then `main` and the new tag are pushed to `github` as described in "Mirror push to GitHub" below.
+5. In the GitLab pipeline for `main` you start the manual `publish` job. It needs the passed `lint` and `test` jobs, builds, checks that the commit is the tip of `main` and that the version is not already in the registry (`tools/registry_check.py`), and uploads the wheel and the source distribution with the job token. `registry_probe` is the read-only variant that only lists the registry.
+6. You install the version in a fresh environment (README, "Installing") and import `aoc_framework`; starting the job a second time must fail at the registry check. The install needs no credentials because you set the package registry access level to public in the GitLab UI (the assistant never changes project settings); if it is switched back, installs need credentials again.
+7. If a run fails after the wheel but before the source distribution is uploaded, the version is already listed and the check blocks every rerun: delete the uploaded file on the project's package registry page in GitLab, then start the job again.
 
 `CHANGELOG.md` stays out of the source distribution and is linked by address from the project URLs; the source distribution holds the README. Version 0.3.0 was published by the first manual run of the job, before this flow was written down; the next release is 0.4.0.
+
+### Mirror push to GitHub
+
+The `github` remote is a public, read-only copy of the code and the tags; it never receives a distribution and nothing is changed there. Every push is a hand-run action: the exact commands are shown and approved first, then the assistant runs them on that approval, or you run them in your own terminal. It is never done by a `gl-*` skill or by CI.
+
+Preconditions, all of them, in this order:
+
+1. The public GitHub repository exists (created by you) and the `github` remote was added with one approved `git remote add github <address>`; `origin` is unchanged.
+2. `git fetch origin --tags` has been run (never with `--prune`), and `main` equals `origin/main`.
+3. `uv run python -m tools.history_audit` exits 0 on `main` after that fetch; the `audited HEAD` line is recorded and equals `git rev-parse --short=12 main`. A finding stops the push.
+4. Your credentials come from your own environment (an SSH agent or a credential helper); no token, password or user name appears in a command, a file or a log.
+
+First push (every branch and tag that GitLab has): the branch names come from `git ls-remote --heads origin` and are shown to you first; each is pushed with `git push github refs/remotes/origin/<name>:refs/heads/<name>`. The tags come from `git ls-remote --tags origin` (without the peeled `^{}` lines); each is pushed with `git push github refs/tags/<tag>:refs/tags/<tag>`. A branch or tag that exists only in the local clone is never pushed.
+
+Later pushes, after each merge and `/gl-sync`, with the preconditions repeated: `git push github refs/remotes/origin/main:refs/heads/main`, and each new tag (one that `git ls-remote --tags origin` lists and `git ls-remote --tags github` does not) as above. Another branch only when you ask.
+
+Never: `--force`, `--force-with-lease`, a refspec that begins with `+`, an empty source (which deletes), `--delete`, `--mirror`, `--prune`, `--all`, `--follow-tags` with unaudited tags, or a push to `origin` from this procedure. A refusal (non-fast-forward, protection, missing permission) is reported and the push is planned again; nothing is forced.
+
+After a push: `git ls-remote github refs/heads/main` equals `git rev-parse origin/main`, every tag that `git ls-remote --tags github` lists also exists on `origin`, and after the first push every tag of `origin` is on `github`. The result is recorded from your report.
+
+Recovery: a failed push leaves GitLab unchanged. A wrong push (for example a branch that should not be public) is your decision on the GitHub side; the assistant never deletes a ref and never changes a GitHub setting.

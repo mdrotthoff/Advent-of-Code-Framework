@@ -19,3 +19,7 @@ Every `gl-*` skill MUST read and follow these rules (constitution Principles VII
 6. Never change GitLab project settings. Report recommended settings to the user instead.
 7. On any error, stop and report it; do not improvise a workaround.
 8. Never print or store tokens. Never read `.env` or `aoc-data/`.
+9. **`origin` only.** `origin` is the only remote every `gl-*` skill uses. A push to the `github`
+   mirror is not a skill action: it is its own approved action, done as described in
+   `docs/working-agreements.md`, section 7 ("Mirror push to GitHub"). Rules 2, 3, 4 (no force)
+   and 8 apply to it unchanged, and it only copies `origin/main` and the tags that GitLab has.

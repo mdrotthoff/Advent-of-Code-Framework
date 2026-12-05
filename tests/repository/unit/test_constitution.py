@@ -1,8 +1,9 @@
-"""Unit tests: the constitution carries the amendment of feature 007 (version 3.1.0).
+"""Unit tests: the constitution carries the amendment of feature 012 (version 3.2.0).
 
 They read the tracked ``.specify/memory/constitution.md``. The version is checked as
-"at least 3.1.0" so that the next amendment does not break the test; the exact line of
-3.1.0 is checked once by hand when the amendment is made. Phrases that must not appear
+"at least 3.2.0" so that the next amendment does not break the test; that only the
+publishing bullet and the version line differ from 3.1.0 is checked once by hand when
+the amendment is made. Phrases that must not appear
 are built by concatenation, so this file never matches itself.
 """
 
@@ -11,15 +12,24 @@ import re
 import pytest
 
 CONSTITUTION = ".specify/memory/constitution.md"
-MINIMUM_VERSION = (3, 1, 0)
+MINIMUM_VERSION = (3, 2, 0)
 RATIFIED = "**Ratified**: 2026-11-07"
 BULLET = (
     "The distribution is built explicitly, locally or by the manual CI job of this "
     "project. It MAY be published, by that job and only after the history audit passes "
-    "with no unaccepted finding, to the project's own GitLab package registry; "
-    "publishing to any other registry or remote requires its own amendment."
+    "with no unaccepted finding, to the project's own GitLab package registry. A "
+    "second git remote on GitHub MAY receive the code and the tags, by an approved, "
+    "hand-run push that is never forced, only after the history audit passes on the "
+    "pushed commit; it copies `main` from GitLab and never carries a commit that did "
+    "not reach `main` through a merge request. Publishing a distribution to any "
+    "registry other than the project's own GitLab package registry requires its own "
+    "amendment."
 )
-OLD_TEXT = "publishing it to a registry " + "requires its own amendment or decision"
+# The closing sentences of 3.0.0 and 3.1.0, built from pieces.
+OLD_TEXTS = (
+    "publishing it to a registry " + "requires its own amendment or decision",
+    "publishing to any other registry or " + "remote requires its own amendment",
+)
 SYNC_REPORT = "Sync Impact " + "Report"
 HOST_PART = "rotthoff"
 BULLET_COUNT = 5
@@ -61,7 +71,7 @@ def problems(*, text: str) -> list[str]:
     found = []
     version = version_of(text=text)
     if version is None or version < MINIMUM_VERSION:
-        found.append("the version is below 3.1.0")
+        found.append("the version is below 3.2.0")
     if RATIFIED not in text:
         found.append("the ratification date changed")
     items = bullets(text=section(text=text, heading="Additional Constraints"))
@@ -69,7 +79,8 @@ def problems(*, text: str) -> list[str]:
         found.append(f"Additional Constraints has {len(items)} bullets, not 5")
     if BULLET not in items:
         found.append("the amended publishing bullet is missing or differs")
-    if OLD_TEXT in " ".join(text.split()):
+    joined = " ".join(text.split())
+    if any(old in joined for old in OLD_TEXTS):
         found.append("the old publishing sentence is still there")
     if SYNC_REPORT in text:
         found.append("a Sync Impact Report comment is left in the file")
@@ -81,7 +92,7 @@ def problems(*, text: str) -> list[str]:
     return found
 
 
-def good_text(*, version: str = "3.1.0", bullet: str = BULLET) -> str:
+def good_text(*, version: str = "3.2.0", bullet: str = BULLET) -> str:
     """Return a made-up constitution that satisfies every assertion."""
     principles = "\n".join(
         f"### {name}. Principle {name}\nText.\n" for name in PRINCIPLES
@@ -98,7 +109,7 @@ def good_text(*, version: str = "3.1.0", bullet: str = BULLET) -> str:
 
 
 @pytest.mark.unit
-def test_the_constitution_carries_the_amendment_of_feature_007(
+def test_the_constitution_carries_the_amendment_of_feature_012(
     tracked_text_files: dict[str, str],
 ) -> None:
     assert problems(text=tracked_text_files[CONSTITUTION]) == []
@@ -116,14 +127,14 @@ def test_a_later_version_is_accepted() -> None:
 
 @pytest.mark.unit
 def test_the_version_before_the_amendment_is_reported() -> None:
-    assert problems(text=good_text(version="3.0.0")) == ["the version is below 3.1.0"]
+    assert problems(text=good_text(version="3.1.0")) == ["the version is below 3.2.0"]
 
 
 @pytest.mark.unit
 def test_a_missing_version_line_is_reported() -> None:
     text = good_text().replace("**Version**", "**Release**")
 
-    assert "the version is below 3.1.0" in problems(text=text)
+    assert "the version is below 3.2.0" in problems(text=text)
 
 
 @pytest.mark.unit
@@ -135,10 +146,25 @@ def test_a_changed_ratification_date_is_reported() -> None:
 
 @pytest.mark.unit
 def test_the_old_bullet_instead_of_the_new_one_is_reported() -> None:
-    old = "The distribution is built explicitly and locally; " + OLD_TEXT + "."
+    old = "The distribution is built explicitly and locally; " + OLD_TEXTS[0] + "."
     text = good_text(bullet=old)
 
     found = problems(text=text)
+
+    assert "the amended publishing bullet is missing or differs" in found
+    assert "the old publishing sentence is still there" in found
+
+
+@pytest.mark.unit
+def test_the_bullet_of_3_1_0_is_reported() -> None:
+    old = (
+        "The distribution is built explicitly, locally or by the manual CI job of this "
+        "project. It MAY be published, by that job and only after the history audit "
+        "passes with no unaccepted finding, to the project's own GitLab package "
+        "registry; " + OLD_TEXTS[1] + "."
+    )
+
+    found = problems(text=good_text(bullet=old))
 
     assert "the amended publishing bullet is missing or differs" in found
     assert "the old publishing sentence is still there" in found
@@ -158,7 +184,7 @@ def test_an_extra_or_missing_bullet_is_reported() -> None:
 @pytest.mark.unit
 def test_a_host_in_the_publishing_bullet_is_reported() -> None:
     text = good_text().replace(
-        "registry;", "registry on gitlab." + HOST_PART + ".home;", 1
+        "package registry. A", "package registry on gitlab." + HOST_PART + ".home. A", 1
     )
 
     found = problems(text=text)

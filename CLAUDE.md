@@ -12,7 +12,7 @@ Details in `docs/`; these apply to every task.
 - Create branches only with `/gl-branch`. Update the user acceptance test record (`docs/user-acceptance-testing.md`) only from outcomes the owner reports; never mark a case Pass yourself.
 
 ## Git workflow
-- `main` is protected. Never commit or push to it; all changes reach `main` through merge/pull requests.
+- `main` is protected. Never commit or push to it; all changes reach `main` through merge/pull requests (the GitHub mirror only copies `origin/main`).
 - Branch names: `<feature#>-<NNN>-<descriptive-name>`.
   - Work before any feature starts is feature `000`.
   - `NNN` increments for each branch created within or after a feature (`000-001-…`, `000-002-…`).
@@ -48,7 +48,7 @@ GitLab settings (changed in the UI by the project owner, never by Claude): `main
 - Ruff (primary lint/format/type-annotation checks) and Pyrefly (secondary type checker) are used from the global install (both, pytest and coverage include `tools/`): `ruff check .`, `ruff format .`, `pyrefly check`. Same for `pre-commit` and `specify` (Spec Kit, skills `/speckit-*`). Do not add them as project dependencies.
 - Imports resolve through `pythonpath = ["src"]` (e.g. `from utils.parsing import parse_ints`); `uv sync` also installs `aoc_framework` as an editable package.
 - Build and install: `uv build` writes a wheel and an sdist to the git-ignored `dist/` (offline-capable, publishes nothing); `uv pip install dist/*.whl` installs the wheel. A version bump is made by `tools/release.py` (dry run by default, `--apply` writes `_about.py`, `pyproject.toml`, `uv.lock` and `CHANGELOG.md`; it never commits or tags; by hand: edit `_about.py` and `pyproject.toml` together, then `uv lock`, and add the entry); a new dependency also needs `allowlists.py` and a constitution amendment; a uv bump touches `.gitlab-ci.yml`, the dev group and `[build-system]` (README, "Maintaining").
-- Publishing: the distribution goes only to this project's own GitLab package registry, by the manual `publish` job of `.gitlab-ci.yml` (main only, never started by itself) and only after the owner's audit of the whole history passes (`uv run python -m tools.history_audit`, status 0; run by the owner, never from CI). Before each commit the assistant runs it with `--staged --message FILE`. Accepted findings live only in `tools/history_audit.toml`, one reviewed entry at a time. The release flow is in `docs/working-agreements.md`, section 7.
+- Publishing: the distribution goes only to this project's own GitLab package registry, by the manual `publish` job of `.gitlab-ci.yml` (main only, never started by itself) and only after the owner's audit of the whole history passes (`uv run python -m tools.history_audit`, status 0; run by the owner, never from CI). Before each commit the assistant runs it with `--staged --message FILE`. Accepted findings live only in `tools/history_audit.toml`, one reviewed entry at a time. The release flow is in `docs/working-agreements.md`, section 7. After a merge, `main` and new tags are pushed by hand to the `github` mirror (see section 7).
 - Ruff runs with `select = ["ALL"]` plus a minimal justified ignore list; keep it that way.
 - Code is fully type-annotated (Ruff `ANN`). Tests use sample or made-up data only.
 - PEP 8 and general coding standards. Module, class, and method/function docstrings are required (Google convention).
@@ -75,7 +75,7 @@ GitLab settings (changed in the UI by the project owner, never by Claude): `main
 - Tests use the `fake_owner_of`, `loopback_advent`, and fake-driver fixtures in `tests/aoc_framework/users/conftest.py`; they never use the network or a real browser.
 
 ## Rules
-- Nothing leaves `gitlab.rotthoff.home`: GitHub and any other registry are deferred (TODO-011, TODO-012) and need their own decision.
+- GitLab (`origin`) is the only place where changes are made. Only the code and the tags also go to the public GitHub repository (remote `github`), by a hand-run, approved push that is never forced, after the history audit passed on the pushed commit (`docs/working-agreements.md`, section 7). Distributions go only to the project's own GitLab package registry; any other registry needs its own decision.
 - Never commit tokens, `.env` files, puzzle text, or puzzle inputs (Advent of Code asks that puzzle text and inputs not be redistributed). `.env` is gitignored.
 - Multiple Advent of Code users are a core requirement: tokens, inputs, and caches are per user.
 - Automation against adventofcode.com must cache responses, throttle requests, and send a descriptive User-Agent.
