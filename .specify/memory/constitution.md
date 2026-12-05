@@ -150,8 +150,11 @@ step.
   project's own GitLab package registry. A second git remote on GitHub MAY receive the code and the
   tags, by an approved, hand-run push that is never forced, only after the history audit passes on
   the pushed commit; it copies `main` from GitLab and never carries a commit that did not reach
-  `main` through a merge request. Publishing a distribution to any registry other than the
-  project's own GitLab package registry requires its own amendment.
+  `main` through a merge request. The files that the job published MAY also be attached,
+  unchanged and with matching hashes, to the GitHub Release of their tag, by an approved,
+  hand-run upload after the install check; nothing is built for GitHub and no tag is created
+  there. Publishing a distribution to any registry other than the project's own GitLab package
+  registry requires its own amendment.
 
 ## Development Workflow
 
@@ -174,4 +177,4 @@ contradict it.
   principle or materially expanding guidance, PATCH for clarifications and wording.
 - **Compliance**: every merge request reviewer verifies compliance with this constitution.
 
-**Version**: 3.2.0 | **Ratified**: 2026-11-07 | **Last Amended**: 2026-12-05
+**Version**: 3.3.0 | **Ratified**: 2026-11-07 | **Last Amended**: 2026-12-05

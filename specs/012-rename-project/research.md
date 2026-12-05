@@ -48,6 +48,12 @@ Decisions for the questions that the specification leaves to the design. *Observ
 
 **Decision**: [plan.md](plan.md) table: C0 design, C1 rename (tests first), C2 constitution and rules (tests first), the mirror steps without a commit, C3 the project site and the close-out release, then the owner's publish and install check. The rename and the constitution slices come before the remote exists, so the repository never names a remote that the rules do not yet allow. Story 1 alone is shippable (the spec says so); story 2 needs C2 merged; story 3 needs the mirror to exist and to have passed the audit.
 
+## R-09 The release files on GitHub (FR-021 to FR-025, SC-009, SC-010)
+
+**Decision**: GitHub Packages offers no Python (PyPI) registry, so the package cannot appear in the repository's "Packages" list. Instead each tag gets a GitHub Release whose attachments are the registry's own wheel and source distribution, fetched by `tools/release_files.py` from the public simple index, checked by sha256 against the index and by version inside the wheel; the notes are the change-log entry. The upload is one approved `gh release create … --verify-tag` with the owner's logged-in `gh`; a check afterwards compares GitHub's assets with the local files through the public API.
+
+**Rationale**: copying the published bytes (not building again) keeps one source of truth and lets the hashes prove it; `--verify-tag` means GitHub never gets a tag that did not come from GitLab through the audited mirror push; no token is stored anywhere because the owner's `gh` login is used by hand and the reads are anonymous. **Alternatives rejected**: a GitHub Actions build (a second build and a second place where something runs); a GitLab CI job with a GitHub token (a stored secret); public PyPI (a different, wider publication that would need its own decision).
+
 ## R-08 What stays unchanged (FR-001, FR-014, SC-006)
 
 **Decision**: the history records (`specs/001` to `specs/007`, `docs/user-acceptance-testing.md`) keep the old address on purpose; published 0.3.0 and 0.4.0 keep their old metadata; `.gitlab-ci.yml`, the registry check and the publish jobs use variables and the project number, so they need no change; the GitLab package registry stays the only place a distribution is published, and its access level (public, set by the owner) is not touched by this feature.

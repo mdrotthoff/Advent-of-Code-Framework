@@ -99,6 +99,9 @@ tests/repository/unit/
 | C3a | The project site on GitHub (project file, README, tests) | C |
 | C3b | The close-out: release 0.5.0 with `tools/release.py` and the records | C |
 | T-end | After MR C: audit on `main`, mirror push of `main` and the new tags, tag `v0.5.0`, manual publish and install check (owner, recorded from the report) | (none) |
+| D0 | Enhancement (User Story 5): spec, contract `github-release.md`, research R-09, tasks Phase 8 (documents only) | D |
+| D1 | `tools/release_files.py` with its tests (first), constitution 3.3.0, `CLAUDE.md`, working agreements, skill rules, README third install route, with their tests | D |
+| D-end | After MR D: mirror push of `main`; back-fill of 0.5.0 and 0.4.0 (prepare, approved upload, verify) | (none) |
 
 ## Complexity Tracking
 

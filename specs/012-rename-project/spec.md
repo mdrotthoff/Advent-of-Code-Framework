@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-05
 
-**Status**: Implemented
+**Status**: In progress (enhancement: GitHub release files, User Story 5)
 
 **Input**: User description: "Feature 012: project rename and GitHub hosting (package `aoc_framework`, distribution `advent-of-code-framework`, features 001 to 007 unchanged for callers). The project gets one name everywhere (the GitLab project renamed to Advent-of-Code-Framework with the path advent-of-code-framework, the local directory renamed to Advent-of-Code-Framework); a public GitHub repository mirrors the code by a manual push of `main` and tags after each merge; the published project site becomes GitHub once the mirror exists, carried by a new release 0.5.0; the rules (constitution 3.2.0, CLAUDE.md, working agreements, the GitLab skill rules) match. It folds in TODO-011 and TODO-012."
 
@@ -18,6 +18,8 @@
 - **Mirror push**: one explicit, approved push of `main` and the tags to the mirror, made by hand after a merge. It is never forced and never deletes a branch or a tag.
 - **`github` remote**: the second git remote of the working copy that points to the mirror. `origin` stays the GitLab remote.
 - **History audit**: the read-only check of the whole git history (`tools/history_audit.py`, feature 007). Its data file lists the private terms and the accepted findings.
+- **Release files**: the wheel and the source distribution of one version exactly as the manual `publish` job uploaded them to the project's own GitLab package registry. Their copies on a GitHub Release are the same bytes (the same sha256), never a second build.
+- **GitHub Release**: the GitHub page of one existing tag `vX.Y.Z` that carries the release files as attachments and the version's change-log entry as its notes.
 - **Owner-only step**: a step that only the owner can do (a GitLab or GitHub setting or account action, a rename on disk, a credential). The assistant records its result only from the owner's report.
 
 ## Clarifications
@@ -39,6 +41,11 @@
 
 - Q: Once the project site moves to GitHub, which addresses must the guard test require to agree? → A: Split by role: the project file's site addresses and the README project-address sentence agree with each other (GitLab before the move, GitHub after it); `CLAUDE.md`, the GitLab skill rules and the `origin` remote agree on the GitLab address; the test never mixes the two groups.
 - Q: May the README name the old GitLab address in a sentence for owners of existing clones? → A: No: the README gives the remote update command with the new address only and says the old address redirects, without writing it out, so the search for the old address stays at 0 with no exception.
+
+### Session 2026-12-05 (enhancement, owner decision after release 0.5.0)
+
+- Q: Can the package also be on GitHub? → A: GitHub Packages has no Python registry, so the package cannot appear in the repository's "Packages" list. Instead the registry's own release files are attached to a GitHub Release of each tag (Route 1). This is part of feature 012, not a new feature; GitHub Actions stays off; the package does not change, so there is no version bump.
+- Q: Who uploads the files? → A: The owner's logged-in `gh`; the assistant runs the exact, approved command, or the owner runs it. Versions 0.5.0 and 0.4.0 are back-filled; 0.3.0 has no tag and is skipped.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -115,6 +122,24 @@ The constitution says that publishing to any other registry or remote needs its 
 
 ---
 
+### User Story 5 - The published files are on a GitHub Release (Priority: P5)
+
+A reader who finds the project on GitHub sees each released version under "Releases", with the change-log entry as the notes and the wheel and the source distribution attached. The attached files are the very files that the GitLab registry holds (the same sha256), so installing from either place gives the same package, and installing from the release needs no credentials. A repository tool fetches the files from the registry, checks their hashes and writes the notes; the upload is one approved command that never creates a tag and never replaces a file; a second run of the tool checks what GitHub holds.
+
+**Why this priority**: It adds a second, public download place after the rename, the mirror and the project site are done; nothing depends on it.
+
+**Independent Test**: For one tagged version, run the tool's preparation against the registry, upload with the shown command, then run the tool's check: the release lists exactly the two files with the registry's hashes, and a fresh environment installs the wheel from the release address and imports the package with the right version.
+
+**Acceptance Scenarios**:
+
+1. **Given** a version that the publish job uploaded and whose tag is on both remotes, **When** the tool prepares it, **Then** it downloads exactly one wheel and one source distribution of that version, checks each sha256 against the registry's index, checks the version inside the wheel, writes the change-log entry as the notes and prints the upload command, and uploads nothing itself.
+2. **Given** a registry file whose bytes do not match the index hash, or a missing tag, or no change-log entry, **When** the tool prepares it, **Then** it stops with one line naming the problem and prints no upload command.
+3. **Given** the printed command, **When** it is shown, **Then** it names the existing tag with `--verify-tag`, the two files and the notes file, and contains no option that replaces, deletes or creates a tag.
+4. **Given** an uploaded release, **When** the tool checks it, **Then** it reports success only when GitHub lists exactly the two files with the same names and sha256 as the registry's.
+5. **Given** the constitution, `CLAUDE.md`, the working agreements, the skill rules and the README, **When** they are read, **Then** they allow the release files (constitution 3.3.0), describe the step and its never-list, and give the third install route; the tests that read them pass.
+
+---
+
 ### Edge Cases
 
 - The owner has renamed only the GitLab project, or only the directory: the old address still redirects, and the guard test and the audit work in either state; the steps are independent and may be done in either order.
@@ -126,6 +151,9 @@ The constitution says that publishing to any other registry or remote needs its 
 - The audit finds something (a token pattern in a commit message, a private term in an unaccepted path): the mirror push waits; this is the same hard stop as in feature 007.
 - Published versions 0.3.0 and 0.4.0 name the old address in their metadata: they are never changed; only a new release carries the new addresses.
 - The owner has not yet created the GitHub repository: the rename (stories 1 and 4's documents for the rename) is complete and shippable without the mirror; stories 2 and 3 wait.
+- A GitHub Release for the tag already exists: the upload command fails; nothing is replaced (no `--clobber`, no delete); the owner decides on GitHub and the step is re-planned.
+- The tag is not yet on GitHub: `--verify-tag` refuses the upload, so no tag is ever created on GitHub; the tag is pushed by the mirror push first.
+- The registry has more than one wheel or source distribution for the version, or none: the tool stops; nothing is uploaded.
 
 ## Requirements *(mandatory)*
 
@@ -144,13 +172,18 @@ The constitution says that publishing to any other registry or remote needs its 
 - **FR-011**: GitLab MUST remain the only place where changes are made; the mirror MUST only be pushed to.
 - **FR-012**: Once the mirror exists and has passed the audit, the project file's home page, repository and change-log addresses MUST name the GitHub repository and the README MUST state the same; the issues address MUST point to the GitHub repository's issues. A test MUST read the project file and the README and check that the addresses agree.
 - **FR-013**: A new release 0.5.0 MUST be made with `tools/release.py` in the close-out merge request, with the version, the lock file and the change-log entry in agreement; versions 0.3.0 and 0.4.0 MUST NOT be changed.
-- **FR-014**: The project's own GitLab package registry MUST remain the only place a distribution is published, and the README install route MUST keep working; no step of this feature publishes anywhere else.
+- **FR-014**: The project's own GitLab package registry MUST remain the only place a distribution is published (the GitHub Release files of FR-022 are copies of the files published there, not a second build or publication), and the README install route MUST keep working; no step of this feature publishes anywhere else.
 - **FR-015**: The constitution MUST be amended to version 3.2.0: only the publishing bullet of the Additional Constraints and the version line change; the bullet allows a `github` remote for the code and the project site, keeps the limit that a distribution is published only to the project's own GitLab package registry, and requires its own amendment for anything else.
 - **FR-016**: `CLAUDE.md`, the working agreements (the release flow with the audit, the mirror push, the tag and the recovery) and the GitLab skill rules (a second remote; a push to `github` is its own approved action) MUST be updated to match, and tests MUST read them.
 - **FR-017**: Owner-only steps (the GitLab rename in the user interface, the directory rename, the GitHub repository creation, the credentials) MUST be recorded only from the owner's report; the assistant MUST NOT change a GitLab or GitHub setting.
 - **FR-018**: Every commit of this feature MUST pass the staged history audit; the version MUST be changed only through the release script.
 - **FR-019**: TODO-011 and TODO-012 MUST be recorded as done by this feature in the tracked working agreements.
 - **FR-020**: Nothing in this feature MUST change a cache layout, an account rule or a site rule.
+- **FR-021**: The constitution MUST be amended to version 3.3.0: only the publishing bullet (the files that the job published MAY also be attached, unchanged and with matching hashes, to the GitHub Release of their tag, by an approved, hand-run upload after the install check; nothing is built for GitHub and no tag is created there) and the version line change.
+- **FR-022**: A repository tool (`tools/release_files.py`, standard library only) MUST, for one version, download exactly one wheel and one source distribution from the registry's simple index, check each sha256 against the index, check the version in the wheel metadata, require the tag on `origin`, write the change-log entry of that version as the notes, and print the exact upload command; it MUST NOT upload, tag or push anything, and MUST stop with one line naming the problem on any mismatch.
+- **FR-023**: The upload MUST be one hand-run command that the owner approves (or runs), naming the existing tag with `--verify-tag`; it MUST NOT replace an asset (`--clobber`), delete a release or an asset, create a tag, or use GitHub Actions.
+- **FR-024**: After an upload the tool MUST check, through GitHub's public interface and without credentials, that the release of the tag lists exactly the two files with the registry's names and sha256; the result is recorded.
+- **FR-025**: Versions 0.5.0 and 0.4.0 MUST be back-filled this way; the package itself MUST NOT change and no version bump is made for this story.
 
 ### Key Entities
 
@@ -158,6 +191,7 @@ The constitution says that publishing to any other registry or remote needs its 
 - **Mirror**: the public GitHub repository. Holds the same commits and tags as GitLab `main` after a mirror push. Never written to by any other means.
 - **Audited commit**: the commit of `main` that the history audit covered with exit status 0. A mirror push may only push this commit.
 - **Project site**: the four addresses (home page, repository, change log, issues) in a release's metadata.
+- **Release files**: the wheel and source distribution of one version, identical in the registry and on the GitHub Release of its tag.
 
 ## Success Criteria *(mandatory)*
 
@@ -171,11 +205,13 @@ The constitution says that publishing to any other registry or remote needs its 
 - **SC-006**: The published metadata of version 0.5.0 shows the GitHub addresses and the version 0.5.0; versions 0.3.0 and 0.4.0 are byte for byte unchanged in the registry.
 - **SC-007**: The constitution, `CLAUDE.md`, the working agreements and the skill rules agree: the tests that read them pass, and the constitution differs from 3.1.0 only in the named bullet and the version line.
 - **SC-008**: Every owner-only step in the feature has a result recorded from the owner's own report.
+- **SC-009**: For each back-filled version, the GitHub Release lists exactly two files whose sha256 equal the registry's, and a fresh environment installs the wheel from the release address and imports the package with that version.
+- **SC-010**: 0 credentials appear in the tool, its output, the upload commands or any committed file of User Story 5.
 
 ## Assumptions
 
 - The GitLab rename keeps the project number, so the package registry address, the CI jobs and the install route are unaffected; GitLab redirects the old address for the web and for git. This is verified by the owner after the rename.
-- GitHub is a mirror and the project site: no GitHub Actions or other CI there, no migration of existing GitLab issues, no package registry there, and no publishing to PyPI. Those are out of scope. Using GitHub issues for new reports is the owner's choice.
+- GitHub is a mirror and the project site: no GitHub Actions or other CI there, no migration of existing GitLab issues, no package registry there (GitHub Packages has no Python registry; User Story 5 attaches the registry's files to GitHub Releases instead), and no publishing to PyPI. Those are out of scope. Using GitHub issues for new reports is the owner's choice.
 - The owner chooses the type of GitHub remote address (SSH or HTTPS) and sets up their own credentials; the assistant never sees them.
 - The assistant never creates or configures a repository on GitHub or GitLab.
 - GitHub branch protection and repository settings are the owner's choice and are not part of the feature's tests.
