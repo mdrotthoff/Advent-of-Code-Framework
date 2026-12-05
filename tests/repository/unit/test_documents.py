@@ -665,6 +665,133 @@ def test_a_changed_skill_rule_is_reported(old: str, new: str, message: str) -> N
     assert any(item.startswith(message) for item in skill_rule_problems(text=text))
 
 
+# Feature 012, User Story 5: the registry's files on a GitHub Release.
+RELEASE_HEADING = "### GitHub release files"
+CLAUDE_RELEASE_PHRASES = (
+    "tools/release_files.py",
+    "GitHub Release",
+    "same sha256",
+)
+RELEASE_PHRASES = (
+    "uv run python -m tools.release_files prepare",
+    "uv run python -m tools.release_files verify",
+    "--verify-tag",
+    "`--clobber`",
+    "`gh release delete`",
+    "no tag is created",
+    "never deletes or replaces",
+)
+FLOW_PHRASE = "tools.release_files"
+SKILL_RELEASE_PHRASE = "GitHub release upload"
+README_RELEASE_PHRASES = (
+    "**Release files on GitHub**",
+    "the same files as the registry",
+    "needs no credentials",
+)
+
+
+def subsection(*, text: str, heading: str) -> str:
+    """Return a ``###`` subsection up to the next heading (empty when absent)."""
+    start = text.find(heading)
+    if start == -1:
+        return ""
+    end = re.search(r"\n#{1,3} ", text[start + len(heading) :])
+    stop = len(text) if end is None else start + len(heading) + end.start()
+    return text[start:stop]
+
+
+def release_problems(*, text: str) -> list[str]:
+    """Return what keeps the working agreements from describing the release files."""
+    section = subsection(text=text, heading=RELEASE_HEADING)
+    if not section:
+        return [f"no {RELEASE_HEADING!r} section"]
+    found = [
+        f"missing {p!r}" for p in missing_phrases(text=section, phrases=RELEASE_PHRASES)
+    ]
+    flow = subsection(text=text, heading="### Release and publishing flow")
+    if FLOW_PHRASE not in flow:
+        found.append("the release flow has no release-files step")
+    return found
+
+
+@pytest.mark.unit
+def test_claude_md_names_the_release_files_and_the_tool(
+    tracked_text_files: dict[str, str],
+) -> None:
+    text = tracked_text_files["CLAUDE.md"]
+
+    assert missing_phrases(text=text, phrases=CLAUDE_RELEASE_PHRASES) == []
+
+
+@pytest.mark.unit
+def test_the_working_agreements_describe_the_release_files(
+    tracked_text_files: dict[str, str],
+) -> None:
+    text = tracked_text_files["docs/working-agreements.md"]
+
+    assert release_problems(text=text) == []
+
+
+@pytest.mark.unit
+def test_the_skill_rules_keep_the_release_upload_out_of_the_skills(
+    tracked_text_files: dict[str, str],
+) -> None:
+    rules = [
+        flat(text=rule)
+        for rule in NUMBERED_RULE.split(
+            tracked_text_files[".claude/gitlab-skill-rules.md"]
+        )[1:]
+    ]
+    origin_rules = [rule for rule in rules if SKILL_RULE_PHRASES[0] in rule]
+
+    assert origin_rules
+    assert SKILL_RELEASE_PHRASE in origin_rules[0]
+
+
+@pytest.mark.unit
+def test_the_readme_gives_the_release_files_route(
+    tracked_text_files: dict[str, str], repository_root: Path
+) -> None:
+    readme = tracked_text_files["README.md"]
+    address = project_address(root=repository_root)
+
+    assert missing_phrases(text=readme, phrases=README_RELEASE_PHRASES) == []
+    assert f"{address}/releases/download/v" in readme
+
+
+GOOD_RELEASE_AGREEMENTS = (
+    "## 7. Versions\n\n### Release and publishing flow\n\n"
+    "1. Run tools.release_files.\n\n"
+    f"{RELEASE_HEADING}\n\n"
+    + "\n".join(f"- {phrase}" for phrase in RELEASE_PHRASES)
+    + "\n\n## 8. Next\n"
+)
+
+
+@pytest.mark.unit
+def test_the_made_up_release_section_has_no_problem() -> None:
+    assert release_problems(text=GOOD_RELEASE_AGREEMENTS) == []
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("phrase", RELEASE_PHRASES)
+def test_a_missing_release_phrase_is_reported(phrase: str) -> None:
+    text = GOOD_RELEASE_AGREEMENTS.replace(f"- {phrase}\n", "")
+
+    assert release_problems(text=text) == [f"missing {phrase!r}"]
+
+
+@pytest.mark.unit
+def test_a_missing_release_section_or_flow_step_is_reported() -> None:
+    without_section = GOOD_RELEASE_AGREEMENTS.replace(RELEASE_HEADING, "### Other")
+    without_step = GOOD_RELEASE_AGREEMENTS.replace("Run tools.release_files.", "Run.")
+
+    assert release_problems(text=without_section) == [f"no {RELEASE_HEADING!r} section"]
+    assert release_problems(text=without_step) == [
+        "the release flow has no release-files step"
+    ]
+
+
 @pytest.mark.unit
 def test_the_edited_documents_hold_no_token_like_text(
     tracked_text_files: dict[str, str],

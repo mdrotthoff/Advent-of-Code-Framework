@@ -36,7 +36,7 @@ The version is `aoc_framework.__version__` and is the same everywhere: in a chec
 
 ### Installing
 
-The package is published only to this project's own GitLab package registry; nothing is sent anywhere else. The registry can be read without credentials (its access level is public; the project itself stays private), so installing a version needs no user name and no token:
+The package is published only to this project's own GitLab package registry; the GitHub Release files below are unchanged copies of its files. The registry can be read without credentials (its access level is public; the project itself stays private), so installing a version needs no user name and no token:
 
 ```bash
 uv pip install advent-of-code-framework \
@@ -47,6 +47,8 @@ uv pip install advent-of-code-framework \
 The named index is used for this package; the other dependencies still come from the default index. `--allow-insecure-host` is needed because the project address is plain `http`. The registry holds only versions that the manual `publish` job uploaded (see "Maintaining"). If the owner switches the registry back to project members only, installing needs GitLab credentials again.
 
 The **Git route** installs a tagged version from the public GitHub repository, with no registry: `uv pip install git+https://github.com/mdrotthoff/Advent-of-Code-Framework.git@vX.Y.Z`. The repository is public, so this route needs no credentials. It works for a version that has a tag `vX.Y.Z` on `main` (see the release flow in `docs/working-agreements.md`).
+
+The **Release files on GitHub** route installs the wheel attached to the GitHub Release of a tag: `uv pip install https://github.com/mdrotthoff/Advent-of-Code-Framework/releases/download/vX.Y.Z/advent_of_code_framework-X.Y.Z-py3-none-any.whl`. They are the same files as the registry (copied from it with the same sha256, never built again), and the route needs no credentials. Versions from 0.4.0 on have a release.
 
 ### Framework boundary
 

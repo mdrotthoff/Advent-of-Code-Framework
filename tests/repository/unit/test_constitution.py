@@ -1,8 +1,8 @@
-"""Unit tests: the constitution carries the amendment of feature 012 (version 3.2.0).
+"""Unit tests: the constitution carries the amendments of feature 012 (version 3.3.0).
 
 They read the tracked ``.specify/memory/constitution.md``. The version is checked as
-"at least 3.2.0" so that the next amendment does not break the test; that only the
-publishing bullet and the version line differ from 3.1.0 is checked once by hand when
+"at least 3.3.0" so that the next amendment does not break the test; that only the
+publishing bullet and the version line differ from 3.2.0 is checked once by hand when
 the amendment is made. Phrases that must not appear
 are built by concatenation, so this file never matches itself.
 """
@@ -12,7 +12,7 @@ import re
 import pytest
 
 CONSTITUTION = ".specify/memory/constitution.md"
-MINIMUM_VERSION = (3, 2, 0)
+MINIMUM_VERSION = (3, 3, 0)
 RATIFIED = "**Ratified**: 2026-11-07"
 BULLET = (
     "The distribution is built explicitly, locally or by the manual CI job of this "
@@ -21,7 +21,10 @@ BULLET = (
     "second git remote on GitHub MAY receive the code and the tags, by an approved, "
     "hand-run push that is never forced, only after the history audit passes on the "
     "pushed commit; it copies `main` from GitLab and never carries a commit that did "
-    "not reach `main` through a merge request. Publishing a distribution to any "
+    "not reach `main` through a merge request. The files that the job published MAY "
+    "also be attached, unchanged and with matching hashes, to the GitHub Release of "
+    "their tag, by an approved, hand-run upload after the install check; nothing is "
+    "built for GitHub and no tag is created there. Publishing a distribution to any "
     "registry other than the project's own GitLab package registry requires its own "
     "amendment."
 )
@@ -71,7 +74,7 @@ def problems(*, text: str) -> list[str]:
     found = []
     version = version_of(text=text)
     if version is None or version < MINIMUM_VERSION:
-        found.append("the version is below 3.2.0")
+        found.append("the version is below 3.3.0")
     if RATIFIED not in text:
         found.append("the ratification date changed")
     items = bullets(text=section(text=text, heading="Additional Constraints"))
@@ -92,7 +95,7 @@ def problems(*, text: str) -> list[str]:
     return found
 
 
-def good_text(*, version: str = "3.2.0", bullet: str = BULLET) -> str:
+def good_text(*, version: str = "3.3.0", bullet: str = BULLET) -> str:
     """Return a made-up constitution that satisfies every assertion."""
     principles = "\n".join(
         f"### {name}. Principle {name}\nText.\n" for name in PRINCIPLES
@@ -127,14 +130,14 @@ def test_a_later_version_is_accepted() -> None:
 
 @pytest.mark.unit
 def test_the_version_before_the_amendment_is_reported() -> None:
-    assert problems(text=good_text(version="3.1.0")) == ["the version is below 3.2.0"]
+    assert problems(text=good_text(version="3.2.0")) == ["the version is below 3.3.0"]
 
 
 @pytest.mark.unit
 def test_a_missing_version_line_is_reported() -> None:
     text = good_text().replace("**Version**", "**Release**")
 
-    assert "the version is below 3.2.0" in problems(text=text)
+    assert "the version is below 3.3.0" in problems(text=text)
 
 
 @pytest.mark.unit
@@ -168,6 +171,17 @@ def test_the_bullet_of_3_1_0_is_reported() -> None:
 
     assert "the amended publishing bullet is missing or differs" in found
     assert "the old publishing sentence is still there" in found
+
+
+@pytest.mark.unit
+def test_the_bullet_of_3_2_0_without_the_release_files_is_reported() -> None:
+    start = BULLET.index("The files that the job published")
+    end = BULLET.index("Publishing a distribution")
+    old = BULLET[:start] + BULLET[end:]
+
+    found = problems(text=good_text(bullet=old))
+
+    assert found == ["the amended publishing bullet is missing or differs"]
 
 
 @pytest.mark.unit
