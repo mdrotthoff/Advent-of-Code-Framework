@@ -35,6 +35,11 @@
 - Q: What does the first mirror push carry? → A: Every branch and every tag; later pushes carry `main` and the new tags (another branch only on request).
 - Q: Where does the Issues address in the package metadata point once GitHub exists? → A: To the GitHub repository's issues.
 
+### Session 2026-12-05 (clarify skill)
+
+- Q: Once the project site moves to GitHub, which addresses must the guard test require to agree? → A: Split by role: the project file's site addresses and the README project-address sentence agree with each other (GitLab before the move, GitHub after it); `CLAUDE.md`, the GitLab skill rules and the `origin` remote agree on the GitLab address; the test never mixes the two groups.
+- Q: May the README name the old GitLab address in a sentence for owners of existing clones? → A: No: the README gives the remote update command with the new address only and says the old address redirects, without writing it out, so the search for the old address stays at 0 with no exception.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The project has one name everywhere (Priority: P1)
@@ -49,7 +54,7 @@ After the owner renames the GitLab project and the local directory, every place 
 
 1. **Given** the owner has renamed the GitLab project, **When** the tracked current files are read, **Then** the four project addresses in the project file, the README address sentence and Git install route, the `Remote:` line of `CLAUDE.md` and the project number and address in the GitLab skill rules all use the new address, and none of them uses the old one.
 2. **Given** the history records, **When** the rename is done, **Then** they are unchanged (they describe the past).
-3. **Given** the new address, **When** the project file, the README and the skill rules are compared by a test, **Then** they agree; **and** a change to one without the others fails the test.
+3. **Given** the new address, **When** a test compares the two groups, **Then** the project file's site addresses and the README project-address sentence agree with each other, and `CLAUDE.md` and the GitLab skill rules agree on the GitLab address; **and** a change to one member of a group without the others fails the test. After the site moves to GitHub (story 3) the first group names GitHub and the second group still names GitLab.
 4. **Given** the `origin` remote still points to the old address, **When** the owner approves, **Then** it is changed to the new address with one approved command, and `git fetch` works afterwards; before the change the old address still works through the redirect.
 5. **Given** the directory was renamed, **When** the assistant restores the Claude project memory and plan files under the new directory name, **Then** the same memory entries and the current plan are available in the new location, and no token or private data is copied.
 6. **Given** the audit data file names paths or terms of the old name, **When** the rename is done, **Then** the audit still exits 0 with no stale entry.
@@ -113,7 +118,7 @@ The constitution says that publishing to any other registry or remote needs its 
 ### Edge Cases
 
 - The owner has renamed only the GitLab project, or only the directory: the old address still redirects, and the guard test and the audit work in either state; the steps are independent and may be done in either order.
-- A clone or fork still points to the old address: it keeps working through the redirect, and the README says how to update the remote.
+- A clone or fork still points to the old address: it keeps working through the redirect, and the README shows how to update the remote with the new address only (it does not write the old address).
 - The old address is used by something outside the repository (a bookmark, a script, a CI variable): the redirect covers the web and git use; nothing in the repository depends on the old address after the rename.
 - The Claude project memory and plan files are stored under a folder named after the directory: after the directory rename a session starts with an empty memory until the assistant restores it; nothing is lost because the old folder is only copied, never deleted.
 - The mirror push is refused (the repository is empty, a protection rule, an expired credential): nothing changes on GitLab; the push is reported and re-planned; no force is used.
@@ -126,8 +131,8 @@ The constitution says that publishing to any other registry or remote needs its 
 
 ### Functional Requirements
 
-- **FR-001**: After the owner renames the GitLab project, the tracked current files MUST name the project only by the new name and address: the project addresses and author data in the project file, the README address sentence and Git install route, `CLAUDE.md`, the GitLab skill rules and the audit data file. The history records MUST be left unchanged.
-- **FR-002**: A test MUST read the project file, the README and the GitLab skill rules and fail when the project address in one of them differs from the others, or when a tracked current file still uses the old address.
+- **FR-001**: After the owner renames the GitLab project, the tracked current files MUST name the project only by the new name and address: the project addresses and author data in the project file, the README address sentence and Git install route, `CLAUDE.md`, the GitLab skill rules and the audit data file. The README MUST show how to update an existing clone's remote with the new address only and MUST NOT write the old address. The history records MUST be left unchanged.
+- **FR-002**: A test MUST read the project file, the README, `CLAUDE.md` and the GitLab skill rules and fail when the project-site addresses (project file and README project-address sentence) differ from each other, when the working-remote addresses (`CLAUDE.md` and the skill rules) differ from each other, or when a tracked current file still uses the old address; it MUST NOT require the two groups to be equal to each other.
 - **FR-003**: The `origin` remote MUST be changed to the new address by one command that the owner approves; nothing else about the remote MUST change.
 - **FR-004**: After the owner renames the local directory, the assistant MUST restore the Claude project memory and plan files under the new directory name by copying them, MUST NOT delete the old folder, and MUST NOT copy any credential.
 - **FR-005**: The audit data file MUST stay valid after the rename: the audit MUST exit 0 with no finding and no stale entry, and the data-file guard test MUST pass.
@@ -149,7 +154,7 @@ The constitution says that publishing to any other registry or remote needs its 
 
 ### Key Entities
 
-- **Project address**: the GitLab address of the project (old and new). One value, quoted in the project file, the README, the working instructions and the skill rules; it must agree everywhere.
+- **Project address**: the GitLab address of the project (old and new). One value in the working-remote group (`CLAUDE.md`, the skill rules, the `origin` remote). The project-site group (the project file and the README project-address sentence) names the same address until the site moves to GitHub, then names the GitHub address; each group agrees within itself.
 - **Mirror**: the public GitHub repository. Holds the same commits and tags as GitLab `main` after a mirror push. Never written to by any other means.
 - **Audited commit**: the commit of `main` that the history audit covered with exit status 0. A mirror push may only push this commit.
 - **Project site**: the four addresses (home page, repository, change log, issues) in a release's metadata.
