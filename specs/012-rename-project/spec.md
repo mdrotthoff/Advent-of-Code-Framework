@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-05
 
-**Status**: In progress (enhancement: GitHub release files, User Story 5)
+**Status**: Implemented
 
 **Input**: User description: "Feature 012: project rename and GitHub hosting (package `aoc_framework`, distribution `advent-of-code-framework`, features 001 to 007 unchanged for callers). The project gets one name everywhere (the GitLab project renamed to Advent-of-Code-Framework with the path advent-of-code-framework, the local directory renamed to Advent-of-Code-Framework); a public GitHub repository mirrors the code by a manual push of `main` and tags after each merge; the published project site becomes GitHub once the mirror exists, carried by a new release 0.5.0; the rules (constitution 3.2.0, CLAUDE.md, working agreements, the GitLab skill rules) match. It folds in TODO-011 and TODO-012."
 

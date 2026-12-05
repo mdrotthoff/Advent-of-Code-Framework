@@ -7,7 +7,7 @@ Validation scenarios and the owner's steps in order. Results of the owner-only s
 ```bash
 uv sync --locked
 uv run pytest                              # coverage at least 90% over src and tools
-uvx ruff@0.17.4 format --check .
+uvx ruff@0.17.6 format --check .
 ruff check .
 pyrefly check
 uv lock --check
