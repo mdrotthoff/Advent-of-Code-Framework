@@ -2,7 +2,9 @@
 
 Every `gl-*` skill MUST read and follow these rules (constitution Principles VII and VIII).
 
-1. Use only `git` and `glab`. The remote is `origin` on `gitlab.rotthoff.home`, project id 79.
+1. Use only `git` and `glab`. The remote is `origin`
+   (`git@gitlab.rotthoff.home:advent-of-code/advent-of-code-framework.git`) on
+   `gitlab.rotthoff.home`, project id 79.
 2. **Approval first.** Before any `git commit`, `git push`, `glab mr create`, `glab issue create`,
    or comment, present the exact text (commit message and file list, or MR/issue title,
    description, and target branch) together with the exact commands, using AskUserQuestion, and
