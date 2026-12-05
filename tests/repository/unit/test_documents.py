@@ -12,7 +12,6 @@ import shlex
 import shutil
 import subprocess
 import tomllib
-import urllib.parse
 lazy from pathlib import Path
 
 import pytest
@@ -394,24 +393,45 @@ def project_address(*, root: Path) -> str:
 
 
 @pytest.mark.unit
+def gitlab_host(*, claude: str) -> str:
+    """Return the GitLab host named on the ``Remote:`` line of ``CLAUDE.md``."""
+    match = re.search(r"^Remote: `[\w.-]+@([\w.-]+):", claude, re.MULTILINE)
+    assert match is not None, "CLAUDE.md has no ssh Remote: line"
+    return match.group(1)
+
+
+@pytest.mark.unit
+def test_gitlab_host_reads_the_remote_line() -> None:
+    claude = "Intro.\nRemote: `git@git.example.test:group/name.git`.\n"
+
+    assert gitlab_host(claude=claude) == "git.example.test"
+
+
+@pytest.mark.unit
 def test_the_readme_gives_the_registry_route_and_the_git_route(
     tracked_text_files: dict[str, str], repository_root: Path
 ) -> None:
     readme = tracked_text_files["README.md"]
     address = project_address(root=repository_root)
-    parsed = urllib.parse.urlparse(address)
-    base = f"{parsed.scheme}://{parsed.netloc}"
+    # The registry stays on GitLab (plain http); the project site is on GitHub.
+    host = gitlab_host(claude=tracked_text_files["CLAUDE.md"])
+    base = f"http://{host}"
 
     assert "### Installing" in readme
     assert "uv pip install advent-of-code-framework" in readme
     assert f"--index gitlab={base}/api/v4/projects/79/packages/pypi/simple" in readme
-    assert f"--allow-insecure-host {parsed.netloc}" in readme
+    assert f"--allow-insecure-host {host}" in readme
     assert "UV_INDEX_GITLAB_USERNAME" not in readme
     assert "UV_INDEX_GITLAB_PASSWORD" not in readme
     assert "can be read without credentials" in readme
     assert "the other dependencies still come from the default index" in readme
     assert f"git+{address}.git@v" in readme
-    assert "needs read access to the repository" in readme
+    assert address.startswith("https://github.com/")
+    route = flat(text=readme[readme.index("The **Git route**") :].split("\n\n")[0])
+    assert "the public GitHub repository" in route
+    assert "needs no credentials" in route
+    assert "Because the repository is " + "private" not in readme
+    assert "needs read access " + "to the repository" not in readme
 
 
 @pytest.mark.unit

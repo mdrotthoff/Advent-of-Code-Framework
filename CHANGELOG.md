@@ -11,6 +11,18 @@ New entries are made by `tools/release.py` in the close-out merge request of a f
 (`utils`) and the repository tools (`tools`) are not part of the package and are not
 listed here.
 
+## [0.5.0] - 2026-12-05
+
+### Changed
+
+- The project site in the package metadata (Homepage, Repository, Changelog, Issues)
+  now points to the public GitHub repository, which mirrors the code and the tags.
+  The GitLab project was renamed to `advent-of-code-framework`; the old address
+  redirects.
+- The Git install route now installs a tagged version from the public GitHub
+  repository and needs no credentials. The package, its interface and the install
+  route from the project's own GitLab package registry are unchanged.
+
 ## [0.4.0] - 2026-11-29
 
 ### Added

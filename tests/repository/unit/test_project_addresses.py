@@ -19,7 +19,8 @@ import pytest
 # Change-log and issues suffixes by host; any other host is a GitLab instance.
 GITHUB_SUFFIXES = ("/blob/main/CHANGELOG.md", "/issues")
 GITLAB_SUFFIXES = ("/-/blob/main/CHANGELOG.md", "/-/issues")
-SUFFIXES = {"github.com": GITHUB_SUFFIXES}
+GITHUB_HOST = "github.com"
+SUFFIXES = {GITHUB_HOST: GITHUB_SUFFIXES}
 SENTENCE = "The project lives at "
 UPDATE_COMMAND = "git remote set-url origin "
 REMOTE_LINE = re.compile(r"^Remote: `([^`]+)`", re.MULTILINE)
@@ -176,6 +177,32 @@ def test_the_readme_shows_the_remote_update_command(
         readme_update_errors(readme=tracked_text_files["README.md"], remote=remote)
         == []
     )
+
+
+def host_errors(*, repository: str, remote: str) -> list[str]:
+    """Return an error unless the site is on GitHub and the remote is not (feature 012).
+
+    The project site moved to the public GitHub repository; changes are still made
+    only on GitLab, so the remote group never names GitHub.
+    """
+    site = parse_address(address=repository)
+    origin = parse_address(address=remote)
+    errors = []
+    if site is None or site[0] != GITHUB_HOST:
+        errors.append(f"the project site is not on {GITHUB_HOST}: {repository!r}")
+    if origin is None or origin[0] == GITHUB_HOST:
+        errors.append(f"the remote is not a GitLab address: {remote!r}")
+    return errors
+
+
+@pytest.mark.unit
+def test_the_site_is_on_github_and_the_remote_on_gitlab(
+    tracked_text_files: dict[str, str], repository_root: Path
+) -> None:
+    repository = read_urls(root=repository_root)["Repository"]
+    remote = remote_address(claude=tracked_text_files["CLAUDE.md"])
+
+    assert host_errors(repository=repository, remote=remote) == []
 
 
 # The checks themselves, on made-up addresses.
@@ -358,3 +385,22 @@ def test_the_update_check_reports_a_missing_or_wrong_command(readme: str) -> Non
 @pytest.mark.parametrize("address", ["", "ftp://h.test/x", "http://h.test/", "word"])
 def test_parse_address_rejects_what_is_not_a_project_address(address: str) -> None:
     assert parse_address(address=address) is None
+
+
+@pytest.mark.unit
+def test_the_host_check_accepts_a_github_site_and_a_gitlab_remote() -> None:
+    assert host_errors(repository=GITHUB, remote=REMOTE) == []
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    ("repository", "remote"),
+    [
+        (REPOSITORY, REMOTE),
+        (GITHUB, "git@github.com:someone/solver.git"),
+    ],
+)
+def test_the_host_check_reports_a_site_off_github_or_a_github_remote(
+    repository: str, remote: str
+) -> None:
+    assert len(host_errors(repository=repository, remote=remote)) == 1

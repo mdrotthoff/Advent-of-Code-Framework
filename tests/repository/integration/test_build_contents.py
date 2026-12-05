@@ -175,6 +175,10 @@ def test_both_archives_carry_the_registry_page_metadata(
         assert sorted(metadata.get_all("Project-URL") or []) == sorted(
             f"{name}, {url}" for name, url in project["urls"].items()
         )
+        assert f"Repository, {project['urls']['Repository']}" in (
+            metadata.get_all("Project-URL") or []
+        )
+        assert project["urls"]["Repository"].startswith("https://github.com/")
         readme = (repository_root / "README.md").read_text(encoding="utf-8")
         body = body_of(metadata=metadata)
         assert body.strip() == readme.strip()
