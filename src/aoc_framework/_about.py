@@ -8,4 +8,4 @@ lock file.
 """
 
 NAME = "advent-of-code-framework"
-VERSION = "0.4.0"
+VERSION = "0.5.0"
