@@ -5,12 +5,15 @@ file covers what makes the project buildable: the licence, the build backend, th
 that is built, the typing marker and the ignored build folder.
 """
 
+import re
 import tomllib
 lazy from pathlib import Path
 
 import pytest
 
-BACKEND_RANGE = "uv_build>=0.13.7,<0.14"
+BACKEND_RANGE = "uv_build>=0.13.13,<0.14"
+CI_UV = re.compile(r"\buv==(\d+(?:\.\d+)*)")
+BOUNDS = re.compile(r">=(\d+(?:\.\d+)*),<(\d+(?:\.\d+)*)")
 LICENCE_LINE = "Copyright (c) 2026 David Rotthoff"
 MIT_PERMISSION = "Permission is hereby granted, free of charge, to any person obtaining"
 
@@ -78,7 +81,57 @@ def test_the_backend_is_also_a_dev_dependency_as_a_fallback(
 ) -> None:
     dev = read_project(root=repository_root)["dependency-groups"]["dev"]
 
-    assert "uv-build>=0.13.7,<0.14" in dev
+    assert BACKEND_RANGE.replace("uv_build", "uv-build") in dev
+
+
+def version(*, text: str) -> tuple[int, ...]:
+    """Return a dotted version as a tuple of numbers."""
+    return tuple(int(part) for part in text.split("."))
+
+
+def ci_uv_problems(*, ci: str, requires: str) -> list[str]:
+    """Return why the uv that CI installs is outside the build backend's range."""
+    pins = CI_UV.findall(ci)
+    bounds = BOUNDS.search(requires)
+    if len(pins) != 1 or bounds is None:
+        return [f"need one uv==X in CI and a >=,< range: {pins}, {requires}"]
+    low, high = (version(text=b) for b in bounds.groups())
+    if not low <= version(text=pins[0]) < high:
+        return [f"CI installs uv {pins[0]}, outside {requires}"]
+    return []
+
+
+@pytest.mark.unit
+def test_ci_installs_a_uv_inside_the_backend_range(repository_root: Path) -> None:
+    ci = (repository_root / ".gitlab-ci.yml").read_text(encoding="utf-8")
+    requires = read_project(root=repository_root)["build-system"]["requires"][0]
+
+    assert ci_uv_problems(ci=ci, requires=requires) == []
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    ("ci", "expected"),
+    [
+        ("  - pip install uv==0.13.13\n", []),
+        (
+            "  - pip install uv==0.13.7\n",
+            ["CI installs uv 0.13.7, outside x>=0.13.13,<0.14"],
+        ),
+        (
+            "  - pip install uv==0.14.0\n",
+            ["CI installs uv 0.14.0, outside x>=0.13.13,<0.14"],
+        ),
+        (
+            "  - pip install uv\n",
+            ["need one uv==X in CI and a >=,< range: [], x>=0.13.13,<0.14"],
+        ),
+    ],
+)
+def test_ci_uv_problems_finds_a_uv_outside_the_range(
+    ci: str, expected: list[str]
+) -> None:
+    assert ci_uv_problems(ci=ci, requires="x>=0.13.13,<0.14") == expected
 
 
 @pytest.mark.unit

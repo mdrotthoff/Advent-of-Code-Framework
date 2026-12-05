@@ -13,7 +13,7 @@ variables:
 
 default:
   before_script:
-    - pip install --no-cache-dir uv==0.13.7
+    - pip install --no-cache-dir uv==0.13.13
   cache:
     key: uv-$CI_COMMIT_REF_SLUG
     paths:
@@ -23,9 +23,9 @@ lint:
   stage: lint
   script:
     - uv sync --locked
-    - uvx ruff@0.17.4 check .
-    - uvx ruff@0.17.4 format --check .
-    - uvx pyrefly@1.4.1 check --python-interpreter-path .venv/bin/python
+    - uvx ruff@0.17.6 check .
+    - uvx ruff@0.17.6 format --check .
+    - uvx pyrefly@1.5.2 check --python-interpreter-path .venv/bin/python
 
 test:
   stage: test
