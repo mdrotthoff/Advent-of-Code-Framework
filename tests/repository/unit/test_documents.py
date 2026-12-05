@@ -383,7 +383,6 @@ CLAUDE_PHRASES = (
     "tools/registry_check.py",
     "manual `publish` job",
     "never from CI",
-    "Nothing leaves",
 )
 EDITED_DOCUMENTS = ("README.md", "docs/working-agreements.md", "CLAUDE.md")
 
@@ -433,6 +432,217 @@ def test_claude_md_names_the_audit_the_registry_check_and_the_publish_job(
     text = tracked_text_files["CLAUDE.md"]
 
     assert [phrase for phrase in CLAUDE_PHRASES if phrase not in text] == []
+
+
+# Feature 012: the rules allow a GitHub mirror for the code and the tags only.
+OLD_RULE_PARTS = ("Nothing " + "leaves", "are deferred " + "(TODO-0")
+CLAUDE_MIRROR_PHRASES = (
+    "the only place where changes are made",
+    "remote `github`",
+    "never forced",
+    "after the history audit passed",
+    "Distributions go only to the project's own GitLab package registry",
+    "section 7",
+)
+MIRROR_HEADING = "### Mirror push to GitHub"
+MIRROR_PHRASES = (
+    "git fetch origin --tags",
+    "git ls-remote --heads origin",
+    "git ls-remote --tags origin",
+    "refs/remotes/origin/main:refs/heads/main",
+    "git ls-remote github refs/heads/main",
+    "audited HEAD",
+    "never deletes a ref",
+    "`--force`",
+    "`--force-with-lease`",
+    "`+`",
+    "`--delete`",
+    "`--mirror`",
+    "`--prune`",
+    "`--all`",
+)
+DONE_PHRASE = "done by feature 012"
+SKILL_RULE_PHRASES = (
+    "`origin` is the only remote",
+    "not a skill action",
+    "its own approved action",
+)
+NUMBERED_RULE = re.compile(r"^\d+\. ", re.MULTILINE)
+
+
+def flat(*, text: str) -> str:
+    """Return ``text`` with all white space collapsed, so wrapped lines still match."""
+    return " ".join(text.split())
+
+
+def missing_phrases(*, text: str, phrases: tuple[str, ...]) -> list[str]:
+    """Return the phrases that ``text`` does not contain."""
+    joined = flat(text=text)
+    return [phrase for phrase in phrases if phrase not in joined]
+
+
+def old_rule_parts(*, text: str) -> list[str]:
+    """Return the parts of the old rule ("nothing leaves", "deferred") still present."""
+    joined = flat(text=text)
+    return [part for part in OLD_RULE_PARTS if part in joined]
+
+
+def claude_mirror_problems(*, text: str) -> list[str]:
+    """Return what keeps ``CLAUDE.md`` from stating the mirror rule."""
+    missing = missing_phrases(text=text, phrases=CLAUDE_MIRROR_PHRASES)
+    return [f"missing {phrase!r}" for phrase in missing] + [
+        f"old rule {part!r}" for part in old_rule_parts(text=text)
+    ]
+
+
+def mirror_section(*, text: str) -> str:
+    """Return the mirror subsection, up to the next heading (empty when absent)."""
+    start = text.find(MIRROR_HEADING)
+    if start == -1:
+        return ""
+    end = re.search(r"\n#{1,3} ", text[start + len(MIRROR_HEADING) :])
+    return (
+        text[start:]
+        if end is None
+        else text[start : start + len(MIRROR_HEADING) + end.start()]
+    )
+
+
+def mirror_problems(*, text: str) -> list[str]:
+    """Return what keeps the working agreements from describing the mirror push."""
+    section = mirror_section(text=text)
+    if not section:
+        return [f"no {MIRROR_HEADING!r} section"]
+    found = [
+        f"missing {p!r}" for p in missing_phrases(text=section, phrases=MIRROR_PHRASES)
+    ]
+    if DONE_PHRASE not in flat(text=text):
+        found.append(f"missing {DONE_PHRASE!r}")
+    return found + [f"old rule {part!r}" for part in old_rule_parts(text=text)]
+
+
+def skill_rule_problems(*, text: str) -> list[str]:
+    """Return what keeps the skill rules from limiting the skills to ``origin``."""
+    rules = [flat(text=rule) for rule in NUMBERED_RULE.split(text)[1:]]
+    origin_rules = [rule for rule in rules if SKILL_RULE_PHRASES[0] in rule]
+    found = []
+    if not origin_rules:
+        found.append("no rule says `origin` is the only remote")
+    else:
+        found += [
+            f"missing {phrase!r}"
+            for phrase in SKILL_RULE_PHRASES[1:]
+            if phrase not in origin_rules[0]
+        ]
+    if len(rules) < 4 or "never force-push" not in rules[3]:
+        found.append("rule 4 no longer says never force-push")
+    return found
+
+
+@pytest.mark.unit
+def test_claude_md_allows_the_github_mirror_for_code_and_tags_only(
+    tracked_text_files: dict[str, str],
+) -> None:
+    assert claude_mirror_problems(text=tracked_text_files["CLAUDE.md"]) == []
+
+
+@pytest.mark.unit
+def test_the_working_agreements_describe_the_mirror_push(
+    tracked_text_files: dict[str, str],
+) -> None:
+    text = tracked_text_files["docs/working-agreements.md"]
+
+    assert mirror_problems(text=text) == []
+
+
+@pytest.mark.unit
+def test_the_skill_rules_keep_the_skills_on_origin(
+    tracked_text_files: dict[str, str],
+) -> None:
+    text = tracked_text_files[".claude/gitlab-skill-rules.md"]
+
+    assert skill_rule_problems(text=text) == []
+
+
+GOOD_CLAUDE = (
+    "- GitLab is the only place where changes are made. The code also goes to\n"
+    "  remote `github`, by a push that is never forced, after the history audit\n"
+    "  passed (section 7). Distributions go only to the project's own GitLab\n"
+    "  package registry.\n"
+)
+GOOD_AGREEMENTS = (
+    "## 7. Versions\n\nTODO-011 was done by feature 012.\n\n"
+    f"{MIRROR_HEADING}\n\n"
+    + "\n".join(f"- {phrase}" for phrase in MIRROR_PHRASES)
+    + "\n\n## 8. Next\n"
+)
+GOOD_RULES = (
+    "# Rules\n\n1. One.\n2. Two.\n3. Three.\n4. Never commit; never force-push.\n"
+    "9. **Only.** `origin` is the only remote. A push elsewhere is not a skill\n"
+    "   action: it is its own approved action.\n"
+)
+
+
+@pytest.mark.unit
+def test_the_made_up_rule_texts_have_no_problem() -> None:
+    assert claude_mirror_problems(text=GOOD_CLAUDE) == []
+    assert mirror_problems(text=GOOD_AGREEMENTS) == []
+    assert skill_rule_problems(text=GOOD_RULES) == []
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("phrase", CLAUDE_MIRROR_PHRASES)
+def test_a_missing_claude_md_phrase_is_reported(phrase: str) -> None:
+    text = flat(text=GOOD_CLAUDE).replace(phrase, "something else")
+
+    assert claude_mirror_problems(text=text) == [f"missing {phrase!r}"]
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("part", OLD_RULE_PARTS)
+def test_the_old_rule_is_reported_in_both_documents(part: str) -> None:
+    assert f"old rule {part!r}" in claude_mirror_problems(text=GOOD_CLAUDE + part)
+    assert f"old rule {part!r}" in mirror_problems(text=GOOD_AGREEMENTS + part)
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("phrase", MIRROR_PHRASES)
+def test_a_missing_mirror_phrase_is_reported(phrase: str) -> None:
+    text = GOOD_AGREEMENTS.replace(f"- {phrase}\n", "")
+
+    assert f"missing {phrase!r}" in mirror_problems(text=text)
+
+
+@pytest.mark.unit
+def test_a_phrase_outside_the_mirror_section_does_not_count() -> None:
+    text = GOOD_AGREEMENTS.replace("- `--all`\n", "") + "- `--all`\n"
+
+    assert mirror_problems(text=text) == ["missing '`--all`'"]
+
+
+@pytest.mark.unit
+def test_a_missing_mirror_section_or_done_note_is_reported() -> None:
+    without_section = GOOD_AGREEMENTS.replace(MIRROR_HEADING, "### Other")
+    without_note = GOOD_AGREEMENTS.replace(DONE_PHRASE, "deferred")
+
+    assert mirror_problems(text=without_section) == [f"no {MIRROR_HEADING!r} section"]
+    assert mirror_problems(text=without_note) == [f"missing {DONE_PHRASE!r}"]
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    ("old", "new", "message"),
+    [
+        ("`origin` is the only remote", "`origin` is used", "no rule says"),
+        ("not a skill\n   action", "a skill action", "missing 'not a skill action'"),
+        ("its own approved action", "allowed", "missing 'its own approved action'"),
+        ("never force-push", "push freely", "rule 4 no longer"),
+    ],
+)
+def test_a_changed_skill_rule_is_reported(old: str, new: str, message: str) -> None:
+    text = GOOD_RULES.replace(old, new)
+
+    assert any(item.startswith(message) for item in skill_rule_problems(text=text))
 
 
 @pytest.mark.unit
