@@ -18,7 +18,7 @@ from aoc_framework.private_files import PrivatePath
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-VERIFIED_VERSION = "2.2.0"
+VERIFIED_VERSION = "2.2.1"
 OVERRIDDEN = {"_get_prose", "_get_examples", "_request_puzzle_page", "input_data"}
 GLOB_SITES = {
     ("models", "_get_prose"),

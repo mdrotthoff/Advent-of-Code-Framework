@@ -27,7 +27,7 @@ import stat
 import subprocess
 import sys
 from pathlib import Path
-lazy from collections.abc import Iterator, Sequence
+lazy from collections.abc import Generator, Iterator, Sequence
 
 SESSION_STATE = Path("local") / "session-state"
 STAMP_FORMAT = "%Y%m%dT%H%M%SZ"
@@ -334,7 +334,7 @@ def git_command(*, repo: Path) -> list[str]:
 @contextlib.contextmanager
 def stream_git(
     repo: Path, args: Sequence[str], *, isolate_config: bool = False
-) -> Iterator[Iterator[bytes]]:
+) -> Generator[Iterator[bytes]]:
     """Run ``git`` and yield its standard output line by line, as bytes.
 
     The output is never held in memory as a whole. Standard error is discarded

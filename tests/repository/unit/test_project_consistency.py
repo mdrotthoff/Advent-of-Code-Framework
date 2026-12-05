@@ -18,8 +18,8 @@ lazy from types import ModuleType
 import pytest
 
 EXPECTED_DEPENDENCIES = [
-    "advent-of-code-data>=2.2.0,<3",
-    "aocd-example-parser>=2025.12.12",
+    "advent-of-code-data>=2.2.1,<3",
+    "aocd-example-parser>=2026.12.4",
     "urllib3>=2",
 ]
 DISTRIBUTION_NAME = re.compile(r"[A-Za-z0-9._-]+")

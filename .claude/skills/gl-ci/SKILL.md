@@ -29,9 +29,9 @@ Read `.claude/gitlab-skill-rules.md` first and follow it. Pick the mode from the
 
 ## `author` requirements
 
-- Image `python:3.15-bookworm`; install uv with `pip install uv==0.13.7` in `before_script`.
+- Image `python:3.15-bookworm`; install uv with `pip install uv==0.13.13` in `before_script`.
 - Do not add Ruff, Pyrefly, or pre-commit as project dependencies (constitution Principle II);
-  run them with `uvx ruff@0.17.4 ...` and `uvx pyrefly@1.4.1 ...`, pinned to the versions used
+  run them with `uvx ruff@0.17.6 ...` and `uvx pyrefly@1.5.2 ...`, pinned to the versions used
   locally.
 - Stage `lint`: `ruff check .`, `ruff format --check .`, `pyrefly check`.
 - Stage `test`: `uv sync --locked`, `uv run pytest`; set `coverage: '/Total coverage: (\d+\.\d+)%/'`;

@@ -24,8 +24,8 @@ from tools import history_audit as audit
 from tools import session_snapshot
 
 EXPECTED_DEPENDENCIES = {
-    "advent-of-code-data>=2.2.0,<3",
-    "aocd-example-parser>=2025.12.12",
+    "advent-of-code-data>=2.2.1,<3",
+    "aocd-example-parser>=2026.12.4",
     "urllib3>=2",
 }
 SDIST_FILES = {
@@ -195,8 +195,8 @@ def test_the_metadata_holds_private_terms_only_in_the_allowed_fields(
     for metadata in both_metadata(built=built):
         for name, value in metadata.items():
             if name not in PRIVATE_HEADERS:
-                assert not audit.has_private_term(text=str(value), terms=terms), name
-            assert session_snapshot.scan_text(str(value)) == [], name
+                assert not audit.has_private_term(text=value, terms=terms), name
+            assert session_snapshot.scan_text(value) == [], name
         assert session_snapshot.scan_text(body_of(metadata=metadata)) == []
 
 
