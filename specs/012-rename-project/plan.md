@@ -8,7 +8,7 @@
 
 ## Summary
 
-Four changes give the project one name and a public home. (1) After the owner renames the GitLab project and the local directory, every current file that names the project uses the new name and address, and two small address tests (one per group of files) keep them in step. (2) A constitution amendment (3.2.0), `CLAUDE.md`, the working agreements and the GitLab skill rules allow a second git remote called `github` for the code and the project site only. (3) A public GitHub repository is filled by a hand-run, approved push: the first push carries every branch and tag that GitLab has, later pushes carry `main` and the new tags, never forced and never deleting, and only after the history audit has exited 0 on the pushed commit. (4) The package metadata's project site moves to GitHub and release 0.5.0 carries it; the GitLab package registry stays the only place a distribution is published.
+Four changes give the project one name and a public home. (1) After the owner renames the GitLab project and the local directory, every current file that names the project uses the new name and address, and one small test file with three checks (the site group, the remote group and the old-address search) keeps them in step. (2) A constitution amendment (3.2.0), `CLAUDE.md`, the working agreements and the GitLab skill rules allow a second git remote called `github` for the code and the project site only. (3) A public GitHub repository is filled by a hand-run, approved push: the first push carries every branch and tag that GitLab has, later pushes carry `main` and the new tags, never forced and never deleting, and only after the history audit has exited 0 on the pushed commit. (4) The package metadata's project site moves to GitHub and release 0.5.0 carries it; the GitLab package registry stays the only place a distribution is published.
 
 Technical approach (details in [research.md](research.md)): everything the tests need is read as text from tracked files (`tomllib` for the project file); the owner's steps (GitLab rename, directory rename, GitHub repository, credentials) happen first and are recorded from the owner's report; the repository changes go in tests-first slices, each gated by the staged history audit; the mirror push is a documented procedure with fixed refspecs rather than a script, so nothing can force or delete by accident.
 
@@ -96,7 +96,8 @@ tests/repository/unit/
 | C1 | The rename: tests first (the two address groups, the old-address search), then the new address in the project file, README, `CLAUDE.md` and the skill rules; the audit data file checked | A |
 | C2 | Constitution 3.2.0 and the rules text (`CLAUDE.md`, working agreements, skill rules), tests first | B |
 | C2m | Owner and assistant steps, no commit: audit on `main`, `github` remote, first push of every branch and tag | (after B) |
-| C3 | The project site on GitHub (project file, README, tests), then the close-out: release 0.5.0 with `tools/release.py` and the records | C |
+| C3a | The project site on GitHub (project file, README, tests) | C |
+| C3b | The close-out: release 0.5.0 with `tools/release.py` and the records | C |
 | T-end | After MR C: audit on `main`, mirror push of `main` and the new tags, tag `v0.5.0`, manual publish and install check (owner, recorded from the report) | (none) |
 
 ## Complexity Tracking

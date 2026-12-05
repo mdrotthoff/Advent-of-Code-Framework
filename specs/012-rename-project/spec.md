@@ -181,6 +181,8 @@ The constitution says that publishing to any other registry or remote needs its 
 - GitHub branch protection and repository settings are the owner's choice and are not part of the feature's tests.
 - The history audit already accepts the owner's name and the project's own addresses as published data (feature 007); the public mirror adds no new category of private data. A new finding stops the feature as before.
 - The order of the work is the order of the stories: the renames first (the owner's GitLab and directory steps may be done in either order), then the mirror, then the project site and the release; each can be merged separately, and the rename alone is shippable.
+- The default branch of the GitHub repository is `main` (the owner's setting); if it is not, the first push is re-planned before anything is pushed.
+- The package registry install route stays on the project's own GitLab, which only the local network reaches; making the registry reachable from outside is out of scope.
 - The next release is 0.5.0 (each feature is one minor release); the change-log entry lists what a package reader sees (the new project site addresses).
 - The project directory name does not appear in the package or in any tracked current file other than the history records, so renaming it needs no code change; only the Claude project memory and plan files follow it.
 - Features 001 to 007 are unchanged for callers; the solution runner (008) and progress tracking (009) come later.

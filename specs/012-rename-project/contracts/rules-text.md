@@ -4,7 +4,7 @@ Covers FR-015, FR-016, SC-007. Tests read the files and require these statements
 
 ## Constitution 3.2.0
 
-Only the publishing bullet of the Additional Constraints and the version line change. The bullet says: the distribution is built explicitly, locally or by the manual CI job; it MAY be published, by that job and only after the history audit passes with no unaccepted finding, to the project's own GitLab package registry; a second git remote on GitHub MAY receive the code and the tags by an approved, hand-run, never forced push, only after the audit passes on the pushed commit; publishing a distribution to any registry other than the project's own GitLab package registry requires its own amendment. Version line: 3.2.0, Last Amended 2026-12-xx (the date of the amendment).
+Only the publishing bullet of the Additional Constraints and the version line change. The bullet says: the distribution is built explicitly, locally or by the manual CI job; it MAY be published, by that job and only after the history audit passes with no unaccepted finding, to the project's own GitLab package registry; a second git remote on GitHub MAY receive the code and the tags by an approved, hand-run, never forced push, only after the audit passes on the pushed commit; publishing a distribution to any registry other than the project's own GitLab package registry requires its own amendment. Version line: 3.2.0, Last Amended: the date of the amendment commit.
 
 ## CLAUDE.md
 

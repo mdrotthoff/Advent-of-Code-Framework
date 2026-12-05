@@ -11,7 +11,7 @@ Covers FR-006 to FR-011, SC-003 to SC-005. A procedure, not a script. Every run 
 
 ## First push (every branch and tag that GitLab has)
 
-For each remote-tracking branch `refs/remotes/origin/<name>` (except `HEAD`): `git push github refs/remotes/origin/<name>:refs/heads/<name>`. Tags: `git fetch origin --tags`, then `git push github 'refs/tags/*:refs/tags/*'`. The list of branch names is printed to the owner before the push.
+For each remote-tracking branch `refs/remotes/origin/<name>` (except `HEAD`): `git push github refs/remotes/origin/<name>:refs/heads/<name>`. Tags: list the tags that GitLab has with `git ls-remote --tags origin` (skip the peeled `^{}` lines), run `git fetch origin --tags`, then for each tag name `git push github refs/tags/<tag>:refs/tags/<tag>`; a tag that exists only in the local clone is never pushed. The list of branch names is printed to the owner before the push.
 
 ## Later pushes
 
@@ -23,7 +23,7 @@ After a merge and `/gl-sync`, with the preconditions repeated: `git push github 
 
 ## After a push
 
-`git ls-remote github refs/heads/main` equals `git rev-parse origin/main`, and every tag listed by `git ls-remote --tags github` also exists on `origin`. The owner reports the result; it is recorded from the report.
+`git ls-remote github refs/heads/main` equals `git rev-parse origin/main`, every tag listed by `git ls-remote --tags github` also exists on `origin`, and after a first push every tag of `origin` is on `github`. The owner reports the result; it is recorded from the report.
 
 ## Recovery
 
