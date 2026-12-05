@@ -1,0 +1,360 @@
+"""Unit tests: each group of project addresses names one address (FR-001, FR-002).
+
+Two groups are compared inside, never with each other. The site group is the four
+``[project.urls]`` entries with the README address sentence and Git install route; the
+remote group is the ``Remote:`` line of ``CLAUDE.md`` with rule 1 of the GitLab skill
+rules. No tracked current file may name the old project path; the historical records
+(``specs/`` and the acceptance record) are excluded. The real addresses are read from
+the tracked files at run time and the old path is built from the group name, so this
+file holds no address of the project.
+"""
+
+import re
+import tomllib
+import urllib.parse
+lazy from pathlib import Path
+
+import pytest
+
+# Change-log and issues suffixes by host; any other host is a GitLab instance.
+GITHUB_SUFFIXES = ("/blob/main/CHANGELOG.md", "/issues")
+GITLAB_SUFFIXES = ("/-/blob/main/CHANGELOG.md", "/-/issues")
+SUFFIXES = {"github.com": GITHUB_SUFFIXES}
+SENTENCE = "The project lives at "
+UPDATE_COMMAND = "git remote set-url origin "
+REMOTE_LINE = re.compile(r"^Remote: `([^`]+)`", re.MULTILINE)
+# Rule 1 runs from "1. " to the next numbered rule; it may wrap over several lines.
+RULE_ONE = re.compile(r"^1\. (.*?)(?=^\d+\. |\Z)", re.MULTILINE | re.DOTALL)
+ADDRESS = re.compile(r"`((?:[\w.-]+@|https?://)[^`]+)`")
+SSH_FORM = re.compile(r"[\w.-]+@([\w.-]+):(.+)")
+EXCLUDED_PREFIXES = ("specs/",)
+EXCLUDED_FILES = ("docs/user-acceptance-testing.md",)
+MINIMUM_SCANNED = 330  # about 90% of the 371 tracked files that are not excluded
+
+
+def parse_address(*, address: str) -> tuple[str, str] | None:
+    """Return ``(host, project path)`` of an ssh or http(s) address, or ``None``."""
+    ssh = SSH_FORM.fullmatch(address)
+    if ssh is not None:
+        host, path = ssh.groups()
+    else:
+        parsed = urllib.parse.urlparse(address)
+        if parsed.scheme not in {"http", "https"} or not parsed.netloc:
+            return None
+        host, path = parsed.netloc, parsed.path
+    path = path.strip("/").removesuffix(".git")
+    return (host, path) if path else None
+
+
+def site_errors(*, urls: dict[str, str], readme: str) -> list[str]:
+    """Return what breaks the agreement of the site group (empty when it agrees)."""
+    repository = urls.get("Repository", "")
+    if parse_address(address=repository) is None:
+        return [f"Repository is not an address: {repository!r}"]
+    host = urllib.parse.urlparse(repository).netloc
+    changelog, issues = SUFFIXES.get(host, GITLAB_SUFFIXES)
+    expected = {
+        "Homepage": repository,
+        "Changelog": repository + changelog,
+        "Issues": repository + issues,
+    }
+    errors = [
+        f"{name} is {urls.get(name)!r}, expected {value!r}"
+        for name, value in expected.items()
+        if urls.get(name) != value
+    ]
+    if readme.count(f"{SENTENCE}{repository} ") != 1:
+        errors.append("the README address sentence does not name the repository")
+    if f"git+{repository}.git@v" not in readme:
+        errors.append("the README Git route does not name the repository")
+    return errors
+
+
+def remote_address(*, claude: str) -> str:
+    """Return the address on the ``Remote:`` line of ``CLAUDE.md`` (empty if none)."""
+    match = REMOTE_LINE.search(claude)
+    return match.group(1) if match else ""
+
+
+def remote_errors(*, claude: str, rules: str) -> list[str]:
+    """Return what breaks the agreement of the remote group (empty when it agrees)."""
+    rule = RULE_ONE.search(rules)
+    match = ADDRESS.search(rule.group(1)) if rule else None
+    first = parse_address(address=remote_address(claude=claude))
+    second = parse_address(address=match.group(1)) if match else None
+    if first is None:
+        return ["CLAUDE.md has no Remote: address"]
+    if second is None:
+        return ["rule 1 of the skill rules names no remote address"]
+    if first != second:
+        return [f"CLAUDE.md names {first}, the skill rules name {second}"]
+    return []
+
+
+def old_project_path(*, remote: str) -> str:
+    """Return the old project path: the project was named like its group."""
+    parsed = parse_address(address=remote)
+    assert parsed is not None, remote
+    group = parsed[1].split("/")[0]
+    return f"{group}/{group}"
+
+
+def is_excluded(*, name: str) -> bool:
+    """Tell whether a tracked file is a historical record."""
+    return name.startswith(EXCLUDED_PREFIXES) or name in EXCLUDED_FILES
+
+
+def old_address_lines(*, texts: dict[str, str], old: str) -> list[str]:
+    """Return ``file:line`` for every current line that names the old project path."""
+    # A neighbouring word character or dash means a longer name, such as the new one.
+    pattern = re.compile(r"(?<![\w-])" + re.escape(old) + r"(?![\w-])", re.IGNORECASE)
+    return [
+        f"{name}:{number}"
+        for name, text in sorted(texts.items())
+        if not is_excluded(name=name)
+        for number, line in enumerate(text.splitlines(), start=1)
+        if pattern.search(line)
+    ]
+
+
+def readme_update_errors(*, readme: str, remote: str) -> list[str]:
+    """Return an error unless the README shows the remote update command."""
+    if f"{UPDATE_COMMAND}{remote}" in readme:
+        return []
+    return [f"the README does not show `{UPDATE_COMMAND}{remote}`"]
+
+
+def read_urls(*, root: Path) -> dict[str, str]:
+    """Return the ``[project.urls]`` table of the project file under ``root``."""
+    text = (root / "pyproject.toml").read_text(encoding="utf-8")
+    return tomllib.loads(text)["project"]["urls"]
+
+
+# The tree.
+
+
+@pytest.mark.unit
+def test_the_site_group_names_one_address(
+    tracked_text_files: dict[str, str], repository_root: Path
+) -> None:
+    urls = read_urls(root=repository_root)
+
+    assert site_errors(urls=urls, readme=tracked_text_files["README.md"]) == []
+
+
+@pytest.mark.unit
+def test_the_remote_group_names_one_address(
+    tracked_text_files: dict[str, str],
+) -> None:
+    errors = remote_errors(
+        claude=tracked_text_files["CLAUDE.md"],
+        rules=tracked_text_files[".claude/gitlab-skill-rules.md"],
+    )
+
+    assert errors == []
+
+
+@pytest.mark.unit
+def test_no_current_file_names_the_old_project_path(
+    tracked_text_files: dict[str, str],
+) -> None:
+    remote = remote_address(claude=tracked_text_files["CLAUDE.md"])
+    old = old_project_path(remote=remote)
+    scanned = [n for n in tracked_text_files if not is_excluded(name=n)]
+
+    assert len(scanned) >= MINIMUM_SCANNED
+    assert old_address_lines(texts=tracked_text_files, old=old) == []
+
+
+@pytest.mark.unit
+def test_the_readme_shows_the_remote_update_command(
+    tracked_text_files: dict[str, str],
+) -> None:
+    remote = remote_address(claude=tracked_text_files["CLAUDE.md"])
+
+    assert (
+        readme_update_errors(readme=tracked_text_files["README.md"], remote=remote)
+        == []
+    )
+
+
+# The checks themselves, on made-up addresses.
+
+REPOSITORY = "http://git.example.test/puzzles/solver"
+GITHUB = "https://github.com/someone/solver"
+REMOTE = "git@git.example.test:puzzles/solver.git"
+
+
+def make_urls(*, repository: str, suffixes: tuple[str, str]) -> dict[str, str]:
+    """Return a site group whose entries all agree with ``repository``."""
+    return {
+        "Homepage": repository,
+        "Repository": repository,
+        "Changelog": repository + suffixes[0],
+        "Issues": repository + suffixes[1],
+    }
+
+
+def make_readme(*, repository: str) -> str:
+    """Return a README text whose sentence and Git route name ``repository``."""
+    return (
+        f"{SENTENCE}{repository} (relative links work there).\n"
+        f"Install with `uv pip install git+{repository}.git@vX.Y.Z`.\n"
+    )
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    ("repository", "suffixes"),
+    [(REPOSITORY, GITLAB_SUFFIXES), (GITHUB, GITHUB_SUFFIXES)],
+)
+def test_the_site_check_accepts_an_agreeing_group(
+    repository: str, suffixes: tuple[str, str]
+) -> None:
+    urls = make_urls(repository=repository, suffixes=suffixes)
+
+    assert site_errors(urls=urls, readme=make_readme(repository=repository)) == []
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    ("entry", "value", "readme_address"),
+    [
+        ("Homepage", REPOSITORY + "-old", REPOSITORY),
+        ("Issues", REPOSITORY + GITHUB_SUFFIXES[1], REPOSITORY),
+        (None, None, REPOSITORY + "-old"),
+    ],
+)
+def test_the_site_check_reports_a_changed_member(
+    entry: str | None, value: str | None, readme_address: str
+) -> None:
+    urls = make_urls(repository=REPOSITORY, suffixes=GITLAB_SUFFIXES)
+    if entry is not None and value is not None:
+        urls[entry] = value
+
+    errors = site_errors(urls=urls, readme=make_readme(repository=readme_address))
+
+    assert errors != []
+
+
+@pytest.mark.unit
+def test_the_site_check_reports_a_repository_that_is_no_address() -> None:
+    urls = make_urls(repository="not an address", suffixes=GITLAB_SUFFIXES)
+
+    assert site_errors(urls=urls, readme="") == [
+        "Repository is not an address: 'not an address'"
+    ]
+
+
+def make_rules(*, address: str) -> str:
+    """Return skill rules whose rule 1 names ``address``."""
+    return (
+        "# Rules\n\n"
+        "1. Use only `git` and `glab`. The remote is `origin`\n"
+        f"   (`{address}`) on the host.\n"
+        "2. Approval first.\n"
+    )
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    "rules_address", [REMOTE, "http://git.example.test/puzzles/solver.git"]
+)
+def test_the_remote_check_accepts_one_project_in_either_form(
+    rules_address: str,
+) -> None:
+    claude = f"Intro.\nRemote: `{REMOTE}`.\n"
+
+    assert remote_errors(claude=claude, rules=make_rules(address=rules_address)) == []
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    ("claude", "rules"),
+    [
+        (
+            f"Remote: `{REMOTE}`.",
+            make_rules(address="git@git.example.test:other/x.git"),
+        ),
+        (
+            f"Remote: `{REMOTE}`.",
+            make_rules(address="git@elsewhere.test:puzzles/solver"),
+        ),
+        (f"Remote: `{REMOTE}`.", f"1. The remote is `origin`.\n2. Not `{REMOTE}`.\n"),
+        ("No remote line here.", make_rules(address=REMOTE)),
+    ],
+)
+def test_the_remote_check_reports_a_disagreement_or_a_missing_address(
+    claude: str, rules: str
+) -> None:
+    assert remote_errors(claude=claude, rules=rules) != []
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    "texts",
+    [
+        {"README.md": "see git@h.test:puzzles/puzzles-solver.git\n"},
+        {
+            "specs/001/spec.md": "http://h.test/puzzles/puzzles\n",
+            "docs/user-acceptance-testing.md": "git@h.test:puzzles/puzzles.git\n",
+        },
+    ],
+)
+def test_the_old_path_search_ignores_longer_names_and_the_records(
+    texts: dict[str, str],
+) -> None:
+    assert old_address_lines(texts=texts, old="puzzles/puzzles") == []
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    "texts",
+    [
+        {"README.md": "intro\nlives at http://h.test/puzzles/puzzles now\n"},
+        {"CLAUDE.md": "intro\nRemote: `git@h.test:puzzles/puzzles.git`.\n"},
+        {
+            "pyproject.toml": 'a = 1\nIssues = "http://h.test/Puzzles/Puzzles/-/issues"\n'
+        },
+    ],
+)
+def test_the_old_path_search_reports_the_line(texts: dict[str, str]) -> None:
+    (name,) = texts
+
+    assert old_address_lines(texts=texts, old="puzzles/puzzles") == [f"{name}:2"]
+
+
+@pytest.mark.unit
+def test_the_old_path_is_the_group_twice() -> None:
+    assert old_project_path(remote=REMOTE) == "puzzles/puzzles"
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    "readme",
+    [
+        f"Update a clone with `{UPDATE_COMMAND}{REMOTE}`.\n",
+        f"```bash\n{UPDATE_COMMAND}{REMOTE}\n```\n",
+    ],
+)
+def test_the_update_check_accepts_the_command(readme: str) -> None:
+    assert readme_update_errors(readme=readme, remote=REMOTE) == []
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    "readme",
+    [
+        "No command here.\n",
+        f"`{UPDATE_COMMAND}git@git.example.test:puzzles/puzzles.git`\n",
+        f"`git remote set-url upstream {REMOTE}`\n",
+    ],
+)
+def test_the_update_check_reports_a_missing_or_wrong_command(readme: str) -> None:
+    assert readme_update_errors(readme=readme, remote=REMOTE) != []
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("address", ["", "ftp://h.test/x", "http://h.test/", "word"])
+def test_parse_address_rejects_what_is_not_a_project_address(address: str) -> None:
+    assert parse_address(address=address) is None

@@ -3,7 +3,7 @@
 The constitution (`.specify/memory/constitution.md`) governs; this file is runtime guidance only.
 
 Advent of Code solutions workspace. The framework package `aoc_framework` is an installable distribution (`advent-of-code-framework`, built with `uv build`); the solutions (`aoc`) and helpers (`utils`) are not built into it; there is no CLI.
-Remote: `git@gitlab.rotthoff.home:advent-of-code/advent-of-code.git`.
+Remote: `git@gitlab.rotthoff.home:advent-of-code/advent-of-code-framework.git`.
 
 ## Working agreements
 Details in `docs/`; these apply to every task.
