@@ -11,7 +11,7 @@ Covers FR-012, FR-013, FR-014, SC-006.
 | Changelog | the repository address plus the blob view of `CHANGELOG.md` on the default branch |
 | Issues | the repository address plus `/issues` |
 
-The author and the other metadata fields do not change. The README states the same repository address in its project-address sentence and its Git install route; its registry install route keeps the GitLab package registry address.
+The author and the other metadata fields do not change. The README states the same repository address in its project-address sentence and its Git install route (which then installs a tagged version from the public GitHub repository and needs no credentials; the "needs read access" sentence and its test assertion change with it); its registry install route keeps the GitLab package registry address.
 
 ## Tests
 

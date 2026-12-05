@@ -22,10 +22,10 @@ uv run python -m tools.history_audit       # exit 0, no finding, no stale entry
 4. **Repository change C1** (rename in files), reviewed and merged as MR A. After it: `uv run pytest tests/repository/unit/test_project_addresses.py` passes and a search for the old project path in the tracked current files finds nothing. Then a fresh-clone check (outside the repository, no credential): `git clone <new address> /tmp/fresh-check; Set-Location /tmp/fresh-check; uv sync --locked; uv run pytest; Set-Location ~; Remove-Item -Recurse /tmp/fresh-check`; report the result.
 5. **Repository change C2** (constitution 3.2.0 and the rules), merged as MR B.
 6. **Create the public GitHub repository** `mdrotthoff/Advent-of-Code-Framework` (empty, no README or licence file added there) and give the assistant its address; set your credentials in your own environment (an SSH agent or a credential helper).
-7. **Audit on `main`** after the merge: `uv run python -m tools.history_audit` exits 0; record the `audited HEAD` line.
+7. **Audit on `main`** after the merge and after `git fetch origin --tags` (never with `--prune`): `uv run python -m tools.history_audit` exits 0; record the `audited HEAD` line.
 8. **Add the remote and push** (the exact commands are shown and approved first; see the mirror-push contract): `git remote add github <address>`, then the first push of every branch and tag that GitLab has. Check afterwards: `git ls-remote github refs/heads/main` equals the tip of `origin/main`; the tags match.
 9. **Repository change C3** (the project site on GitHub and the close-out), merged as MR C; the release 0.5.0 is made with `tools/release.py`.
-10. **After MR C**: audit on `main` (exit 0), mirror push of `main` and the new tag, tag `v0.5.0` (lightweight, no message), start the manual `publish` job, install 0.5.0 from the GitLab registry and import `aoc_framework`; the repeat run must fail at the registry check.
+10. **After MR C**: audit on `main` (exit 0), create the tag `v0.5.0` (lightweight, no message) and push it to `origin`, audit again (exit 0), then the mirror push of `main` and the new tag, start the manual `publish` job, install 0.5.0 from the GitLab registry and import `aoc_framework`; the repeat run must fail at the registry check.
 
 ## Scenarios (what the tests and checks show)
 
