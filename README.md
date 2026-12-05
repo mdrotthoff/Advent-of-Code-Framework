@@ -28,7 +28,7 @@ uv build                                     # a wheel and a source distribution
 uv pip install dist/advent_of_code_framework-*.whl    # into any environment, with no repository present
 ```
 
-Building runs locally and publishes nothing. The wheel contains only the framework, its metadata and the licence; the source distribution also holds this README and the project file. The build tool is part of uv, so no network is needed for it. The project lives at http://gitlab.rotthoff.home/advent-of-code/advent-of-code-framework (the links in this README that point into the repository are relative and work there, not on a package page). A clone made before the project was renamed updates its remote with `git remote set-url origin git@gitlab.rotthoff.home:advent-of-code/advent-of-code-framework.git`.
+Building runs locally and publishes nothing. The wheel contains only the framework, its metadata and the licence; the source distribution also holds this README and the project file. The build tool is part of uv, so no network is needed for it. The project lives at https://github.com/mdrotthoff/Advent-of-Code-Framework (the links in this README that point into the repository are relative and work there, not on a package page). A clone made before the project was renamed updates its remote with `git remote set-url origin git@gitlab.rotthoff.home:advent-of-code/advent-of-code-framework.git`.
 
 The framework also works from a **source copy**: copy the folder `src/aoc_framework` anywhere and put its parent folder on the import path (`PYTHONPATH=/path/to/parent`); install the three dependencies first (`advent-of-code-data`, `aocd-example-parser`, `urllib3`), because the copy is self-contained with respect to this repository, not with respect to third-party libraries. An extracted source distribution counts as a checkout (it has `src/aoc_framework` beside `pyproject.toml`), so it keeps its data in `aoc-data/` beside it. The installed package and a source copy choose their data folder explicitly: see [Choosing the data folder](#multi-user-support). Solutions that imported the earlier name `framework` need `aoc_framework` instead.
 
@@ -46,7 +46,7 @@ uv pip install advent-of-code-framework \
 
 The named index is used for this package; the other dependencies still come from the default index. `--allow-insecure-host` is needed because the project address is plain `http`. The registry holds only versions that the manual `publish` job uploaded (see "Maintaining"). If the owner switches the registry back to project members only, installing needs GitLab credentials again.
 
-The **Git route** installs a tagged version straight from the repository, with no registry: `uv pip install git+http://gitlab.rotthoff.home/advent-of-code/advent-of-code-framework.git@vX.Y.Z`. Because the repository is private, this route needs read access to the repository (a signed-in GitLab account or an SSH key); only the registry is open. It works for a version that has a tag `vX.Y.Z` on `main` (see the release flow in `docs/working-agreements.md`).
+The **Git route** installs a tagged version from the public GitHub repository, with no registry: `uv pip install git+https://github.com/mdrotthoff/Advent-of-Code-Framework.git@vX.Y.Z`. The repository is public, so this route needs no credentials. It works for a version that has a tag `vX.Y.Z` on `main` (see the release flow in `docs/working-agreements.md`).
 
 ### Framework boundary
 

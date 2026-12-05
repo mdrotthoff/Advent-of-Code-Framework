@@ -21,6 +21,9 @@ CLASSIFIERS = [
 ]
 URL_NAMES = {"Homepage", "Repository", "Changelog", "Issues"}
 PRIVATE_FIELDS = {"authors", "urls"}
+# The project site is the public GitHub repository (feature 012); owner and name are
+# read from the project file, never written here.
+GITHUB_REPOSITORY = re.compile(r"https://github\.com/[\w.-]+/[\w.-]+")
 
 
 def read_project(*, root: Path) -> dict:
@@ -70,16 +73,17 @@ def test_the_licence_is_an_expression_and_a_file(repository_root: Path) -> None:
 
 
 @pytest.mark.unit
-def test_the_four_urls_lie_under_the_repository_address(
+def test_the_four_urls_name_the_public_github_repository(
     repository_root: Path,
 ) -> None:
     urls = read_project(root=repository_root)["urls"]
     repository = urls["Repository"]
 
     assert set(urls) == URL_NAMES
+    assert GITHUB_REPOSITORY.fullmatch(repository), repository
     assert urls["Homepage"] == repository
-    assert urls["Changelog"] == f"{repository}/-/blob/main/CHANGELOG.md"
-    assert urls["Issues"] == f"{repository}/-/issues"
+    assert urls["Changelog"] == f"{repository}/blob/main/CHANGELOG.md"
+    assert urls["Issues"] == f"{repository}/issues"
 
 
 @pytest.mark.unit
