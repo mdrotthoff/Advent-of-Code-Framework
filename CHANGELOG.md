@@ -11,6 +11,13 @@ New entries are made by `tools/release.py` in the close-out merge request of a f
 (`utils`) and the repository tools (`tools`) are not part of the package and are not
 listed here.
 
+## [0.5.1] - 2026-12-05
+
+### Changed
+
+- The package now requires `advent-of-code-data>=2.2.1,<3` and `aocd-example-parser>=2026.12.4`; the framework was re-verified against aocd 2.2.1.
+- The build backend is `uv_build>=0.13.13,<0.14` (uv 0.13.13).
+
 ## [0.5.0] - 2026-12-05
 
 ### Changed
