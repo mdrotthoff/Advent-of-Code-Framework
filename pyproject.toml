@@ -80,6 +80,11 @@ exclude_also = ["if TYPE_CHECKING:"]
 [tool.ruff]
 src = ["src", "tests", "tools"]
 namespace-packages = ["tools"]
+# Third-party skills are kept as published, so they are not linted or reformatted.
+extend-exclude = [
+    ".claude/skills/code-review-skill",
+    ".claude/skills/pytest",
+]
 target-version = "py315"
 line-length = 88
 
