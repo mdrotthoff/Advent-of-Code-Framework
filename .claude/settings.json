@@ -1,0 +1,15 @@
+{
+  "enabledPlugins": {
+    "python-development@claude-code-workflows": true,
+    "developer-essentials@claude-code-workflows": true,
+    "unit-testing@claude-code-workflows": true,
+    "comprehensive-review@claude-code-workflows": true,
+    "git-pr-workflows@claude-code-workflows": true,
+    "modern-python@trailofbits": true,
+    "ecc@ecc": true,
+    "feature-dev@anthropic-plugin-directory": true,
+    "pr-review-toolkit@anthropic-plugin-directory": true,
+    "skill-creator@anthropic-plugin-directory": true,
+    "gitlab@anthropic-plugin-directory": true
+  }
+}
