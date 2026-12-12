@@ -62,7 +62,7 @@ GitLab settings (changed in the UI by the project owner, never by Claude): `main
 - Coverage must be at least 90% (branch coverage over `src/aoc_framework` and `tools/`); the gate runs in pytest and pre-commit. Reports go to `coverage/`.
 - Write tests first (red, then green). Test data is made up, never real puzzle text or inputs.
 - Tests run in parallel (xdist) and in random order (pytest-randomly), so they must be independent.
-- Commands: `uv run pytest`, `uv run pytest -m unit`, `-m integration`, `-m bdd`; `--gherkin-terminal-reporter` for readable BDD output; `-n 0` for a serial run.
+- Commands: `uv run pytest`, `uv run pytest -m unit`, `-m integration`, `-m bdd`, `-m infrastructure`; `--run-debug` or `--run-all` to include the `debug` tests; `--gherkin-terminal-reporter` for readable BDD output; `-n 0` for a serial run.
 - HTML report, on demand only: `uv run pytest --html=local/reports/report.html --self-contained-html` (never commit reports).
 
 ## Multi-user
