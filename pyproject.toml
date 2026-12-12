@@ -64,7 +64,11 @@ asyncio_default_fixture_loop_scope = "function"
 markers = [
     "unit: tests of a single unit in isolation",
     "integration: tests of real collaborating modules",
-    "bdd: Gherkin behavior tests (src/aoc_framework only)",
+    "bdd: Gherkin behavior tests (tests/bdd; until they move, the module bdd/ folders)",
+    "infrastructure: guards of the repository itself (tests/infrastructure)",
+    "slow: takes more than 5 seconds; stacks on a kind mark",
+    "debug: runs only with --run-debug or --run-all; stacks on a kind mark",
+    "flaky: quarantined and listed in PYTEST.md; still runs, -m 'not flaky' leaves it out",
 ]
 
 [tool.coverage.run]
