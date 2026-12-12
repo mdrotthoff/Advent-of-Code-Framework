@@ -56,7 +56,7 @@ pythonpath = ["src", "."]
 addopts = """\
 -ra --strict-markers --import-mode=importlib -n auto \
 --disable-socket --allow-hosts=127.0.0.1,::1 \
---cov=src --cov=tools --cov-branch --cov-report=term-missing \
+--cov=src/aoc_framework --cov=tools --cov-branch --cov-report=term-missing \
 --cov-report=html:coverage/html --cov-report=xml:coverage/coverage.xml \
 --cov-fail-under=90"""
 asyncio_mode = "strict"
@@ -70,7 +70,7 @@ markers = [
 [tool.coverage.run]
 data_file = "coverage/.coverage"
 branch = true
-source = ["src", "tools"]
+source = ["src/aoc_framework", "tools"]
 parallel = true
 
 [tool.coverage.report]
@@ -107,7 +107,7 @@ convention = "google"
 # only (Ruff's max-positional-args is global): outside callers may pass by position.
 "src/aoc_framework/**" = ["PLR0917", "FBT001", "FBT002"]
 "tests/**" = [
-    "INP001",  # no __init__.py in tests: tests/aoc and tests/utils would shadow src packages
+    "INP001",  # no __init__.py in tests: pytest imports test files by path (importlib mode)
     "S101",    # assert is the pytest idiom
     "S105",    # made-up token values assigned in tests
     "S106",    # made-up token values passed as arguments in tests

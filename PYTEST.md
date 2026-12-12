@@ -68,7 +68,7 @@ tests/
   `test_<what-it-guards>.py`. They test the repository itself, not a module.
 - The mark, not the folder, says what a test is; the root `tests/conftest.py` fails any
   test whose mark and place disagree.
-- `tests/aoc` and `tests/utils` follow none of the rules in this document.
+- `src/aoc` and `src/utils` have no tests and no coverage requirement.
 
 ## 3. Naming
 
@@ -485,7 +485,6 @@ removed when its branch merges, and the table is deleted at the close-out.
 
 | Rule | Enforced by | State |
 |------|-------------|-------|
-| Coverage over `src/aoc_framework` and `tools/` only; the `aoc` and `utils` tests removed | B002 | planned |
 | Marks `infrastructure`, `slow`, `debug`, `flaky`; `--run-debug` and `--run-all` | B003 | planned |
 | Style guard (docstring, labels) with its legacy list; per-package Ruff lines | B004 | planned |
 | `tests/infrastructure/` replaces `tests/repository` and `tests/infra` | B005 | planned |
