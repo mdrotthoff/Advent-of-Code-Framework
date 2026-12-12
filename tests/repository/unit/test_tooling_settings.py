@@ -32,14 +32,16 @@ def test_pytest_imports_tools_and_measures_it(repository_root: Path) -> None:
 
     assert "." in pytest_options["pythonpath"]
     assert "src" in pytest_options["pythonpath"]
-    assert "--cov=src --cov=tools" in " ".join(pytest_options["addopts"].split())
+    addopts = " ".join(pytest_options["addopts"].split())
+    assert "--cov=src/aoc_framework --cov=tools" in addopts
+    assert "--cov=src " not in addopts
 
 
 @pytest.mark.unit
 def test_coverage_measures_tools(repository_root: Path) -> None:
     source = project(root=repository_root)["tool"]["coverage"]["run"]["source"]
 
-    assert set(source) == {"src", "tools"}
+    assert source == ["src/aoc_framework", "tools"]
 
 
 @pytest.mark.unit

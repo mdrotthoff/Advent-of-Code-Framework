@@ -59,7 +59,7 @@ GitLab settings (changed in the UI by the project owner, never by Claude): `main
 ## Testing
 - The testing standard is `PYTEST.md` (layout, marks, style, BDD, behavior files); the constitution (Principle VIII) governs. It is not repeated here. Async tests also get `@pytest.mark.asyncio` (pytest-asyncio, strict mode).
 - No network: pytest-socket blocks everything except loopback. Use mocks, made-up fixtures, or a loopback `pytest-httpserver`. Use time-machine for clocks, pytest-mock for mocking, hypothesis for property tests.
-- Coverage must be at least 90% (branch coverage over `src/aoc_framework` and `tools/`; the pytest option is narrowed in feature 013); the gate runs in pytest and pre-commit. Reports go to `coverage/`.
+- Coverage must be at least 90% (branch coverage over `src/aoc_framework` and `tools/`); the gate runs in pytest and pre-commit. Reports go to `coverage/`.
 - Write tests first (red, then green). Test data is made up, never real puzzle text or inputs.
 - Tests run in parallel (xdist) and in random order (pytest-randomly), so they must be independent.
 - Commands: `uv run pytest`, `uv run pytest -m unit`, `-m integration`, `-m bdd`; `--gherkin-terminal-reporter` for readable BDD output; `-n 0` for a serial run.
