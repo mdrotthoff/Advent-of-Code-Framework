@@ -10,11 +10,12 @@ tests/
 ├── aoc_framework/         mirrors src/aoc_framework: <package>/<module>/{unit,integration}/   (no bdd/ folders)
 ├── tools/                 mirrors tools/: <module>/{unit,integration}/
 ├── bdd/                   the mark `bdd` is allowed only here
-│   ├── conftest.py        registers the shared fixtures from tests/support/; defines nothing
+│   ├── conftest.py        registers the shared fixtures and autouse isolation fixtures from tests/support/; defines nothing
 │   └── <NNN-slug>/        one folder per specification that has scenarios (001 to 006)
+│       ├── conftest.py    registers the shared steps (star import from tests/support/steps/) this folder needs
 │       ├── <topic>.feature
 │       └── test_<topic>_bdd.py
-├── support/               fixtures, doubles and steps shared by more than one tree
+├── support/               fixtures and doubles with __all__; isolation.py (autouse isolation fixtures); steps/ (step modules, no __all__)
 └── infrastructure/        flat; mark `infrastructure`; one conftest; legacy_style.toml, legacy_behavior.toml (until close-out)
 ```
 
@@ -26,7 +27,7 @@ tests/
 2. A BDD scenario sits in `tests/bdd/<NNN-slug>/`, in the folder of the specification that added its feature file; a feature file and its test file are side by side; `scenarios("<topic>.feature")` names the file without a path.
 3. File names are unique within a spec folder (three `error_messages.feature` files land in three different folders).
 4. A guard of the repository sits flat in `tests/infrastructure/`; helpers that only guards use sit beside them.
-5. Shared fixtures are defined once in `tests/support/<module>.py`; a BDD step module never imports from a conftest.
+5. Shared fixtures are defined once in `tests/support/<module>.py` (with `__all__`); shared steps once in `tests/support/steps/<module>.py` (without `__all__`, registered by star import); the autouse isolation fixtures are registered for `tests/bdd`; a BDD step module never imports from a conftest. No two step modules registered in one conftest define the same step text.
 6. Traceability: the `# Covers:` comment of each scenario is kept as written and is read against the spec of its folder.
 
 ## Mapping of the 35 feature files

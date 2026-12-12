@@ -35,3 +35,5 @@
 - This is a repository-housekeeping feature, so, as in the specifications of earlier features, the spec names the project's own tools and files (Ruff, the marks, the guards, the folders) as the subjects of the change; it names no language, framework or API beyond those. The audience is the owner, who is a developer; "non-technical stakeholders" is read as "the owner, without knowing the code".
 - The spec covers the whole feature, stories 1 to 6 being phases A to F of the delivery; the branch list and the tasks are written by `/speckit-plan` and `/speckit-tasks`.
 - All items pass; re-validated after `/speckit-clarify`; the spec is ready for `/speckit-plan`.
+- Re-validated after the independent review (2026-12-12): 32 requirements, 8 success criteria, 6 user stories; all items still pass.
+- Re-validated after the second independent review (2026-12-12; version 4.0.0, 23 branches, defect rows, checkpoint audit); all items still pass.

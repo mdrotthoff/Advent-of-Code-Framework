@@ -32,4 +32,4 @@
 
 ## Checks
 
-Tests in `tests/infra/unit/test_marker_rules.py` (later `tests/infrastructure/`): one case per rule above, each with a made-up path and mark set; one case for each option using `pytester` or the plugin's functions directly. The existing functions `expected_test_type` and `marker_rule_violation` keep their names and signatures (keyword calls).
+Tests in `tests/infra/unit/test_marker_rules.py` (later `tests/infrastructure/`): one case per rule above, each with a made-up path and mark set; one case for each option calling the plugin hook functions directly (no `pytester`). The existing functions `expected_test_type` and `marker_rule_violation` keep their names and signatures (keyword calls).
