@@ -21,3 +21,15 @@ def root_conftest() -> ModuleType:
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
+
+
+@pytest.fixture
+def style_scanner() -> ModuleType:
+    """Load the style scanner (``tests/infra/unit/style_scanner.py``) by path."""
+    path = Path(__file__).resolve().parent / "unit" / "style_scanner.py"
+    spec = importlib.util.spec_from_file_location("style_scanner_under_test", path)
+    assert spec is not None
+    assert spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
