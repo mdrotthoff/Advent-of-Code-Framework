@@ -17,14 +17,16 @@ live under `src/` in exactly three packages:
   never `aoc` or `utils`; its only run-time reads outside its own tree are the project file
   (looked for only to find a checkout's data folder), the data folder, and the browser probe (the
   Firefox and snap locations that the sign-in looks for, in two listed modules); automated guard
-  tests enforce this, and its tests under `tests/aoc_framework` follow the same boundary.
+  tests enforce this, and its tests under `tests/aoc_framework`, `tests/bdd` and `tests/support` follow the same boundary.
 - `utils` – shared helper modules used to solve puzzles (repository only).
 
 Solutions and helpers MAY import `aoc_framework`; the framework MUST NOT import them. Repository
 tooling is not a package: scripts live in `tools/` at the project root, are not built into the
 distribution, and are never imported by the framework. Tests live in
-`tests/` and MUST mirror the layout of `src/`, except the non-mirroring trees named in
-Principle VIII.
+`tests/` and follow the layout of the testing standard (`PYTEST.md`, Principle VIII). The tests
+of the framework (`tests/aoc_framework`), the BDD scenarios (`tests/bdd`) and the shared test
+support (`tests/support`) follow the same boundary as the framework; the guard tests scan all
+three trees.
 
 ### II. Pinned Toolchain
 Python 3.15 is managed with uv. Ruff (lint and format) is the primary checker and MUST run with
@@ -55,7 +57,10 @@ All Python MUST follow PEP 8 and general coding standards, enforced by Ruff with
 and by `ruff format` through pre-commit.
 
 - Module, class, and method/function docstrings are REQUIRED (Google convention, Ruff `D`).
-- Short explanatory comments MUST be added for complex code; they explain why, not what.
+- Short explanatory comments MUST be added for complex code; they explain why, not what. The
+  labelled comments `# Arrange`, `# Act` (or `# Act / Assert`) and `# Assert` in a test are
+  structural labels required by the testing standard and are the one exception to this rule
+  (Arrange/Act/Assert).
 - The project's own code and tests MUST call functions and methods of `aoc_framework` by keyword,
   every argument named, with no exceptions (a guard test enforces this). Parameters of the
   framework are positional-or-keyword: no function or method of `aoc_framework`, public or
@@ -86,43 +91,49 @@ pushes to `main` directly.
   before it is executed. Approval of a plan or of a different action does not carry over.
 
 ### VIII. Testing Standards
-- Every non-empty module MUST have both unit and integration tests. They live in `unit/` and
-  `integration/` subfolders of a per-module test directory in a tree under `tests/` that mirrors
-  `src/` (e.g. `tests/utils/parsing/unit/test_parsing.py`) and, for repository tools, `tools/`
-  (`tests/tools`); three trees do not mirror a source
-  module and are exempt from the mirror rule only: `tests/infra` (the test tooling itself),
-  `tests/repository` (repository-level checks of the project file, versions, build contents and
-  the three-situation scenario) and `tests/aoc_framework/package` (the guards of the framework
-  boundary). Every test carries
-  `@pytest.mark.unit`, `@pytest.mark.integration`, or (framework only) `@pytest.mark.bdd`,
-  matching its folder. Markers are registered and `--strict-markers` is on.
+The testing standard is the root document `PYTEST.md`, referenced by `CLAUDE.md`; it holds the
+layout, the marks, the style of a test, the BDD layout, the shared test support and the behavior
+files, and changes only by an approved merge request. This principle keeps the rules that bind
+every test:
+
+- Tests exist for `src/aoc_framework` and `tools/`; every non-empty module has unit and
+  integration tests in `unit/` and `integration/` subfolders of a per-module folder under
+  `tests/aoc_framework` or `tests/tools`. `src/aoc` and `src/utils` are examples, not part of the
+  framework: they have no tests and no coverage requirement. Every test carries exactly one kind
+  mark (`unit`, `integration`, `bdd`, `infrastructure`) matching its place; `slow`, `debug` and
+  `flaky` stack on top. Markers are registered and `--strict-markers` is on.
+- BDD: `src/aoc_framework` modules MUST also have BDD tests (pytest-bdd, Gherkin `.feature` files,
+  marked `@pytest.mark.bdd`) tied to their Spec Kit acceptance scenarios; `PYTEST.md` says where
+  they live. `aoc` and `utils` do not use BDD.
 - Tests MUST NOT use the network: no test may contact adventofcode.com or any non-loopback host.
   HTTP is mocked, replayed from made-up fixtures, or served by a loopback test server. This is
   enforced by pytest-socket (`--disable-socket --allow-hosts=127.0.0.1,::1`) in the pytest
   configuration.
-- Coverage MUST be at least 90% (branch coverage over `src/` and `tools/`),
+- Coverage MUST be at least 90% (branch coverage over `src/aoc_framework` and `tools/`),
   enforced by `--cov-fail-under=90` in the pytest configuration and therefore by pre-commit.
   Coverage reports (HTML, XML, data file) are written to the gitignored root `coverage/` folder
   and are never committed.
 - Test-first: tests are written before the implementation, shown failing, then made to pass
   (red-green-refactor). The commit history of a branch SHOULD show tests before or together with
   the code.
-- BDD: `src/aoc_framework` modules MUST also have BDD tests (pytest-bdd, Gherkin `.feature` files in
-  a `bdd/features/` folder, marked `@pytest.mark.bdd`) tied to their Spec Kit acceptance
-  scenarios. `aoc` and `utils` do not use BDD.
 - Parallel, random, and async: tests MUST be independent and safe under pytest-xdist and
   pytest-randomly (random order and seeds; no shared mutable state, per-test `tmp_path`,
   ephemeral loopback ports). Async tests use pytest-asyncio in strict mode
-  (`@pytest.mark.asyncio` in addition to the unit/integration/bdd mark). Time-dependent code
-  (cache TTL, throttling, puzzle unlock) is tested with time-machine, never real sleeps.
-  Collaborators are mocked with pytest-mock; HTTP integration tests use a loopback
-  pytest-httpserver; hypothesis is used for property-based tests of parsing and cache-key logic.
-  HTML reports (pytest-html) are generated only on demand into the gitignored `local/reports/`
-  and are never committed.
-- Conventions: parametrize for sample cases; shared fixtures live in `conftest.py`; sample or
-  made-up data only (never real puzzle text or puzzle inputs); test names follow
-  `test_<unit>_<behavior>`; tests follow Principle VI (docstrings per the Ruff configuration,
+  (`@pytest.mark.asyncio` in addition to the kind mark: unit, integration, bdd or
+  `infrastructure`). Time-dependent code (cache TTL, throttling, puzzle unlock) is tested with
+  time-machine, never real sleeps. Collaborators are mocked with pytest-mock; HTTP integration
+  tests use a loopback pytest-httpserver; hypothesis is used for property-based tests of parsing
+  and cache-key logic. HTML reports (pytest-html) are generated only on demand into the
+  gitignored `local/reports/` and are never committed.
+- Conventions: sample or made-up data only (never real puzzle text or puzzle inputs); test names
+  follow `test_<callable>_<condition>_<expected>`; tests follow Principle VI (docstrings,
   keyword arguments).
+- Transitional clause (until feature 013 closes): every rule of `PYTEST.md` that its
+  Transition status table lists as not yet enforced does not bind yet. That covers the legacy
+  lists and the per-package Ruff lines, the old folders (`tests/infra`, `tests/repository`, the
+  module `bdd/` folders, `tests/aoc`, `tests/utils`) and the old coverage option, and the trees
+  `tests/bdd`, `tests/support` and `tests/infrastructure` until they exist. The close-out merge
+  request deletes this clause.
 
 ### IX. Plan First, Approve Separately
 Every task MUST be planned before any file is edited: read-only exploration, a written plan, and
@@ -177,4 +188,4 @@ contradict it.
   principle or materially expanding guidance, PATCH for clarifications and wording.
 - **Compliance**: every merge request reviewer verifies compliance with this constitution.
 
-**Version**: 3.3.0 | **Ratified**: 2026-11-07 | **Last Amended**: 2026-12-05
+**Version**: 4.0.0 | **Ratified**: 2026-11-07 | **Last Amended**: 2026-12-12

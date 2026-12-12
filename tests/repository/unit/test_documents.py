@@ -31,6 +31,7 @@ SCOPE_SENTENCE = (
 DOCUMENTS = (
     "README.md",
     "CLAUDE.md",
+    "PYTEST.md",
     "docs/working-agreements.md",
     "docs/README.md",
 )
@@ -75,6 +76,7 @@ def test_no_document_or_test_quotes_a_statement_that_is_no_longer_true(
     tracked_text_files: dict[str, str],
 ) -> None:
     assert len(checked_files(texts=tracked_text_files)) >= 200
+    assert "PYTEST.md" in checked_files(texts=tracked_text_files)
     assert problems(texts=tracked_text_files) == []
 
 

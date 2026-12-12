@@ -181,7 +181,7 @@ Use this template for every section:
   has a dependency row. When the column is present, a row with no effect
   says `none`.
 - `case` is a snake_case phrase for the condition. The test name is
-  `test_<callable>_<case>_<expected>`.
+  `test_<callable>_<condition>_<expected>`.
 - `given` records the constructor arguments and the starting state.
   Leave it out unless the code is stateful. For `__post_init__` and
   properties write no `given` column: the fields are the inputs, so put

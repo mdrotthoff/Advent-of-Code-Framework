@@ -48,6 +48,8 @@ FORBIDDEN_IN_SDIST = (
     ".claude/",
     "uv.lock",
     "CHANGELOG.md",
+    "PYTEST.md",
+    "behavior/",
 )
 
 
