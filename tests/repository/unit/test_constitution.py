@@ -1,10 +1,10 @@
-"""Unit tests: the constitution carries the amendments of feature 012 (version 3.3.0).
+"""Unit tests: the constitution carries the amendments of features 012 and 013.
 
 They read the tracked ``.specify/memory/constitution.md``. The version is checked as
-"at least 3.3.0" so that the next amendment does not break the test; that only the
-publishing bullet and the version line differ from 3.2.0 is checked once by hand when
-the amendment is made. Phrases that must not appear
-are built by concatenation, so this file never matches itself.
+"at least 4.0.0" so that the next amendment does not break the test. Feature 012 changed
+the publishing bullet; feature 013 (version 4.0.0) moved the testing rules to the root
+``PYTEST.md`` and added a transitional clause. Phrases that must not appear are built by
+concatenation, so this file never matches itself.
 """
 
 import re
@@ -12,7 +12,7 @@ import re
 import pytest
 
 CONSTITUTION = ".specify/memory/constitution.md"
-MINIMUM_VERSION = (3, 3, 0)
+MINIMUM_VERSION = (4, 0, 0)
 RATIFIED = "**Ratified**: 2026-11-07"
 BULLET = (
     "The distribution is built explicitly, locally or by the manual CI job of this "
@@ -37,6 +37,20 @@ SYNC_REPORT = "Sync Impact " + "Report"
 HOST_PART = "rotthoff"
 BULLET_COUNT = 5
 PRINCIPLES = ("I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX")
+# Phrases that the amendment of feature 013 puts into three principles (backticks as in
+# the text). The transitional clause names the table of PYTEST.md that tracks the work.
+REQUIRED_PHRASES = {
+    "I": ("tests/aoc_framework", "tests/bdd", "tests/support"),
+    "VI": ("Arrange/Act/Assert",),
+    "VIII": (
+        "PYTEST.md",
+        "`src/aoc` and `src/utils`",
+        "test_<callable>_<condition>_<expected>",
+        "`src/aoc_framework` and `tools/`",
+        "`infrastructure`",
+        "Transition status table",
+    ),
+}
 VERSION_LINE = re.compile(
     r"^\*\*Version\*\*: (\d+)\.(\d+)\.(\d+) \| \*\*Ratified\*\*: (\S+) \| ",
     re.MULTILINE,
@@ -58,6 +72,14 @@ def section(*, text: str, heading: str) -> str:
     return text[start:] if end == -1 else text[start:end]
 
 
+def principle(*, text: str, name: str) -> str:
+    """Return the text of principle ``name`` (``I`` to ``IX``), or an empty string."""
+    match = re.search(
+        rf"^### {name}\. .*?(?=^### |^## |\Z)", text, re.MULTILINE | re.DOTALL
+    )
+    return "" if match is None else match.group(0)
+
+
 def bullets(*, text: str) -> list[str]:
     """Return the list items of a section, wrapped lines joined and spaces collapsed."""
     items: list[str] = []
@@ -74,7 +96,7 @@ def problems(*, text: str) -> list[str]:
     found = []
     version = version_of(text=text)
     if version is None or version < MINIMUM_VERSION:
-        found.append("the version is below 3.3.0")
+        found.append("the version is below 4.0.0")
     if RATIFIED not in text:
         found.append("the ratification date changed")
     items = bullets(text=section(text=text, heading="Additional Constraints"))
@@ -92,13 +114,25 @@ def problems(*, text: str) -> list[str]:
         for name in PRINCIPLES
         if not re.search(rf"^### {name}\. ", text, re.MULTILINE)
     ]
+    found += [
+        f"Principle {name} lacks {phrase!r}"
+        for name, phrases in REQUIRED_PHRASES.items()
+        for phrase in phrases
+        if phrase not in principle(text=text, name=name)
+    ]
     return found
 
 
-def good_text(*, version: str = "3.3.0", bullet: str = BULLET) -> str:
+def phrases(*, name: str) -> str:
+    """Return the phrases that principle ``name`` must hold, joined by spaces."""
+    return " ".join(REQUIRED_PHRASES.get(name, ()))
+
+
+def good_text(*, version: str = "4.0.0", bullet: str = BULLET) -> str:
     """Return a made-up constitution that satisfies every assertion."""
     principles = "\n".join(
-        f"### {name}. Principle {name}\nText.\n" for name in PRINCIPLES
+        f"### {name}. Principle {name}\nText. {phrases(name=name)}\n"
+        for name in PRINCIPLES
     )
     wrapped = bullet.replace("manual CI job of", "manual CI job of\n  ", 1)
     others = "\n".join(
@@ -112,7 +146,7 @@ def good_text(*, version: str = "3.3.0", bullet: str = BULLET) -> str:
 
 
 @pytest.mark.unit
-def test_the_constitution_carries_the_amendment_of_feature_012(
+def test_the_constitution_carries_the_current_amendments(
     tracked_text_files: dict[str, str],
 ) -> None:
     assert problems(text=tracked_text_files[CONSTITUTION]) == []
@@ -130,14 +164,14 @@ def test_a_later_version_is_accepted() -> None:
 
 @pytest.mark.unit
 def test_the_version_before_the_amendment_is_reported() -> None:
-    assert problems(text=good_text(version="3.2.0")) == ["the version is below 3.3.0"]
+    assert problems(text=good_text(version="3.3.0")) == ["the version is below 4.0.0"]
 
 
 @pytest.mark.unit
 def test_a_missing_version_line_is_reported() -> None:
     text = good_text().replace("**Version**", "**Release**")
 
-    assert "the version is below 3.3.0" in problems(text=text)
+    assert "the version is below 4.0.0" in problems(text=text)
 
 
 @pytest.mark.unit
@@ -228,3 +262,35 @@ def test_bullets_join_wrapped_lines_and_collapse_white_space() -> None:
         "first line continues here",
         "second",
     ]
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    ("name", "phrase"),
+    [(name, phrase) for name, items in REQUIRED_PHRASES.items() for phrase in items],
+)
+def test_problems_a_missing_required_phrase_is_reported(name: str, phrase: str) -> None:
+    """Each phrase of the testing amendment is required in its principle."""
+    # Arrange
+    text = good_text().replace(phrase, "removed", 1)
+
+    # Act
+    found = problems(text=text)
+
+    # Assert
+    assert f"Principle {name} lacks {phrase!r}" in found
+
+
+@pytest.mark.unit
+def test_principle_returns_one_principle_or_nothing() -> None:
+    """The text of one principle stops at the next heading; a missing one is empty."""
+    # Arrange
+    text = "### I. One\nfirst\n### II. Two\nsecond\n## Next\n"
+
+    # Act
+    first = principle(text=text, name="I")
+    missing = principle(text=text, name="III")
+
+    # Assert
+    assert first == "### I. One\nfirst\n"
+    assert missing == ""
