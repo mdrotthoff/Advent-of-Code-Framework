@@ -102,7 +102,7 @@ def test_pytest_collection_modifyitems_debug_test_is_skipped_without_an_option(
     root_conftest: ModuleType,
 ) -> None:
     """A ``debug`` test is skipped, with the reason that names the option."""
-    # Arrange / Act
+    # Act
     item = collect(rules=root_conftest, mark_names={"unit", "debug"}, options=set())
 
     # Assert
@@ -115,7 +115,7 @@ def test_pytest_collection_modifyitems_debug_test_runs_with_either_option(
     root_conftest: ModuleType, option: str
 ) -> None:
     """``--run-debug`` and ``--run-all`` both let a ``debug`` test run."""
-    # Arrange / Act
+    # Act
     item = collect(rules=root_conftest, mark_names={"unit", "debug"}, options={option})
 
     # Assert
@@ -135,7 +135,7 @@ def test_pytest_collection_modifyitems_other_tests_are_never_skipped(
     root_conftest: ModuleType, mark_names: set[str]
 ) -> None:
     """Only ``debug`` is held back by default; ``slow`` and ``flaky`` still run."""
-    # Arrange / Act
+    # Act
     item = collect(rules=root_conftest, mark_names=mark_names, options=set())
 
     # Assert

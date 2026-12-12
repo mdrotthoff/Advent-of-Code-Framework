@@ -115,13 +115,22 @@ convention = "google"
     "S101",    # assert is the pytest idiom
     "S105",    # made-up token values assigned in tests
     "S106",    # made-up token values passed as arguments in tests
-    "ANN",     # test functions need no annotations
-    "D101",    # class docstrings (D100 module docstring stays required)
-    "D102",    # method docstrings
-    "D103",    # function docstrings
     "PLR2004", # magic values are fine in expected results
     "FBT",     # boolean positional args in tests
 ]
+# Annotations and docstrings of tests (ANN, D101, D102, D103) are ratcheted one package at
+# a time (PYTEST.md, feature 013): each retrofit branch deletes its line below. Files
+# written after the guard exists comply, so they need no line; tests/support gets none.
+"tests/aoc_framework/{_about,private_files,package}/**" = ["ANN", "D101", "D102", "D103"]  # B008
+"tests/aoc_framework/cache/**" = ["ANN", "D101", "D102", "D103"]  # B009
+"tests/aoc_framework/site/**" = ["ANN", "D101", "D102", "D103"]  # B010
+"tests/aoc_framework/users/{store,registry,store_core,legacy,book,_aocd}/**" = ["ANN", "D101", "D102", "D103"]  # B011
+"tests/aoc_framework/users/{paths,plain_browser,acquire,browser}/**" = ["ANN", "D101", "D102", "D103"]  # B012
+"tests/aoc_framework/users/{accounts,errors,models,registration,manual,redaction,public_api,naming}/**" = ["ANN", "D101", "D102", "D103"]  # B013
+"tests/aoc_framework/users/conftest.py" = ["ANN", "D101", "D102", "D103"]  # B013
+"tests/aoc_framework/conftest.py" = ["ANN", "D101", "D102", "D103"]  # B006
+"tests/tools/**" = ["ANN", "D101", "D102", "D103"]  # B014
+"tests/{repository,infra}/**" = ["ANN", "D101", "D102", "D103"]  # B015
 "tests/**/bdd/**" = [
     "ARG001",  # a step receives every parsed Gherkin value and fixture by name, used or not
     "PLR0913", # steps take many fixtures

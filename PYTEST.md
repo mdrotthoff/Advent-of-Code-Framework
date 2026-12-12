@@ -485,7 +485,6 @@ removed when its branch merges, and the table is deleted at the close-out.
 
 | Rule | Enforced by | State |
 |------|-------------|-------|
-| Style guard (docstring, labels) with its legacy list; per-package Ruff lines | B004 | planned |
 | `tests/infrastructure/` replaces `tests/repository` and `tests/infra` | B005 | planned |
 | `tests/support/` for shared fixtures, steps and isolation | B006 | planned |
 | `tests/bdd/<NNN-slug>/` replaces the module `bdd/` folders | B007 | planned |

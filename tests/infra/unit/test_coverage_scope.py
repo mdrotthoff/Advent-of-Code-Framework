@@ -39,6 +39,7 @@ def make_tree(*, root: Path, folders: tuple[str, ...]) -> Path:
 
 @pytest.mark.unit
 def test_scope_violations_real_tree_is_inside_the_coverage_scope() -> None:
+    """The real test tree has no removed folder and keeps its kind folders."""
     # Act
     violations = scope_violations(tests_root=TESTS_ROOT)
 
@@ -50,6 +51,7 @@ def test_scope_violations_real_tree_is_inside_the_coverage_scope() -> None:
 def test_scope_violations_made_up_tree_with_removed_folders_lists_them(
     tmp_path: Path,
 ) -> None:
+    """Each removed folder that exists is listed."""
     # Arrange
     folders = ("aoc/y1", "utils/x", "src/a")
     folders += tuple(f"{n}/{k}" for n in KEPT_FOLDERS for k in KIND_FOLDERS)
@@ -70,6 +72,7 @@ def test_scope_violations_made_up_tree_with_removed_folders_lists_them(
 def test_scope_violations_made_up_tree_without_kind_folders_lists_them(
     tmp_path: Path,
 ) -> None:
+    """A kept package without a unit or integration folder is listed."""
     # Arrange
     tests_root = make_tree(root=tmp_path, folders=("aoc_framework/unit", "tools"))
 
