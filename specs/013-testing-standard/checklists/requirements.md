@@ -31,7 +31,7 @@
 
 ## Notes
 
-- No `[NEEDS CLARIFICATION]` marker was needed: the owner's decisions of 2026-12-12 are recorded in the Clarifications section. Open points with a proposed default (the folder of `private_writes.feature`, the three-way split of `users`, the format of the legacy lists) are listed under Assumptions and go to `/speckit-clarify`.
+- No `[NEEDS CLARIFICATION]` marker was needed: the owner's decisions of 2026-12-12 are recorded in the Clarifications section. The points that had a proposed default (the folder of `private_writes.feature`, the three-way split of `users`, the legacy-list level, labels on BDD steps, the 41 in-scope modules) were settled by `/speckit-clarify` on 2026-12-12 and are in the Clarifications section.
 - This is a repository-housekeeping feature, so, as in the specifications of earlier features, the spec names the project's own tools and files (Ruff, the marks, the guards, the folders) as the subjects of the change; it names no language, framework or API beyond those. The audience is the owner, who is a developer; "non-technical stakeholders" is read as "the owner, without knowing the code".
 - The spec covers the whole feature, stories 1 to 6 being phases A to F of the delivery; the branch list and the tasks are written by `/speckit-plan` and `/speckit-tasks`.
-- All items pass; the spec is ready for `/speckit-clarify`.
+- All items pass; re-validated after `/speckit-clarify`; the spec is ready for `/speckit-plan`.
