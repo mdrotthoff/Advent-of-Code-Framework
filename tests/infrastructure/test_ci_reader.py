@@ -30,6 +30,8 @@ job_two:
 
 @pytest.mark.infrastructure
 def test_the_top_level_keys_are_listed_in_order(ci_reader: ModuleType) -> None:
+    """Show that the top level keys are listed in order."""
+    # Act / Assert
     assert ci_reader.top_level_keys(text=SAMPLE) == [
         "stages",
         "variables",
@@ -42,8 +44,11 @@ def test_the_top_level_keys_are_listed_in_order(ci_reader: ModuleType) -> None:
 def test_a_block_holds_the_lines_up_to_the_next_top_level_key(
     ci_reader: ModuleType,
 ) -> None:
+    """Show that a block holds the lines up to the next top level key."""
+    # Act
     lines = ci_reader.block(text=SAMPLE, key="job_two")
 
+    # Assert
     assert [line.strip() for line in lines if line.strip()] == ["stage: publish"]
     assert ci_reader.block(text=SAMPLE, key="missing") == []
     assert "stage: lint" in ci_reader.block(text=SAMPLE, key="job_one")[0]
@@ -53,8 +58,11 @@ def test_a_block_holds_the_lines_up_to_the_next_top_level_key(
 def test_a_scalar_is_found_with_or_without_quotes_or_a_dash(
     ci_reader: ModuleType,
 ) -> None:
+    """Show that a scalar is found with or without quotes or a dash."""
+    # Arrange
     job = ci_reader.block(text=SAMPLE, key="job_one")
 
+    # Act / Assert
     assert ci_reader.scalar(lines=job, name="stage") == "lint"
     assert ci_reader.scalar(lines=job, name="when") == "manual"
     assert ci_reader.scalar(lines=job, name="if") == '$A == "b" && $C != "d"'
@@ -69,8 +77,11 @@ def test_a_scalar_is_found_with_or_without_quotes_or_a_dash(
 
 @pytest.mark.infrastructure
 def test_lists_are_read_inline_or_as_dashed_lines(ci_reader: ModuleType) -> None:
+    """Show that lists are read inline or as dashed lines."""
+    # Arrange
     job = ci_reader.block(text=SAMPLE, key="job_one")
 
+    # Act / Assert
     assert ci_reader.list_items(lines=job, name="needs") == ["lint", "test"]
     assert ci_reader.list_items(lines=job, name="script") == ["echo one", 'run "two"']
     assert ci_reader.list_items(lines=job, name="nothing") == []
@@ -90,6 +101,8 @@ def test_lists_are_read_inline_or_as_dashed_lines(ci_reader: ModuleType) -> None
 def test_an_allowed_credential_reference_is_not_a_problem(
     ci_reader: ModuleType, line: str
 ) -> None:
+    """Show that an allowed credential reference is not a problem."""
+    # Act / Assert
     assert ci_reader.credential_problems(text=line + "\n") == []
 
 
@@ -104,11 +117,16 @@ def test_an_allowed_credential_reference_is_not_a_problem(
     ],
 )
 def test_a_literal_credential_is_a_problem(ci_reader: ModuleType, line: str) -> None:
+    """Show that a literal credential is a problem."""
+    # Act / Assert
     assert len(ci_reader.credential_problems(text=line + "\n")) == 1
 
 
 @pytest.mark.infrastructure
 def test_comments_and_unrelated_assignments_are_ignored(ci_reader: ModuleType) -> None:
+    """Show that comments and unrelated assignments are ignored."""
+    # Arrange
     text = "# PASSWORD: x\ncache:\n  key: uv-$CI_COMMIT_REF_SLUG\nA: b\n"
 
+    # Act / Assert
     assert ci_reader.credential_problems(text=text) == []

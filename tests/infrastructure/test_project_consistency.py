@@ -110,9 +110,14 @@ def undeclared_imports(
 def test_the_project_file_carries_the_package_name_and_version(
     repository_root: Path,
 ) -> None:
+    """Show that the project file carries the package name and version."""
+    # Arrange
     about_name, about_version = about_constants(root=repository_root)
+
+    # Act
     project = load_toml(path=repository_root / "pyproject.toml")["project"]
 
+    # Assert
     assert (project["name"], project["version"]) == (about_name, about_version)
     assert about_name == "advent-of-code-framework"
 
@@ -121,8 +126,11 @@ def test_the_project_file_carries_the_package_name_and_version(
 def test_the_project_file_declares_exactly_the_documented_dependencies(
     repository_root: Path,
 ) -> None:
+    """Show that the project file declares exactly the documented dependencies."""
+    # Act
     project = load_toml(path=repository_root / "pyproject.toml")["project"]
 
+    # Assert
     assert sorted(project["dependencies"]) == sorted(EXPECTED_DEPENDENCIES)
 
 
@@ -130,13 +138,18 @@ def test_the_project_file_declares_exactly_the_documented_dependencies(
 def test_guard_v1_the_package_the_project_file_and_the_lock_file_agree(
     repository_root: Path,
 ) -> None:
+    """Show that guard v1 the package the project file and the lock file agree."""
+    # Act
     report = version_report(root=repository_root)
 
+    # Assert
     assert len(set(report)) == 1, v1_message(report=report)
 
 
 @pytest.mark.infrastructure
 def test_guard_v1_reports_all_three_values_when_they_differ(tmp_path: Path) -> None:
+    """Show that guard v1 reports all three values when they differ."""
+    # Arrange
     (tmp_path / "src" / "aoc_framework").mkdir(parents=True)
     (tmp_path / "src" / "aoc_framework" / "_about.py").write_text(
         'NAME = "demo"\nVERSION = "1.0.0"\n', encoding="utf-8"
@@ -148,8 +161,10 @@ def test_guard_v1_reports_all_three_values_when_they_differ(tmp_path: Path) -> N
         '[[package]]\nname = "demo"\nversion = "0.9.0"\n', encoding="utf-8"
     )
 
+    # Act
     report = version_report(root=tmp_path)
 
+    # Assert
     assert len(set(report)) == 3
     assert v1_message(report=report) == (
         "V1: _about.py=demo 1.0.0, pyproject.toml=demo 1.0.1, uv.lock=demo 0.9.0; "
@@ -159,8 +174,11 @@ def test_guard_v1_reports_all_three_values_when_they_differ(tmp_path: Path) -> N
 
 @pytest.mark.infrastructure
 def test_an_unparsable_project_file_fails_with_a_clear_message(tmp_path: Path) -> None:
+    """Show that an unparsable project file fails with a clear message."""
+    # Arrange
     (tmp_path / "pyproject.toml").write_text("not toml [[[", encoding="utf-8")
 
+    # Act / Assert
     with pytest.raises(pytest.fail.Exception, match=r"pyproject\.toml cannot be read"):
         load_toml(path=tmp_path / "pyproject.toml")
 
@@ -169,10 +187,13 @@ def test_an_unparsable_project_file_fails_with_a_clear_message(tmp_path: Path) -
 def test_rule_b6_every_third_party_import_is_declared(
     repository_root: Path, scanning: ModuleType, allowlists: ModuleType
 ) -> None:
+    """Show that rule b6 every third party import is declared."""
+    # Act
     problems = undeclared_imports(
         root=repository_root, scanning=scanning, allowlists=allowlists
     )
 
+    # Assert
     assert problems == []
     assert set(allowlists.THIRD_PARTY) == {
         name for name in allowlists.DISTRIBUTIONS.values() if name
@@ -183,6 +204,8 @@ def test_rule_b6_every_third_party_import_is_declared(
 def test_rule_b6_names_the_file_and_line_of_an_undeclared_import(
     tmp_path: Path, scanning: ModuleType, allowlists: ModuleType
 ) -> None:
+    """Show that rule b6 names the file and line of an undeclared import."""
+    # Arrange
     package = tmp_path / "src" / "aoc_framework"
     package.mkdir(parents=True)
     (package / "mod.py").write_text("import json\nimport requests\n", encoding="utf-8")
@@ -194,10 +217,11 @@ def test_rule_b6_names_the_file_and_line_of_an_undeclared_import(
     problems = undeclared_imports(
         root=tmp_path, scanning=scanning, allowlists=allowlists
     )
-
     expected = (
         "mod.py:2: requests is imported but not declared in [project].dependencies "
         "(rule B6; declare it in pyproject.toml and add it to "
         "tests/aoc_framework/package/allowlists.py)"
     )
+
+    # Act / Assert
     assert problems == [expected]

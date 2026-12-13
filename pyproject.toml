@@ -121,7 +121,6 @@ convention = "google"
 # Annotations and docstrings of tests (ANN, D101, D102, D103) are ratcheted one package at
 # a time (PYTEST.md, feature 013): each retrofit branch deletes its line below. Files
 # written after the guard exists comply, so they need no line; tests/support gets none.
-"tests/infrastructure/**" = ["ANN", "D101", "D102", "D103"]  # B015
 "tests/bdd/**" = [
     "ARG001",  # a step receives every parsed Gherkin value and fixture by name, used or not
     "PLR0913", # steps take many fixtures

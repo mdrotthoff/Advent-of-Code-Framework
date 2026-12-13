@@ -177,7 +177,9 @@ def _classify(*, name: str, names: Names) -> tuple[str, str] | None:
     return None
 
 
-def _violation(*, relative: str, node: ast.Call, rule: str, kind: str, callee: str):
+def _violation(
+    *, relative: str, node: ast.Call, rule: str, kind: str, callee: str
+) -> Violation:
     """Build the violation for one call."""
     message = (
         f"{relative}:{node.lineno}: positional argument in call to {kind}{callee} "

@@ -158,6 +158,8 @@ def runs(
 
 @pytest.mark.infrastructure
 def test_the_three_situations_give_the_same_result(runs: dict[str, Run]) -> None:
+    """Show that the three situations give the same result."""
+    # Act / Assert
     # Only the lines that do not show a location are compared: the Python version, the
     # package version, the identification text and the (empty) list of users.
     for key in COMPARED:
@@ -168,8 +170,11 @@ def test_the_three_situations_give_the_same_result(runs: dict[str, Run]) -> None
 def test_the_identification_is_the_distribution_name_and_the_version(
     runs: dict[str, Run], repository_root: Path
 ) -> None:
+    """Show that the identification is the distribution name and the version."""
+    # Arrange
     version = about_version(root=repository_root)
 
+    # Act / Assert
     for name, run in runs.items():
         assert run.output["version"] == version, name
         assert run.output["agent"] == f"advent-of-code-framework/{version}", name
@@ -180,6 +185,8 @@ def test_the_identification_is_the_distribution_name_and_the_version(
 def test_each_situation_uses_exactly_the_data_folder_it_was_given(
     runs: dict[str, Run],
 ) -> None:
+    """Show that each situation uses exactly the data folder it was given."""
+    # Act / Assert
     for name, run in runs.items():
         assert run.output["data"] == str(run.data), name
 
@@ -188,6 +195,8 @@ def test_each_situation_uses_exactly_the_data_folder_it_was_given(
 def test_a_checkout_is_found_only_in_the_checkout(
     runs: dict[str, Run], repository_root: Path
 ) -> None:
+    """Show that a checkout is found only in the checkout."""
+    # Act / Assert
     assert runs["checkout"].output["checkout"] == str(repository_root)
     assert runs["source copy"].output["checkout"] == "None"
     assert runs["wheel"].output["checkout"] == "None"
@@ -197,6 +206,8 @@ def test_a_checkout_is_found_only_in_the_checkout(
 def test_the_copy_and_the_wheel_load_from_where_they_were_put(
     runs: dict[str, Run],
 ) -> None:
+    """Show that the copy and the wheel load from where they were put."""
+    # Act / Assert
     assert "/source-copy/" in runs["source copy"].output["file"]
     assert "/unpacked-wheel/" in runs["wheel"].output["file"]
 
@@ -205,6 +216,8 @@ def test_the_copy_and_the_wheel_load_from_where_they_were_put(
 def test_the_copy_and_the_wheel_cannot_see_the_solutions_or_the_helpers(
     runs: dict[str, Run], repository_root: Path
 ) -> None:
+    """Show that the copy and the wheel cannot see the solutions or the helpers."""
+    # Act / Assert
     for name in ("source copy", "wheel"):
         for key in ("aoc", "utils"):
             found = runs[name].output[key]
@@ -215,6 +228,8 @@ def test_the_copy_and_the_wheel_cannot_see_the_solutions_or_the_helpers(
 def test_only_the_data_folder_may_change_and_it_stays_owner_only(
     runs: dict[str, Run],
 ) -> None:
+    """Show that only the data folder may change and it stays owner only."""
+    # Act / Assert
     for name, run in runs.items():
         assert run.after["home"] == run.before["home"], name
         assert run.after["work"] == run.before["work"], name

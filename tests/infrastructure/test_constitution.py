@@ -149,51 +149,71 @@ def good_text(*, version: str = "4.0.0", bullet: str = BULLET) -> str:
 def test_the_constitution_carries_the_current_amendments(
     tracked_text_files: dict[str, str],
 ) -> None:
+    """Show that the constitution carries the current amendments."""
+    # Act / Assert
     assert problems(text=tracked_text_files[CONSTITUTION]) == []
 
 
 @pytest.mark.infrastructure
 def test_a_good_text_has_no_problem() -> None:
+    """Show that a good text has no problem."""
+    # Act / Assert
     assert problems(text=good_text()) == []
 
 
 @pytest.mark.infrastructure
 def test_a_later_version_is_accepted() -> None:
+    """Show that a later version is accepted."""
+    # Act / Assert
     assert problems(text=good_text(version="4.0.2")) == []
 
 
 @pytest.mark.infrastructure
 def test_the_version_before_the_amendment_is_reported() -> None:
+    """Show that the version before the amendment is reported."""
+    # Act / Assert
     assert problems(text=good_text(version="3.3.0")) == ["the version is below 4.0.0"]
 
 
 @pytest.mark.infrastructure
 def test_a_missing_version_line_is_reported() -> None:
+    """Show that a missing version line is reported."""
+    # Arrange
     text = good_text().replace("**Version**", "**Release**")
 
+    # Act / Assert
     assert "the version is below 4.0.0" in problems(text=text)
 
 
 @pytest.mark.infrastructure
 def test_a_changed_ratification_date_is_reported() -> None:
+    """Show that a changed ratification date is reported."""
+    # Arrange
     text = good_text().replace(RATIFIED, "**Ratified**: 2026-12-01")
 
+    # Act / Assert
     assert "the ratification date changed" in problems(text=text)
 
 
 @pytest.mark.infrastructure
 def test_the_old_bullet_instead_of_the_new_one_is_reported() -> None:
+    """Show that the old bullet instead of the new one is reported."""
+    # Arrange
     old = "The distribution is built explicitly and locally; " + OLD_TEXTS[0] + "."
     text = good_text(bullet=old)
 
+    # Act
     found = problems(text=text)
 
+    # Assert
     assert "the amended publishing bullet is missing or differs" in found
     assert "the old publishing sentence is still there" in found
 
 
 @pytest.mark.infrastructure
 def test_the_bullet_of_3_1_0_is_reported() -> None:
+    """Show that the bullet of 3 1 0 is reported."""
+    # Arrange
     old = (
         "The distribution is built explicitly, locally or by the manual CI job of this "
         "project. It MAY be published, by that job and only after the history audit "
@@ -201,63 +221,85 @@ def test_the_bullet_of_3_1_0_is_reported() -> None:
         "registry; " + OLD_TEXTS[1] + "."
     )
 
+    # Act
     found = problems(text=good_text(bullet=old))
 
+    # Assert
     assert "the amended publishing bullet is missing or differs" in found
     assert "the old publishing sentence is still there" in found
 
 
 @pytest.mark.infrastructure
 def test_the_bullet_of_3_2_0_without_the_release_files_is_reported() -> None:
+    """Show that the bullet of 3 2 0 without the release files is reported."""
+    # Arrange
     start = BULLET.index("The files that the job published")
     end = BULLET.index("Publishing a distribution")
     old = BULLET[:start] + BULLET[end:]
 
+    # Act
     found = problems(text=good_text(bullet=old))
 
+    # Assert
     assert found == ["the amended publishing bullet is missing or differs"]
 
 
 @pytest.mark.infrastructure
 def test_an_extra_or_missing_bullet_is_reported() -> None:
+    """Show that an extra or missing bullet is reported."""
+    # Arrange
     extra = good_text().replace(
         "## Development Workflow", "- Another.\n\n## Development Workflow"
     )
     fewer = good_text().replace("- Other bullet 0.\n", "")
 
+    # Act / Assert
     assert any("6 bullets" in item for item in problems(text=extra))
     assert any("4 bullets" in item for item in problems(text=fewer))
 
 
 @pytest.mark.infrastructure
 def test_a_host_in_the_publishing_bullet_is_reported() -> None:
+    """Show that a host in the publishing bullet is reported."""
+    # Arrange
     text = good_text().replace(
         "package registry. A", "package registry on gitlab." + HOST_PART + ".home. A", 1
     )
 
+    # Act
     found = problems(text=text)
 
+    # Assert
     assert "the amended publishing bullet is missing or differs" in found
 
 
 @pytest.mark.infrastructure
 def test_a_sync_impact_report_is_reported() -> None:
+    """Show that a sync impact report is reported."""
+    # Arrange
     text = "<!-- " + SYNC_REPORT + " -->\n" + good_text()
 
+    # Act / Assert
     assert "a Sync Impact Report comment is left in the file" in problems(text=text)
 
 
 @pytest.mark.infrastructure
 def test_a_missing_principle_heading_is_reported() -> None:
+    """Show that a missing principle heading is reported."""
+    # Arrange
     text = good_text().replace("### IX. Principle IX", "### X. Principle X")
 
+    # Act / Assert
     assert "Principle IX is missing" in problems(text=text)
 
 
 @pytest.mark.infrastructure
 def test_bullets_join_wrapped_lines_and_collapse_white_space() -> None:
+    """Show that bullets join wrapped lines and collapse white space."""
+    # Arrange
     text = "## S\n\n- first  line\n  continues here\n- second\n\n## T\n- not mine\n"
 
+    # Act / Assert
     assert bullets(text=section(text=text, heading="S")) == [
         "first line continues here",
         "second",
