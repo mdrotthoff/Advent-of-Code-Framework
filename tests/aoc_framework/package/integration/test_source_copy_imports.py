@@ -82,8 +82,11 @@ def run_in_copy(*, tmp_path: Path, with_home: bool) -> list[str]:
 
 @pytest.mark.integration
 def test_a_copy_alone_imports_and_creates_nothing(tmp_path: Path) -> None:
+    """Show that a copy of the package alone imports and creates nothing."""
+    # Act
     lines = run_in_copy(tmp_path=tmp_path, with_home=True)
 
+    # Assert
     assert Path(lines[0]).is_relative_to(tmp_path / "copy")
     assert lines[1] == "None"
     assert lines[2] == "True"
@@ -93,8 +96,11 @@ def test_a_copy_alone_imports_and_creates_nothing(tmp_path: Path) -> None:
 
 @pytest.mark.integration
 def test_a_copy_imports_even_when_home_is_unset(tmp_path: Path) -> None:
+    """Show that a copy imports even when the home variable is unset."""
+    # Act
     # aocd's own expanduser falls back to the account database, so this still works.
     lines = run_in_copy(tmp_path=tmp_path, with_home=False)
 
+    # Assert
     assert lines[1] == "None"
     assert lines[3] == f"{_about.NAME}/{_about.VERSION}"

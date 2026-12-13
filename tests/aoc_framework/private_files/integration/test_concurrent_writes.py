@@ -17,6 +17,8 @@ CONTENTS = ("A" * 200_000, "B" * 200_000)
 
 @pytest.mark.integration
 def test_concurrent_replacements_always_leave_one_complete_file(tmp_path: Path) -> None:
+    """Show that a reader never sees a partial file while writers replace it."""
+    # Arrange
     path = tmp_path / "shared.txt"
     write_private_atomic(path=path, text=CONTENTS[0])
     done = threading.Event()
@@ -36,6 +38,8 @@ def test_concurrent_replacements_always_leave_one_complete_file(tmp_path: Path) 
 
     reader = threading.Thread(target=read)
     writers = [threading.Thread(target=write, args=(n,)) for n in range(WRITERS)]
+
+    # Act
     reader.start()
     for thread in writers:
         thread.start()
@@ -44,6 +48,7 @@ def test_concurrent_replacements_always_leave_one_complete_file(tmp_path: Path) 
     done.set()
     reader.join()
 
+    # Assert
     assert errors == []
     assert seen
     assert all(content in CONTENTS for content in seen)

@@ -17,7 +17,7 @@ import ast
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any
+from typing import Protocol
 lazy from collections.abc import Iterator
 
 HINT = "see tests/aoc_framework/package/allowlists.py"
@@ -41,6 +41,16 @@ OTHER_DYNAMIC_CALLS = frozenset(
 )
 PROCESS_CALLS = frozenset({"os.system", "os.popen"})
 Used = set[tuple[str, object]]
+
+
+class AllowLists(Protocol):
+    """The allow-lists a scan reads: the ``allowlists`` module or any object like it."""
+
+    THIRD_PARTY: frozenset[str]
+    THIRD_PARTY_EXCEPTIONS: dict[tuple[str, str], str]
+    REFERENCES: dict[tuple[str, str], str]
+    DYNAMIC_SITES: dict[str, str]
+    TEST_EXCEPTIONS: dict[str, str]
 
 
 @dataclass(frozen=True)
@@ -102,12 +112,12 @@ def test_files(*, root: Path) -> list[Path]:
     return sorted(files)
 
 
-def scan_source(*, root: Path, allow: Any) -> list[Violation]:
+def scan_source(*, root: Path, allow: AllowLists) -> list[Violation]:
     """Check ``src/aoc_framework`` under ``root`` against rules B1 to B5."""
     return _analyze_source(root=root, allow=allow).violations
 
 
-def scan_tests(*, root: Path, allow: Any) -> list[Violation]:
+def scan_tests(*, root: Path, allow: AllowLists) -> list[Violation]:
     """Check ``tests/aoc_framework``, ``bdd`` and ``support`` against T1 and T2."""
     return _analyze_tests(root=root, allow=allow).violations
 
@@ -127,7 +137,7 @@ def imports(*, root: Path) -> list[ImportRecord]:
     return sorted(records, key=lambda item: (item.file, item.line, item.module))
 
 
-def stale_entries(*, root: Path, allow: Any) -> list[str]:
+def stale_entries(*, root: Path, allow: AllowLists) -> list[str]:
     """Return a message for every allow-list entry that nothing uses any more."""
     used = _analyze_source(root=root, allow=allow).used
     used |= _analyze_tests(root=root, allow=allow).used
@@ -221,7 +231,7 @@ def _module_references(*, tree: ast.AST) -> Iterator[tuple[int, int, str]]:
             yield node.lineno, node.level, node.module or ""
 
 
-def _analyze_source(*, root: Path, allow: Any) -> _Outcome:
+def _analyze_source(*, root: Path, allow: AllowLists) -> _Outcome:
     """Run rules B1 to B5 over every module of ``src/aoc_framework``."""
     outcome = _Outcome()
     base = root / "src" / "aoc_framework"
@@ -235,7 +245,9 @@ def _analyze_source(*, root: Path, allow: Any) -> _Outcome:
     return outcome
 
 
-def _check_imports(*, rel: str, tree: ast.AST, allow: Any, outcome: _Outcome) -> None:
+def _check_imports(
+    *, rel: str, tree: ast.AST, allow: AllowLists, outcome: _Outcome
+) -> None:
     """Rules B1 (solution code), B2 (relative depth) and B3 (third-party libraries)."""
     depth = len(Path(rel).parent.parts)
     for line, level, name in _module_references(tree=tree):
@@ -263,7 +275,7 @@ def _check_imports(*, rel: str, tree: ast.AST, allow: Any, outcome: _Outcome) ->
 
 
 def _check_third_party(
-    *, rel: str, line: int, top: str, allow: Any, outcome: _Outcome
+    *, rel: str, line: int, top: str, allow: AllowLists, outcome: _Outcome
 ) -> None:
     """Rule B3 for one third-party import."""
     if top in allow.THIRD_PARTY:
@@ -298,7 +310,9 @@ def _first_argument_is_importlib(*, node: ast.Call, aliases: dict[str, str]) -> 
     return aliases.get(node.args[0].id, node.args[0].id) == "importlib"
 
 
-def _check_dynamic(*, rel: str, tree: ast.AST, allow: Any, outcome: _Outcome) -> None:
+def _check_dynamic(
+    *, rel: str, tree: ast.AST, allow: AllowLists, outcome: _Outcome
+) -> None:
     """Rule B4: dynamic imports only at a listed site, with package targets."""
     prefix = allow.DYNAMIC_SITES.get(rel)
     aliases = _import_aliases(tree=tree)
@@ -389,7 +403,7 @@ def _is_home_lookup(*, node: ast.Subscript) -> bool:
 
 
 def _check_references(
-    *, rel: str, tree: ast.AST, allow: Any, outcome: _Outcome
+    *, rel: str, tree: ast.AST, allow: AllowLists, outcome: _Outcome
 ) -> None:
     """Rule B5: project file, home or system paths, only at the listed pairs."""
     for pattern, line in sorted(set(_reference_matches(tree=tree)), key=lambda p: p[1]):
@@ -405,7 +419,7 @@ def _check_references(
             )
 
 
-def _analyze_tests(*, root: Path, allow: Any) -> _Outcome:
+def _analyze_tests(*, root: Path, allow: AllowLists) -> _Outcome:
     """Run rules T1 and T2 over the scanned test modules (keys relative to tests/)."""
     outcome = _Outcome()
     base = root / "tests"
@@ -450,7 +464,7 @@ def _process_use_lines(*, tree: ast.AST) -> list[int]:
 
 
 def _check_process_use(
-    *, rel: str, tree: ast.AST, allow: Any, outcome: _Outcome
+    *, rel: str, tree: ast.AST, allow: AllowLists, outcome: _Outcome
 ) -> None:
     """Rule T2: a fresh-process or project-file test must be on the exception list."""
     lines = _process_use_lines(tree=tree)
