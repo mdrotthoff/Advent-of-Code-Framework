@@ -1,13 +1,20 @@
 """Integration tests: account B's data never reaches account A (FR-008, SC-002)."""
 
 from typing import TYPE_CHECKING
+lazy from collections.abc import Callable
+lazy from unittest.mock import Mock
 
 import pytest
+lazy from pytest_mock import MockerFixture
 
 from aoc_framework.users._aocd import Example
+lazy from aoc_framework.cache import CachedPuzzle
+lazy from aoc_framework.users.models import AocUser
 
 if TYPE_CHECKING:
     from pathlib import Path
+
+    from tests.support.fake_site import FakeAccount, FakeAdvent, PageBuilders
 
 YEAR = 2016
 DAY = 6
@@ -15,7 +22,9 @@ YEAR_ARGS = {"year": YEAR, "day": DAY}
 PAGE_PATH = f"/{YEAR}/day/{DAY}"
 
 
-def plant_other_accounts_data(*, root: Path, account_b, pages) -> list[str]:
+def plant_other_accounts_data(
+    *, root: Path, account_b: FakeAccount, pages: PageBuilders
+) -> list[str]:
     """Put B's solved pages and input where upstream aocd would find them.
 
     Both the new layout and the old, upstream-style flat names are used. Returns the
@@ -38,7 +47,7 @@ def plant_other_accounts_data(*, root: Path, account_b, pages) -> list[str]:
 
 
 @pytest.fixture
-def parser(mocker):
+def parser(mocker: MockerFixture) -> Mock:
     """Wrap the real reference parser, recording what it is given."""
     from aocd_example_parser import reference  # noqa: PLC0415
 
@@ -49,7 +58,12 @@ def parser(mocker):
 
 
 @pytest.fixture
-def forbidden(configured_data_dir: Path, fake_advent, account_b, pages) -> list[str]:
+def forbidden(
+    configured_data_dir: Path,
+    fake_advent: FakeAdvent,
+    account_b: FakeAccount,
+    pages: PageBuilders,
+) -> list[str]:
     """Plant B's data (registered with the site) and return the texts A must not see."""
     fake_advent.register(account_b)
     return plant_other_accounts_data(
@@ -58,9 +72,9 @@ def forbidden(configured_data_dir: Path, fake_advent, account_b, pages) -> list[
 
 
 @pytest.fixture
-def puzzle(make_user, account_a):
+def puzzle(make_user: Callable[..., AocUser], account_a: FakeAccount) -> CachedPuzzle:
     """Return account A's puzzle for the test date."""
-    return make_user(account_a).puzzle(**YEAR_ARGS)
+    return make_user(account_a).puzzle(**YEAR_ARGS)  # pyrefly: ignore[bad-return]
 
 
 def leaks(*, root: Path, needles: list[str]) -> list[tuple[str, str]]:
@@ -76,14 +90,18 @@ def leaks(*, root: Path, needles: list[str]) -> list[tuple[str, str]]:
 
 @pytest.mark.integration
 def test_a_never_sees_bs_pages_inputs_or_answers(
-    puzzle, parser, forbidden, pages
+    puzzle: CachedPuzzle, parser: Mock, forbidden: list[str], pages: PageBuilders
 ) -> None:
+    """Show that account A never sees account B's pages, inputs or answers."""
+    # Arrange
     example = pages.example(**YEAR_ARGS)
 
+    # Act
     title = puzzle.title
     examples = puzzle.examples
     eggs = puzzle.easter_eggs
 
+    # Assert
     assert title == f"Made-up Puzzle {DAY}"
     assert examples == [Example(example.input_data, example.answer_a, None)]
     assert eggs == []
@@ -96,26 +114,41 @@ def test_a_never_sees_bs_pages_inputs_or_answers(
 
 
 @pytest.mark.integration
-def test_a_cached_page_means_no_further_request(puzzle, fake_advent) -> None:
+def test_a_cached_page_means_no_further_request(
+    puzzle: CachedPuzzle, fake_advent: FakeAdvent
+) -> None:
+    """Show that a cached page means no further request."""
+    # Arrange
     puzzle.title  # noqa: B018
+
+    # Act
     puzzle.examples  # noqa: B018
     puzzle.easter_eggs  # noqa: B018
     puzzle.examples  # noqa: B018
 
+    # Assert
     assert fake_advent.count("GET", PAGE_PATH) == 1
 
 
 @pytest.mark.integration
 @pytest.mark.usefixtures("forbidden")
 def test_a_solved_account_uses_its_own_sanitised_page(
-    make_user, account_a, account_b, fake_advent, pages
+    make_user: Callable[..., AocUser],
+    account_a: FakeAccount,
+    account_b: FakeAccount,
+    fake_advent: FakeAdvent,
+    pages: PageBuilders,
 ) -> None:
+    """Show that a solved account uses its own sanitised page."""
+    # Arrange
     fake_advent.set_state(account_a, year=YEAR, day=DAY, state="solved")
     puzzle = make_user(account_a).puzzle(**YEAR_ARGS)
     example = pages.example(**YEAR_ARGS)
 
+    # Act
     examples = puzzle.examples
 
+    # Assert
     assert examples == [Example(example.input_data, example.answer_a, example.answer_b)]
     prose = puzzle._get_prose()  # noqa: SLF001
     assert "Your puzzle answer was" not in prose

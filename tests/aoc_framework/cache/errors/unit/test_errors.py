@@ -72,8 +72,11 @@ def test_each_error_states_the_cause_and_the_fix(
     kwargs: dict[str, object],
     required: list[str],
 ) -> None:
+    """Show that each error states the cause and the fix."""
+    # Act
     message = str(error_type(**kwargs))
 
+    # Assert
     for text in required:
         assert text in message, f"{text!r} missing from {message!r}"
 
@@ -85,8 +88,11 @@ def test_every_error_is_a_cache_error(
     kwargs: dict[str, object],
     required: list[str],
 ) -> None:
+    """Show that every error is a cache error."""
+    # Act
     error = error_type(**kwargs)
 
+    # Assert
     assert required
     assert isinstance(error, CacheError)
     assert isinstance(error, Exception)
@@ -99,10 +105,14 @@ def test_every_error_survives_a_pickle_round_trip(
     kwargs: dict[str, object],
     required: list[str],
 ) -> None:
+    """Show that every error survives a pickle round trip."""
+    # Arrange
     original = error_type(**kwargs)
 
+    # Act
     restored = pickle.loads(pickle.dumps(original))  # noqa: S301  # our own error
 
+    # Assert
     assert required
     assert type(restored) is error_type
     assert str(restored) == str(original)
@@ -110,27 +120,37 @@ def test_every_error_survives_a_pickle_round_trip(
 
 @pytest.mark.unit
 def test_a_long_account_id_is_shortened_so_a_token_never_appears_in_full() -> None:
+    """Show that a long account id is shortened so a token never appears in full."""
+    # Act
     message = str(InvalidAccountIdError(account_id=TOKEN_LIKE))
 
+    # Assert
     assert TOKEN_LIKE not in message
     assert TOKEN_LIKE[:24] + "..." in message
 
 
 @pytest.mark.unit
 def test_a_short_account_id_is_shown_whole() -> None:
+    """Show that a short account id is shown whole."""
+    # Act / Assert
     assert "12a" in str(InvalidAccountIdError(account_id="12a"))
 
 
 @pytest.mark.unit
 def test_the_base_class_takes_a_message_and_details() -> None:
+    """Show that the base class takes a message and details."""
+    # Act
     error = CacheError(message="something went wrong", details={"key": "value"})
 
+    # Assert
     assert str(error) == "something went wrong"
     assert isinstance(error, Exception)
 
 
 @pytest.mark.unit
 def test_the_module_exports_exactly_the_documented_names() -> None:
+    """Show that the module exports exactly the documented names."""
+    # Act / Assert
     assert {
         name for name in dir(errors) if name.endswith("Error") and name[0].isupper()
     } >= {

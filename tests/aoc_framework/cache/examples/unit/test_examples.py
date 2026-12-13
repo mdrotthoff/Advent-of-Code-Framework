@@ -61,9 +61,10 @@ def write_raw(path: Path, content: str | bytes) -> None:
 def test_a_missing_file_reads_as_none_without_a_warning(
     shared_file: Path, caplog: pytest.LogCaptureFixture
 ) -> None:
+    """Show that a missing file reads as none without a warning."""
+    # Act / Assert
     with caplog.at_level(logging.WARNING):
         assert read_shared_examples(path=shared_file) is None
-
     assert not caplog.records
 
 
@@ -97,11 +98,15 @@ DAMAGED = {
 def test_a_damaged_file_reads_as_none_with_a_warning_that_quotes_no_content(
     shared_file: Path, caplog: pytest.LogCaptureFixture, name: str
 ) -> None:
+    """Show that a damaged file reads as none with a warning that quotes no content."""
+    # Arrange
     write_raw(shared_file, DAMAGED[name])
 
+    # Act
     with caplog.at_level(logging.WARNING):
         assert read_shared_examples(path=shared_file) is None
 
+    # Assert
     messages = [record.getMessage() for record in caplog.records]
     assert any(shared_file.name in message for message in messages)
     assert not any("nope" in message or "input_data" in message for message in messages)
@@ -109,29 +114,40 @@ def test_a_damaged_file_reads_as_none_with_a_warning_that_quotes_no_content(
 
 @pytest.mark.unit
 def test_a_valid_file_reads_back(shared_file: Path) -> None:
+    """Show that a valid file reads back."""
+    # Arrange
     value = data(a=[entry("in", "1")], b=[entry("in", None)])
     write_raw(shared_file, json.dumps(value))
 
+    # Act / Assert
     assert read_shared_examples(path=shared_file) == value
 
 
 @pytest.mark.unit
 def test_merge_adds_a_part_that_is_not_stored_and_never_replaces_one() -> None:
+    """Show that `merge` adds a part that is not stored and never replaces one."""
+    # Arrange
     stored = data(a=[entry("old", "1")])
     extracted = data(a=[entry("new", "9")], b=[entry("b-in", "2")])
 
+    # Act
     merged = merge_parts(stored=stored, extracted=extracted)
 
+    # Assert
     assert merged == data(a=[entry("old", "1")], b=[entry("b-in", "2")])
     assert stored == data(a=[entry("old", "1")])  # the input is not changed
 
 
 @pytest.mark.unit
 def test_replace_replaces_exactly_the_supplied_parts() -> None:
+    """Show that `replace` replaces exactly the supplied parts."""
+    # Arrange
     stored = data(a=[entry("old-a", "1")], b=[entry("old-b", "2")])
 
+    # Act
     replaced = replace_parts(stored=stored, extracted=data(b=[entry("new-b", "3")]))
 
+    # Assert
     assert replaced == data(a=[entry("old-a", "1")], b=[entry("new-b", "3")])
 
 
@@ -139,6 +155,8 @@ def test_replace_replaces_exactly_the_supplied_parts() -> None:
 def test_from_examples_splits_by_part_drops_extra_and_keeps_answerless_under_a() -> (
     None
 ):
+    """Show that `from_examples` splits by part and keeps answerless ones under A."""
+    # Arrange
     examples = [
         Example("one", "1", "2", {"k": "v"}),
         Example("two", "3", None),
@@ -146,6 +164,7 @@ def test_from_examples_splits_by_part_drops_extra_and_keeps_answerless_under_a()
         Example("four", None, None),
     ]
 
+    # Act / Assert
     assert from_examples(examples=examples) == data(
         a=[entry("one", "1"), entry("two", "3"), entry("four", None)],
         b=[entry("one", "2"), entry("three", "4")],
@@ -154,17 +173,22 @@ def test_from_examples_splits_by_part_drops_extra_and_keeps_answerless_under_a()
 
 @pytest.mark.unit
 def test_from_no_examples_supplies_no_part() -> None:
+    """Show that `from_examples` of no examples supplies no part."""
+    # Act / Assert
     assert from_examples(examples=[]) == empty_examples()
     assert empty_examples() == {"version": 1, "parts": {}}
 
 
 @pytest.mark.unit
 def test_to_examples_joins_the_same_input_in_first_seen_order() -> None:
+    """Show that `to_examples` joins the same input in first-seen order."""
+    # Arrange
     stored = data(
         a=[entry("one", "1"), entry("two", "3"), entry("four", None)],
         b=[entry("three", "4"), entry("one", "2")],
     )
 
+    # Act / Assert
     assert to_examples(data=stored) == [
         Example("one", "1", "2", None),
         Example("two", "3", None, None),
@@ -175,6 +199,8 @@ def test_to_examples_joins_the_same_input_in_first_seen_order() -> None:
 
 @pytest.mark.unit
 def test_to_examples_of_nothing_is_empty() -> None:
+    """Show that `to_examples` of nothing is empty."""
+    # Act / Assert
     assert to_examples(data=empty_examples()) == []
 
 
@@ -182,11 +208,15 @@ def test_to_examples_of_nothing_is_empty() -> None:
 def test_write_makes_a_private_sorted_file_with_a_newline_and_private_folders(
     tmp_path: Path,
 ) -> None:
+    """Show that `write` makes a private sorted file with a newline."""
+    # Arrange
     path = tmp_path / "examples" / "2016" / "2016_06_examples.json"
     value = data(b=[entry("in", "2")], a=[entry("in", "1")])
 
+    # Act
     write_shared_examples(root=tmp_path, path=path, data=value)
 
+    # Assert
     text = path.read_text(encoding="utf-8")
     assert text.endswith("}\n")
     assert text.index('"a"') < text.index('"b"')
@@ -198,10 +228,13 @@ def test_write_makes_a_private_sorted_file_with_a_newline_and_private_folders(
 
 @pytest.mark.unit
 def test_a_failed_write_leaves_the_old_file(tmp_path: Path) -> None:
+    """Show that a failed write leaves the old file."""
+    # Arrange
     path = tmp_path / "examples" / "2016" / "2016_06_examples.json"
     write_shared_examples(root=tmp_path, path=path, data=data(a=[entry("old", "1")]))
     before = path.read_bytes()
 
+    # Act / Assert
     with (
         patch.object(Path, "replace", side_effect=OSError("disk full")),
         pytest.raises(OSError, match="disk full"),
@@ -221,9 +254,11 @@ entries = st.lists(st.builds(entry, texts, answers), max_size=5)
 
 @pytest.mark.unit
 @given(a=entries, b=entries)
-def test_what_is_written_reads_back_identically(a, b) -> None:
+def test_what_is_written_reads_back_identically(a: list[Entry], b: list[Entry]) -> None:
+    """Show that what is written reads back identically."""
     import tempfile  # noqa: PLC0415  # a fresh folder for every generated example
 
+    # Act / Assert
     with tempfile.TemporaryDirectory() as folder:
         root = Path(folder)
         path = root / "examples" / "2016" / "2016_06_examples.json"

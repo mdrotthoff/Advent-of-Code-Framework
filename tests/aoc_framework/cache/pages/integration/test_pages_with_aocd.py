@@ -1,11 +1,17 @@
 """Integration tests: aocd itself reads the cleaned pages (FR-004, FR-021)."""
 
+from typing import TYPE_CHECKING
+lazy from collections.abc import Callable
+
 import pytest
 from aocd.examples import Example
 from aocd.models import Puzzle, User
 from aocd.utils import http
 
 from aoc_framework.cache.pages import clean_initial_page, sanitise_solved_page
+
+if TYPE_CHECKING:
+    from tests.support.fake_site import FakeAccount, FakeAdvent, PageBuilders
 
 YEAR = 2016
 DAY = 6
@@ -19,8 +25,13 @@ def fetch(puzzle: Puzzle, *, token: str) -> str:
 @pytest.mark.integration
 @pytest.mark.usefixtures("configured_data_dir")
 def test_aocd_reads_title_examples_and_eggs_from_a_cleaned_initial_page(
-    fake_advent, pages, account_a, assert_valid_html
+    fake_advent: FakeAdvent,
+    pages: PageBuilders,
+    account_a: FakeAccount,
+    assert_valid_html: Callable[[str], None],
 ) -> None:
+    """Show that aocd reads title examples and eggs from a cleaned initial page."""
+    # Arrange
     fake_advent.register(account_a)
     puzzle = Puzzle(YEAR, DAY, user=User(token=account_a.token))
     raw = fetch(puzzle, token=account_a.token)
@@ -29,6 +40,7 @@ def test_aocd_reads_title_examples_and_eggs_from_a_cleaned_initial_page(
     puzzle.prose0_path.write_text(cleaned, encoding="utf-8")
     example = pages.example(year=YEAR, day=DAY)
 
+    # Act / Assert
     assert puzzle.title == f"Made-up Puzzle {DAY}"
     assert puzzle.examples == [Example(example.input_data, example.answer_a, None)]
     assert puzzle.easter_eggs == []
@@ -40,8 +52,10 @@ def test_aocd_reads_title_examples_and_eggs_from_a_cleaned_initial_page(
 @pytest.mark.integration
 @pytest.mark.usefixtures("configured_data_dir")
 def test_aocd_gets_the_example_not_the_answers_from_a_sanitised_solved_page(
-    fake_advent, pages, account_a
+    fake_advent: FakeAdvent, pages: PageBuilders, account_a: FakeAccount
 ) -> None:
+    """Show that aocd gets the example not the answers from a sanitised solved page."""
+    # Arrange
     fake_advent.register(account_a)
     fake_advent.set_state(account_a, year=YEAR, day=DAY, state="solved")
     puzzle = Puzzle(YEAR, DAY, user=User(token=account_a.token))
@@ -51,6 +65,7 @@ def test_aocd_gets_the_example_not_the_answers_from_a_sanitised_solved_page(
     puzzle.prose2_path.write_text(sanitised, encoding="utf-8")
     example = pages.example(year=YEAR, day=DAY)
 
+    # Act / Assert
     assert puzzle.examples == [
         Example(example.input_data, example.answer_a, example.answer_b)
     ]

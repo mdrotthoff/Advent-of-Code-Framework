@@ -5,12 +5,17 @@ from typing import TYPE_CHECKING
 
 import pytest
 from aocd.exceptions import PuzzleLockedError
+lazy from time_machine import TimeMachineFixture
 
 from aoc_framework.site.errors import PuzzleNotUnlockedError
+lazy from aoc_framework.cache import CachedPuzzle
+lazy from aoc_framework.users.models import AocUser
 
 if TYPE_CHECKING:
     from collections.abc import Callable
     from pathlib import Path
+
+    from tests.support.fake_site import FakeAccount, FakeAdvent
 
 YEAR = 2025
 DAY = 3
@@ -30,12 +35,16 @@ OPERATIONS: dict[str, Callable] = {
 
 
 @pytest.fixture
-def puzzle_at(make_user, account_a, time_machine):
+def puzzle_at(
+    make_user: Callable[..., AocUser],
+    account_a: FakeAccount,
+    time_machine: TimeMachineFixture,
+) -> Callable[[dt.datetime], CachedPuzzle]:
     """Return a function that builds the test puzzle with the clock at a moment."""
 
-    def build(moment: dt.datetime):
+    def build(moment: dt.datetime) -> CachedPuzzle:
         time_machine.move_to(moment, tick=False)
-        return make_user(account_a).puzzle(year=YEAR, day=DAY)
+        return make_user(account_a).puzzle(year=YEAR, day=DAY)  # pyrefly: ignore[bad-return]
 
     return build
 
@@ -43,12 +52,19 @@ def puzzle_at(make_user, account_a, time_machine):
 @pytest.mark.integration
 @pytest.mark.parametrize("operation", sorted(OPERATIONS))
 def test_a_locked_puzzle_costs_no_request_and_leaves_no_file(
-    puzzle_at, fake_advent, files_under, configured_data_dir: Path, operation: str
+    puzzle_at: Callable[[dt.datetime], CachedPuzzle],
+    fake_advent: FakeAdvent,
+    files_under: Callable[[Path], list[Path]],
+    configured_data_dir: Path,
+    operation: str,
 ) -> None:
+    """Show that a locked puzzle costs no request and leaves no file."""
+    # Arrange
     puzzle = puzzle_at(BEFORE)
     requests_before = len(fake_advent.requests)
     files_before = files_under(configured_data_dir)
 
+    # Act / Assert
     with pytest.raises(PuzzleNotUnlockedError) as caught:
         OPERATIONS[operation](puzzle)
 
@@ -61,8 +77,13 @@ def test_a_locked_puzzle_costs_no_request_and_leaves_no_file(
 
 @pytest.mark.integration
 def test_a_cached_input_and_a_cached_page_still_work_offline_while_locked(
-    make_user, account_a, fake_advent, time_machine
+    make_user: Callable[..., AocUser],
+    account_a: FakeAccount,
+    fake_advent: FakeAdvent,
+    time_machine: TimeMachineFixture,
 ) -> None:
+    """Show that cached input and page still work offline while locked."""
+    # Arrange
     time_machine.move_to(AFTER, tick=False)
     user = make_user(account_a)
     first = user.puzzle(year=YEAR, day=DAY)
@@ -70,8 +91,11 @@ def test_a_cached_input_and_a_cached_page_still_work_offline_while_locked(
     requests_after_fetch = len(fake_advent.requests)
 
     time_machine.move_to(BEFORE, tick=False)  # a clock set back must not hide the cache
+
+    # Act
     again = user.puzzle(year=YEAR, day=DAY)
 
+    # Assert
     assert (again.input_data, again.title) == (data, title)
     assert len(fake_advent.requests) == requests_after_fetch
 
@@ -79,21 +103,33 @@ def test_a_cached_input_and_a_cached_page_still_work_offline_while_locked(
 @pytest.mark.integration
 @pytest.mark.parametrize("operation", ["input_data", "title", "refresh_initial_page"])
 def test_after_the_opening_moment_the_same_calls_make_requests(
-    puzzle_at, fake_advent, operation: str
+    puzzle_at: Callable[[dt.datetime], CachedPuzzle],
+    fake_advent: FakeAdvent,
+    operation: str,
 ) -> None:
+    """Show that after the opening moment the same calls make requests."""
     # the exact opening instant counts as open
+
+    # Arrange
     puzzle = puzzle_at(OPENING)
     requests_before = len(fake_advent.requests)
 
+    # Act
     OPERATIONS[operation](puzzle)
 
+    # Assert
     assert len(fake_advent.requests) > requests_before
 
 
 @pytest.mark.integration
-def test_the_remaining_time_and_the_open_flag_agree(puzzle_at, time_machine) -> None:
+def test_the_remaining_time_and_the_open_flag_agree(
+    puzzle_at: Callable[[dt.datetime], CachedPuzzle], time_machine: TimeMachineFixture
+) -> None:
+    """Show that the remaining time and the open flag agree."""
+    # Arrange
     puzzle = puzzle_at(BEFORE)
 
+    # Act / Assert
     assert puzzle.time_until_unlock() == dt.timedelta(hours=1, minutes=30)
     assert puzzle.is_unlocked() is False
 
@@ -105,12 +141,15 @@ def test_the_remaining_time_and_the_open_flag_agree(puzzle_at, time_machine) -> 
 
 @pytest.mark.integration
 def test_the_sites_own_reply_stays_authoritative_when_our_clock_says_open(
-    puzzle_at, fake_advent
+    puzzle_at: Callable[[dt.datetime], CachedPuzzle], fake_advent: FakeAdvent
 ) -> None:
+    """Show that the reply of the site stays authoritative when our clock says open."""
+    # Arrange
     puzzle = puzzle_at(AFTER)
     fake_advent.lock(year=YEAR, day=DAY)  # the site disagrees with our clock
     requests_before = len(fake_advent.requests)
 
+    # Act / Assert
     with pytest.raises(PuzzleLockedError):
         puzzle.input_data  # noqa: B018  # the property is the call
 

@@ -17,12 +17,17 @@ PACKAGE = "cache"
 
 @pytest.mark.integration
 def test_every_public_annotation_resolves(surface: ModuleType) -> None:
+    """Show that every public annotation resolves."""
+    # Arrange
     entries = surface.public_entries(package=PACKAGE)
+
+    # Act
     problems = [
         problem
         for entry in entries
         if (problem := surface.annotation_problem(entry=entry)) is not None
     ]
 
+    # Assert
     assert len(entries) >= 1
     assert problems == []
