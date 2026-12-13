@@ -439,3 +439,63 @@ def test_problems_real_repository_follows_the_support_rules(
 
     # Assert
     assert found == []
+
+
+@pytest.mark.infrastructure
+def test_bdd_autouse_problems_missing_conftest_is_reported(
+    support_scanner: ModuleType, tmp_path: Path
+) -> None:
+    """Without ``tests/bdd/conftest.py`` nothing registers the isolation fixtures."""
+    # Act
+    found = support_scanner.bdd_autouse_problems(root=tmp_path, autouse=("kept",))
+
+    # Assert
+    assert found == ["tests/bdd/conftest.py is missing"]
+
+
+@pytest.mark.infrastructure
+def test_bdd_autouse_problems_unregistered_fixture_is_reported(
+    support_scanner: ModuleType, tmp_path: Path
+) -> None:
+    """Each autouse fixture the BDD conftest does not register is named."""
+    # Arrange
+    clean_tree(root=tmp_path)
+    write(
+        root=tmp_path,
+        relative="tests/support/isolation.py",
+        text=(
+            'import pytest\n\n__all__ = ["kept", "dropped"]\n\n\n'
+            + AUTOUSE.replace("import pytest\n\n\n", "").format(name="kept")
+            + "\n\n"
+            + AUTOUSE.replace("import pytest\n\n\n", "").format(name="dropped")
+        ),
+    )
+    write(
+        root=tmp_path,
+        relative="tests/bdd/conftest.py",
+        text='from tests.support.isolation import kept\n\n__all__ = ["kept"]\n',
+    )
+
+    # Act
+    found = support_scanner.bdd_autouse_problems(
+        root=tmp_path, autouse=("kept", "dropped")
+    )
+
+    # Assert
+    assert found == [
+        "autouse fixture dropped is not registered by tests/bdd/conftest.py"
+    ]
+
+
+@pytest.mark.infrastructure
+def test_bdd_autouse_problems_real_repository_registers_the_old_scope(
+    support_scanner: ModuleType,
+) -> None:
+    """The real BDD conftest registers all four autouse isolation fixtures."""
+    # Act
+    found = support_scanner.bdd_autouse_problems(
+        root=REPOSITORY, autouse=support_scanner.AUTOUSE
+    )
+
+    # Assert
+    assert found == []

@@ -270,6 +270,31 @@ def autouse_problems(
     return problems
 
 
+def bdd_autouse_problems(*, root: Path, autouse: tuple[str, ...]) -> list[str]:
+    """Check that ``tests/bdd/conftest.py`` registers every autouse fixture."""
+    conftest = root / "tests" / "bdd" / "conftest.py"
+    if not conftest.is_file():
+        return ["tests/bdd/conftest.py is missing"]
+    lines = conftest.read_text(encoding="utf-8").splitlines()
+    tree = parse(path=conftest)
+    listed = set(all_of(tree=tree) or [])
+    registered: set[str] = set()
+    for node in registrations(tree=tree):
+        _, names = import_problems(
+            root=root,
+            name="tests/bdd/conftest.py",
+            node=node,
+            lines=lines,
+            listed=listed,
+        )
+        registered |= names
+    return [
+        f"autouse fixture {name} is not registered by tests/bdd/conftest.py"
+        for name in sorted(autouse)
+        if name not in registered
+    ]
+
+
 def problems(*, root: Path, autouse: tuple[str, ...] = AUTOUSE) -> list[str]:
     """Run every support rule on the tree under ``root`` and return the failures."""
     found = support_problems(root=root)

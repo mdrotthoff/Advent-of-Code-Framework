@@ -14,7 +14,6 @@ if TYPE_CHECKING:
     [
         pytest.param(("aoc_framework", "users", "unit"), {"unit"}, id="unit"),
         pytest.param(("tools", "release", "integration"), {"integration"}, id="integ"),
-        pytest.param(("aoc_framework", "cache", "store", "bdd"), {"bdd"}, id="old-bdd"),
         pytest.param(("bdd", "001-multi-user-support"), {"bdd"}, id="new-bdd"),
         pytest.param(("infrastructure",), {"infrastructure"}, id="infrastructure"),
     ],
@@ -151,20 +150,26 @@ def test_marker_rule_violation_rejects_test_outside_type_folder(
 
 
 @pytest.mark.infrastructure
-def test_marker_rule_violation_rejects_bdd_outside_its_places(
-    root_conftest: ModuleType,
+@pytest.mark.parametrize(
+    "parts",
+    [
+        pytest.param(("utils", "parsing", "bdd"), id="utils"),
+        pytest.param(("aoc_framework", "cache", "store", "bdd"), id="module-folder"),
+    ],
+)
+def test_marker_rule_violation_rejects_bdd_outside_tests_bdd(
+    root_conftest: ModuleType, parts: tuple[str, ...]
 ) -> None:
-    """``bdd/`` is allowed under tests/bdd and, until the move, under aoc_framework."""
+    """``bdd/`` is allowed only under tests/bdd, not below tests/aoc_framework."""
     # Arrange
-    parts = ("utils", "parsing", "bdd")
+    where = "/".join(("tests", *parts))
 
     # Act
     message = root_conftest.marker_rule_violation(parts=parts, marks=frozenset({"bdd"}))
 
     # Assert
     assert message == (
-        "tests/utils/parsing/bdd: bdd/ tests are only allowed under tests/bdd "
-        "(until they move: tests/aoc_framework) (found: bdd)"
+        f"{where}: bdd/ tests are only allowed under tests/bdd (found: bdd)"
     )
 
 

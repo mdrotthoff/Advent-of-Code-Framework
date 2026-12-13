@@ -485,7 +485,6 @@ removed when its branch merges, and the table is deleted at the close-out.
 
 | Rule | Enforced by | State |
 |------|-------------|-------|
-| `tests/bdd/<NNN-slug>/` replaces the module `bdd/` folders | B007 | planned |
 | Retrofit of every test and step to the style, package by package | B008 to B016 | planned |
 | Behavior-file guard and its legacy list | B017 | planned |
 | Behavior files for every in-scope module | B018 to B020 | planned |

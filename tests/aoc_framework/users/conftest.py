@@ -2,13 +2,12 @@
 
 The generic aocd-state, fake-owner and loopback-server fixtures are defined in
 ``tests/support`` and registered by ``tests/aoc_framework/conftest.py``; the sign-in
-fakes and the shared user steps are registered here.
+fakes are registered here.
 """
 
 from typing import TYPE_CHECKING
 
 import pytest
-from tests.support.steps.users import *  # noqa: F403
 from tests.support.users_cli import *  # noqa: F403
 
 from aoc_framework.users import errors

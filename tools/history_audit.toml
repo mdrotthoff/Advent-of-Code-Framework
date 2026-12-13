@@ -88,6 +88,11 @@ reason = "The tests of account naming and sign-in use the owner's own user name 
 
 [[accepted]]
 kind = "private term"
+path = "tests/bdd/004-account-identity/**"
+reason = "The scenarios of account naming and sign-in moved here from tests/aoc_framework/users; they use the owner's own user name and the project's address as sample data, which the project already publishes."
+
+[[accepted]]
+kind = "private term"
 path = "tests/framework/users/**"
 reason = "The tests of account naming and sign-in use the owner's own user name and the project's address as sample data, which the project already publishes."
 

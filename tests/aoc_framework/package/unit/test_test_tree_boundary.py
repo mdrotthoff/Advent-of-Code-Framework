@@ -23,13 +23,15 @@ def make_tests(make_tree: TreeMaker, files: dict[str, str]) -> Path:
 def test_scan_tests_flags_an_import_of_solution_or_helper_code(
     code: str, scanning: ModuleType, make_tree: TreeMaker, make_allow: AllowMaker
 ) -> None:
-    root = make_tests(make_tree, {"users/unit/test_x.py": code})
+    root = make_tests(make_tree, {"aoc_framework/users/unit/test_x.py": code})
 
     found = scanning.scan_tests(root=root, allow=make_allow())
 
     assert [item.rule for item in found] == ["T1"]
     name = code.split()[1].split(".", maxsplit=1)[0]
-    assert found[0].message == f"users/unit/test_x.py:1: test imports {name} (rule T1)"
+    assert found[0].message == (
+        f"aoc_framework/users/unit/test_x.py:1: test imports {name} (rule T1)"
+    )
 
 
 T2_TRIGGERS = [
@@ -57,7 +59,7 @@ def test_scan_tests_flags_a_fresh_process_or_project_file_test_not_listed(
     make_tree: TreeMaker,
     make_allow: AllowMaker,
 ) -> None:
-    root = make_tests(make_tree, {"users/unit/test_x.py": code})
+    root = make_tests(make_tree, {"aoc_framework/users/unit/test_x.py": code})
 
     found = scanning.scan_tests(root=root, allow=make_allow())
 
@@ -73,8 +75,10 @@ def test_scan_tests_accepts_a_listed_exception(
     scanning: ModuleType, make_tree: TreeMaker, make_allow: AllowMaker
 ) -> None:
     code = "import subprocess\nsubprocess.run(['x'], check=True)\n"
-    root = make_tests(make_tree, {"users/unit/test_x.py": code})
-    allow = make_allow(TEST_EXCEPTIONS={"users/unit/test_x.py": "starts a process"})
+    root = make_tests(make_tree, {"aoc_framework/users/unit/test_x.py": code})
+    allow = make_allow(
+        TEST_EXCEPTIONS={"aoc_framework/users/unit/test_x.py": "starts a process"}
+    )
 
     assert scanning.scan_tests(root=root, allow=allow) == []
 
@@ -90,7 +94,7 @@ def test_scan_tests_ignores_docstrings_and_plain_constants(
         '    """Also pyproject.toml."""\n'
         "    return subprocess.DEVNULL\n"
     )
-    root = make_tests(make_tree, {"users/unit/test_x.py": code})
+    root = make_tests(make_tree, {"aoc_framework/users/unit/test_x.py": code})
 
     assert scanning.scan_tests(root=root, allow=make_allow()) == []
 
@@ -100,15 +104,15 @@ def test_scan_tests_skips_the_guard_folder_and_non_test_files(
     scanning: ModuleType, make_tree: TreeMaker, make_allow: AllowMaker
 ) -> None:
     files = {
-        "package/unit/test_sample.py": "import utils\n",
-        "users/helpers.py": "import utils\n",
-        "users/conftest.py": "import utils\n",
+        "aoc_framework/package/unit/test_sample.py": "import utils\n",
+        "aoc_framework/users/helpers.py": "import utils\n",
+        "aoc_framework/users/conftest.py": "import utils\n",
     }
     root = make_tests(make_tree, files)
 
     found = scanning.scan_tests(root=root, allow=make_allow())
 
-    assert [item.file for item in found] == ["users/conftest.py"]
+    assert [item.file for item in found] == ["aoc_framework/users/conftest.py"]
 
 
 @pytest.mark.unit
@@ -121,7 +125,7 @@ def test_stale_entries_name_every_unused_entry_and_say_how_to_fix_it(
         THIRD_PARTY_EXCEPTIONS={("mod.py", "bs4"): "temporary"},
         REFERENCES={("mod.py", "~"): "old"},
         DYNAMIC_SITES={"site/__init__.py": "aoc_framework."},
-        TEST_EXCEPTIONS={"users/unit/test_gone.py": "old"},
+        TEST_EXCEPTIONS={"aoc_framework/users/unit/test_gone.py": "old"},
     )
 
     stale = scanning.stale_entries(root=root, allow=allow)
@@ -142,13 +146,60 @@ def test_stale_entries_are_empty_when_every_entry_is_used(
 ) -> None:
     root = make_tree({"mod.py": "import aocd\nx = '~'\n"})
     tests_root = make_tree(
-        {"users/unit/test_x.py": "import os\nos.system('x')\n"}, kind="tests"
+        {"aoc_framework/users/unit/test_x.py": "import os\nos.system('x')\n"},
+        kind="tests",
     )
     assert tests_root == root
     allow = make_allow(
         THIRD_PARTY=frozenset({"aocd"}),
         REFERENCES={("mod.py", "~"): "reason"},
-        TEST_EXCEPTIONS={"users/unit/test_x.py": "reason"},
+        TEST_EXCEPTIONS={"aoc_framework/users/unit/test_x.py": "reason"},
     )
 
     assert scanning.stale_entries(root=root, allow=allow) == []
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    "name",
+    [
+        "bdd/001-multi-user-support/test_sign_in_bdd.py",
+        "bdd/001-multi-user-support/conftest.py",
+        "support/fake_site.py",
+        "support/steps/users.py",
+    ],
+)
+def test_scan_tests_covers_the_bdd_and_support_trees(
+    name: str, scanning: ModuleType, make_tree: TreeMaker, make_allow: AllowMaker
+) -> None:
+    """A forbidden import is flagged in a moved BDD file and in any support module."""
+    root = make_tests(make_tree, {name: "import aoc\n"})
+
+    found = scanning.scan_tests(root=root, allow=make_allow())
+
+    assert [(item.file, item.rule) for item in found] == [(name, "T1")]
+
+
+@pytest.mark.unit
+def test_scan_tests_reads_a_support_module_that_is_not_named_like_a_test(
+    scanning: ModuleType, make_tree: TreeMaker, make_allow: AllowMaker
+) -> None:
+    """Every ``*.py`` under ``tests/support`` is scanned, unlike the module folders."""
+    files = {"support/helper.py": "import subprocess\nsubprocess.run(['x'])\n"}
+    root = make_tests(make_tree, files)
+
+    found = scanning.scan_tests(root=root, allow=make_allow())
+
+    assert [(item.file, item.rule) for item in found] == [("support/helper.py", "T2")]
+
+
+@pytest.mark.unit
+def test_scan_tests_accepts_a_listed_exception_of_a_support_module(
+    scanning: ModuleType, make_tree: TreeMaker, make_allow: AllowMaker
+) -> None:
+    """The exception list is keyed by the path relative to ``tests/``."""
+    files = {"support/helper.py": "import subprocess\nsubprocess.run(['x'])\n"}
+    root = make_tests(make_tree, files)
+    allow = make_allow(TEST_EXCEPTIONS={"support/helper.py": "starts a process"})
+
+    assert scanning.scan_tests(root=root, allow=allow) == []

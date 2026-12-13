@@ -5,8 +5,7 @@ Rules (constitution Principle VIII, ``PYTEST.md`` section 4):
       ``infrastructure``) and any number of stacking marks (``slow``, ``debug``,
       ``flaky``);
     * the kind mark must be the one its folder names: ``unit/``, ``integration/``,
-      ``bdd/`` (``tests/bdd`` and, until feature 013 moves them, the module ``bdd/``
-      folders under ``tests/aoc_framework``) or ``tests/infrastructure/``;
+      ``bdd/`` (only below ``tests/bdd``) or ``tests/infrastructure/``;
     * ``debug`` tests are skipped unless ``--run-debug`` or ``--run-all`` is given.
 """
 
@@ -20,8 +19,6 @@ STACKING_MARKS = frozenset({"slow", "debug", "flaky"})
 FOLDER_TYPES = frozenset({"unit", "integration", "bdd"})
 INFRASTRUCTURE_ROOT = "infrastructure"
 BDD_ROOT = "bdd"
-# Transitional (removed when the BDD files move to tests/bdd): the module bdd/ folders.
-OLD_BDD_ROOT = "aoc_framework"
 DEBUG_REASON = "use --run-debug"
 
 # Hypothesis fails an example that takes longer than a 200 ms deadline, and the suite
@@ -69,11 +66,8 @@ def marker_rule_violation(
             f"{where}: test must live under unit/, integration/, bdd/ or "
             f"tests/infrastructure/ (found: {found})"
         )
-    if expected == "bdd" and parts[0] not in {BDD_ROOT, OLD_BDD_ROOT}:
-        return (
-            f"{where}: bdd/ tests are only allowed under tests/bdd "
-            f"(until they move: tests/{OLD_BDD_ROOT}) (found: {found})"
-        )
+    if expected == "bdd" and parts[0] != BDD_ROOT:
+        return f"{where}: bdd/ tests are only allowed under tests/bdd (found: {found})"
     if marks & TEST_TYPES != {expected}:
         return (
             f"{where}: folder {expected}/ requires @pytest.mark.{expected} "
