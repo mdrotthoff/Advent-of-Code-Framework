@@ -438,8 +438,9 @@ else is observable, the tests that cover it, and a note.
 - **BDD stays with it:** a spec scenario that changes behavior changes its behavior-file
   row and its BDD scenario in the same piece of work.
 - **Guard** (`tests/infrastructure/test_behavior_files.py`): fails for an in-scope module
-  without a behavior file and for a behavior file whose module is gone. While the files
-  are being created a legacy list may name the modules still missing; it can only shrink.
+  without a behavior file, for a behavior file whose module is gone, and for a table row
+  that names no test in its Tests column. While the files are being created a legacy list
+  may name the modules still missing; it can only shrink.
 
 ## 9. Mocking and logging
 
