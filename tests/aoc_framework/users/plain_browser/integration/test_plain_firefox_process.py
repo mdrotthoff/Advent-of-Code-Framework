@@ -3,11 +3,12 @@
 import sys
 import time
 from typing import TYPE_CHECKING
+lazy from collections.abc import Mapping
 
 import pytest
 
 from aoc_framework.users.acquire import BrowserGoneError
-from aoc_framework.users.plain_browser import plain_firefox_factory
+from aoc_framework.users.plain_browser import PlainFirefoxSession, plain_firefox_factory
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -71,7 +72,9 @@ def make_fake_firefox(*, directory: Path, signs_in: bool) -> Path:
     return script
 
 
-def wait_for_cookie(*, session, seconds: float = 20.0):
+def wait_for_cookie(
+    *, session: PlainFirefoxSession, seconds: float = 20.0
+) -> Mapping[str, object]:
     """Poll like the login flow does, with real (short) waits."""
     deadline = time.monotonic() + seconds
     while time.monotonic() < deadline:
@@ -84,7 +87,9 @@ def wait_for_cookie(*, session, seconds: float = 20.0):
 
 
 @pytest.mark.integration
-def test_a_real_process_signs_in_and_the_profile_is_removed(tmp_path: Path):
+def test_a_real_process_signs_in_and_the_profile_is_removed(tmp_path: Path) -> None:
+    """Show that a real process signs in and the profile is removed."""
+    # Arrange
     firefox = make_fake_firefox(directory=tmp_path, signs_in=True)
     session = plain_firefox_factory(
         firefox=firefox,
@@ -95,14 +100,19 @@ def test_a_real_process_signs_in_and_the_profile_is_removed(tmp_path: Path):
 
     session.get("https://example.invalid/login")
     cookie = wait_for_cookie(session=session)
+
+    # Act
     session.quit()
 
+    # Assert
     assert cookie == {"name": "session", "value": SESSION}
     assert list((tmp_path / "profiles").iterdir()) == []
 
 
 @pytest.mark.integration
-def test_a_real_process_that_exits_without_signing_in_is_gone(tmp_path: Path):
+def test_a_real_process_that_exits_without_signing_in_is_gone(tmp_path: Path) -> None:
+    """Show that a real process that exits without signing in is gone."""
+    # Arrange
     firefox = make_fake_firefox(directory=tmp_path, signs_in=False)
     session = plain_firefox_factory(
         firefox=firefox,
@@ -112,6 +122,7 @@ def test_a_real_process_that_exits_without_signing_in_is_gone(tmp_path: Path):
     )
     session.get("https://example.invalid/login")
 
+    # Act / Assert
     with pytest.raises(BrowserGoneError):
         wait_for_cookie(session=session)
     session.quit()
@@ -122,7 +133,9 @@ def test_a_real_process_that_exits_without_signing_in_is_gone(tmp_path: Path):
 @pytest.mark.integration
 def test_a_locked_database_is_read_and_the_window_is_closed_by_the_tool(
     tmp_path: Path,
-):
+) -> None:
+    """Show that a locked database is read and the window is closed by the tool."""
+    # Arrange
     firefox = make_locking_firefox(directory=tmp_path)
     session = plain_firefox_factory(
         firefox=firefox, profile_parent=tmp_path / "profiles", grace_seconds=20.0
@@ -132,8 +145,11 @@ def test_a_locked_database_is_read_and_the_window_is_closed_by_the_tool(
     cookie = wait_for_cookie(session=session)
     started = time.monotonic()
     session.quit()  # a plain terminate request ends the fake program
+
+    # Act
     elapsed = time.monotonic() - started
 
+    # Assert
     assert cookie == {"name": "session", "value": SESSION}
     assert elapsed < 10  # far below the 60 s the program would run
     assert list((tmp_path / "profiles").iterdir()) == []

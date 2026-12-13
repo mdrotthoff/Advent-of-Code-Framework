@@ -5,16 +5,11 @@ The generic aocd-state, fake-owner and loopback-server fixtures are defined in
 fakes are registered here.
 """
 
-from typing import TYPE_CHECKING
-
 import pytest
+from tests.support.file_maker import *  # noqa: F403
 from tests.support.users_cli import *  # noqa: F403
 
 from aoc_framework.users import errors
-
-if TYPE_CHECKING:
-    from pathlib import Path
-
 
 FULL_TOKEN = "53616c7465645f5f0123456789abcdef"  # made-up value, not a real token
 
@@ -188,42 +183,6 @@ def error_cases() -> list[tuple[type[errors.UserError], dict[str, object], list[
 
 
 # --- Shared BDD steps and helpers (used by the ``bdd/`` folders under this package) ---
-
-
-# --- Small files that stand in for Firefox (used by the browser tests) ---
-
-
-class FileMaker:
-    """Creates the small files that stand in for Firefox."""
-
-    @staticmethod
-    def script(path: Path) -> Path:
-        """Create an executable shell script (a launcher), like ``/usr/bin/firefox``."""
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_bytes(b"#!/bin/sh\nexec true\n")
-        path.chmod(0o755)
-        return path
-
-    @staticmethod
-    def binary(path: Path) -> Path:
-        """Create an executable file that starts like a real program (ELF header)."""
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_bytes(b"\x7fELF" + b"\x00" * 12)
-        path.chmod(0o755)
-        return path
-
-    @staticmethod
-    def link(path: Path, *, target: Path) -> Path:
-        """Create a symbolic link ``path`` pointing at ``target``."""
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.symlink_to(target)
-        return path
-
-
-@pytest.fixture
-def files() -> FileMaker:
-    """Return a helper that creates launcher scripts, binaries, and links."""
-    return FileMaker()
 
 
 # --- Scripted hidden prompt (feature 004) ---

@@ -4,6 +4,7 @@ import os
 from typing import TYPE_CHECKING
 
 import pytest
+lazy from tests.support.sign_in_kit import SignInKit
 
 from aoc_framework.users.acquire import refresh_token
 from aoc_framework.users.errors import NoDisplayError, NotInteractiveError
@@ -16,7 +17,7 @@ OLD_TOKEN = "0ld0ld0ld0ld0ld0"
 OPERATIONS = ["sign_in", "refresh_token"]
 
 
-def run(*, operation: str, kit) -> None:
+def run(*, operation: str, kit: SignInKit) -> None:
     """Start the named operation with every collaborator faked."""
     if operation == "sign_in":
         kit.sign_in()
@@ -33,10 +34,13 @@ def run(*, operation: str, kit) -> None:
 @pytest.mark.unit
 @pytest.mark.parametrize("operation", OPERATIONS)
 def test_no_terminal_names_the_operation_and_nothing_starts(
-    kit, set_tty: Callable[[bool], None], operation: str
+    kit: SignInKit, set_tty: Callable[[bool], None], operation: str
 ) -> None:
+    """Show that no terminal names the operation and nothing starts."""
+    # Arrange
     set_tty(False)
 
+    # Act / Assert
     with pytest.raises(NotInteractiveError) as caught:
         run(operation=operation, kit=kit)
 
@@ -48,11 +52,14 @@ def test_no_terminal_names_the_operation_and_nothing_starts(
 @pytest.mark.unit
 @pytest.mark.parametrize("operation", OPERATIONS)
 def test_no_display_names_the_operation_and_nothing_starts(
-    kit, monkeypatch: pytest.MonkeyPatch, operation: str
+    kit: SignInKit, monkeypatch: pytest.MonkeyPatch, operation: str
 ) -> None:
+    """Show that no display names the operation and nothing starts."""
+    # Arrange
     monkeypatch.delenv("DISPLAY", raising=False)
     monkeypatch.delenv("WAYLAND_DISPLAY", raising=False)
 
+    # Act / Assert
     with pytest.raises(NoDisplayError) as caught:
         run(operation=operation, kit=kit)
 
@@ -64,15 +71,18 @@ def test_no_display_names_the_operation_and_nothing_starts(
 @pytest.mark.unit
 @pytest.mark.parametrize("operation", OPERATIONS)
 def test_the_terminal_is_checked_before_the_display(
-    kit,
+    kit: SignInKit,
     set_tty: Callable[[bool], None],
     monkeypatch: pytest.MonkeyPatch,
     operation: str,
 ) -> None:
+    """Show that the terminal is checked before the display."""
+    # Arrange
     set_tty(False)
     monkeypatch.delenv("DISPLAY", raising=False)
     monkeypatch.delenv("WAYLAND_DISPLAY", raising=False)
     assert "DISPLAY" not in os.environ
 
+    # Act / Assert
     with pytest.raises(NotInteractiveError):
         run(operation=operation, kit=kit)
