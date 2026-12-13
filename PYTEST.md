@@ -456,8 +456,9 @@ What exists today, and where it goes:
 
 | Today | Target |
 |---|---|
-| `tests/aoc_framework/users/conftest.py` (`fake_owner_of`, `loopback_advent`, fake drivers) | the definitions move to `tests/support/`; the conftest imports and re-exports them |
-| `tests/aoc_framework/conftest.py`, `surface.py` | stay; shared parts move to `tests/support/` |
+| `tests/support/` (fixture modules with `__all__`, `steps/` without) | done: the fixtures, fakes, autouse isolation and shared steps are defined there once; the conftests under `tests/aoc_framework/` register them by star import |
+| `tests/aoc_framework/conftest.py` | registers `tests/support/` and keeps `surface`, tied to `surface.py` |
+| `tests/aoc_framework/users/conftest.py` | keeps `full_token`, `error_cases` and the file helpers of the user tests |
 
 Why `tests/support/`: conftest scoping stops at the folder, and 26 of the 35 BDD test files
 use fixtures defined in a parent conftest under `tests/aoc_framework/`. A fixture used by
@@ -484,7 +485,6 @@ removed when its branch merges, and the table is deleted at the close-out.
 
 | Rule | Enforced by | State |
 |------|-------------|-------|
-| `tests/support/` for shared fixtures, steps and isolation | B006 | planned |
 | `tests/bdd/<NNN-slug>/` replaces the module `bdd/` folders | B007 | planned |
 | Retrofit of every test and step to the style, package by package | B008 to B016 | planned |
 | Behavior-file guard and its legacy list | B017 | planned |

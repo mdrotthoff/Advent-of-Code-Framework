@@ -72,7 +72,7 @@ GitLab settings (changed in the UI by the project owner, never by Claude): `main
 - Never log, print, read aloud, or commit tokens; messages show at most the last four characters. Do not read `aoc-data/accounts.json` (it holds every token; it replaced `tokens.json` and `users.json`, which are kept untouched as a backup).
 - `sign_in`, `enter_token` and `refresh_token` are explicit and interactive only: never call them automatically, from tests, CI, or background code.
 - The data folder is chosen by `configure_aocd(data_dir=...)`, then the absolute variable `AOC_FRAMEWORK_DATA_DIR`, then the checkout's `aoc-data/`; with none the operation raises `DataFolderNotFoundError`. A raw `AOCD_DIR` is ignored, and a second different explicit folder is refused.
-- Tests use the `fake_owner_of`, `loopback_advent`, and fake-driver fixtures in `tests/aoc_framework/users/conftest.py`; they never use the network or a real browser.
+- Tests use the `fake_owner_of`, `loopback_advent`, and fake-driver fixtures defined in `tests/support/` (registered by the conftests under `tests/aoc_framework/`); they never use the network or a real browser.
 
 ## Rules
 - GitLab (`origin`) is the only place where changes are made. Only the code and the tags also go to the public GitHub repository (remote `github`), by a hand-run, approved push that is never forced, after the history audit passed on the pushed commit (`docs/working-agreements.md`, section 7). Distributions go only to the project's own GitLab package registry; their unchanged files (the same sha256) may also be attached to the GitHub Release of their tag by an approved, hand-run upload (constitution 3.3.0); any other registry needs its own decision.

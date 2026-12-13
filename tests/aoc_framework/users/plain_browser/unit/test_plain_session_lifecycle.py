@@ -146,11 +146,11 @@ def test_only_the_session_cookie_can_be_asked_for(
 
 @pytest.mark.unit
 def test_an_exited_browser_without_a_cookie_is_gone(
-    tmp_path: Path, fake_popen, fake_clock
+    tmp_path: Path, fake_popen, monotonic_clock
 ):
-    session = start(tmp_path=tmp_path, popen=fake_popen, clock=fake_clock)
+    session = start(tmp_path=tmp_path, popen=fake_popen, clock=monotonic_clock)
     session.get(URL)
-    fake_clock.now = 10.0  # the window was open for a while, then closed
+    monotonic_clock.now = 10.0  # the window was open for a while, then closed
     fake_popen.process.exit()
 
     with pytest.raises(BrowserGoneError):
@@ -373,15 +373,15 @@ def test_a_launcher_script_on_the_path_puts_the_profile_in_the_snap_folder(
 
 @pytest.mark.unit
 def test_firefox_exiting_at_once_is_a_start_failure_with_its_last_message(
-    tmp_path: Path, fake_popen, fake_clock
+    tmp_path: Path, fake_popen, monotonic_clock
 ):
-    session = start(tmp_path=tmp_path, popen=fake_popen, clock=fake_clock)
+    session = start(tmp_path=tmp_path, popen=fake_popen, clock=monotonic_clock)
     fake_popen.on_start = write_log(
         "first line\n\nCannot open the profile folder: permission denied\n\n"
     )
     fake_popen.process.exit_status = 3
     session.get(URL)
-    fake_clock.now = 0.5
+    monotonic_clock.now = 0.5
     fake_popen.process.exit()
 
     with pytest.raises(BrowserStartError) as caught:
@@ -396,9 +396,9 @@ def test_firefox_exiting_at_once_is_a_start_failure_with_its_last_message(
 
 @pytest.mark.unit
 def test_a_start_failure_without_any_log_text_gives_the_status_only(
-    tmp_path: Path, fake_popen, fake_clock
+    tmp_path: Path, fake_popen, monotonic_clock
 ):
-    session = start(tmp_path=tmp_path, popen=fake_popen, clock=fake_clock)
+    session = start(tmp_path=tmp_path, popen=fake_popen, clock=monotonic_clock)
     session.get(URL)
     fake_popen.process.exit()
 
@@ -410,8 +410,10 @@ def test_a_start_failure_without_any_log_text_gives_the_status_only(
 
 
 @pytest.mark.unit
-def test_a_missing_log_file_is_not_an_error(tmp_path: Path, fake_popen, fake_clock):
-    session = start(tmp_path=tmp_path, popen=fake_popen, clock=fake_clock)
+def test_a_missing_log_file_is_not_an_error(
+    tmp_path: Path, fake_popen, monotonic_clock
+):
+    session = start(tmp_path=tmp_path, popen=fake_popen, clock=monotonic_clock)
     fake_popen.on_start = remove_log
     session.get(URL)
     fake_popen.process.exit()
@@ -422,10 +424,10 @@ def test_a_missing_log_file_is_not_an_error(tmp_path: Path, fake_popen, fake_clo
 
 @pytest.mark.unit
 def test_the_start_log_is_given_to_firefox_and_deleted_with_the_profile(
-    tmp_path: Path, fake_popen, fake_clock
+    tmp_path: Path, fake_popen, monotonic_clock
 ):
     fake_popen.process.exits_on_terminate = True
-    session = start(tmp_path=tmp_path, popen=fake_popen, clock=fake_clock)
+    session = start(tmp_path=tmp_path, popen=fake_popen, clock=monotonic_clock)
 
     session.get(URL)
 
@@ -438,18 +440,18 @@ def test_the_start_log_is_given_to_firefox_and_deleted_with_the_profile(
 
 @pytest.mark.unit
 def test_an_exit_just_inside_the_start_window_counts_as_a_start_failure(
-    tmp_path: Path, fake_popen, fake_clock
+    tmp_path: Path, fake_popen, monotonic_clock
 ):
     session = plain_firefox_factory(
         firefox=Path("firefox"),
         profile_parent=tmp_path,
         popen=fake_popen,
         sleep=Sleeps(),
-        monotonic=fake_clock,
+        monotonic=monotonic_clock,
         start_failure_seconds=2.0,
     )
     session.get(URL)
-    fake_clock.now = 1.9
+    monotonic_clock.now = 1.9
     fake_popen.process.exit()
 
     with pytest.raises(BrowserStartError):
@@ -458,18 +460,18 @@ def test_an_exit_just_inside_the_start_window_counts_as_a_start_failure(
 
 @pytest.mark.unit
 def test_an_exit_at_the_start_window_limit_is_a_closed_window(
-    tmp_path: Path, fake_popen, fake_clock
+    tmp_path: Path, fake_popen, monotonic_clock
 ):
     session = plain_firefox_factory(
         firefox=Path("firefox"),
         profile_parent=tmp_path,
         popen=fake_popen,
         sleep=Sleeps(),
-        monotonic=fake_clock,
+        monotonic=monotonic_clock,
         start_failure_seconds=2.0,
     )
     session.get(URL)
-    fake_clock.now = 2.0
+    monotonic_clock.now = 2.0
     fake_popen.process.exit()
 
     with pytest.raises(BrowserGoneError):
