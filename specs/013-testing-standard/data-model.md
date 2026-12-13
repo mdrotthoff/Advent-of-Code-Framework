@@ -79,7 +79,7 @@ A table in `PYTEST.md`: rule, enforced by (branch), state. Rows are removed as t
 | Function definitions | 1,536 today: 1,528 in scope (users 554, tools 303, site 217, cache 215, infrastructure 181 in `repository` and `infra`, private_files 28, package 26, _about 4) and 8 in the four example test files that are removed |
 | Feature files / scenarios | 35 / 211 (001: 41, 002: 43, 003: 62, 004: 50, 005: 8, 006: 7) |
 | In-scope modules | 41 |
-| Branches | 23 (`013-000` to `013-022`) |
+| Branches | 24 (`013-000` to `013-023`) |
 | Collected items | 2,742 in all today (BDD 227 collected for 211 scenarios; infrastructure 279 collected for 181 definitions) |
 
 A count always names its unit: collected items (`pytest --collect-only -q`) for before and after comparisons, function definitions only for sizing. The counts are re-taken when each branch is planned.

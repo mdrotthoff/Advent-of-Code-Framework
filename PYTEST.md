@@ -488,5 +488,5 @@ removed when its branch merges, and the table is deleted at the close-out.
 |------|-------------|-------|
 | Retrofit of every test and step to the style, package by package | B008 to B016 | planned |
 | Behavior-file guard and its legacy list | B017 | planned |
-| Behavior files for every in-scope module | B018 to B020 | planned |
-| Strict guards; no legacy list, no transition note | B021 | planned |
+| Behavior files for every in-scope module | B018 to B021 | planned |
+| Strict guards; no legacy list, no transition note | B022 | planned |

@@ -63,7 +63,7 @@ Three further independent reviewers (consistency, repository feasibility, consti
 
 - Q: Which constitution version? → A: **4.0.0**. Governance calls redefining a principle MAJOR, and Principle VIII's naming, coverage scope and layout are redefined; the deletion of the transitional clause at close-out is **4.0.1**.
 - Q: How is a behavior row that exposes a real defect handled, given that tests are written first and package code may not change? → A: The red step is a local, uncommitted mutation of the module (recorded in the merge request). A test that fails on correct behavior is a defect row: it becomes a strict `xfail` carrying the `/gl-issue` number, the row stays `NEEDS REVIEW`, and no code is fixed.
-- Q: Is there an audit checkpoint and a record of the post-merge steps? → A: The owner runs the full-history audit once after the BDD move (branch 007), before the retrofit starts; a final small branch `013-022-record-close-out` records the owner's final audit and the mirror push in the task file and the specification.
+- Q: Is there an audit checkpoint and a record of the post-merge steps? → A: The owner runs the full-history audit once after the BDD move (branch 007), before the retrofit starts; a final small branch `013-023-record-close-out` records the owner's final audit and the mirror push in the task file and the specification.
 - Q: Where does the Sync Impact Report go? → A: Into the commit and merge request text, never into the constitution file (the guard fails on such a comment).
 - Q: How far does the transitional clause reach? → A: Over every row still open in the Transition status table: the legacy lists, the per-package Ruff lines, the old folders and the old coverage option, and the new trees that do not exist yet.
 
@@ -234,7 +234,7 @@ The Transition status table, both legacy lists and their handling are removed, t
 
 **Process and close-out (story 6)**
 
-- **FR-027**: The feature MUST be delivered by the branches named `013-000-…` (this specification and design) and `013-001-…` onward, one merge request each (`013-022-record-close-out`, after the mirror push, records the owner-only post-merge steps), created only with `/gl-branch`, never committed to `main`, never deleted; each leaves the whole suite, the coverage gate, Ruff and Pyrefly green.
+- **FR-027**: The feature MUST be delivered by the branches named `013-000-…` (this specification and design) and `013-001-…` onward, one merge request each (`013-023-record-close-out`, after the mirror push, records the owner-only post-merge steps), created only with `/gl-branch`, never committed to `main`, never deleted; each leaves the whole suite, the coverage gate, Ruff and Pyrefly green.
 - **FR-028**: Every change to a file that a test can read MUST be preceded by its test (red, then green), and each commit and merge request MUST be approved separately.
 - **FR-029**: The close-out MUST delete the Transition status table, both legacy lists and the code that reads them, the transitional clause of the constitution (version 4.0.1) and the transitional ignores, and set the specification status to Implemented.
 - **FR-030**: The feature MUST NOT change any file under `src/aoc_framework`, bump the version or add a change-log entry; the sources `src/aoc` and `src/utils` MUST stay where they are.
