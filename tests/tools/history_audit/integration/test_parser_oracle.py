@@ -104,6 +104,8 @@ def oracle(repo: Repo) -> tuple[set[tuple[str, str]], int]:
 def test_the_parser_agrees_with_git_on_generated_histories(
     make_repo: Callable[..., Repo], plans: list[dict[str, str | None]]
 ) -> None:
+    """Show that the parser agrees with git on generated histories."""
+    # Arrange
     repo = make_repo("oracle")
     for plan in plans:
         files = {name: text for name, text in plan.items() if text is not None}
@@ -126,6 +128,9 @@ def test_the_parser_agrees_with_git_on_generated_histories(
         elif isinstance(event, audit.AddedLine):
             added += 1
 
+    # Act
     expected_pairs, expected_added = oracle(repo)
+
+    # Assert
     assert pairs == expected_pairs
     assert added == expected_added

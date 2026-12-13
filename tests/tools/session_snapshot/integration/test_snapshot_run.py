@@ -12,10 +12,14 @@ import stat
 import subprocess
 import sys
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import pytest
 
 from tools import session_snapshot as snap
+
+if TYPE_CHECKING:
+    from tests.support.tools_snapshot import Kit, Workspace
 
 HEX64 = "0123456789abcdef" * 4
 GITLAB = "glpat-" + "x" * 12
@@ -32,7 +36,7 @@ LAYOUT = {
 SCRIPT = Path(snap.__file__).resolve()
 
 
-def snapshot_of(workspace) -> Path:
+def snapshot_of(workspace: Workspace) -> Path:
     """Return the finished snapshot folder of the fixed ``NOW``."""
     return workspace.out_root / workspace.snapshot_name
 
@@ -45,7 +49,7 @@ def deny_reading(*, monkeypatch: pytest.MonkeyPatch, path: Path) -> None:
     """
     real_open = os.open
 
-    def refusing(file, *args, **kwargs):
+    def refusing(file: str | Path, *args: int, **kwargs: int | None) -> int:
         if Path(file) == path:
             raise PermissionError(13, "Permission denied", str(file))
         return real_open(file, *args, **kwargs)
@@ -53,7 +57,7 @@ def deny_reading(*, monkeypatch: pytest.MonkeyPatch, path: Path) -> None:
     monkeypatch.setattr(os, "open", refusing)
 
 
-def leftovers(workspace) -> list[str]:
+def leftovers(workspace: Workspace) -> list[str]:
     """Return what is in the out-root besides finished snapshots and ``LATEST``."""
     if not workspace.out_root.exists():
         return []
@@ -76,10 +80,13 @@ def tree_text(folder: Path) -> str:
 
 @pytest.mark.integration
 def test_a_run_writes_the_layout_of_the_handoff_document(
-    workspace, run_args, capsys
+    workspace: Workspace, run_args: list[str], capsys: pytest.CaptureFixture[str]
 ) -> None:
+    """Show that a run writes the layout of the handoff document."""
+    # Act
     code = snap.main(argv=run_args)
 
+    # Assert
     folder = snapshot_of(workspace)
     assert code == 0
     assert capsys.readouterr().out.strip() == str(folder)
@@ -113,13 +120,18 @@ def test_a_run_writes_the_layout_of_the_handoff_document(
 
 
 @pytest.mark.integration
-def test_the_modes_are_owner_only(workspace, run_args) -> None:
+def test_the_modes_are_owner_only(workspace: Workspace, run_args: list[str]) -> None:
+    """Show that the modes are owner only."""
+    # Arrange
     old = os.umask(0)
+
+    # Act
     try:
         snap.main(argv=run_args)
     finally:
         os.umask(old)
 
+    # Assert
     folder = snapshot_of(workspace)
     for path in [folder, *folder.rglob("*")]:
         mode = stat.S_IMODE(path.stat().st_mode)
@@ -128,13 +140,18 @@ def test_the_modes_are_owner_only(workspace, run_args) -> None:
 
 
 @pytest.mark.integration
-def test_the_patches_and_untracked_files_are_captured(workspace, run_args, kit) -> None:
+def test_the_patches_and_untracked_files_are_captured(
+    workspace: Workspace, run_args: list[str], kit: Kit
+) -> None:
+    """Show that the patches and untracked files are captured."""
+    # Arrange
     kit.write(workspace.repo / "README.md", "# changed\n")  # unstaged
     kit.write(workspace.repo / "staged.txt", "new\n")
     kit.git(workspace.repo, "add", "staged.txt")
     kit.write(workspace.repo / "notes" / "idea.md", "an idea\n")  # untracked
     kit.write(workspace.repo / "data.bin", "binary-ish")  # wrong suffix
 
+    # Act / Assert
     assert snap.main(argv=run_args) == 0
 
     git_folder = snapshot_of(workspace) / "git"
@@ -151,10 +168,15 @@ def test_the_patches_and_untracked_files_are_captured(workspace, run_args, kit) 
 
 
 @pytest.mark.integration
-def test_a_lock_file_diff_does_not_stop_the_run(workspace, run_args, kit) -> None:
+def test_a_lock_file_diff_does_not_stop_the_run(
+    workspace: Workspace, run_args: list[str], kit: Kit
+) -> None:
+    """Show that a lock file diff does not stop the run."""
+    # Arrange
     kit.write(workspace.repo / "uv.lock", 'hash = "sha256:' + "b" * 64 + '"\n')
     kit.git(workspace.repo, "add", "uv.lock")
 
+    # Act / Assert
     assert snap.main(argv=run_args) == 0
 
     assert "sha256:" in (snapshot_of(workspace) / "git" / "staged.patch").read_text(
@@ -164,11 +186,17 @@ def test_a_lock_file_diff_does_not_stop_the_run(workspace, run_args, kit) -> Non
 
 @pytest.mark.integration
 def test_a_bare_sha256_secret_in_a_diff_stops_the_run(
-    workspace, run_args, kit, capsys
+    workspace: Workspace,
+    run_args: list[str],
+    kit: Kit,
+    capsys: pytest.CaptureFixture[str],
 ) -> None:
+    """Show that a bare sha256 secret in a diff stops the run."""
+    # Arrange
     kit.write(workspace.repo / "notes.txt", "sha256:" + "c" * 64 + "\n")
     kit.git(workspace.repo, "add", "notes.txt")
 
+    # Act / Assert
     assert snap.main(argv=run_args) == 1
 
     err = capsys.readouterr().err
@@ -178,10 +206,15 @@ def test_a_bare_sha256_secret_in_a_diff_stops_the_run(
 
 
 @pytest.mark.integration
-def test_a_tracked_env_file_is_not_in_the_patch(workspace, run_args, kit) -> None:
+def test_a_tracked_env_file_is_not_in_the_patch(
+    workspace: Workspace, run_args: list[str], kit: Kit
+) -> None:
+    """Show that a tracked env file is not in the patch."""
+    # Arrange
     kit.write(workspace.repo / ".env", "TOKEN=" + HEX64 + "\n")
     kit.git(workspace.repo, "add", "-f", ".env")
 
+    # Act / Assert
     assert snap.main(argv=run_args) == 0
 
     patch = (snapshot_of(workspace) / "git" / "staged.patch").read_text("utf-8")
@@ -191,12 +224,19 @@ def test_a_tracked_env_file_is_not_in_the_patch(workspace, run_args, kit) -> Non
 
 @pytest.mark.integration
 def test_a_token_in_a_copied_untracked_file_stops_the_run(
-    workspace, run_args, kit, capsys
+    workspace: Workspace,
+    run_args: list[str],
+    kit: Kit,
+    capsys: pytest.CaptureFixture[str],
 ) -> None:
+    """Show that a token in a copied untracked file stops the run."""
+    # Arrange
     kit.write(workspace.repo / "leak.txt", "x " + kit.fake_token() + "\n")
 
+    # Act
     code = snap.main(argv=run_args)
 
+    # Assert
     captured = capsys.readouterr()
     assert code == 1
     assert "leak.txt" in captured.err
@@ -208,11 +248,20 @@ def test_a_token_in_a_copied_untracked_file_stops_the_run(
 
 
 @pytest.mark.integration
-def test_a_token_in_a_plan_file_stops_the_run(workspace, run_args, kit, capsys) -> None:
+def test_a_token_in_a_plan_file_stops_the_run(
+    workspace: Workspace,
+    run_args: list[str],
+    kit: Kit,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """Show that a token in a plan file stops the run."""
+    # Arrange
     kit.write(workspace.plan_file, "plan\n" + GITLAB + "\n")
 
+    # Act
     code = snap.main(argv=run_args)
 
+    # Assert
     assert code == 1
     assert "GitLab token" in capsys.readouterr().err
     assert not snapshot_of(workspace).exists()
@@ -221,12 +270,19 @@ def test_a_token_in_a_plan_file_stops_the_run(workspace, run_args, kit, capsys) 
 
 @pytest.mark.integration
 def test_a_token_in_the_notes_stops_the_run_before_any_copy(
-    workspace, run_args, kit, capsys
+    workspace: Workspace,
+    run_args: list[str],
+    kit: Kit,
+    capsys: pytest.CaptureFixture[str],
 ) -> None:
+    """Show that a token in the notes stops the run before any copy."""
+    # Arrange
     kit.write(workspace.notes, "## decisions\n" + kit.fake_token() + "\n")
 
+    # Act
     code = snap.main(argv=run_args)
 
+    # Assert
     captured = capsys.readouterr()
     assert code == 1
     assert "notes" in captured.err
@@ -236,14 +292,18 @@ def test_a_token_in_the_notes_stops_the_run_before_any_copy(
 
 @pytest.mark.integration
 def test_an_existing_snapshot_folder_is_not_overwritten(
-    workspace, run_args, capsys
+    workspace: Workspace, run_args: list[str], capsys: pytest.CaptureFixture[str]
 ) -> None:
+    """Show that an existing snapshot folder is not overwritten."""
+    # Arrange
     folder = snapshot_of(workspace)
     folder.mkdir(parents=True)
     (folder / "keep.txt").write_text("mine", encoding="utf-8")
 
+    # Act
     code = snap.main(argv=run_args)
 
+    # Assert
     assert code == 1
     assert "already exists" in capsys.readouterr().err
     assert [p.name for p in folder.iterdir()] == ["keep.txt"]
@@ -252,14 +312,18 @@ def test_an_existing_snapshot_folder_is_not_overwritten(
 
 @pytest.mark.integration
 def test_a_stale_partial_folder_is_refused_and_left_alone(
-    workspace, run_args, capsys
+    workspace: Workspace, run_args: list[str], capsys: pytest.CaptureFixture[str]
 ) -> None:
+    """Show that a stale partial folder is refused and left alone."""
+    # Arrange
     partial = workspace.out_root / (workspace.snapshot_name + ".partial")
     partial.mkdir(parents=True)
     (partial / "old.txt").write_text("stale", encoding="utf-8")
 
+    # Act
     code = snap.main(argv=run_args)
 
+    # Assert
     assert code == 1
     assert "partial" in capsys.readouterr().err
     assert (partial / "old.txt").read_text(encoding="utf-8") == "stale"
@@ -267,10 +331,15 @@ def test_a_stale_partial_folder_is_refused_and_left_alone(
 
 
 @pytest.mark.integration
-def test_a_symlinked_untracked_file_is_not_followed(workspace, run_args, kit) -> None:
+def test_a_symlinked_untracked_file_is_not_followed(
+    workspace: Workspace, run_args: list[str], kit: Kit
+) -> None:
+    """Show that a symlinked untracked file is not followed."""
+    # Arrange
     outside = kit.write(workspace.root / "outside.md", "outside content\n")
     (workspace.repo / "link.md").symlink_to(outside)
 
+    # Act / Assert
     assert snap.main(argv=run_args) == 0
 
     folder = snapshot_of(workspace)
@@ -281,11 +350,15 @@ def test_a_symlinked_untracked_file_is_not_followed(workspace, run_args, kit) ->
 
 @pytest.mark.integration
 def test_the_out_root_inside_the_repository_is_not_copied_again(
-    workspace, run_args
+    workspace: Workspace, run_args: list[str]
 ) -> None:
+    """Show that the out root inside the repository is not copied again."""
+    # Arrange
     inside = workspace.repo / "snapshots"
     first = [*run_args]
     first[first.index("--out-root") + 1] = str(inside)
+
+    # Act / Assert
     assert snap.main(argv=first) == 0
     second = [*first]
     second[second.index("--now") + 1] = "2026-11-28T12:34:57+00:00"
@@ -303,8 +376,10 @@ def test_the_out_root_inside_the_repository_is_not_copied_again(
 
 @pytest.mark.integration
 def test_the_fake_data_and_glab_folders_are_neither_read_nor_copied(
-    workspace, run_args, kit
+    workspace: Workspace, run_args: list[str], kit: Kit
 ) -> None:
+    """Show that the fake data and glab folders are neither read nor copied."""
+    # Act / Assert
     assert snap.main(argv=run_args) == 0
 
     text = tree_text(snapshot_of(workspace))
@@ -316,13 +391,20 @@ def test_the_fake_data_and_glab_folders_are_neither_read_nor_copied(
 
 @pytest.mark.integration
 def test_a_plan_outside_the_plans_folder_is_refused(
-    workspace, run_args, kit, capsys
+    workspace: Workspace,
+    run_args: list[str],
+    kit: Kit,
+    capsys: pytest.CaptureFixture[str],
 ) -> None:
+    """Show that a plan outside the plans folder is refused."""
+    # Arrange
     elsewhere = kit.write(workspace.root / "elsewhere.md", "not a plan\n")
     kit.write(workspace.notes, "## plans\n- " + str(elsewhere) + "\n")
 
+    # Act
     code = snap.main(argv=run_args)
 
+    # Assert
     assert code == 1
     assert "elsewhere.md" in capsys.readouterr().err
     assert leftovers(workspace) == []
@@ -330,24 +412,37 @@ def test_a_plan_outside_the_plans_folder_is_refused(
 
 @pytest.mark.integration
 def test_a_credentials_file_listed_as_a_plan_is_refused(
-    workspace, run_args, kit, capsys
+    workspace: Workspace,
+    run_args: list[str],
+    kit: Kit,
+    capsys: pytest.CaptureFixture[str],
 ) -> None:
+    """Show that a credentials file listed as a plan is refused."""
+    # Arrange
     credentials = workspace.claude_dir / "plans" / ".credentials.json"
     kit.write(credentials, "{}")
     kit.write(workspace.notes, "## plans\n- " + str(credentials) + "\n")
 
+    # Act / Assert
     assert snap.main(argv=run_args) == 1
     assert ".credentials.json" in capsys.readouterr().err
 
 
 @pytest.mark.integration
 def test_an_unreadable_input_stops_the_run_naming_the_file(
-    workspace, run_args, capsys, monkeypatch
+    workspace: Workspace,
+    run_args: list[str],
+    capsys: pytest.CaptureFixture[str],
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
+    """Show that an unreadable input stops the run naming the file."""
+    # Arrange
     deny_reading(monkeypatch=monkeypatch, path=workspace.plan_file)
 
+    # Act
     code = snap.main(argv=run_args)
 
+    # Assert
     assert code == 1
     assert "wanted-plan.md" in capsys.readouterr().err
     assert not snapshot_of(workspace).exists()
@@ -355,7 +450,11 @@ def test_an_unreadable_input_stops_the_run_naming_the_file(
 
 
 @pytest.mark.integration
-def test_a_run_without_notes_or_memory_still_writes_a_snapshot(workspace, kit) -> None:
+def test_a_run_without_notes_or_memory_still_writes_a_snapshot(
+    workspace: Workspace, kit: Kit
+) -> None:
+    """Show that a run without notes or memory still writes a snapshot."""
+    # Arrange
     arguments = [
         "--repo",
         str(workspace.repo),
@@ -367,6 +466,7 @@ def test_a_run_without_notes_or_memory_still_writes_a_snapshot(workspace, kit) -
         kit.now,
     ]
 
+    # Act / Assert
     assert snap.main(argv=arguments) == 0
 
     folder = snapshot_of(workspace)
@@ -376,12 +476,20 @@ def test_a_run_without_notes_or_memory_still_writes_a_snapshot(workspace, kit) -
 
 
 @pytest.mark.integration
-def test_a_refused_input_folder_stops_the_run(workspace, run_args, kit, capsys) -> None:
+def test_a_refused_input_folder_stops_the_run(
+    workspace: Workspace,
+    run_args: list[str],
+    kit: Kit,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """Show that a refused input folder stops the run."""
+    # Arrange
     bad = workspace.home / "aoc-data" / "notes.md"
     kit.write(bad, "## decisions\nx\n")
     arguments = [*run_args]
     arguments[arguments.index("--notes") + 1] = str(bad)
 
+    # Act / Assert
     assert snap.main(argv=arguments) == 1
     assert "aoc-data" in capsys.readouterr().err
 
@@ -394,7 +502,11 @@ def test_a_refused_input_folder_stops_the_run(workspace, run_args, kit, capsys) 
 
 
 @pytest.mark.integration
-def test_the_repository_is_unchanged_by_a_run(workspace, run_args, kit) -> None:
+def test_the_repository_is_unchanged_by_a_run(
+    workspace: Workspace, run_args: list[str], kit: Kit
+) -> None:
+    """Show that the repository is unchanged by a run."""
+    # Arrange
     kit.write(workspace.repo / "README.md", "# changed\n")
     kit.write(workspace.repo / "new.md", "new\n")
     before = (
@@ -404,6 +516,7 @@ def test_the_repository_is_unchanged_by_a_run(workspace, run_args, kit) -> None:
         kit.git(workspace.repo, "branch", "--list"),
     )
 
+    # Act / Assert
     assert snap.main(argv=run_args) == 0
 
     after = (
@@ -417,12 +530,18 @@ def test_the_repository_is_unchanged_by_a_run(workspace, run_args, kit) -> None:
 
 @pytest.mark.integration
 def test_a_decoy_index_file_variable_is_not_used_or_touched(
-    workspace, run_args, monkeypatch, tmp_path
+    workspace: Workspace,
+    run_args: list[str],
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
 ) -> None:
+    """Show that a decoy index file variable is not used or touched."""
+    # Arrange
     decoy = tmp_path / "decoy-index"
     decoy.write_bytes(b"decoy")
     monkeypatch.setenv("GIT_INDEX_FILE", str(decoy))
 
+    # Act / Assert
     assert snap.main(argv=run_args) == 0
 
     assert decoy.read_bytes() == b"decoy"
@@ -433,8 +552,10 @@ def test_a_decoy_index_file_variable_is_not_used_or_touched(
 
 @pytest.mark.integration
 def test_the_script_runs_as_a_program_and_reports_its_exit_status(
-    workspace, run_args
+    workspace: Workspace, run_args: list[str]
 ) -> None:
+    """Show that the script runs as a program and reports its exit status."""
+    # Arrange
     environment = {
         key: value for key, value in os.environ.items() if not key.startswith("GIT_")
     }
@@ -452,6 +573,8 @@ def test_the_script_runs_as_a_program_and_reports_its_exit_status(
         check=False,
         env=environment,
     )
+
+    # Act
     bad = subprocess.run(  # noqa: S603
         [sys.executable, str(SCRIPT), "--nope"],
         capture_output=True,
@@ -460,16 +583,20 @@ def test_the_script_runs_as_a_program_and_reports_its_exit_status(
         env=environment,
     )
 
+    # Assert
     assert (done.returncode, again.returncode, bad.returncode) == (0, 1, 2)
     assert done.stdout.strip() == str(snapshot_of(workspace))
 
 
 @pytest.mark.integration
 def test_a_notes_file_that_cannot_be_used_stops_the_run(
-    workspace, run_args, capsys
+    workspace: Workspace, run_args: list[str], capsys: pytest.CaptureFixture[str]
 ) -> None:
+    """Show that a notes file that cannot be used stops the run."""
+    # Arrange
     workspace.notes.write_bytes(b"\xff\xfe\x00")
 
+    # Act / Assert
     assert snap.main(argv=run_args) == 1
     assert "notes file" in capsys.readouterr().err
     assert not workspace.out_root.exists()
@@ -477,12 +604,19 @@ def test_a_notes_file_that_cannot_be_used_stops_the_run(
 
 @pytest.mark.integration
 def test_a_memory_file_that_cannot_be_read_stops_the_run(
-    workspace, run_args, capsys, monkeypatch
+    workspace: Workspace,
+    run_args: list[str],
+    capsys: pytest.CaptureFixture[str],
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
+    """Show that a memory file that cannot be read stops the run."""
+    # Arrange
     deny_reading(monkeypatch=monkeypatch, path=workspace.memory_file)
 
+    # Act
     code = snap.main(argv=run_args)
 
+    # Assert
     assert code == 1
     assert "MEMORY.md" in capsys.readouterr().err
     assert leftovers(workspace) == []
@@ -490,12 +624,15 @@ def test_a_memory_file_that_cannot_be_read_stops_the_run(
 
 @pytest.mark.integration
 def test_an_untracked_file_with_a_refused_name_is_listed_but_not_copied(
-    workspace, run_args, kit
+    workspace: Workspace, run_args: list[str], kit: Kit
 ) -> None:
+    """Show that an untracked file with a refused name is listed but not copied."""
+    # Arrange
     kit.write(workspace.repo / "sub" / "config.json", "{}")
     kit.write(workspace.repo / "sub" / "settings.txt", "fine\n")
     kit.write(workspace.repo / "sub" / ".env.txt", "a=b\n")
 
+    # Act / Assert
     assert snap.main(argv=run_args) == 0
 
     folder = snapshot_of(workspace) / "git"
@@ -508,8 +645,13 @@ def test_an_untracked_file_with_a_refused_name_is_listed_but_not_copied(
 
 @pytest.mark.integration
 def test_a_folder_that_appears_before_the_rename_is_not_overwritten(
-    workspace, run_args, monkeypatch, capsys
+    workspace: Workspace,
+    run_args: list[str],
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
 ) -> None:
+    """Show that a folder that appears before the rename is not overwritten."""
+    # Arrange
     real_scan = snap.scan_folder
 
     def scan_then_appear(*, folder: Path) -> list[tuple[str, str]]:
@@ -517,8 +659,10 @@ def test_a_folder_that_appears_before_the_rename_is_not_overwritten(
         (workspace.out_root / workspace.snapshot_name).mkdir()
         return found
 
+    # Act
     monkeypatch.setattr(snap, "scan_folder", scan_then_appear)
 
+    # Assert
     assert snap.main(argv=run_args) == 1
     assert "already exists" in capsys.readouterr().err
     assert leftovers(workspace) == []
@@ -526,10 +670,16 @@ def test_a_folder_that_appears_before_the_rename_is_not_overwritten(
 
 @pytest.mark.integration
 def test_the_module_runs_as_a_script_in_this_process(
-    workspace, run_args, monkeypatch, capsys
+    workspace: Workspace,
+    run_args: list[str],
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
 ) -> None:
+    """Show that the module runs as a script in this process."""
+    # Arrange
     monkeypatch.setattr(sys, "argv", [str(SCRIPT), *run_args])
 
+    # Act / Assert
     with pytest.raises(SystemExit) as caught:
         runpy.run_path(str(SCRIPT), run_name="__main__")
 
@@ -540,8 +690,14 @@ def test_the_module_runs_as_a_script_in_this_process(
 @pytest.mark.integration
 @pytest.mark.parametrize("kind", ["symlink", "env"])
 def test_a_memory_file_that_must_not_be_copied_stops_the_run(
-    workspace, run_args, kit, capsys, kind: str
+    workspace: Workspace,
+    run_args: list[str],
+    kit: Kit,
+    capsys: pytest.CaptureFixture[str],
+    kind: str,
 ) -> None:
+    """Show that a memory file that must not be copied stops the run."""
+    # Arrange
     memory = workspace.memory_file.parent
     if kind == "symlink":
         target = kit.write(workspace.root / "elsewhere.md", "x\n")
@@ -549,6 +705,7 @@ def test_a_memory_file_that_must_not_be_copied_stops_the_run(
     else:
         kit.write(memory / ".env.md", "x\n")
 
+    # Act / Assert
     assert snap.main(argv=run_args) == 1
     assert "memory file" in capsys.readouterr().err
     assert leftovers(workspace) == []
