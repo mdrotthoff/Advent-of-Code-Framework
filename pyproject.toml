@@ -64,7 +64,7 @@ asyncio_default_fixture_loop_scope = "function"
 markers = [
     "unit: tests of a single unit in isolation",
     "integration: tests of real collaborating modules",
-    "bdd: Gherkin behavior tests (tests/bdd; until they move, the module bdd/ folders)",
+    "bdd: Gherkin behavior tests (tests/bdd/<NNN-slug>/ only)",
     "infrastructure: guards of the repository itself (tests/infrastructure)",
     "slow: takes more than 5 seconds; stacks on a kind mark",
     "debug: runs only with --run-debug or --run-all; stacks on a kind mark",
@@ -130,10 +130,14 @@ convention = "google"
 "tests/aoc_framework/users/conftest.py" = ["ANN", "D101", "D102", "D103"]  # B013
 "tests/tools/**" = ["ANN", "D101", "D102", "D103"]  # B014
 "tests/infrastructure/**" = ["ANN", "D101", "D102", "D103"]  # B015
-"tests/**/bdd/**" = [
+"tests/bdd/**" = [
     "ARG001",  # a step receives every parsed Gherkin value and fixture by name, used or not
     "PLR0913", # steps take many fixtures
     "PLR0917", # same: pytest-bdd passes steps their arguments by name
+    "ANN",     # transitional: B016 retrofits the steps and deletes these three lines
+    "D101",
+    "D102",
+    "D103",
 ]
 # pytest-bdd evaluates the annotations of a step and of a fixture it reads at run time,
 # so the imports they need must be real imports, never under TYPE_CHECKING (PYTEST.md).

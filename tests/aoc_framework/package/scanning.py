@@ -1,7 +1,7 @@
 """AST scanners for the framework boundary guards (feature 005, user story 1).
 
-Rules checked on ``src/aoc_framework`` (B1 to B5) and on ``tests/aoc_framework`` (T1,
-T2) are described in
+Rules checked on ``src/aoc_framework`` (B1 to B5) and on ``tests/aoc_framework``,
+``tests/bdd`` and ``tests/support`` (T1, T2) are described in
 ``specs/005-installable-framework/contracts/boundary-rules.md``. The scanner only
 parses files, it never imports them. This is a plain module: the package conftest (and
 ``tests/infrastructure``) load it by path.
@@ -9,7 +9,8 @@ parses files, it never imports them. This is a plain module: the package conftes
 The ``allow`` argument is the loaded ``allowlists`` module (or any object with the same
 attributes): ``THIRD_PARTY``, ``THIRD_PARTY_EXCEPTIONS``, ``REFERENCES``,
 ``DYNAMIC_SITES`` and ``TEST_EXCEPTIONS``. Entries are keyed by files relative to the
-scanned ``src/aoc_framework`` or ``tests/aoc_framework`` folder.
+scanned ``src/aoc_framework`` folder (source entries) or to ``tests/`` (test
+exceptions, for example ``aoc_framework/users/paths/unit/test_paths.py``).
 """
 
 import ast
@@ -20,6 +21,7 @@ from typing import Any
 lazy from collections.abc import Iterator
 
 HINT = "see tests/aoc_framework/package/allowlists.py"
+TEST_ROOTS = ("aoc_framework", "bdd", "support")
 FORBIDDEN_TOP_LEVEL = frozenset({"aoc", "utils", "tools"})
 # The patterns are searched for, never opened: "/tmp" here is not a temporary file.
 STRING_PATTERNS = (
@@ -80,17 +82,24 @@ def source_files(*, root: Path) -> list[Path]:
 
 
 def test_files(*, root: Path) -> list[Path]:
-    """Return the test modules and conftests of ``tests/aoc_framework``, sorted.
+    """Return the scanned test modules and support modules of ``tests/``, sorted.
 
-    The guard's own folder ``package`` is skipped: it holds planted sample text.
+    ``tests/aoc_framework`` and ``tests/bdd`` give their test modules and conftests;
+    ``tests/support`` gives every module. The guard's own folder
+    ``tests/aoc_framework/package`` is skipped: it holds planted sample text.
     """
-    base = root / "tests" / "aoc_framework"
-    return [
-        path
-        for path in _python_files(base=base)
-        if (path.name.startswith("test_") or path.name == "conftest.py")
-        and path.relative_to(base).parts[0] != "package"
-    ]
+    base = root / "tests"
+    files: list[Path] = []
+    for folder in TEST_ROOTS:
+        for path in _python_files(base=base / folder):
+            parts = path.relative_to(base).parts
+            if parts[:2] == ("aoc_framework", "package"):
+                continue
+            if folder == "support" or (
+                path.name.startswith("test_") or path.name == "conftest.py"
+            ):
+                files.append(path)
+    return sorted(files)
 
 
 def scan_source(*, root: Path, allow: Any) -> list[Violation]:
@@ -99,7 +108,7 @@ def scan_source(*, root: Path, allow: Any) -> list[Violation]:
 
 
 def scan_tests(*, root: Path, allow: Any) -> list[Violation]:
-    """Check ``tests/aoc_framework`` under ``root`` against rules T1 and T2."""
+    """Check ``tests/aoc_framework``, ``bdd`` and ``support`` against T1 and T2."""
     return _analyze_tests(root=root, allow=allow).violations
 
 
@@ -397,9 +406,9 @@ def _check_references(
 
 
 def _analyze_tests(*, root: Path, allow: Any) -> _Outcome:
-    """Run rules T1 and T2 over the test modules of ``tests/aoc_framework``."""
+    """Run rules T1 and T2 over the scanned test modules (keys relative to tests/)."""
     outcome = _Outcome()
-    base = root / "tests" / "aoc_framework"
+    base = root / "tests"
     for path in test_files(root=root):
         rel = path.relative_to(base).as_posix()
         tree = _parse(path=path)

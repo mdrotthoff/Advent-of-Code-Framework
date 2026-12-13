@@ -11,10 +11,12 @@ lazy from types import ModuleType
 
 import pytest
 
-# Counts recorded before the rename slice (T001): 34 source and 161 test modules.
+# Counts recorded: 34 source modules (T001) and 204 scanned test modules (B007: the
+# aoc_framework, bdd and support trees).
 RECORDED_SOURCE_FILES = 34
-RECORDED_TEST_FILES = 161
+RECORDED_TEST_FILES = 204
 PACKAGE_FOLDERS = {"cache", "site", "users"}
+TEST_ROOTS = {"aoc_framework", "bdd", "support"}
 
 
 def at_least(*, count: int, recorded: int) -> bool:
@@ -41,12 +43,16 @@ def test_the_real_test_tree_has_no_violation_of_the_test_boundary_rules(
     scanning: ModuleType, allowlists: ModuleType, scan_root: Path
 ) -> None:
     files = scanning.test_files(root=scan_root)
-    base = scan_root / "tests" / "aoc_framework"
+    base = scan_root / "tests"
 
     found = scanning.scan_tests(root=scan_root, allow=allowlists)
 
+    relative = [path.relative_to(base) for path in files]
     assert at_least(count=len(files), recorded=RECORDED_TEST_FILES)
-    assert {path.relative_to(base).parts[0] for path in files} >= PACKAGE_FOLDERS
+    assert {parts.parts[0] for parts in relative} >= TEST_ROOTS
+    assert {
+        parts.parts[1] for parts in relative if parts.parts[0] == "aoc_framework"
+    } >= PACKAGE_FOLDERS
     assert [item.message for item in found] == []
 
 

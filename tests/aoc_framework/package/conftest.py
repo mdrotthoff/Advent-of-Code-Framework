@@ -69,7 +69,8 @@ def make_tree(tmp_path: Path) -> TreeMaker:
     """Return a function that writes files into a temporary repository layout."""
 
     def make(files: dict[str, str], *, kind: str = "src") -> Path:
-        base = tmp_path / kind / "aoc_framework"
+        # The test tree keys are relative to tests/ (aoc_framework/, bdd/, support/).
+        base = tmp_path / kind / ("aoc_framework" if kind == "src" else "")
         for name, text in files.items():
             path = base / name
             path.parent.mkdir(parents=True, exist_ok=True)

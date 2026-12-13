@@ -4,7 +4,7 @@
 maximum = 213
 
 [[entry]]
-path = "tests/aoc_framework/_about/bdd/test_about.py"
+path = "tests/bdd/005-installable-framework/test_about_bdd.py"
 reason = "missing docstring"
 branch = "B016"
 
@@ -19,7 +19,7 @@ reason = "missing docstring and labels"
 branch = "B008"
 
 [[entry]]
-path = "tests/aoc_framework/cache/errors/bdd/test_error_messages.py"
+path = "tests/bdd/002-page-caching/test_error_messages_bdd.py"
 reason = "missing docstring"
 branch = "B016"
 
@@ -34,7 +34,7 @@ reason = "missing docstring and labels"
 branch = "B009"
 
 [[entry]]
-path = "tests/aoc_framework/cache/examples/bdd/test_shared_items.py"
+path = "tests/bdd/002-page-caching/test_shared_items_bdd.py"
 reason = "missing docstring"
 branch = "B016"
 
@@ -49,7 +49,7 @@ reason = "missing docstring and labels"
 branch = "B009"
 
 [[entry]]
-path = "tests/aoc_framework/cache/layout/bdd/test_layout_by_year.py"
+path = "tests/bdd/002-page-caching/test_layout_by_year_bdd.py"
 reason = "missing docstring"
 branch = "B016"
 
@@ -64,7 +64,7 @@ reason = "missing docstring and labels"
 branch = "B009"
 
 [[entry]]
-path = "tests/aoc_framework/cache/pages/bdd/test_page_cleaning.py"
+path = "tests/bdd/002-page-caching/test_page_cleaning_bdd.py"
 reason = "missing docstring"
 branch = "B016"
 
@@ -94,17 +94,17 @@ reason = "missing docstring and labels"
 branch = "B009"
 
 [[entry]]
-path = "tests/aoc_framework/cache/puzzle/bdd/test_account_isolation.py"
+path = "tests/bdd/002-page-caching/test_account_isolation_bdd.py"
 reason = "missing docstring"
 branch = "B016"
 
 [[entry]]
-path = "tests/aoc_framework/cache/puzzle/bdd/test_cleanup_and_refresh.py"
+path = "tests/bdd/002-page-caching/test_cleanup_and_refresh_bdd.py"
 reason = "missing docstring"
 branch = "B016"
 
 [[entry]]
-path = "tests/aoc_framework/cache/puzzle/bdd/test_puzzle_layout.py"
+path = "tests/bdd/002-page-caching/test_puzzle_layout_bdd.py"
 reason = "missing docstring"
 branch = "B016"
 
@@ -224,7 +224,7 @@ reason = "missing docstring and labels"
 branch = "B008"
 
 [[entry]]
-path = "tests/aoc_framework/private_files/bdd/test_private_writes.py"
+path = "tests/bdd/002-page-caching/test_private_writes_bdd.py"
 reason = "missing docstring"
 branch = "B016"
 
@@ -249,7 +249,7 @@ reason = "missing docstring and labels"
 branch = "B008"
 
 [[entry]]
-path = "tests/aoc_framework/site/errors/bdd/test_error_messages.py"
+path = "tests/bdd/003-site-interaction/test_error_messages_bdd.py"
 reason = "missing docstring"
 branch = "B016"
 
@@ -264,7 +264,7 @@ reason = "missing docstring and labels"
 branch = "B010"
 
 [[entry]]
-path = "tests/aoc_framework/site/gate/bdd/test_polite_requests.py"
+path = "tests/bdd/003-site-interaction/test_polite_requests_bdd.py"
 reason = "missing docstring"
 branch = "B016"
 
@@ -279,7 +279,7 @@ reason = "missing docstring and labels"
 branch = "B010"
 
 [[entry]]
-path = "tests/aoc_framework/site/identity/bdd/test_request_identity.py"
+path = "tests/bdd/003-site-interaction/test_request_identity_bdd.py"
 reason = "missing docstring"
 branch = "B016"
 
@@ -319,7 +319,7 @@ reason = "missing docstring and labels"
 branch = "B010"
 
 [[entry]]
-path = "tests/aoc_framework/site/policy/bdd/test_installed_policy.py"
+path = "tests/bdd/003-site-interaction/test_installed_policy_bdd.py"
 reason = "missing docstring"
 branch = "B016"
 
@@ -339,7 +339,7 @@ reason = "missing docstring and labels"
 branch = "B010"
 
 [[entry]]
-path = "tests/aoc_framework/site/repair/bdd/test_repair.py"
+path = "tests/bdd/006-publishable-foundations/test_repair_bdd.py"
 reason = "missing docstring"
 branch = "B016"
 
@@ -364,7 +364,7 @@ reason = "missing docstring and labels"
 branch = "B010"
 
 [[entry]]
-path = "tests/aoc_framework/site/settings/bdd/test_settings.py"
+path = "tests/bdd/003-site-interaction/test_settings_bdd.py"
 reason = "missing docstring"
 branch = "B016"
 
@@ -394,12 +394,12 @@ reason = "missing docstring and labels"
 branch = "B010"
 
 [[entry]]
-path = "tests/aoc_framework/site/submission/bdd/test_submit_answer.py"
+path = "tests/bdd/003-site-interaction/test_submit_answer_bdd.py"
 reason = "missing docstring"
 branch = "B016"
 
 [[entry]]
-path = "tests/aoc_framework/site/submission/bdd/test_too_soon.py"
+path = "tests/bdd/003-site-interaction/test_too_soon_bdd.py"
 reason = "missing docstring"
 branch = "B016"
 
@@ -424,7 +424,7 @@ reason = "missing docstring and labels"
 branch = "B010"
 
 [[entry]]
-path = "tests/aoc_framework/site/unlock/bdd/test_locked_puzzles.py"
+path = "tests/bdd/003-site-interaction/test_locked_puzzles_bdd.py"
 reason = "missing docstring"
 branch = "B016"
 
@@ -439,7 +439,7 @@ reason = "missing docstring and labels"
 branch = "B010"
 
 [[entry]]
-path = "tests/aoc_framework/users/_aocd/bdd/test_no_ambient_user.py"
+path = "tests/bdd/001-multi-user-support/test_no_ambient_user_bdd.py"
 reason = "missing docstring"
 branch = "B016"
 
@@ -454,7 +454,7 @@ reason = "missing docstring and labels"
 branch = "B011"
 
 [[entry]]
-path = "tests/aoc_framework/users/accounts/bdd/test_migration.py"
+path = "tests/bdd/004-account-identity/test_migration_bdd.py"
 reason = "missing docstring"
 branch = "B016"
 
@@ -489,12 +489,12 @@ reason = "missing docstring and labels"
 branch = "B013"
 
 [[entry]]
-path = "tests/aoc_framework/users/acquire/bdd/test_assisted_login.py"
+path = "tests/bdd/001-multi-user-support/test_assisted_login_bdd.py"
 reason = "missing docstring"
 branch = "B016"
 
 [[entry]]
-path = "tests/aoc_framework/users/acquire/bdd/test_sign_in.py"
+path = "tests/bdd/004-account-identity/test_sign_in_bdd.py"
 reason = "missing docstring"
 branch = "B016"
 
@@ -534,7 +534,7 @@ reason = "missing docstring and labels"
 branch = "B012"
 
 [[entry]]
-path = "tests/aoc_framework/users/book/bdd/test_one_write.py"
+path = "tests/bdd/004-account-identity/test_one_write_bdd.py"
 reason = "missing docstring"
 branch = "B016"
 
@@ -604,7 +604,7 @@ reason = "missing docstring and labels"
 branch = "B011"
 
 [[entry]]
-path = "tests/aoc_framework/users/manual/bdd/test_enter_token.py"
+path = "tests/bdd/004-account-identity/test_enter_token_bdd.py"
 reason = "missing docstring"
 branch = "B016"
 
@@ -624,7 +624,7 @@ reason = "missing docstring and labels"
 branch = "B013"
 
 [[entry]]
-path = "tests/aoc_framework/users/models/bdd/test_separate_accounts.py"
+path = "tests/bdd/001-multi-user-support/test_separate_accounts_bdd.py"
 reason = "missing docstring"
 branch = "B016"
 
@@ -649,7 +649,7 @@ reason = "missing docstring and labels"
 branch = "B013"
 
 [[entry]]
-path = "tests/aoc_framework/users/naming/bdd/test_derived_names.py"
+path = "tests/bdd/004-account-identity/test_derived_names_bdd.py"
 reason = "missing docstring"
 branch = "B016"
 
@@ -664,12 +664,12 @@ reason = "missing docstring and labels"
 branch = "B013"
 
 [[entry]]
-path = "tests/aoc_framework/users/paths/bdd/test_data_folder_choice.py"
+path = "tests/bdd/005-installable-framework/test_data_folder_choice_bdd.py"
 reason = "missing docstring"
 branch = "B016"
 
 [[entry]]
-path = "tests/aoc_framework/users/paths/bdd/test_runtime_data.py"
+path = "tests/bdd/001-multi-user-support/test_runtime_data_bdd.py"
 reason = "missing docstring"
 branch = "B016"
 
@@ -689,7 +689,7 @@ reason = "missing docstring and labels"
 branch = "B012"
 
 [[entry]]
-path = "tests/aoc_framework/users/plain_browser/bdd/test_plain_browser_login.py"
+path = "tests/bdd/001-multi-user-support/test_plain_browser_login_bdd.py"
 reason = "missing docstring"
 branch = "B016"
 
@@ -744,7 +744,7 @@ reason = "missing docstring and labels"
 branch = "B013"
 
 [[entry]]
-path = "tests/aoc_framework/users/redaction/bdd/test_token_secrecy.py"
+path = "tests/bdd/001-multi-user-support/test_token_secrecy_bdd.py"
 reason = "missing docstring"
 branch = "B016"
 
@@ -759,7 +759,7 @@ reason = "missing docstring and labels"
 branch = "B013"
 
 [[entry]]
-path = "tests/aoc_framework/users/registration/bdd/test_registration_decisions.py"
+path = "tests/bdd/004-account-identity/test_registration_decisions_bdd.py"
 reason = "missing docstring"
 branch = "B016"
 
@@ -774,12 +774,12 @@ reason = "missing docstring and labels"
 branch = "B013"
 
 [[entry]]
-path = "tests/aoc_framework/users/registry/bdd/test_align_names.py"
+path = "tests/bdd/004-account-identity/test_align_names_bdd.py"
 reason = "missing docstring"
 branch = "B016"
 
 [[entry]]
-path = "tests/aoc_framework/users/registry/bdd/test_manage_users.py"
+path = "tests/bdd/001-multi-user-support/test_manage_users_bdd.py"
 reason = "missing docstring"
 branch = "B016"
 
@@ -824,7 +824,7 @@ reason = "missing docstring and labels"
 branch = "B011"
 
 [[entry]]
-path = "tests/aoc_framework/users/store/bdd/test_token_file_safety.py"
+path = "tests/bdd/001-multi-user-support/test_token_file_safety_bdd.py"
 reason = "missing docstring"
 branch = "B016"
 
