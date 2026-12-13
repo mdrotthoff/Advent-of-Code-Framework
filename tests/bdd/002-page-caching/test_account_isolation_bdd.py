@@ -1,5 +1,6 @@
 """BDD: one account never sees another's answers or inputs (US2, FR-008)."""
 
+from collections.abc import Callable, Iterable  # noqa: TC003  # pytest-bdd reads annotations at run time
 from pathlib import Path
 
 import pytest
@@ -7,6 +8,10 @@ from aocd import examples as aocd_examples
 from aocd.exceptions import AocdError
 from aocd.models import Puzzle
 from pytest_bdd import given, parsers, scenarios, then, when
+from pytest_mock import MockerFixture  # noqa: TC002  # pytest-bdd reads annotations at run time
+from tests.support.fake_site import FakeAccount, FakeAdvent  # noqa: TC002  # pytest-bdd reads annotations at run time
+
+from aoc_framework.users.models import AocUser  # noqa: TC001  # pytest-bdd reads annotations at run time
 
 pytestmark = pytest.mark.bdd
 
@@ -35,7 +40,14 @@ def parser_calls() -> list[tuple[object, list[str]]]:
         "robin has cached a solved page and an input for {year:d} day {day:d}"
     )
 )
-def robin_cached(users, people, fake_advent, year: int, day: int) -> None:
+def robin_cached(
+    users: dict[str, AocUser],
+    people: dict[str, FakeAccount],
+    fake_advent: FakeAdvent,
+    year: int,
+    day: int,
+) -> None:
+    """Given robin has cached a solved page and an input for <year> day <day>."""
     fake_advent.set_state(people["robin"], year=year, day=day, state="solved")
     puzzle = users["robin"].puzzle(year=year, day=day)
     puzzle.input_data  # noqa: B018
@@ -43,7 +55,10 @@ def robin_cached(users, people, fake_advent, year: int, day: int) -> None:
 
 
 @given("robin's files are also placed where aocd would look for them")
-def robin_upstream_style(configured_data_dir: Path, people) -> None:
+def robin_upstream_style(
+    configured_data_dir: Path, people: dict[str, FakeAccount]
+) -> None:
+    """Given robin's files are also placed where aocd would look for them."""
     folder = configured_data_dir / people["robin"].account_id
     solved = (folder / "2016" / f"{YEAR}_{DAY:02d}_prose.2.html").read_text(
         encoding="utf-8"
@@ -54,18 +69,26 @@ def robin_upstream_style(configured_data_dir: Path, people) -> None:
 
 
 @given("all file reads are being recorded", target_fixture="recording")
-def record_reads(monkeypatch: pytest.MonkeyPatch, reads) -> None:
+def record_reads(
+    monkeypatch: pytest.MonkeyPatch, reads: list[tuple[str, Path]]
+) -> None:
+    """Given all file reads are being recorded."""
     for method in ("read_text", "read_bytes", "open", "glob", "iterdir", "rglob"):
         real = getattr(Path, method)
 
-        def spy(self, *args, _real=real, **kwargs):
+        def spy(
+            self: Path,
+            *args: object,
+            _real: Callable[..., object] = real,
+            **kwargs: object,
+        ) -> object:
             reads.append(("any", Path(self)))
             return _real(self, *args, **kwargs)
 
         monkeypatch.setattr(Path, method, spy)
 
 
-def forget_reads(reads) -> None:
+def forget_reads(reads: list[tuple[str, Path]]) -> None:
     """Forget the reads made while the scenario was being set up."""
     reads.clear()
 
@@ -74,7 +97,10 @@ def forget_reads(reads) -> None:
     parsers.parse("casey reads the puzzle prose of {year:d} day {day:d}"),
     target_fixture="prose",
 )
-def casey_reads_prose(users, reads, year: int, day: int) -> str:
+def casey_reads_prose(
+    users: dict[str, AocUser], reads: list[tuple[str, Path]], year: int, day: int
+) -> str:
+    """When casey reads the puzzle prose of <year> day <day>."""
     forget_reads(reads)
     return users["casey"].puzzle(year=year, day=day)._get_prose(force_precheck=True)  # noqa: SLF001
 
@@ -86,9 +112,16 @@ def casey_reads_prose(users, reads, year: int, day: int) -> str:
     )
 )
 def casey_asks_examples(
-    users, reads, mocker, parser_calls, year: int, day: int
+    users: dict[str, AocUser],
+    reads: list[tuple[str, Path]],
+    mocker: MockerFixture,
+    parser_calls: list[tuple[object, list[str]]],
+    year: int,
+    day: int,
 ) -> None:
-    def record(page, real_inputs):
+    """When casey asks for <year> day <day> examples, with a real-input parser."""
+
+    def record(page: object, real_inputs: Iterable[str]) -> list[object]:
         parser_calls.append((page, list(real_inputs)))
         return []
 
@@ -105,7 +138,10 @@ def casey_asks_examples(
     ),
     target_fixture="reads_by_person",
 )
-def both_read(users, reads, year: int, day: int) -> dict[str, list[Path]]:
+def both_read(
+    users: dict[str, AocUser], reads: list[tuple[str, Path]], year: int, day: int
+) -> dict[str, list[Path]]:
+    """When casey and robin each read the input and prose of <year> day <day>."""
     by_person: dict[str, list[Path]] = {}
     for name in ("casey", "robin"):
         forget_reads(reads)
@@ -123,7 +159,10 @@ def both_read(users, reads, year: int, day: int) -> dict[str, list[Path]]:
     ),
     target_fixture="upstream",
 )
-def upstream_lookups(users, mocker, year: int, day: int) -> dict[str, object]:
+def upstream_lookups(
+    users: dict[str, AocUser], mocker: MockerFixture, year: int, day: int
+) -> dict[str, object]:
+    """When aocd's unmodified lookups run for casey's puzzle of <year> day <day>."""
     puzzle = users["casey"].puzzle(year=year, day=day)
     request = mocker.patch.object(type(puzzle), "_request_puzzle_page")
     found: dict[str, object] = {
@@ -138,7 +177,8 @@ def upstream_lookups(users, mocker, year: int, day: int) -> dict[str, object]:
 
 
 @then("casey's text contains nothing of robin's")
-def nothing_of_robin(prose: str, people) -> None:
+def nothing_of_robin(prose: str, people: dict[str, FakeAccount]) -> None:
+    """Then casey's text contains nothing of robin's."""
     robin = people["robin"]
     for secret in (
         robin.display_name,
@@ -149,19 +189,25 @@ def nothing_of_robin(prose: str, people) -> None:
         assert secret not in prose
 
 
-def opened_in(reads, folder: Path) -> list[Path]:
+def opened_in(reads: list[tuple[str, Path]], folder: Path) -> list[Path]:
     """Return the recorded paths that are ``folder`` or inside it."""
     return [path for _label, path in reads if folder in (path, *path.parents)]
 
 
 @then("no file of robin's folder was opened")
-def robin_not_opened(configured_data_dir: Path, people, reads) -> None:
+def robin_not_opened(
+    configured_data_dir: Path,
+    people: dict[str, FakeAccount],
+    reads: list[tuple[str, Path]],
+) -> None:
+    """Then no file of robin's folder was opened."""
     assert reads
     assert opened_in(reads, configured_data_dir / people["robin"].account_id) == []
 
 
 @then("the parser was given no real input")
-def parser_got_nothing(parser_calls) -> None:
+def parser_got_nothing(parser_calls: list[tuple[object, list[str]]]) -> None:
+    """Then the parser was given no real input."""
     assert parser_calls
     assert all(real_inputs == [] for _page, real_inputs in parser_calls)
     assert all(ROBIN_INPUT not in repr(call) for call in parser_calls)
@@ -171,7 +217,10 @@ FEATURE_ONE_FILES = {"accounts.json", "tokens.json", "users.json", ".tokens.lock
 
 
 def allowed(
-    configured_data_dir: Path, people, name: str, paths: list[Path]
+    configured_data_dir: Path,
+    people: dict[str, FakeAccount],
+    name: str,
+    paths: list[Path],
 ) -> list[Path]:
     """Return the data-folder paths read for ``name`` that are not its own or shared."""
     own = configured_data_dir / people[name].account_id
@@ -186,23 +235,35 @@ def allowed(
 
 
 @then("every file read for casey is in casey's folder or the shared folders")
-def casey_reads(configured_data_dir: Path, people, reads_by_person) -> None:
+def casey_reads(
+    configured_data_dir: Path,
+    people: dict[str, FakeAccount],
+    reads_by_person: dict[str, list[Path]],
+) -> None:
+    """Then every file read for casey is in casey's folder or the shared folders."""
     assert reads_by_person["casey"]
     assert allowed(configured_data_dir, people, "casey", reads_by_person["casey"]) == []
 
 
 @then("every file read for robin is in robin's folder or the shared folders")
-def robin_reads(configured_data_dir: Path, people, reads_by_person) -> None:
+def robin_reads(
+    configured_data_dir: Path,
+    people: dict[str, FakeAccount],
+    reads_by_person: dict[str, list[Path]],
+) -> None:
+    """Then every file read for robin is in robin's folder or the shared folders."""
     assert reads_by_person["robin"]
     assert allowed(configured_data_dir, people, "robin", reads_by_person["robin"]) == []
 
 
 @then("the real inputs found are none")
-def no_real_inputs(upstream) -> None:
+def no_real_inputs(upstream: dict[str, object]) -> None:
+    """Then the real inputs found are none."""
     assert upstream["real_inputs"] == []
 
 
 @then("the prose lookup found nothing and had to ask the site")
-def prose_nothing(upstream) -> None:
+def prose_nothing(upstream: dict[str, object]) -> None:
+    """Then the prose lookup found nothing and had to ask the site."""
     assert upstream["prose"] is None
     assert upstream["asked_site"] is True

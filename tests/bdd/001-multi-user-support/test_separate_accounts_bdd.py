@@ -1,8 +1,12 @@
 """BDD: two users keep separate data and tokens (US1-1, US1-2, FR-001, FR-003)."""
 
+from pathlib import Path  # noqa: TC003  # pytest-bdd reads annotations at run time
+
 import pytest
 from pytest_bdd import given, parsers, scenarios, then, when
+from tests.support.fake_owner import LoopbackAdvent, OwnerFake  # noqa: TC002  # pytest-bdd reads annotations at run time
 
+from aoc_framework.users._aocd import Puzzle  # noqa: TC001  # pytest-bdd reads annotations at run time
 from aoc_framework.users.registry import get_user
 
 pytestmark = pytest.mark.bdd
@@ -17,7 +21,14 @@ TOKENS = {"alex": "aaaa1111aaaa1111", "sam": "bbbb2222bbbb2222"}
         'Advent of Code knows {name} as account "{owner}" with input "{text}"'
     )
 )
-def advent_of_code_knows(fake_owner_of, loopback_advent, name, owner, text) -> None:
+def advent_of_code_knows(
+    fake_owner_of: OwnerFake,
+    loopback_advent: LoopbackAdvent,
+    name: str,
+    owner: str,
+    text: str,
+) -> None:
+    """Given Advent of Code knows <name> as account "<owner>" with input "<text>"."""
     fake_owner_of.owners[TOKENS[name]] = owner
     loopback_advent.inputs[TOKENS[name]] = f"{text}\n"
 
@@ -26,7 +37,10 @@ def advent_of_code_knows(fake_owner_of, loopback_advent, name, owner, text) -> N
     parsers.parse("both users request the puzzle of {year:d} day {day:d}"),
     target_fixture="puzzles",
 )
-def both_users_request(fake_owner_of, year: int, day: int):
+def both_users_request(
+    fake_owner_of: OwnerFake, year: int, day: int
+) -> dict[str, Puzzle]:
+    """When both users request the puzzle of <year> day <day>."""
     puzzles = {
         name: get_user(name=name, owner_of=fake_owner_of).puzzle(year=year, day=day)
         for name in TOKENS
@@ -37,7 +51,10 @@ def both_users_request(fake_owner_of, year: int, day: int):
 
 
 @then(parsers.parse('{name} receives "{text}" cached in its own folder'))
-def receives_and_caches(puzzles, configured_data_dir, name, text) -> None:
+def receives_and_caches(
+    puzzles: dict[str, Puzzle], configured_data_dir: Path, name: str, text: str
+) -> None:
+    """Then <name> receives "<text>" cached in its own folder."""
     puzzle = puzzles[name]
     assert puzzle.input_data == text
     # <aoc-data>/<account id>/<year>/<file>
@@ -46,14 +63,18 @@ def receives_and_caches(puzzles, configured_data_dir, name, text) -> None:
 
 
 @then("neither cached copy overwrote the other")
-def neither_overwrote_the_other(puzzles) -> None:
+def neither_overwrote_the_other(puzzles: dict[str, Puzzle]) -> None:
+    """Then neither cached copy overwrote the other."""
     paths = {puzzle.input_data_path for puzzle in puzzles.values()}
     assert len(paths) == len(puzzles)
     assert puzzles["alex"].input_data != puzzles["sam"].input_data
 
 
 @then(parsers.parse("the request for {name} carried only its own token"))
-def the_request_carried_only_the_token(loopback_advent, name) -> None:
+def the_request_carried_only_the_token(
+    loopback_advent: LoopbackAdvent, name: str
+) -> None:
+    """Then the request for <name> carried only its own token."""
     assert TOKENS[name] in loopback_advent.cookies
     other = TOKENS["sam" if name == "alex" else "alex"]
     mine = [
