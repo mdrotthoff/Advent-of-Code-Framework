@@ -8,6 +8,7 @@ Time is fake throughout: nothing here sleeps.
 import itertools
 import threading
 from typing import TYPE_CHECKING
+lazy from collections.abc import Callable
 
 import pytest
 from aocd.models import User
@@ -20,6 +21,9 @@ from aoc_framework.users._aocd import aocd_get_owner
 
 if TYPE_CHECKING:
     from pathlib import Path
+
+    from tests.support.clocks import FakeClock, FakeSleeper
+    from tests.support.fake_site import FakeAccount, FakeAdvent
 
 YEAR = 2016
 DAY = 6
@@ -35,12 +39,14 @@ REAL = pytest.mark.usefixtures("real_policy")
 
 
 @pytest.fixture
-def accounts(account_a, account_b):
+def accounts(
+    account_a: FakeAccount, account_b: FakeAccount
+) -> tuple[FakeAccount, FakeAccount]:
     """Return the two made-up accounts together."""
     return account_a, account_b
 
 
-def every_kind_of_request(account) -> None:
+def every_kind_of_request(account: FakeAccount) -> None:
     """Make a page, an input, an answer, a statistics and an owner request."""
     http.get(PAGE, token=account.token)
     http.get(INPUT, token=account.token)
@@ -52,13 +58,17 @@ def every_kind_of_request(account) -> None:
 @pytest.mark.integration
 @REAL
 def test_every_kind_of_request_for_two_accounts_carries_the_same_identification(
-    fake_advent, account_a, account_b
+    fake_advent: FakeAdvent, account_a: FakeAccount, account_b: FakeAccount
 ) -> None:
+    """Show that every request of two accounts carries the same identification."""
+    # Arrange
     fake_advent.register(account_a, account_b)
 
+    # Act
     every_kind_of_request(account_a)
     every_kind_of_request(account_b)
 
+    # Assert
     expected = user_agent(contact_email=DEFAULT_CONTACT_EMAIL)
     assert len(fake_advent.requests) >= 10
     assert set(fake_advent.user_agents()) == {expected}
@@ -69,27 +79,40 @@ def test_every_kind_of_request_for_two_accounts_carries_the_same_identification(
 
 @pytest.mark.integration
 @REAL
-def test_the_first_request_is_not_delayed(fake_advent, fake_sleeper, account_a) -> None:
+def test_the_first_request_is_not_delayed(
+    fake_advent: FakeAdvent, fake_sleeper: FakeSleeper, account_a: FakeAccount
+) -> None:
+    """Show that the first request is not delayed."""
+    # Arrange
     fake_advent.register(account_a)
 
+    # Act
     aocd_get_owner(account_a.token)
 
+    # Assert
     assert fake_sleeper.waits == []
 
 
 @pytest.mark.integration
 @REAL
 def test_an_alternating_burst_is_spaced_by_at_least_the_gap_at_the_server(
-    fake_advent, fake_clock, fake_sleeper, accounts
+    fake_advent: FakeAdvent,
+    fake_clock: FakeClock,
+    fake_sleeper: FakeSleeper,
+    accounts: tuple[FakeAccount, FakeAccount],
 ) -> None:
+    """Show that an alternating burst is spaced by at least the gap at the server."""
+    # Arrange
     account_a, account_b = accounts
     fake_advent.clock = fake_clock.now
     fake_advent.register(account_a, account_b)
 
+    # Act
     for number in range(20):
         account = account_a if number % 2 == 0 else account_b
         http.get(INPUT, token=account.token)
 
+    # Assert
     times = fake_advent.arrival_times()
     gaps = [later - earlier for earlier, later in itertools.pairwise(times)]
     assert len(times) == 20
@@ -101,8 +124,10 @@ def test_an_alternating_burst_is_spaced_by_at_least_the_gap_at_the_server(
 @REAL
 @pytest.mark.usefixtures("fast_thread_switching")
 def test_concurrent_requests_get_slots_spaced_by_at_least_the_gap(
-    fake_advent, account_a, account_b
+    fake_advent: FakeAdvent, account_a: FakeAccount, account_b: FakeAccount
 ) -> None:
+    """Show that concurrent requests get slots spaced by at least the gap."""
+    # Arrange
     fake_advent.register(account_a, account_b)
     waits: list[float] = []
     # a clock that never moves makes each wait the offset of one reserved slot
@@ -124,11 +149,14 @@ def test_concurrent_requests_get_slots_spaced_by_at_least_the_gap(
             http.get(INPUT, token=account.token)
 
     threads = [threading.Thread(target=worker, args=(n,)) for n in range(THREADS)]
+
+    # Act
     for thread in threads:
         thread.start()
     for thread in threads:
         thread.join()
 
+    # Assert
     total = THREADS * CALLS_PER_THREAD
     assert len(fake_advent.requests) == total
     assert sorted(waits) == [GAP * n for n in range(1, total)]
@@ -138,18 +166,22 @@ def test_concurrent_requests_get_slots_spaced_by_at_least_the_gap(
 @pytest.mark.integration
 @REAL
 def test_a_changed_gap_or_contact_affects_the_next_request(
-    fake_advent, fake_sleeper, account_a
+    fake_advent: FakeAdvent, fake_sleeper: FakeSleeper, account_a: FakeAccount
 ) -> None:
+    """Show that a changed gap or contact affects the next request."""
+    # Arrange
     fake_advent.register(account_a)
 
+    # Act
     http.get(PAGE, token=account_a.token)
     set_request_gap(seconds=5)
     set_contact_email(address="changed@example.org")
     http.get(PAGE, token=account_a.token)  # the slot reserved with the old gap
     http.get(PAGE, token=account_a.token)  # the new gap
 
+    # Assert
     agents = fake_advent.user_agents()
-    assert agents[0].endswith(f" ({DEFAULT_CONTACT_EMAIL})")
+    assert agents[0].endswith(f" ({DEFAULT_CONTACT_EMAIL})")  # pyrefly: ignore[missing-attribute]  # every request carried a User-Agent
     assert agents[1:] == [user_agent(contact_email="changed@example.org")] * 2
     assert fake_sleeper.waits == [GAP, 5.0]
 
@@ -157,11 +189,18 @@ def test_a_changed_gap_or_contact_affects_the_next_request(
 @pytest.mark.integration
 @REAL
 def test_the_header_in_the_settings_file_is_used_from_the_very_first_request(
-    fake_advent, account_a, write_config, configured_data_dir: Path
+    fake_advent: FakeAdvent,
+    account_a: FakeAccount,
+    write_config: Callable[..., Path],
+    configured_data_dir: Path,
 ) -> None:
+    """Show that the header in the settings file is used from the very first request."""
+    # Arrange
     write_config(configured_data_dir, contact_email="")
     fake_advent.register(account_a)
 
+    # Act
     aocd_get_owner(account_a.token)
 
+    # Assert
     assert fake_advent.user_agents() == [user_agent(contact_email="")]

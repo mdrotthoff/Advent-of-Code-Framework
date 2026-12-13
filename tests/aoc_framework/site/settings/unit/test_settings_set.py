@@ -70,10 +70,14 @@ def test_a_setter_keeps_every_other_entry_and_writes_owner_only(
     key: str,
     value: object,
 ) -> None:
+    """Show that a setter keeps every other entry and writes owner only."""
+    # Arrange
     write_config(configured_data_dir, request_gap=3.0, unknown_thing={"a": 1})
 
+    # Act
     setter()
 
+    # Assert
     data = json.loads(config_path(configured_data_dir).read_text())
     assert data[key] == value
     assert data["unknown_thing"] == {"a": 1}
@@ -87,6 +91,8 @@ def test_a_setter_keeps_every_other_entry_and_writes_owner_only(
 
 @pytest.mark.unit
 def test_a_setter_applies_at_once_without_a_reload(configured_data_dir: Path) -> None:
+    """Show that a setter applies at once without a reload."""
+    # Act / Assert
     assert current_settings().request_gap == 2.0
 
     set_request_gap(seconds=7)
@@ -108,6 +114,8 @@ def test_a_setter_applies_at_once_without_a_reload(configured_data_dir: Path) ->
 def test_a_setter_creates_the_file_from_the_defaults_when_absent(
     configured_data_dir: Path,
 ) -> None:
+    """Show that a setter creates the file from the defaults when absent."""
+    # Act / Assert
     assert not config_path(configured_data_dir).exists()
 
     set_request_gap(seconds=4)
@@ -128,10 +136,13 @@ def test_an_invalid_number_is_refused_and_nothing_is_touched(
     which: str,
     value: object,
 ) -> None:
+    """Show that an invalid number is refused and nothing is touched."""
+    # Arrange
     path = write_config(configured_data_dir, request_gap=3.0)
     before = (path.read_bytes(), path.stat().st_mtime_ns)
     setter = set_request_gap if which == "request_gap" else set_default_wait_limit
 
+    # Act / Assert
     with pytest.raises(InvalidSettingError) as caught:
         setter(seconds=value)  # type: ignore[arg-type]
 
@@ -144,6 +155,8 @@ def test_an_invalid_number_is_refused_and_nothing_is_touched(
 def test_an_invalid_contact_is_refused_and_creates_no_file(
     configured_data_dir: Path, value: object
 ) -> None:
+    """Show that an invalid contact is refused and creates no file."""
+    # Act / Assert
     with pytest.raises(InvalidSettingError):
         set_contact_email(address=value)  # type: ignore[arg-type]
 
@@ -157,10 +170,13 @@ def test_an_invalid_contact_is_refused_and_creates_no_file(
 def test_a_damaged_config_is_refused_and_left_as_it_was(
     configured_data_dir: Path, content: bytes
 ) -> None:
+    """Show that a damaged config is refused and left as it was."""
+    # Arrange
     path = config_path(configured_data_dir)
     path.write_bytes(content)
     before = (path.read_bytes(), path.stat().st_mtime_ns)
 
+    # Act / Assert
     with pytest.raises(SettingsFileDamagedError):
         set_request_gap(seconds=1)
 
@@ -171,9 +187,13 @@ def test_a_damaged_config_is_refused_and_left_as_it_was(
 def test_set_wait_limit_changes_one_account_and_applies_at_once(
     configured_data_dir: Path, write_account: Callable[..., Path]
 ) -> None:
+    """Show that set wait limit changes one account and applies at once."""
+    # Arrange
     register(configured_data_dir, "alice", "bob")
     write_account(configured_data_dir, "alice", "111", wait_limit=50)
     write_account(configured_data_dir, "bob", "222")
+
+    # Act / Assert
     assert wait_limit_for(name="alice") == 50.0
 
     set_wait_limit(name="alice", seconds=75)
@@ -196,13 +216,17 @@ def test_set_wait_limit_changes_one_account_and_applies_at_once(
 def test_clear_wait_limit_falls_back_to_the_default_and_removes_the_field(
     configured_data_dir: Path, write_account: Callable[..., Path]
 ) -> None:
+    """Show that clear wait limit falls back to the default and removes the field."""
+    # Arrange
     register(configured_data_dir, "alice", "bob")
     write_account(configured_data_dir, "alice", "111", wait_limit=50)
     write_account(configured_data_dir, "bob", "222")
 
+    # Act
     clear_wait_limit(name="alice")
     clear_wait_limit(name="bob")  # not set: harmless
 
+    # Assert
     assert wait_limit_for(name="alice") == 120.0
     users = json.loads((configured_data_dir / "accounts.json").read_text())["accounts"]
     assert "wait_limit" not in users["alice"]
@@ -215,6 +239,8 @@ def test_clear_wait_limit_falls_back_to_the_default_and_removes_the_field(
 def test_an_invalid_account_limit_is_refused_before_the_user_is_checked(
     value: object,
 ) -> None:
+    """Show that an invalid account limit is refused before the user is checked."""
+    # Act / Assert
     with pytest.raises(InvalidSettingError) as caught:
         set_wait_limit(name="nobody", seconds=value)  # type: ignore[arg-type]
 
@@ -226,6 +252,8 @@ def test_an_invalid_account_limit_is_refused_before_the_user_is_checked(
 def test_an_unregistered_user_is_refused(
     configured_data_dir: Path, operation: str
 ) -> None:
+    """Show that an unregistered user is refused."""
+    # Arrange
     register(configured_data_dir, "alice")
     before = (configured_data_dir / "accounts.json").read_bytes()
 
@@ -235,6 +263,7 @@ def test_an_unregistered_user_is_refused(
         else:
             clear_wait_limit(name="nobody")
 
+    # Act / Assert
     with pytest.raises(UnknownUserError):
         act()
 
@@ -246,6 +275,8 @@ def test_an_unregistered_user_is_refused(
 def test_a_registered_user_with_no_recorded_account_is_refused(
     configured_data_dir: Path, operation: str
 ) -> None:
+    """Show that a registered user with no recorded account is refused."""
+    # Arrange
     register(configured_data_dir, "alice")
 
     def act() -> None:
@@ -254,6 +285,7 @@ def test_a_registered_user_with_no_recorded_account_is_refused(
         else:
             clear_wait_limit(name="alice")
 
+    # Act / Assert
     with pytest.raises(AccountNotRecordedError):
         act()
 
@@ -262,10 +294,13 @@ def test_a_registered_user_with_no_recorded_account_is_refused(
 def test_a_damaged_accounts_file_is_refused_and_left_as_it_was(
     configured_data_dir: Path,
 ) -> None:
+    """Show that a damaged accounts file is refused and left as it was."""
+    # Arrange
     register(configured_data_dir, "alice")
     path = configured_data_dir / "accounts.json"
     path.write_text("{broken", encoding="utf-8")
 
+    # Act / Assert
     with pytest.raises(DamagedTokenFileError):
         set_wait_limit(name="alice", seconds=5)
 
@@ -278,8 +313,12 @@ def test_a_hand_edit_is_seen_only_after_a_reload(
     write_config: Callable[..., Path],
     write_account: Callable[..., Path],
 ) -> None:
+    """Show that a hand edit is seen only after a reload."""
+    # Arrange
     register(configured_data_dir, "alice")
     write_account(configured_data_dir, "alice", "111", wait_limit=50)
+
+    # Act / Assert
     write_config(configured_data_dir, request_gap=3.0)
     assert current_settings().request_gap == 3.0
 
@@ -299,7 +338,11 @@ def test_a_hand_edit_is_seen_only_after_a_reload(
 def test_a_reload_applies_the_fallback_to_unusable_values(
     configured_data_dir: Path, write_config: Callable[..., Path]
 ) -> None:
+    """Show that a reload applies the fallback to unusable values."""
+    # Arrange
     write_config(configured_data_dir, request_gap=3.0)
+
+    # Act / Assert
     assert current_settings().request_gap == 3.0
 
     write_config(configured_data_dir, request_gap=-4)
@@ -316,8 +359,11 @@ def test_a_reload_applies_the_fallback_to_unusable_values(
     value=st.floats(min_value=0, max_value=1e9, allow_nan=False, allow_infinity=False)
 )
 def test_any_valid_number_round_trips(value: float) -> None:
+    """Show that any valid number round trips."""
+    # Act
     set_request_gap(seconds=value)
 
+    # Assert
     assert reload_settings().request_gap == value
 
 
@@ -337,9 +383,12 @@ def test_any_valid_number_round_trips(value: float) -> None:
 def test_any_invalid_value_leaves_the_file_bytes_identical(
     configured_data_dir: Path, value: object
 ) -> None:
+    """Show that any invalid value leaves the file bytes identical."""
+    # Arrange
     path = config_path(configured_data_dir)
     path.write_bytes(b'{"request_gap": 3.0}\n')
 
+    # Act / Assert
     with pytest.raises(InvalidSettingError):
         set_request_gap(seconds=value)  # type: ignore[arg-type]
 

@@ -58,14 +58,18 @@ def run_together(*actions: Callable[[], None]) -> None:
 def test_two_threads_setting_different_keys_both_land(
     configured_data_dir: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    """Show that two threads setting different keys both land."""
+    # Arrange
     fast_locks(monkeypatch)
     settings.reset_settings_cache()
 
+    # Act
     run_together(
         lambda: set_request_gap(seconds=6),
         lambda: set_contact_email(address="two@example.org"),
     )
 
+    # Assert
     data = json.loads((configured_data_dir / CONFIG_FILENAME).read_text())
     assert (data["request_gap"], data["contact_email"]) == (6.0, "two@example.org")
     assert reload_settings().request_gap == 6.0
@@ -77,17 +81,21 @@ def test_two_threads_setting_two_accounts_both_land(
     write_account: Callable[..., Path],
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
+    """Show that two threads setting two accounts both land."""
+    # Arrange
     fast_locks(monkeypatch)
     tokens = TokenStore(directory=configured_data_dir)
     for name, account_id in (("alice", "111"), ("bob", "222")):
         tokens.add(name=name)
         write_account(configured_data_dir, name, account_id)
 
+    # Act
     run_together(
         lambda: set_wait_limit(name="alice", seconds=11),
         lambda: set_wait_limit(name="bob", seconds=22),
     )
 
+    # Assert
     reload_settings()
     assert (wait_limit_for(name="alice"), wait_limit_for(name="bob")) == (11.0, 22.0)
 
@@ -96,6 +104,8 @@ def test_two_threads_setting_two_accounts_both_land(
 def test_a_later_verified_account_record_keeps_the_limit(
     configured_data_dir: Path, write_account: Callable[..., Path]
 ) -> None:
+    """Show that a later verified account record keeps the limit."""
+    # Arrange
     TokenStore(directory=configured_data_dir).add(name="alice")
     write_account(configured_data_dir, "alice", "111")
     set_wait_limit(name="alice", seconds=33)
@@ -105,9 +115,11 @@ def test_a_later_verified_account_record_keeps_the_limit(
         "account_id": "111",
     }
 
+    # Act
     AccountStore(directory=configured_data_dir).record_verified(
         name="alice", record=record
     )
 
+    # Assert
     assert reload_settings() is not None
     assert wait_limit_for(name="alice") == 33.0

@@ -89,7 +89,9 @@ def changing(
     return recipe
 
 
-def build_recipes(*, folder: Path, write_account) -> dict[str, Recipe]:
+def build_recipes(
+    *, folder: Path, write_account: Callable[..., Path]
+) -> dict[str, Recipe]:
     """Return the recipe of every exported callable with parameters."""
 
     def account_state() -> tuple[object, ...]:
@@ -97,7 +99,7 @@ def build_recipes(*, folder: Path, write_account) -> dict[str, Recipe]:
         write_account(folder, "alice", "111", wait_limit=50)
         return ()
 
-    def with_account(recipe):
+    def with_account(recipe: Recipe) -> Recipe:
         def prepared(call: Call) -> object:
             account_state()
             return recipe(call)
@@ -191,12 +193,15 @@ def build_recipes(*, folder: Path, write_account) -> dict[str, Recipe]:
 
 @pytest.mark.integration
 def test_every_site_callable_gives_the_same_result_by_position(
-    surface: ModuleType, configured_data_dir: Path, write_account
+    surface: ModuleType, configured_data_dir: Path, write_account: Callable[..., Path]
 ) -> None:
+    """Show that every site callable gives the same result by position."""
+    # Arrange
     entries = {entry.key: entry for entry in surface.public_entries(package=PACKAGE)}
     folder = configured_data_dir
     recipes = build_recipes(folder=folder, write_account=write_account)
 
+    # Act / Assert
     needed = {key for key, entry in entries.items() if entry.parameters}
     assert needed - set(recipes) == set(), "a public callable has no recipe"
     assert set(recipes) - needed == set(), "a recipe has no public callable"

@@ -74,6 +74,8 @@ def decided(value: str, *records: object, **options: str | None) -> SubmitResult
     ],
 )
 def test_the_part_forms_that_are_accepted(given_part: object, expected: str) -> None:
+    """Show that the accepted part forms are all taken."""
+    # Act / Assert
     assert normalise_part(part=given_part) == expected  # type: ignore[arg-type]
 
 
@@ -84,6 +86,8 @@ def test_the_part_forms_that_are_accepted(given_part: object, expected: str) -> 
 def test_every_other_part_is_refused_without_repeating_a_long_value(
     bad: object,
 ) -> None:
+    """Show that every other part is refused without repeating a long value."""
+    # Act / Assert
     with pytest.raises(SubmissionRejectedError) as caught:
         normalise_part(part=bad)  # type: ignore[arg-type]
 
@@ -105,12 +109,16 @@ def test_every_other_part_is_refused_without_repeating_a_long_value(
 def test_values_are_turned_into_the_text_that_is_posted(
     given_value: object, expected: str
 ) -> None:
+    """Show that values are turned into the text that is posted."""
+    # Act / Assert
     assert normalise_value(value=given_value) == expected
 
 
 @pytest.mark.unit
 @pytest.mark.parametrize("bad", ["", b"", None, "None", b"None", object(), 1.5, [1]])
 def test_non_answers_and_uncoercible_values_are_refused(bad: object) -> None:
+    """Show that non answers and uncoercible values are refused."""
+    # Act / Assert
     with pytest.raises(SubmissionRejectedError):
         normalise_value(value=bad)
 
@@ -119,15 +127,20 @@ def test_non_answers_and_uncoercible_values_are_refused(bad: object) -> None:
 def test_coercing_a_value_logs_nothing_so_the_answer_never_reaches_a_log(
     caplog: pytest.LogCaptureFixture,
 ) -> None:
+    """Show that coercing a value logs nothing so the answer never reaches a log."""
+    # Act
     with caplog.at_level(logging.DEBUG):
         normalise_value(value=1234567.0)
         normalise_value(value=b"secret-answer")
 
+    # Assert
     assert caplog.records == []
 
 
 @pytest.mark.unit
 def test_a_part_two_value_equal_to_the_part_one_answer_is_refused() -> None:
+    """Show that a part two value equal to the part one answer is refused."""
+    # Act / Assert
     with pytest.raises(SubmissionRejectedError) as caught:
         refuse_part_one_repeat(part="b", value="42", part_one_answer="42")
 
@@ -142,6 +155,8 @@ def test_a_part_two_value_equal_to_the_part_one_answer_is_refused() -> None:
 def test_other_combinations_are_not_refused(
     part: Part, value: str, part_one: str | None
 ) -> None:
+    """Show that other combinations are not refused."""
+    # Act / Assert
     refuse_part_one_repeat(part=part, value=value, part_one_answer=part_one)
 
 
@@ -168,6 +183,8 @@ def test_other_combinations_are_not_refused(
 def test_each_reply_is_exactly_one_outcome(
     message: str, part: str, known: bool, expected: object
 ) -> None:
+    """Show that each reply is exactly one outcome."""
+    # Act / Assert
     assert classify_reply(message=message, part=part, part_one_known=known) == expected  # type: ignore[arg-type]
 
 
@@ -178,7 +195,11 @@ def test_each_reply_is_exactly_one_outcome(
     )
 )
 def test_text_without_a_key_phrase_is_unrecognised(text: str) -> None:
+    """Show that text without a key phrase is unrecognised."""
+    # Arrange
     keys = ("right answer", "finished every puzzle", "already complete", "too recently")
+
+    # Act / Assert
     if not any(key in text for key in keys):
         assert (
             classify_reply(message=text, part="a", part_one_known=False)
@@ -188,6 +209,8 @@ def test_text_without_a_key_phrase_is_unrecognised(text: str) -> None:
 
 @pytest.mark.unit
 def test_only_the_judged_kinds_are_recorded() -> None:
+    """Show that only the judged kinds are recorded."""
+    # Act / Assert
     assert {
         SubmitKind.CORRECT,
         SubmitKind.WRONG_TOO_HIGH,
@@ -211,30 +234,40 @@ def test_only_the_judged_kinds_are_recorded() -> None:
     ],
 )
 def test_the_wait_is_read_in_seconds(message: str, seconds: int | None) -> None:
+    """Show that the wait is read in seconds."""
+    # Act / Assert
     assert parse_wait(message=message) == seconds
 
 
 @pytest.mark.unit
 @given(minutes=st.integers(0, 10_000), seconds=st.integers(0, 59))
 def test_any_wait_round_trips(minutes: int, seconds: int) -> None:
+    """Show that any wait round trips."""
+    # Act
     text = (
         f"You have {minutes}m {seconds}s left to wait."
         if minutes
         else f"You have {seconds}s left to wait."
     )
 
+    # Assert
     assert parse_wait(message=text) == minutes * 60 + seconds
 
 
 @pytest.mark.unit
 def test_an_empty_memory_asks_the_site() -> None:
+    """Show that an empty memory asks the site."""
+    # Act / Assert
     assert decide("5") is None
 
 
 @pytest.mark.unit
 def test_an_earlier_right_answer_makes_any_other_value_certainly_wrong() -> None:
+    """Show that an earlier right answer makes any other value certainly wrong."""
+    # Act
     result = decided("7", record("a", "5", RIGHT))
 
+    # Assert
     assert result.kind is SubmitKind.KNOWN_WRONG
     assert result.previous is SubmitKind.CORRECT
     assert result.part == "a"
@@ -244,8 +277,11 @@ def test_an_earlier_right_answer_makes_any_other_value_certainly_wrong() -> None
 def test_the_identical_earlier_right_value_is_known_right_with_the_earlier_reply() -> (
     None
 ):
+    """Show that the same earlier right value is known right, with the earlier reply."""
+    # Act
     result = decided("5", record("a", "5", RIGHT))
 
+    # Assert
     assert (result.kind, result.previous, result.message) == (
         SubmitKind.KNOWN_RIGHT,
         SubmitKind.CORRECT,
@@ -268,8 +304,11 @@ def test_the_identical_earlier_right_value_is_known_right_with_the_earlier_reply
 def test_after_too_high_nothing_higher_or_non_numeric_is_sent(
     value: str, asked: bool
 ) -> None:
+    """Show that after too high nothing higher or non numeric is sent."""
+    # Act
     result = decide(value, record("a", "100", HIGH))
 
+    # Assert
     assert (result is None) == asked
     if not asked:
         assert result.kind is SubmitKind.KNOWN_WRONG  # type: ignore[union-attr]
@@ -283,8 +322,11 @@ def test_after_too_high_nothing_higher_or_non_numeric_is_sent(
 def test_after_too_low_nothing_lower_or_non_numeric_is_sent(
     value: str, sent: bool
 ) -> None:
+    """Show that after too low nothing lower or non numeric is sent."""
+    # Act
     result = decide(value, record("a", "100", LOW))
 
+    # Assert
     assert (result is None) == sent
     if not sent:
         assert result.kind is SubmitKind.KNOWN_WRONG  # type: ignore[union-attr]
@@ -292,6 +334,8 @@ def test_after_too_low_nothing_lower_or_non_numeric_is_sent(
 
 @pytest.mark.unit
 def test_the_identical_earlier_value_reports_the_kind_of_the_earlier_reply() -> None:
+    """Show that the identical earlier value reports the kind of the earlier reply."""
+    # Act / Assert
     for message, previous in (
         (HIGH, SubmitKind.WRONG_TOO_HIGH),
         (LOW, SubmitKind.WRONG_TOO_LOW),
@@ -306,21 +350,29 @@ def test_the_identical_earlier_value_reports_the_kind_of_the_earlier_reply() -> 
 
 @pytest.mark.unit
 def test_too_soon_and_wrong_level_records_are_skipped() -> None:
+    """Show that too soon and wrong level records are skipped."""
+    # Act
     skipped = [record("a", "5", SOON), record("a", "5", LEVEL)]
 
+    # Assert
     assert decide("5", *skipped) is None
 
 
 @pytest.mark.unit
 def test_other_parts_do_not_count() -> None:
+    """Show that other parts do not count."""
+    # Act / Assert
     assert decide("7", record("b", "5", RIGHT), part="a") is None
 
 
 @pytest.mark.unit
 def test_a_known_answer_file_decides_before_any_record() -> None:
+    """Show that a known answer file decides before any record."""
+    # Act
     same = decided("5", record("a", "9", HIGH), known="5")
     other = decided("9", known="5")
 
+    # Assert
     assert (same.kind, same.previous) == (SubmitKind.KNOWN_RIGHT, SubmitKind.CORRECT)
     assert (other.kind, other.previous) == (SubmitKind.KNOWN_WRONG, SubmitKind.CORRECT)
     assert "9" not in other.message
@@ -341,19 +393,26 @@ def test_a_known_answer_file_decides_before_any_record() -> None:
     ],
 )
 def test_damaged_records_are_skipped_not_fatal(damaged: object) -> None:
+    """Show that damaged records are skipped not fatal."""
+    # Act / Assert
     assert decide("5", damaged) is None
     assert decided("5", damaged, record("a", "5", RIGHT)).kind is SubmitKind.KNOWN_RIGHT  # type: ignore[union-attr]
 
 
 @pytest.mark.unit
 def test_a_non_numeric_stored_value_with_a_hint_does_not_raise() -> None:
+    """Show that a non numeric stored value with a hint does not raise."""
+    # Act / Assert
     assert decide("7", record("a", "done", HIGH)) is None
 
 
 @pytest.mark.unit
 def test_a_result_is_frozen_and_has_the_documented_fields() -> None:
+    """Show that a result is frozen and has the documented fields."""
+    # Act
     result = SubmitResult(kind=SubmitKind.CORRECT, part="a", message="m")
 
+    # Assert
     assert [f.name for f in dataclasses.fields(result)] == [
         "kind",
         "part",
@@ -375,6 +434,8 @@ def test_a_result_is_frozen_and_has_the_documented_fields() -> None:
 def test_a_value_equal_to_the_bound_as_a_number_but_written_differently_is_asked() -> (
     None
 ):
+    """Show that a value equal to the bound but written differently is asked."""
+    # Act / Assert
     # upstream sends it: it is neither above nor below the bound, nor the same text
     assert decide("0100", record("a", "100", HIGH)) is None
     assert decide("0100", record("a", "100", LOW)) is None
@@ -398,6 +459,8 @@ def test_a_value_equal_to_the_bound_as_a_number_but_written_differently_is_asked
 def test_a_wait_is_planned_with_a_margin_and_only_within_the_limit(
     wait: int, waited: float, limit: float, planned: float | None
 ) -> None:
+    """Show that a wait is planned with a margin and only within the limit."""
+    # Act / Assert
     assert plan_wait(wait=wait, waited=waited, limit=limit) == planned
 
 
@@ -410,8 +473,11 @@ def test_a_wait_is_planned_with_a_margin_and_only_within_the_limit(
 def test_a_planned_total_never_passes_the_limit(
     wait: int, waited: float, limit: float
 ) -> None:
+    """Show that a planned total never passes the limit."""
+    # Act
     planned = plan_wait(wait=wait, waited=waited, limit=limit)
 
+    # Assert
     if planned is None:
         assert waited + wait + WAIT_MARGIN > limit
     else:

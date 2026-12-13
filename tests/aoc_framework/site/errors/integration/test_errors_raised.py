@@ -2,8 +2,10 @@
 
 import datetime as dt
 from typing import TYPE_CHECKING
+lazy from collections.abc import Callable
 
 import pytest
+lazy from time_machine import TimeMachineFixture
 
 from aoc_framework import _about
 from aoc_framework.site.errors import (
@@ -16,9 +18,12 @@ from aoc_framework.site.errors import (
 )
 from aoc_framework.site.identity import ProjectIdentityError, user_agent
 from aoc_framework.site.settings import set_request_gap
+lazy from aoc_framework.cache import CachedPuzzle
 
 if TYPE_CHECKING:
     from pathlib import Path
+
+    from tests.support.fake_site import FakeAccount, FakeAdvent, ReplyBuilders
 
 YEAR = 2016
 DAY = 6
@@ -34,7 +39,9 @@ def messages_hold_no_secret(*, error: Exception, token: str) -> None:
 
 @pytest.mark.integration
 @pytest.mark.usefixtures("configured_data_dir")
-def test_an_invalid_setting_comes_from_a_setter(account_a) -> None:
+def test_an_invalid_setting_comes_from_a_setter(account_a: FakeAccount) -> None:
+    """Show that an invalid setting comes from a setter."""
+    # Act / Assert
     with pytest.raises(InvalidSettingError) as caught:
         set_request_gap(seconds=-1)
 
@@ -48,9 +55,12 @@ def test_an_invalid_setting_comes_from_a_setter(account_a) -> None:
 def test_a_damaged_settings_file_comes_from_a_setter_and_is_left_alone(
     configured_data_dir: Path,
 ) -> None:
+    """Show that a damaged settings file comes from a setter and is left alone."""
+    # Arrange
     path = configured_data_dir / "config.json"
     path.write_text("{broken", encoding="utf-8")
 
+    # Act / Assert
     with pytest.raises(SettingsFileDamagedError) as caught:
         set_request_gap(seconds=1)
 
@@ -61,12 +71,17 @@ def test_a_damaged_settings_file_comes_from_a_setter_and_is_left_alone(
 
 @pytest.mark.integration
 def test_a_locked_puzzle_comes_from_the_guard_naming_the_time_left(
-    open_puzzle, account_a, time_machine
+    open_puzzle: Callable[..., CachedPuzzle],
+    account_a: FakeAccount,
+    time_machine: TimeMachineFixture,
 ) -> None:
+    """Show that a locked puzzle comes from the guard naming the time left."""
+    # Arrange
     opening = dt.datetime(2025, 12, 3, 5, 0, tzinfo=dt.UTC)
     time_machine.move_to(opening - dt.timedelta(hours=2, minutes=5), tick=False)
     puzzle = open_puzzle(year=2025, day=3)
 
+    # Act / Assert
     with pytest.raises(PuzzleNotUnlockedError) as caught:
         puzzle.submit_answer(part="a", value=ANSWER)
 
@@ -78,12 +93,18 @@ def test_a_locked_puzzle_comes_from_the_guard_naming_the_time_left(
 
 @pytest.mark.integration
 def test_too_soon_comes_from_the_flow_with_the_wait_and_the_limit(
-    open_puzzle, account_a, fake_advent, replies
+    open_puzzle: Callable[..., CachedPuzzle],
+    account_a: FakeAccount,
+    fake_advent: FakeAdvent,
+    replies: ReplyBuilders,
 ) -> None:
+    """Show that too soon comes from the flow with the wait and the limit."""
+    # Arrange
     puzzle = open_puzzle()
     fake_advent.script_answers(replies.too_soon(minutes=5))
     sleeps: list[float] = []
 
+    # Act / Assert
     with pytest.raises(SubmissionTooSoonError) as caught:
         puzzle.submit_answer(part="a", value=ANSWER, sleep=sleeps.append)
 
@@ -96,11 +117,16 @@ def test_too_soon_comes_from_the_flow_with_the_wait_and_the_limit(
 
 @pytest.mark.integration
 def test_a_rejected_value_comes_from_the_flow_before_any_request(
-    open_puzzle, account_a, fake_advent
+    open_puzzle: Callable[..., CachedPuzzle],
+    account_a: FakeAccount,
+    fake_advent: FakeAdvent,
 ) -> None:
+    """Show that a rejected value comes from the flow before any request."""
+    # Arrange
     puzzle = open_puzzle()
     before = len(fake_advent.requests)
 
+    # Act / Assert
     with pytest.raises(SubmissionRejectedError) as caught:
         puzzle.submit_answer(part="a", value="")
 
@@ -111,11 +137,17 @@ def test_a_rejected_value_comes_from_the_flow_before_any_request(
 
 @pytest.mark.integration
 def test_a_failed_request_comes_from_the_flow_and_records_nothing(
-    open_puzzle, account_a, fake_advent, replies
+    open_puzzle: Callable[..., CachedPuzzle],
+    account_a: FakeAccount,
+    fake_advent: FakeAdvent,
+    replies: ReplyBuilders,
 ) -> None:
+    """Show that a failed request comes from the flow and records nothing."""
+    # Arrange
     puzzle = open_puzzle()
     fake_advent.script_answers(replies.error(503))
 
+    # Act / Assert
     with pytest.raises(SubmissionRequestError) as caught:
         puzzle.submit_answer(part="a", value=ANSWER)
 
@@ -130,8 +162,11 @@ def test_a_failed_request_comes_from_the_flow_and_records_nothing(
 def test_an_unusable_package_version_gives_the_identity_error(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
+    """Show that an unusable package version gives the identity error."""
+    # Arrange
     monkeypatch.setattr(_about, "VERSION", "1 (x)")
 
+    # Act / Assert
     with pytest.raises(ProjectIdentityError) as caught:
         user_agent(contact_email="me@example.org")
 
