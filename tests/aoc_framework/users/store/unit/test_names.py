@@ -25,6 +25,8 @@ INVALID_NAMES = [
 @pytest.mark.unit
 @pytest.mark.parametrize("name", VALID_NAMES)
 def test_valid_names_are_accepted_and_returned_unchanged(name: str) -> None:
+    """Show that valid names are accepted and returned unchanged."""
+    # Act / Assert
     assert validate_name(name=name) == name
 
 
@@ -33,6 +35,8 @@ def test_valid_names_are_accepted_and_returned_unchanged(name: str) -> None:
 def test_invalid_names_are_rejected_with_the_allowed_form(
     name: str, reason_word: str
 ) -> None:
+    """Show that invalid names are rejected with the allowed form."""
+    # Act / Assert
     with pytest.raises(InvalidUserNameError) as raised:
         validate_name(name=name)
 
@@ -43,5 +47,7 @@ def test_invalid_names_are_rejected_with_the_allowed_form(
 
 @pytest.mark.unit
 def test_upper_case_names_are_never_converted() -> None:
+    """Show that upper case names are never converted."""
+    # Act / Assert
     with pytest.raises(InvalidUserNameError):
         validate_name(name="Alex")

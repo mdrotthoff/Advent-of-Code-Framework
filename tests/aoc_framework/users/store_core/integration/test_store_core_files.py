@@ -28,10 +28,14 @@ class WrappedStore(JsonStore[str]):
 def test_the_document_hook_changes_what_is_written_and_read_back(
     tmp_path: Path,
 ) -> None:
+    """Show that the document hook changes what is written and read back."""
+    # Arrange
     store = WrappedStore(directory=tmp_path / "aoc-data", filename="wrapped.json")
 
+    # Act
     store.write({"a": "one"})
 
+    # Assert
     assert json.loads(store.path.read_text(encoding="utf-8")) == {
         "format": 1,
         "entries": {"a": "one"},

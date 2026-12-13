@@ -37,6 +37,8 @@ print(TOKEN_FILTER in logging.getLogger("aocd.utils").filters)
 def test_a_fresh_interpreter_gets_aocd_configured_before_it_is_imported(
     tmp_path: Path, module: str
 ) -> None:
+    """Show that a fresh interpreter gets aocd configured before it is imported."""
+    # Arrange
     environment = {
         "PATH": os.environ["PATH"],
         "HOME": str(tmp_path),
@@ -44,6 +46,7 @@ def test_a_fresh_interpreter_gets_aocd_configured_before_it_is_imported(
     }
     data_existed = (REPO_ROOT / "aoc-data").exists()
 
+    # Act
     completed = subprocess.run(  # noqa: S603  # fixed script run with our own interpreter
         [sys.executable, "-c", SCRIPT.replace("{module}", module)],
         env=environment,
@@ -53,6 +56,7 @@ def test_a_fresh_interpreter_gets_aocd_configured_before_it_is_imported(
         check=False,
     )
 
+    # Assert
     assert completed.returncode == 0, completed.stderr
     data_line, config_line, filter_line = completed.stdout.split()
     assert data_line == str(REPO_ROOT / "aoc-data")
@@ -80,8 +84,11 @@ print(sorted(os.listdir(".")) == before)
 def test_importing_the_gateway_installs_the_request_policy_and_creates_nothing(
     tmp_path: Path,
 ) -> None:
+    """Show that importing the gateway installs the policy and creates nothing."""
     # A scratch copy of the project, so the data folder is a temporary one: the test
     # never looks at the owner's real aoc-data, whatever it holds.
+
+    # Arrange
     project = tmp_path / "project"
     project.mkdir()
     shutil.copy(REPO_ROOT / "pyproject.toml", project / "pyproject.toml")
@@ -96,6 +103,7 @@ def test_importing_the_gateway_installs_the_request_policy_and_creates_nothing(
         "PYTHONPATH": str(project / "src"),
     }
 
+    # Act
     completed = subprocess.run(  # noqa: S603  # fixed script run with our own interpreter
         [sys.executable, "-c", POLICY_SCRIPT],
         env=environment,
@@ -105,6 +113,7 @@ def test_importing_the_gateway_installs_the_request_policy_and_creates_nothing(
         check=False,
     )
 
+    # Assert
     assert completed.returncode == 0, completed.stderr
     assert completed.stdout.split() == ["True", "True", "True"]
     assert not (project / "aoc-data").exists()  # no folder, so no config.json either

@@ -7,6 +7,8 @@ from aoc_framework.users import store, store_core
 
 @pytest.mark.unit
 def test_store_re_exports_the_shared_helpers_as_the_same_objects() -> None:
+    """Show that store re exports the shared helpers as the same objects."""
+    # Act / Assert
     for name in (
         "ACCOUNT_ID_PATTERN",
         "ACCOUNTS_FILENAME",
@@ -46,11 +48,15 @@ GOOD = {"provider": "github", "account_name": "octocat", "account_id": "1001"}
 def test_check_record_rejects_anything_that_is_not_a_well_formed_record(
     record: object,
 ) -> None:
+    """Show that check record rejects anything that is not a well formed record."""
+    # Act / Assert
     assert store_core.check_record(record=record) is None
 
 
 @pytest.mark.unit
 def test_check_record_keeps_the_wait_limit_unvalidated() -> None:
+    """Show that check record keeps the wait limit unvalidated."""
+    # Act / Assert
     assert store_core.check_record(record={**GOOD, "wait_limit": "soon"}) == {
         **GOOD,
         "wait_limit": "soon",
