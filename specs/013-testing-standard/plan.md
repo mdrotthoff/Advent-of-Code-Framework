@@ -4,7 +4,7 @@
 
 **Input**: Feature specification from `/specs/013-testing-standard/spec.md`
 
-**Note**: Produced by `/speckit-plan`; design only, no code. Tasks come from `/speckit-tasks`. This plan covers the whole feature, from the standard to the close-out, as 23 branches (013-000 to 013-022).
+**Note**: Produced by `/speckit-plan`; design only, no code. Tasks come from `/speckit-tasks`. This plan covers the whole feature, from the standard to the close-out, as 24 branches (013-000 to 013-023).
 
 ## Summary
 
@@ -30,7 +30,7 @@ Technical approach (details in [research.md](research.md)): everything is a ratc
 
 **Constraints**: no change under `src/aoc_framework`; no version bump; the suite, Ruff, Pyrefly, the coverage gate and the staged history audit pass at every commit; tests first; branches only through `/gl-branch`, never deleted; one merge request per branch, approved separately; owner-only steps (merge, audit, mirror push) recorded only from the owner's report; no assertion weakened by the retrofit
 
-**Scale/Scope**: 1,528 in-scope test functions plus 8 to remove (about 560 not fully annotated, none with a docstring or labels), 35 feature files, 22 guard files (181 test functions, 279 collected items today, growing by the guards this feature adds), 41 in-scope modules, 4 test files removed, 23 branches
+**Scale/Scope**: 1,528 in-scope test functions plus 8 to remove (about 560 not fully annotated, none with a docstring or labels), 35 feature files, 22 guard files (181 test functions, 279 collected items today, growing by the guards this feature adds), 41 in-scope modules, 4 test files removed, 24 branches
 
 ## Constitution Check
 
@@ -44,7 +44,7 @@ Technical approach (details in [research.md](research.md)): everything is a ratc
 | IV. Secrets and Puzzle Content Stay Out of Git | Pass | No token or puzzle text; the staged audit runs on every commit and the full audit before the mirror push. |
 | V. Extend aocd, Don't Fork It | Pass | No change. |
 | VI. Code Standards | Pass, with an exception to record | The labelled Arrange/Act/Assert comments are structural labels, not explanatory comments; the exception is written into Principle VIII and `CLAUDE.md` (spec FR-006). Keyword calls, docstrings and DRY apply to the new guards. |
-| VII. Protected Main, Branch-and-MR Workflow, Branches Retained | Pass | 23 branches `013-000-…` to `013-022-…`, each with its own approved commits and merge request; nothing is deleted. |
+| VII. Protected Main, Branch-and-MR Workflow, Branches Retained | Pass | 24 branches `013-000-…` to `013-023-…`, each with its own approved commits and merge request; nothing is deleted. |
 | VIII. Testing Standards | **Amended in this feature** | 3.3.0 fixes the three kind marks, the `tests/infra` and `tests/repository` exemptions, `bdd/features/` folders inside the module trees, and "shared fixtures live in `conftest.py`". 4.0.0 replaces these with a pointer to `PYTEST.md`, keeps the no-network, test-first, parallel and 90% rules and the naming convention, and states the exemption of `src/aoc` and `src/utils`. The naming convention changes (`test_<unit>_<behavior>` becomes `test_<callable>_<condition>_<expected>`) and the coverage wording changes to `src/aoc_framework` and `tools/`. A **transitional clause** exempts every row still open in the Transition status table (legacy lists, per-package Ruff lines, the old folders and coverage option, the new trees until they exist) until the close-out branch deletes it (version 4.0.1), so reviewers can check every merge request against the constitution while the transition lasts. The version is MAJOR because Principle VIII is redefined; the Sync Impact Report goes into the commit text, not the file; the label exception sits beside Principle VI. |
 | IX. Plan First, Approve Separately | Pass | This feature's plan was approved before any file was written; each later branch is planned and approved first. |
 | Additional Constraints | Pass | Publishing and the mirror are unchanged; the mirror push happens once, at close-out. |
@@ -115,10 +115,11 @@ Numbers are the intended order; `/gl-branch` assigns the real ones when each bra
 | D | `013-016-retrofit-bdd` | the BDD step functions (docstrings and annotations only) | 007 |
 | E | `013-017-behavior-guard` | The behavior-file guard and its legacy list | 015 |
 | E | `013-018-behavior-users` | Behavior files for `users` modules | 017, 011, 012, 013 |
-| E | `013-019-behavior-cache-site-core` | `cache`, `site`, `private_files`, `_about`, the `__init__` files | 017, 008, 009, 010 |
-| E | `013-020-behavior-tools` | Behavior files for the 5 `tools/` modules | 017, 014 |
-| F | `013-021-close-out` | Strict guards, no transition notes, transitional clause deleted (4.0.1), status Implemented | all |
-| F | `013-022-record-close-out` | After the owner's final audit and the mirror push: ticks and the record of the owner-only steps | 021 |
+| E | `013-019-behavior-users-stores` | Behavior files for the `users` modules accounts, book, store_core, store, registry, acquire, plain_browser | 018 |
+| E | `013-020-behavior-cache-site-core` | `cache`, `site`, `private_files`, `_about`, the `__init__` files | 017, 008, 009, 010 |
+| E | `013-021-behavior-tools` | Behavior files for the 5 `tools/` modules | 017, 014 |
+| F | `013-022-close-out` | Strict guards, no transition notes, transitional clause deleted (4.0.1), status Implemented | all |
+| F | `013-023-record-close-out` | After the owner's final audit and the mirror push: ticks and the record of the owner-only steps | 022 |
 
 Retrofit branches 009 to 014 are independent of each other and can be taken in any order after 008; the order shown is by size. No branch changes a file under `src/aoc_framework`.
 
@@ -142,7 +143,7 @@ Retrofit branches 009 to 014 are independent of each other and can be taken in a
 | Moved fixtures clash: two `fake_clock`, duplicate `people`, `users`, `results`; a plain re-export is deleted by `ruff --fix` | The shared-support branch renames one `fake_clock`, merges the copies once (the one recorded body change) and re-exports by star import with `noqa: F403`; the moved steps get a `tests/support/steps/**` Ruff line |
 | A behavior test cannot be shown red, or exposes a defect | Red by a local mutation; a defect row is a strict `xfail` with its issue |
 | A legacy list grows | The guards fail for an entry that is not shrinking and for an unlisted failure |
-| 23 merge requests are slow to review | Mechanical, package-sized, one rule each; a failing guard says what to fix |
+| 24 merge requests are slow to review | Mechanical, package-sized, one rule each; a failing guard says what to fix |
 
 ## Complexity Tracking
 
