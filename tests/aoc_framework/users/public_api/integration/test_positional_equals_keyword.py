@@ -11,6 +11,7 @@ from types import SimpleNamespace
 from typing import TYPE_CHECKING, Any
 
 import pytest
+lazy from tests.support.fake_owner import OwnerFake
 
 from aoc_framework.users import (
     AccountDetails,
@@ -39,6 +40,8 @@ if TYPE_CHECKING:
     from collections.abc import Callable
     from pathlib import Path
     from types import ModuleType
+
+    from tests.support.users_cli import FakeDriverFactory, FakeSleep
 
 PACKAGE = "users"
 TOKEN = "n3wn3wn3wn3wn3wn"
@@ -70,9 +73,9 @@ def constructing(cls: type, **kwargs: object) -> Recipe:
 def kit(
     configured_data_dir: Path,
     terminal: None,
-    fake_driver_factory,
-    fake_sleep,
-    fake_owner_of,
+    fake_driver_factory: FakeDriverFactory,
+    fake_sleep: FakeSleep,
+    fake_owner_of: OwnerFake,
 ) -> SimpleNamespace:
     """Bundle the fakes: a terminal, a fresh folder, the site and the browser."""
     assert terminal is None
@@ -92,7 +95,9 @@ def registered(*, kit: SimpleNamespace) -> None:
     assert result.name == NAME
 
 
-def error_recipes(*, error_cases) -> dict[str, Recipe]:
+def error_recipes(
+    *, error_cases: list[tuple[type[UserError], dict[str, object], list[str]]]
+) -> dict[str, Recipe]:
     """Return a recipe for every error class of the shared table."""
     found = {
         key_of(cls): constructing(cls, **kwargs)
@@ -250,8 +255,12 @@ def value_recipes(*, kit: SimpleNamespace) -> dict[str, Recipe]:
 
 @pytest.mark.integration
 def test_every_users_callable_gives_the_same_result_by_position(
-    surface: ModuleType, kit: SimpleNamespace, error_cases
+    surface: ModuleType,
+    kit: SimpleNamespace,
+    error_cases: list[tuple[type[UserError], dict[str, object], list[str]]],
 ) -> None:
+    """Show that every users callable gives the same result by position."""
+    # Arrange
     entries = {entry.key: entry for entry in surface.public_entries(package=PACKAGE)}
     recipes = {
         **error_recipes(error_cases=error_cases),
@@ -260,7 +269,10 @@ def test_every_users_callable_gives_the_same_result_by_position(
         **value_recipes(kit=kit),
     }
 
+    # Act
     needed = {key for key, entry in entries.items() if entry.parameters}
+
+    # Assert
     assert needed - set(recipes) == set(), "a public callable has no recipe"
     assert set(recipes) - needed == set(), "a recipe has no public callable"
 

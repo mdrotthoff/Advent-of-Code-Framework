@@ -121,8 +121,6 @@ convention = "google"
 # Annotations and docstrings of tests (ANN, D101, D102, D103) are ratcheted one package at
 # a time (PYTEST.md, feature 013): each retrofit branch deletes its line below. Files
 # written after the guard exists comply, so they need no line; tests/support gets none.
-"tests/aoc_framework/users/{accounts,errors,models,registration,manual,redaction,public_api,naming}/**" = ["ANN", "D101", "D102", "D103"]  # B013
-"tests/aoc_framework/users/conftest.py" = ["ANN", "D101", "D102", "D103"]  # B013
 "tests/tools/**" = ["ANN", "D101", "D102", "D103"]  # B014
 "tests/infrastructure/**" = ["ANN", "D101", "D102", "D103"]  # B015
 "tests/bdd/**" = [

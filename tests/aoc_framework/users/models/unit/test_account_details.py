@@ -34,14 +34,19 @@ UNKNOWN = AccountDetails(provider="unknown", account_name="unknown", account_id=
 def test_parse_splits_the_owner_string(
     owner: str, expected: tuple[str, str, str]
 ) -> None:
+    """Show that parse splits the owner string."""
+    # Act
     details = AccountDetails.parse(owner=owner)
 
+    # Assert
     assert (details.provider, details.account_name, details.account_id) == expected
 
 
 @pytest.mark.unit
 @pytest.mark.parametrize("owner", ["", "garbage", "github.123", "."])
 def test_parse_treats_malformed_input_as_undeterminable(owner: str) -> None:
+    """Show that parse treats malformed input as undeterminable."""
+    # Act / Assert
     assert AccountDetails.parse(owner=owner) == UNKNOWN
 
 
@@ -59,20 +64,28 @@ def test_parse_treats_malformed_input_as_undeterminable(owner: str) -> None:
 def test_is_determinable_needs_a_real_account_id(
     owner: str, determinable: bool
 ) -> None:
+    """Show that is determinable needs a real account id."""
+    # Act / Assert
     assert AccountDetails.parse(owner=owner).is_determinable is determinable
 
 
 @pytest.mark.unit
 def test_describe_names_the_provider_and_account() -> None:
+    """Show that describe names the provider and account."""
+    # Act
     details = AccountDetails.parse(owner="github.octocat.123456")
 
+    # Assert
     assert details.describe() == "github/octocat"
 
 
 @pytest.mark.unit
 def test_records_round_trip() -> None:
+    """Show that records round trip."""
+    # Act
     details = AccountDetails.parse(owner="google.sam.42")
 
+    # Assert
     assert AccountDetails.from_record(record=details.to_record()) == details
     assert details.to_record() == {
         "provider": "google",
@@ -83,8 +96,11 @@ def test_records_round_trip() -> None:
 
 @pytest.mark.unit
 def test_account_details_are_immutable() -> None:
+    """Show that account details are immutable."""
+    # Arrange
     details = AccountDetails.parse(owner="github.octocat.1")
 
+    # Act / Assert
     with pytest.raises(dataclasses.FrozenInstanceError):
         setattr(details, "account_name", "other")  # noqa: B010
 
@@ -92,8 +108,11 @@ def test_account_details_are_immutable() -> None:
 @pytest.mark.unit
 @given(owner=st.text())
 def test_parse_never_fails_and_always_yields_storable_values(owner: str) -> None:
+    """Show that parse never fails and always yields storable values."""
+    # Act
     details = AccountDetails.parse(owner=owner)
 
+    # Assert
     assert details.provider in PROVIDERS
     assert details.account_name
     assert ACCOUNT_ID_PATTERN.fullmatch(details.account_id)

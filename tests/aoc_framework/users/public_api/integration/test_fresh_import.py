@@ -25,6 +25,8 @@ print(aocd.models.AOCD_DATA_DIR)
 def test_importing_the_package_configures_aocd(
     tmp_path: Path,
 ) -> None:
+    """Show that importing the package configures aocd."""
+    # Arrange
     environment = {
         "PATH": os.environ["PATH"],
         "HOME": str(tmp_path),
@@ -32,6 +34,7 @@ def test_importing_the_package_configures_aocd(
     }
     existed = (REPO_ROOT / "aoc-data").exists()
 
+    # Act
     completed = subprocess.run(  # noqa: S603  # fixed script run with our own interpreter
         [sys.executable, "-c", SCRIPT],
         env=environment,
@@ -41,6 +44,7 @@ def test_importing_the_package_configures_aocd(
         check=False,
     )
 
+    # Assert
     assert completed.returncode == 0, completed.stderr
     missing, data_dir = completed.stdout.splitlines()
     assert missing == "[]"

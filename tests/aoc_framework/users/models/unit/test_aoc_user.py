@@ -4,6 +4,7 @@ import inspect
 from typing import TYPE_CHECKING
 
 import pytest
+lazy from tests.support.fake_owner import OwnerFake
 
 from aoc_framework.cache.puzzle import CachedPuzzle
 from aoc_framework.users._aocd import Puzzle
@@ -22,7 +23,7 @@ TOKEN = "0123456789abcdef"
 OWNER = "github.octocat.123456"
 
 
-def make_user(*, directory: Path, owner_of) -> tuple[AocUser, AccountStore]:
+def make_user(*, directory: Path, owner_of: OwnerFake) -> tuple[AocUser, AccountStore]:
     """Build a user over a real account store in ``directory``."""
     accounts = AccountStore(directory=directory)
     user = AocUser(name="alex", token=TOKEN, accounts=accounts, owner_of=owner_of)
@@ -30,9 +31,14 @@ def make_user(*, directory: Path, owner_of) -> tuple[AocUser, AccountStore]:
 
 
 @pytest.mark.unit
-def test_repr_shows_only_the_name(configured_data_dir: Path, fake_owner_of) -> None:
+def test_repr_shows_only_the_name(
+    configured_data_dir: Path, fake_owner_of: OwnerFake
+) -> None:
+    """Show that repr shows only the name."""
+    # Act
     user, _accounts = make_user(directory=configured_data_dir, owner_of=fake_owner_of)
 
+    # Assert
     assert repr(user) == "AocUser(name='alex')"
     assert TOKEN not in repr(user)
     assert TOKEN not in str(user)
@@ -40,10 +46,16 @@ def test_repr_shows_only_the_name(configured_data_dir: Path, fake_owner_of) -> N
 
 @pytest.mark.unit
 def test_puzzle_records_the_account_once_and_builds_the_cache_path(
-    configured_data_dir: Path, fake_owner_of
+    configured_data_dir: Path, fake_owner_of: OwnerFake
 ) -> None:
+    """Show that puzzle records the account once and builds the cache path."""
+    # Arrange
     fake_owner_of.owners[TOKEN] = OWNER
+
+    # Act
     user, accounts = make_user(directory=configured_data_dir, owner_of=fake_owner_of)
+
+    # Assert
     assert user.account is None
 
     first = user.puzzle(year=2025, day=1)
@@ -71,8 +83,11 @@ def test_puzzle_records_the_account_once_and_builds_the_cache_path(
 
 @pytest.mark.unit
 def test_puzzle_does_not_let_aocd_look_the_owner_up_or_write_its_memo_file(
-    configured_data_dir: Path, fake_owner_of, monkeypatch: pytest.MonkeyPatch
+    configured_data_dir: Path, fake_owner_of: OwnerFake, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    """Show that puzzle does not let aocd look the owner up or write its memo file."""
+
+    # Arrange
     def forbidden(*_arguments: object) -> str:
         message = "aocd must not look the owner up"
         raise AssertionError(message)
@@ -82,8 +97,10 @@ def test_puzzle_does_not_let_aocd_look_the_owner_up_or_write_its_memo_file(
     fake_owner_of.owners[TOKEN] = OWNER
     user, _accounts = make_user(directory=configured_data_dir, owner_of=fake_owner_of)
 
+    # Act
     puzzle = user.puzzle(year=2025, day=1)
 
+    # Assert
     assert puzzle.user.id == "123456"
     assert not (configured_data_dir / "token2id.json").exists()
 
@@ -91,27 +108,35 @@ def test_puzzle_does_not_let_aocd_look_the_owner_up_or_write_its_memo_file(
 @pytest.mark.unit
 def test_the_puzzle_carries_this_users_token_and_ignores_the_environment(
     configured_data_dir: Path,
-    fake_owner_of,
+    fake_owner_of: OwnerFake,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
+    """Show that the puzzle carries this users token and ignores the environment."""
+    # Arrange
     monkeypatch.setenv("AOC_SESSION", "ambient-session-value")
     fake_owner_of.owners[TOKEN] = OWNER
     user, _accounts = make_user(directory=configured_data_dir, owner_of=fake_owner_of)
 
+    # Act
     puzzle = user.puzzle(year=2025, day=1)
 
+    # Assert
     assert puzzle.user.token == TOKEN
 
 
 @pytest.mark.unit
 def test_the_puzzle_knows_its_users_local_name_and_the_signature_is_unchanged(
-    configured_data_dir: Path, fake_owner_of
+    configured_data_dir: Path, fake_owner_of: OwnerFake
 ) -> None:
+    """Show that the puzzle knows its user's local name; the signature is unchanged."""
+    # Arrange
     fake_owner_of.owners[TOKEN] = OWNER
     user, _accounts = make_user(directory=configured_data_dir, owner_of=fake_owner_of)
 
+    # Act
     puzzle = user.puzzle(year=2025, day=1)
 
+    # Assert
     assert isinstance(puzzle, CachedPuzzle)
     assert puzzle.user_name == user.name
     parameters = inspect.signature(type(user).puzzle).parameters
@@ -124,25 +149,33 @@ def test_the_puzzle_knows_its_users_local_name_and_the_signature_is_unchanged(
 
 @pytest.mark.unit
 def test_aocds_default_user_is_never_called(
-    configured_data_dir: Path, fake_owner_of, monkeypatch: pytest.MonkeyPatch
+    configured_data_dir: Path, fake_owner_of: OwnerFake, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    """Show that aocds default user is never called."""
+
+    # Arrange
     def forbidden() -> None:
         message = "aocd.models.default_user must not be called"
         raise AssertionError(message)
 
     monkeypatch.setattr("aocd.models.default_user", forbidden)
     fake_owner_of.owners[TOKEN] = OWNER
+
     user, _accounts = make_user(directory=configured_data_dir, owner_of=fake_owner_of)
 
+    # Act / Assert
     assert user.puzzle(year=2025, day=1).year == 2025
 
 
 @pytest.mark.unit
 def test_a_dead_token_raises_an_expired_token_error(
-    configured_data_dir: Path, fake_owner_of
+    configured_data_dir: Path, fake_owner_of: OwnerFake
 ) -> None:
+    """Show that a dead token raises an expired token error."""
+    # Arrange
     user, accounts = make_user(directory=configured_data_dir, owner_of=fake_owner_of)
 
+    # Act / Assert
     with pytest.raises(ExpiredTokenError):
         user.puzzle(year=2025, day=1)
 
@@ -151,11 +184,14 @@ def test_a_dead_token_raises_an_expired_token_error(
 
 @pytest.mark.unit
 def test_an_unreachable_site_records_nothing(
-    configured_data_dir: Path, fake_owner_of
+    configured_data_dir: Path, fake_owner_of: OwnerFake
 ) -> None:
+    """Show that an unreachable site records nothing."""
+    # Arrange
     fake_owner_of.failure = OSError("down")
     user, accounts = make_user(directory=configured_data_dir, owner_of=fake_owner_of)
 
+    # Act / Assert
     with pytest.raises(VerificationUnavailableError):
         user.puzzle(year=2025, day=1)
 
@@ -165,11 +201,14 @@ def test_an_unreachable_site_records_nothing(
 
 @pytest.mark.unit
 def test_an_undeterminable_account_is_not_recorded(
-    configured_data_dir: Path, fake_owner_of
+    configured_data_dir: Path, fake_owner_of: OwnerFake
 ) -> None:
+    """Show that an undeterminable account is not recorded."""
+    # Arrange
     fake_owner_of.owners[TOKEN] = "unknown.unknown.0"
     user, accounts = make_user(directory=configured_data_dir, owner_of=fake_owner_of)
 
+    # Act / Assert
     with pytest.raises(AccountNotRecordedError):
         user.puzzle(year=2025, day=1)
 
@@ -178,11 +217,14 @@ def test_an_undeterminable_account_is_not_recorded(
 
 @pytest.mark.unit
 def test_data_dir_needs_a_recorded_account(
-    configured_data_dir: Path, fake_owner_of
+    configured_data_dir: Path, fake_owner_of: OwnerFake
 ) -> None:
+    """Show that data dir needs a recorded account."""
+    # Arrange
     fake_owner_of.owners[TOKEN] = OWNER
     user, _accounts = make_user(directory=configured_data_dir, owner_of=fake_owner_of)
 
+    # Act / Assert
     with pytest.raises(AccountNotRecordedError):
         _ = user.data_dir
 
@@ -193,12 +235,16 @@ def test_data_dir_needs_a_recorded_account(
 
 @pytest.mark.unit
 def test_expired_error_names_the_user_and_masks_the_token(
-    configured_data_dir: Path, fake_owner_of
+    configured_data_dir: Path, fake_owner_of: OwnerFake
 ) -> None:
+    """Show that expired error names the user and masks the token."""
+    # Arrange
     user, _accounts = make_user(directory=configured_data_dir, owner_of=fake_owner_of)
 
+    # Act
     error = user.expired_error()
 
+    # Assert
     assert isinstance(error, ExpiredTokenError)
     assert "alex" in str(error)
     assert "...cdef" in str(error)
