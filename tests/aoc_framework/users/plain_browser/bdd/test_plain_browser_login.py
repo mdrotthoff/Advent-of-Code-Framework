@@ -72,7 +72,7 @@ def the_owner_refreshes(  # steps take many fixtures
     fake_popen,
     fake_sleep,
     fake_owner_of,
-    fake_clock,
+    monotonic_clock,
     tmp_path,
     request,
     name: str,
@@ -80,7 +80,7 @@ def the_owner_refreshes(  # steps take many fixtures
     capsys = request.getfixturevalue("capsys")
     context["parent"] = tmp_path / "profiles"
     # By default every clock read is 10 s later: an exit is "after a while".
-    fake_clock.step = context.get("clock_step", 10.0)
+    monotonic_clock.step = context.get("clock_step", 10.0)
 
     def factory():  # the session type is test-internal
         return plain_firefox_factory(
@@ -89,7 +89,7 @@ def the_owner_refreshes(  # steps take many fixtures
             grace_seconds=3.0,
             popen=fake_popen,
             sleep=fake_sleep,
-            monotonic=fake_clock,
+            monotonic=monotonic_clock,
         )
 
     capture(

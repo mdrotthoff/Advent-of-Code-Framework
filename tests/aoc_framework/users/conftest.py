@@ -1,20 +1,19 @@
 """Fixtures for the multi-user support tests.
 
-The generic aocd-state, fake-owner, and loopback-server fixtures live in
-``tests/aoc_framework/conftest.py`` and are shared with the cache tests.
+The generic aocd-state, fake-owner and loopback-server fixtures are defined in
+``tests/support`` and registered by ``tests/aoc_framework/conftest.py``; the sign-in
+fakes and the shared user steps are registered here.
 """
 
-import sys
 from typing import TYPE_CHECKING
 
 import pytest
-from pytest_bdd import given, parsers, then, when
+from tests.support.steps.users import *  # noqa: F403
+from tests.support.users_cli import *  # noqa: F403
 
 from aoc_framework.users import errors
-from aoc_framework.users.registry import add_user, get_user
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
     from pathlib import Path
 
 
@@ -189,217 +188,7 @@ def error_cases() -> list[tuple[type[errors.UserError], dict[str, object], list[
     ]
 
 
-class FakeStdin:
-    """A stand-in for ``sys.stdin`` that says whether it is a terminal."""
-
-    def __init__(self, *, tty: bool) -> None:
-        """Remember whether this input is an interactive terminal."""
-        self.tty = tty
-
-    def isatty(self) -> bool:
-        """Report whether the input is an interactive terminal."""
-        return self.tty
-
-
-@pytest.fixture
-def set_tty(monkeypatch: pytest.MonkeyPatch) -> Callable[[bool], None]:
-    """Return a function that makes ``sys.stdin`` a terminal (or not)."""
-
-    def apply(tty: bool) -> None:  # a tiny test helper
-        monkeypatch.setattr(sys, "stdin", FakeStdin(tty=tty))
-
-    return apply
-
-
-@pytest.fixture
-def terminal(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Make the process look interactive, with a display, as an owner session would."""
-    monkeypatch.setattr(sys, "stdin", FakeStdin(tty=True))
-    monkeypatch.setenv("DISPLAY", ":99")
-    monkeypatch.delenv("WAYLAND_DISPLAY", raising=False)
-
-
-class FakeDriver:
-    """A browser stand-in that records what is done and never opens a window.
-
-    The ``session`` cookie appears after ``polls_before_cookie`` empty polls (never
-    when ``token`` is ``None``). ``gone`` makes ``get_cookie`` fail like a closed
-    window. Reading every cookie at once is a test failure.
-    """
-
-    def __init__(
-        self,
-        *,
-        token: str | None,
-        polls_before_cookie: int = 0,
-        gone: bool = False,
-        quit_error: Exception | None = None,
-    ) -> None:
-        """Describe the sign-in this browser will show."""
-        self.token = token
-        self.polls_before_cookie = polls_before_cookie
-        self.gone = gone
-        self.quit_error = quit_error
-        self.visited: list[str] = []
-        self.cookie_requests: list[str] = []
-        self.quit_calls = 0
-
-    def get(self, url: str) -> None:
-        """Record the page being opened."""
-        self.visited.append(url)
-
-    def get_cookie(self, name: str) -> dict[str, str] | None:
-        """Return the session cookie once the owner has "signed in"."""
-        from aoc_framework.users.acquire import BrowserGoneError  # noqa: PLC0415
-
-        self.cookie_requests.append(name)
-        if self.gone:
-            message = "the window was closed"
-            raise BrowserGoneError(message=message)
-        signed_in = len(self.cookie_requests) > self.polls_before_cookie
-        if self.token is None or not signed_in:
-            return None
-        return {"name": name, "value": self.token}
-
-    def get_cookies(self) -> list[dict[str, str]]:
-        """Fail: reading every cookie would expose cookies other than ``session``."""
-        message = "get_cookies() must never be called"
-        raise AssertionError(message)
-
-    def quit(self) -> None:
-        """Record that the browser was closed."""
-        self.quit_calls += 1
-        if self.quit_error is not None:
-            raise self.quit_error
-
-
-class FakeDriverFactory:
-    """A driver factory that hands out one :class:`FakeDriver` and counts the calls."""
-
-    def __init__(self) -> None:
-        """Start with a browser that never signs in."""
-        self.driver = FakeDriver(token=None)
-        self.calls = 0
-
-    def sign_in(
-        self,
-        *,
-        token: str | None,
-        polls_before_cookie: int = 0,
-        gone: bool = False,
-        quit_error: Exception | None = None,
-    ) -> FakeDriver:
-        """Prepare the browser the owner will "use" and return it."""
-        self.driver = FakeDriver(
-            token=token,
-            polls_before_cookie=polls_before_cookie,
-            gone=gone,
-            quit_error=quit_error,
-        )
-        return self.driver
-
-    def __call__(self) -> FakeDriver:
-        """Return the prepared fake browser."""
-        self.calls += 1
-        return self.driver
-
-
-@pytest.fixture
-def fake_driver_factory() -> FakeDriverFactory:
-    """Return a driver factory whose browser the test configures via ``.driver``."""
-    return FakeDriverFactory()
-
-
-class FakeSleep:
-    """A ``sleep`` that records the waits and returns at once."""
-
-    def __init__(self) -> None:
-        """Start with no waits recorded."""
-        self.waits: list[float] = []
-
-    def __call__(self, seconds: float) -> None:
-        """Record a wait."""
-        self.waits.append(seconds)
-
-
-@pytest.fixture
-def fake_sleep() -> FakeSleep:
-    """Return a recording ``sleep`` that never waits."""
-    return FakeSleep()
-
-
 # --- Shared BDD steps and helpers (used by the ``bdd/`` folders under this package) ---
-
-
-@pytest.fixture
-def context() -> dict[str, object]:
-    """Return a dictionary for passing results from one BDD step to the next."""
-    return {}
-
-
-@pytest.fixture
-def capture(context: dict[str, object]) -> Callable[[Callable[[], object]], None]:
-    """Return a function that runs an action and keeps its result or its error."""
-
-    def run(action: Callable[[], object]) -> None:
-        try:
-            context["result"] = action()
-        except Exception as error:  # noqa: BLE001  # the scenario inspects any refusal
-            context["error"] = error
-
-    return run
-
-
-@given("an empty workspace")
-def an_empty_workspace(configured_data_dir):
-    """Use a clean, configured ``aoc-data`` folder.
-
-    Step parameters carry no type hints: pytest-bdd evaluates annotations, and the
-    test-only names live under ``TYPE_CHECKING``.
-    """
-    return configured_data_dir
-
-
-@given(parsers.parse('a registered user "{name}" with token "{token}"'))
-def a_registered_user_with_token(configured_data_dir, name: str, token: str) -> None:
-    """Register a user with a made-up token (no network)."""
-    assert configured_data_dir.is_dir()
-    add_user(name=name, token=token)
-
-
-@given(parsers.parse('a registered user "{name}" without a token'))
-def a_registered_user_without_token(configured_data_dir, name: str) -> None:
-    """Register a user that has no token yet."""
-    assert configured_data_dir.is_dir()
-    add_user(name=name)
-
-
-@then(parsers.parse('it fails with a message containing "{text}"'))
-def it_fails_with_a_message_containing(context, text: str) -> None:
-    """Check the captured refusal mentions ``text``."""
-    error = context.get("error")
-    assert isinstance(error, Exception), "the action did not fail"
-    assert text in str(error)
-
-
-@then(parsers.parse('the message does not contain "{text}"'))
-def the_message_does_not_contain(context, text: str) -> None:
-    """Check the captured refusal does not mention ``text``."""
-    assert text not in str(context.get("error"))
-
-
-@given("Advent of Code reports that token as expired")
-def advent_of_code_reports_that_token_as_expired(fake_owner_of) -> None:
-    """Nothing to do: a token the fake owner lookup does not know is dead."""
-    assert fake_owner_of.owners == {}
-
-
-@when(parsers.parse('an operation for "{name}" is attempted'))
-def an_operation_is_attempted(capture, fake_owner_of, name: str) -> None:
-    """Build the user's first puzzle, which needs a live token."""
-    capture(
-        lambda: get_user(name=name, owner_of=fake_owner_of).puzzle(year=2025, day=1)
-    )
 
 
 # --- Small files that stand in for Firefox (used by the browser tests) ---
@@ -439,29 +228,3 @@ def files() -> FileMaker:
 
 
 # --- Scripted hidden prompt (feature 004) ---
-
-
-class FakePrompt:
-    """A scripted stand-in for ``getpass.getpass``; it records prompts, never values."""
-
-    def __init__(self, *, values: list[str]) -> None:
-        """Script the values returned by successive calls."""
-        self._values = list(values)
-        self.prompts: list[str] = []
-
-    def __call__(self, prompt: str = "", stream: object | None = None) -> str:
-        """Return the next scripted value; fail the test if none is left."""
-        del stream  # accepted only so the signature matches getpass
-        self.prompts.append(prompt)
-        assert self._values, "the prompt was called more often than scripted"
-        return self._values.pop(0)
-
-
-@pytest.fixture
-def fake_prompt() -> Callable[..., FakePrompt]:
-    """Return a builder of scripted hidden prompts: ``fake_prompt("value", ...)``."""
-
-    def build(*values: str) -> FakePrompt:
-        return FakePrompt(values=list(values))
-
-    return build
