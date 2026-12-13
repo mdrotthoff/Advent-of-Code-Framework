@@ -99,10 +99,12 @@ def test_the_identity_reads_no_project_file(
         ("demo", "", "version"),
         ("demo", "1 (x)", "version"),
         ("demo", "1\n2", "version"),
+        (None, "1", "name"),
+        ("demo", 5, "version"),
     ],
 )
 def test_an_unsafe_name_or_version_raises_a_clear_error(
-    name: str, version: str, field: str, monkeypatch: pytest.MonkeyPatch
+    name: object, version: object, field: str, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """Show that an unsafe name or version raises a clear error."""
     # Arrange
