@@ -67,3 +67,18 @@ def test_other_failures_are_not_disguised(fake_owner_of: OwnerFake) -> None:
     # Act / Assert
     with pytest.raises(KeyError):
         verify_token(name="alex", token=TOKEN, owner_of=fake_owner_of)
+
+
+@pytest.mark.unit
+def test_a_dead_token_without_a_name_names_the_sign_in_steps(
+    fake_owner_of: OwnerFake,
+) -> None:
+    """Show that a dead token without a name names sign-in, never refresh_token."""
+    # Act / Assert
+    with pytest.raises(ExpiredTokenError) as raised:
+        verify_token(name=None, token=TOKEN, owner_of=fake_owner_of)
+
+    message = str(raised.value)
+    assert "sign_in() or enter_token()" in message
+    assert "refresh_token" not in message
+    assert TOKEN not in message

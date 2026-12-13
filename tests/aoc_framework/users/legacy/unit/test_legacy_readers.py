@@ -1,12 +1,15 @@
 """Unit tests for the readers of feature 001's two files (feature 004)."""
 
 import json
+import logging
 from typing import TYPE_CHECKING
 
 import pytest
 
+from aoc_framework.users import legacy
 from aoc_framework.users.errors import DamagedTokenFileError
 from aoc_framework.users.legacy import LegacyAccounts, LegacyTokens
+from aoc_framework.users.redaction import TokenRedactionFilter
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -73,3 +76,27 @@ def test_the_account_reader_rejects_what_the_old_store_rejected(
     # Act / Assert
     with pytest.raises(DamagedTokenFileError):
         LegacyAccounts(directory=tmp_path).read()
+
+
+@pytest.mark.unit
+def test_reading_tokens_masks_each_non_empty_token(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Show that reading registers every non-empty token and skips the empty one."""
+    # Arrange
+    token_filter = TokenRedactionFilter()
+    monkeypatch.setattr(legacy, "TOKEN_FILTER", token_filter)
+    (tmp_path / "tokens.json").write_text(
+        json.dumps({"alex": "made-up-token-1", "sam": ""})
+    )
+    record = logging.LogRecord(
+        "aocd.utils", logging.INFO, __file__, 1, "made-up-token-1 and ''", (), None
+    )
+
+    # Act
+    LegacyTokens(directory=tmp_path).read()
+    token_filter.filter(record)
+
+    # Assert
+    assert record.getMessage() == "...en-1 and ''"
+    assert token_filter._tokens == {"made-up-token-1"}  # noqa: SLF001  # no getter

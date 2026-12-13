@@ -157,6 +157,19 @@ def test_an_unusable_project_file_means_not_a_checkout(
     assert find_checkout_root(start=module) is None
 
 
+@pytest.mark.unit
+def test_a_project_entry_that_is_not_a_table_means_not_a_checkout(
+    tmp_path: Path,
+) -> None:
+    """Show that a project entry that is not a table is not a checkout."""
+    # Arrange
+    module = make_checkout(tmp_path)
+    (tmp_path / "pyproject.toml").write_text('project = "text"\n', encoding="utf-8")
+
+    # Act / Assert
+    assert find_checkout_root(start=module) is None
+
+
 # ---------------------------------------------------------------- resolution order
 
 

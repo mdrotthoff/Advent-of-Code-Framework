@@ -99,3 +99,15 @@ def test_both_errors_survive_pickling(error: Exception) -> None:
     # Assert
     assert type(clone) is type(error)
     assert str(clone) == str(error)
+
+
+@pytest.mark.unit
+def test_a_reason_that_matches_no_rejection_gets_the_general_fix() -> None:
+    """Show that an unlisted reason ends with the general fix sentence."""
+    # Act
+    error = DataFolderRejectedError(
+        source="argument", folder="/x", reason="some other reason"
+    )
+
+    # Assert
+    assert str(error).endswith("some other reason. Choose another folder.")
