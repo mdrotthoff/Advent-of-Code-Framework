@@ -2,6 +2,7 @@
 
 import pytest
 from urllib3.exceptions import ProtocolError
+lazy from tests.support.fake_owner import OwnerFake
 
 from aoc_framework.users.errors import ExpiredTokenError, VerificationUnavailableError
 from aoc_framework.users.models import AccountDetails, verify_token
@@ -10,17 +11,23 @@ TOKEN = "0123456789abcdef"
 
 
 @pytest.mark.unit
-def test_a_live_token_yields_parsed_account_details(fake_owner_of) -> None:
+def test_a_live_token_yields_parsed_account_details(fake_owner_of: OwnerFake) -> None:
+    """Show that a live token yields parsed account details."""
+    # Arrange
     fake_owner_of.owners[TOKEN] = "github.octocat.123456"
 
+    # Act
     details = verify_token(name="alex", token=TOKEN, owner_of=fake_owner_of)
 
+    # Assert
     assert details == AccountDetails.parse(owner="github.octocat.123456")
     assert fake_owner_of.calls == [TOKEN]
 
 
 @pytest.mark.unit
-def test_a_dead_token_becomes_an_expired_token_error(fake_owner_of) -> None:
+def test_a_dead_token_becomes_an_expired_token_error(fake_owner_of: OwnerFake) -> None:
+    """Show that a dead token becomes an expired token error."""
+    # Act / Assert
     with pytest.raises(ExpiredTokenError) as raised:
         verify_token(name="alex", token=TOKEN, owner_of=fake_owner_of)
 
@@ -37,10 +44,13 @@ def test_a_dead_token_becomes_an_expired_token_error(fake_owner_of) -> None:
     [OSError("network down"), ProtocolError("connection aborted")],
 )
 def test_network_failures_become_verification_unavailable(
-    fake_owner_of, failure: Exception
+    fake_owner_of: OwnerFake, failure: Exception
 ) -> None:
+    """Show that network failures become verification unavailable."""
+    # Arrange
     fake_owner_of.failure = failure
 
+    # Act / Assert
     with pytest.raises(VerificationUnavailableError) as raised:
         verify_token(name="alex", token=TOKEN, owner_of=fake_owner_of)
 
@@ -49,8 +59,11 @@ def test_network_failures_become_verification_unavailable(
 
 
 @pytest.mark.unit
-def test_other_failures_are_not_disguised(fake_owner_of) -> None:
+def test_other_failures_are_not_disguised(fake_owner_of: OwnerFake) -> None:
+    """Show that other failures are not disguised."""
+    # Arrange
     fake_owner_of.failure = KeyError("programming error")
 
+    # Act / Assert
     with pytest.raises(KeyError):
         verify_token(name="alex", token=TOKEN, owner_of=fake_owner_of)

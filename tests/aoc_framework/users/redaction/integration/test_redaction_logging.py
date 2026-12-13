@@ -24,14 +24,18 @@ def existing_aocd_logger_names() -> list[str]:
 def test_aocd_utils_log_line_is_masked_at_every_level(
     caplog: pytest.LogCaptureFixture, level: int
 ) -> None:
+    """Show that aocd utils log line is masked at every level."""
+    # Arrange
     TOKEN_FILTER.register(token=TOKEN)
     attach_to_aocd_loggers()
 
+    # Act
     with caplog.at_level(level, logger="aocd"):
         logging.getLogger("aocd.utils").log(
             level, "session %s is dead - status_code=%s", TOKEN, 302
         )
 
+    # Assert
     assert TOKEN not in caplog.text
     assert "session ...cdef is dead - status_code=302" in caplog.text
 
@@ -43,21 +47,28 @@ def test_aocd_utils_log_line_is_masked_at_every_level(
 def test_records_from_other_aocd_loggers_are_masked_too(
     caplog: pytest.LogCaptureFixture, logger_name: str
 ) -> None:
+    """Show that records from other aocd loggers are masked too."""
+    # Arrange
     TOKEN_FILTER.register(token=TOKEN)
     attach_to_aocd_loggers()
 
+    # Act
     with caplog.at_level(logging.INFO, logger="aocd"):
         logging.getLogger(logger_name).warning("using token %s", TOKEN)
 
+    # Assert
     assert TOKEN not in caplog.text
     assert "using token ...cdef" in caplog.text
 
 
 @pytest.mark.integration
 def test_attaching_twice_adds_the_filter_once_to_each_logger() -> None:
+    """Show that attaching twice adds the filter once to each logger."""
+    # Act
     attach_to_aocd_loggers()
     attach_to_aocd_loggers()
 
+    # Assert
     for name in existing_aocd_logger_names():
         assert logging.getLogger(name).filters.count(TOKEN_FILTER) == 1
 
@@ -66,10 +77,15 @@ def test_attaching_twice_adds_the_filter_once_to_each_logger() -> None:
 def test_loggers_created_later_are_covered_only_after_attaching_again(
     caplog: pytest.LogCaptureFixture,
 ) -> None:
+    """Show that loggers created later are covered only after attaching again."""
+    # Arrange
     TOKEN_FILTER.register(token=TOKEN)
     attach_to_aocd_loggers()
+
+    # Act
     late = logging.getLogger("aocd.created_after_attach")
 
+    # Assert
     assert TOKEN_FILTER not in late.filters
 
     attach_to_aocd_loggers()

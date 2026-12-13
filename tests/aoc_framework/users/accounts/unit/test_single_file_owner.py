@@ -65,6 +65,8 @@ def sources() -> dict[str, str]:
 
 @pytest.mark.unit
 def test_the_scanner_sees_a_string_in_code_but_not_in_a_docstring() -> None:
+    """Show that the scanner sees a string in code but not in a docstring."""
+    # Act
     source = (
         '"""Mentions accounts.json."""\n\n'
         "def f():\n"
@@ -72,18 +74,22 @@ def test_the_scanner_sees_a_string_in_code_but_not_in_a_docstring() -> None:
         '    return "accounts.json"\n'
     )
 
+    # Assert
     assert code_strings(source) == ["accounts.json"]
     assert code_names("x = default_user\ny = a.AOC_SESSION") >= AMBIENT
 
 
 @pytest.mark.unit
 def test_the_stored_file_names_appear_only_in_the_two_owning_modules() -> None:
+    """Show that the stored file names appear only in the two owning modules."""
+    # Act
     offenders = {
         path
         for path, text in sources().items()
         if FILE_NAMES & set(code_strings(text)) and path not in FILE_NAME_OWNERS
     }
 
+    # Assert
     assert offenders == set()
     owners_with_names = {
         path for path, text in sources().items() if FILE_NAMES & set(code_strings(text))
@@ -93,6 +99,8 @@ def test_the_stored_file_names_appear_only_in_the_two_owning_modules() -> None:
 
 @pytest.mark.unit
 def test_only_the_combined_file_module_reads_the_old_files() -> None:
+    """Show that only the combined file module reads the old files."""
+    # Act
     importers = {
         path
         for path, text in sources().items()
@@ -105,24 +113,31 @@ def test_only_the_combined_file_module_reads_the_old_files() -> None:
         )
     }
 
+    # Assert
     assert importers == {"users/accounts.py"}
 
 
 @pytest.mark.unit
 def test_the_old_file_readers_never_write() -> None:
+    """Show that the old file readers never write."""
+    # Act
     names = code_names(sources()["users/legacy.py"])
 
+    # Assert
     assert not {"write", "write_text", "write_bytes", "unlink", "replace"} & names
 
 
 @pytest.mark.unit
 def test_no_code_uses_an_ambient_user() -> None:
+    """Show that no code uses an ambient user."""
+    # Act
     offenders = {
         path
         for path, text in sources().items()
         if AMBIENT & (code_names(text) | set(code_strings(text)))
     }
 
+    # Assert
     assert offenders == set()
     assert not hasattr(
         __import__("aoc_framework.users", fromlist=["x"]), "default_user"

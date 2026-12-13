@@ -25,15 +25,20 @@ ACCOUNTS = [
 def test_every_derived_name_round_trips_through_the_real_stores(
     configured_data_dir: Path,
 ) -> None:
+    """Show that every derived name round trips through the real stores."""
+    # Arrange
     tokens = TokenStore(directory=configured_data_dir)
     accounts = AccountStore(directory=configured_data_dir)
     names = []
+
+    # Act
     for number, account in enumerate(ACCOUNTS):
         name = derive_name(details=account, taken=names)
         names.append(name)
         tokens.add(name=name, token=f"made-up-token-{number}")
         accounts.set(name=name, record=account.to_record())
 
+    # Assert
     assert tokens.names() == sorted(names)
     for number, (name, account) in enumerate(zip(names, ACCOUNTS, strict=True)):
         assert tokens.token_for(name=name) == f"made-up-token-{number}"

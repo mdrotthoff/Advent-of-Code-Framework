@@ -117,14 +117,19 @@ FUNCTIONS = sorted(
 
 @pytest.mark.unit
 def test_every_public_callable_has_its_parameters_pinned(surface: ModuleType) -> None:
+    """Show that every public callable has its parameters pinned."""
+    # Act
     entries = surface.public_entries(package=PACKAGE)
 
+    # Assert
     assert surface.compare_tables(expected=EXPECTED_SIGNATURES, entries=entries) == []
     assert len(entries) >= MINIMUM_ENTRIES
 
 
 @pytest.mark.unit
 def test_no_public_callable_has_a_keyword_only_parameter(surface: ModuleType) -> None:
+    """Show that no public callable has a keyword only parameter."""
+    # Act / Assert
     for entry in surface.public_entries(package=PACKAGE):
         signature = surface.signature_of(target=entry.target)
         kinds = {parameter.kind for parameter in signature.parameters.values()}
@@ -135,12 +140,15 @@ def test_no_public_callable_has_a_keyword_only_parameter(surface: ModuleType) ->
 def test_the_docstring_lists_the_parameters_in_signature_order(
     surface: ModuleType,
 ) -> None:
+    """Show that the docstring lists the parameters in signature order."""
+    # Act
     problems = [
         problem
         for entry in surface.public_entries(package=PACKAGE)
         if (problem := surface.order_problem(entry=entry)) is not None
     ]
 
+    # Assert
     assert problems == []
 
 
@@ -157,6 +165,8 @@ def test_the_docstring_lists_the_parameters_in_signature_order(
 def test_a_changed_table_is_reported_naming_the_key(
     surface: ModuleType, change: str, message: str
 ) -> None:
+    """Show that a changed table is reported naming the key."""
+    # Arrange
     entries = surface.public_entries(package=PACKAGE)
     changed = dict(EXPECTED_SIGNATURES)
     key = next(entry.key for entry in entries if len(entry.parameters) >= 2)
@@ -170,8 +180,10 @@ def test_a_changed_table_is_reported_naming_the_key(
         changed["aoc_framework.gone.removed"] = ("a",)
         key = "aoc_framework.gone.removed"
 
+    # Act
     problems = surface.compare_tables(expected=changed, entries=entries)
 
+    # Assert
     assert len(problems) == 1
     assert problems[0].startswith(key)
     assert message in problems[0]
@@ -185,8 +197,11 @@ def signature_of(function_name: str) -> inspect.Signature:
 @pytest.mark.unit
 @pytest.mark.parametrize("function_name", FUNCTIONS)
 def test_no_public_function_has_an_implicit_default_user(function_name: str) -> None:
+    """Show that no public function has an implicit default user."""
+    # Arrange
     parameters = signature_of(function_name).parameters
 
+    # Act / Assert
     for required in ("name", "user"):
         if required in parameters:
             assert parameters[required].default is inspect.Parameter.empty
@@ -194,18 +209,23 @@ def test_no_public_function_has_an_implicit_default_user(function_name: str) -> 
 
 @pytest.mark.unit
 def test_every_user_error_is_exported() -> None:
+    """Show that every user error is exported."""
+    # Act
     declared = {
         name
         for name, value in vars(errors).items()
         if inspect.isclass(value) and issubclass(value, errors.UserError)
     }
 
+    # Assert
     assert declared <= set(users.__all__)
     assert all(getattr(users, name) is getattr(errors, name) for name in declared)
 
 
 @pytest.mark.unit
 def test_all_names_resolve_and_the_expected_types_are_exported() -> None:
+    """Show that all names resolve and the expected types are exported."""
+    # Act / Assert
     assert all(hasattr(users, name) for name in users.__all__)
     assert {"AocUser", "AccountDetails", "UserSummary"} <= set(users.__all__)
     assert set(FUNCTIONS) <= set(users.__all__)
@@ -214,6 +234,8 @@ def test_all_names_resolve_and_the_expected_types_are_exported() -> None:
 @pytest.mark.unit
 @pytest.mark.parametrize("name", ["add_user", "replace_token"])
 def test_the_functions_that_create_unverified_entries_are_not_public(name: str) -> None:
+    """Show that the functions that create unverified entries are not public."""
+    # Act / Assert
     assert not hasattr(users, name)
     assert name not in users.__all__
 
@@ -221,18 +243,25 @@ def test_the_functions_that_create_unverified_entries_are_not_public(name: str) 
 @pytest.mark.unit
 @pytest.mark.parametrize("name", ["add_user", "replace_token"])
 def test_they_stay_internal_functions_of_the_registry(name: str) -> None:
+    """Show that they stay internal functions of the registry."""
+    # Arrange
     from aoc_framework.users import registry  # noqa: PLC0415  # the module under check
 
+    # Act
     function = getattr(registry, name)
 
+    # Assert
     assert inspect.isfunction(function)
     assert "internal" in (function.__doc__ or "").lower()
 
 
 @pytest.mark.unit
 def test_every_public_function_is_covered_by_the_parameter_table() -> None:
+    """Show that every public function is covered by the parameter table."""
+    # Act
     public_functions = {
         name for name in users.__all__ if inspect.isfunction(getattr(users, name))
     }
 
+    # Assert
     assert public_functions == set(FUNCTIONS)

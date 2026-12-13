@@ -1,6 +1,7 @@
 """Integration test: each registration result applied to a real combined file."""
 
 from typing import TYPE_CHECKING
+lazy from collections.abc import Mapping
 
 import pytest
 
@@ -27,17 +28,26 @@ def book(configured_data_dir: Path) -> AccountBook:
 
 
 @pytest.mark.integration
-def test_create_writes_one_new_entry(book: AccountBook, read_accounts) -> None:
+def test_create_writes_one_new_entry(
+    book: AccountBook, read_accounts: Callable[[], dict[str, object]]
+) -> None:
+    """Show that create writes one new entry."""
+    # Act
     result = book.register(details=OCTOCAT, token=TOKEN)
 
+    # Assert
     assert (result.name, result.outcome) == ("github-octocat", Outcome.CREATED)
     assert read_accounts() == {"github-octocat": {"token": TOKEN, **RECORD}}
 
 
 @pytest.mark.integration
 def test_replace_token_changes_only_the_token_and_the_account_details(
-    book: AccountBook, write_accounts, read_accounts
+    book: AccountBook,
+    write_accounts: Callable[[Mapping[str, Mapping[str, object]]], Path],
+    read_accounts: Callable[[], dict[str, object]],
 ) -> None:
+    """Show that replace token changes only the token and the account details."""
+    # Arrange
     write_accounts(
         {
             "legacy": {
@@ -49,20 +59,28 @@ def test_replace_token_changes_only_the_token_and_the_account_details(
         }
     )
 
+    # Act
     result = book.register(details=OCTOCAT, token=TOKEN)
 
+    # Assert
     assert (result.name, result.outcome) == ("legacy", Outcome.TOKEN_REPLACED)
     assert read_accounts() == {"legacy": {"token": TOKEN, **RECORD, "wait_limit": 45}}
 
 
 @pytest.mark.integration
 def test_adopt_renames_the_entry_and_records_the_account(
-    book: AccountBook, write_accounts, read_accounts
+    book: AccountBook,
+    write_accounts: Callable[[Mapping[str, Mapping[str, object]]], Path],
+    read_accounts: Callable[[], dict[str, object]],
 ) -> None:
+    """Show that adopt renames the entry and records the account."""
+    # Arrange
     write_accounts({"uat-a": {"token": TOKEN, "note": "kept"}})
 
+    # Act
     result = book.register(details=OCTOCAT, token=TOKEN)
 
+    # Assert
     assert (result.name, result.outcome) == ("github-octocat", Outcome.ADOPTED)
     assert read_accounts() == {
         "github-octocat": {"token": TOKEN, "note": "kept", **RECORD}
@@ -71,12 +89,18 @@ def test_adopt_renames_the_entry_and_records_the_account(
 
 @pytest.mark.integration
 def test_record_account_keeps_the_name(
-    book: AccountBook, write_accounts, read_accounts
+    book: AccountBook,
+    write_accounts: Callable[[Mapping[str, Mapping[str, object]]], Path],
+    read_accounts: Callable[[], dict[str, object]],
 ) -> None:
+    """Show that record account keeps the name."""
+    # Arrange
     write_accounts({"github-octocat": {"token": TOKEN}})
 
+    # Act
     result = book.register(details=OCTOCAT, token=TOKEN)
 
+    # Assert
     assert (result.name, result.outcome) == ("github-octocat", Outcome.ADOPTED)
     assert read_accounts() == {"github-octocat": {"token": TOKEN, **RECORD}}
 
@@ -99,9 +123,12 @@ def test_a_refusal_leaves_the_file_byte_for_byte(
     error: type[Exception],
     configured_data_dir: Path,
 ) -> None:
+    """Show that a refusal leaves the file byte for byte."""
+    # Arrange
     path = write_accounts(entries)
     before = path.read_bytes()
 
+    # Act / Assert
     with pytest.raises(error):
         book.register(details=OCTOCAT, token=TOKEN)
 
