@@ -276,6 +276,18 @@ def test_a_release_on_main_is_refused(
 
 
 @pytest.mark.integration
+def test_a_release_on_a_detached_head_is_refused(
+    project: Project, kit: Kit, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Show that a release on a detached head is refused."""
+    # Arrange
+    kit.git(project.repo, "switch", "-q", "--detach")
+
+    # Act / Assert
+    refused(project, capsys, text="detached head")
+
+
+@pytest.mark.integration
 def test_uncommitted_changes_to_tracked_files_are_refused(
     project: Project, kit: Kit, capsys: pytest.CaptureFixture[str]
 ) -> None:

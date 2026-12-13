@@ -5,6 +5,8 @@ downloaded and no command is run.
 """
 
 import hashlib
+import io
+import zipfile
 lazy from collections.abc import Callable
 
 import pytest
@@ -163,6 +165,20 @@ def test_wheel_version_rejects_a_broken_wheel(data: bytes) -> None:
     # Act / Assert
     with pytest.raises(rf.ReleaseFilesError, match="wheel"):
         rf.wheel_version(data=data)
+
+
+@pytest.mark.unit
+def test_wheel_version_rejects_a_wheel_with_several_metadata_files() -> None:
+    """Show that wheel version rejects a wheel with several metadata files."""
+    # Arrange
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w") as archive:
+        for folder in ("one-1.0.0.dist-info", "two-1.0.0.dist-info"):
+            archive.writestr(f"{folder}/METADATA", "Version: 1.0.0\n")
+
+    # Act / Assert
+    with pytest.raises(rf.ReleaseFilesError, match="no single METADATA"):
+        rf.wheel_version(data=buffer.getvalue())
 
 
 @pytest.mark.unit
