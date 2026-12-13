@@ -106,7 +106,7 @@ ignore = [
 convention = "google"
 
 [tool.ruff.lint.per-file-ignores]
-# The call-site guard (tests/repository/unit/test_call_sites.py) makes every call inside
+# The call-site guard (tests/infrastructure/test_call_sites.py) makes every call inside
 # the project name its arguments, so these three rules are ignored for the framework
 # only (Ruff's max-positional-args is global): outside callers may pass by position.
 "src/aoc_framework/**" = ["PLR0917", "FBT001", "FBT002"]
@@ -130,7 +130,7 @@ convention = "google"
 "tests/aoc_framework/users/conftest.py" = ["ANN", "D101", "D102", "D103"]  # B013
 "tests/aoc_framework/conftest.py" = ["ANN", "D101", "D102", "D103"]  # B006
 "tests/tools/**" = ["ANN", "D101", "D102", "D103"]  # B014
-"tests/{repository,infra}/**" = ["ANN", "D101", "D102", "D103"]  # B015
+"tests/infrastructure/**" = ["ANN", "D101", "D102", "D103"]  # B015
 "tests/**/bdd/**" = [
     "ARG001",  # a step receives every parsed Gherkin value and fixture by name, used or not
     "PLR0913", # steps take many fixtures
