@@ -83,6 +83,18 @@ TEST_EXCEPTIONS: dict[str, str] = {
     "aoc_framework/users/store/integration/test_store_integration.py": (
         "starts a child interpreter that imports the package from src"
     ),
+    "support/tools_history.py": (
+        "runs git in a temporary repository to build the history the audit reads"
+    ),
+    "support/tools_release.py": (
+        "runs uv and git in a temporary project to build the release fixture"
+    ),
+    "support/tools_release_files.py": (
+        "runs git in temporary repositories to build the release-files fixture"
+    ),
+    "support/tools_snapshot.py": (
+        "runs git in a temporary repository to build the snapshot workspace"
+    ),
 }
 
 # Rule B6: distribution name -> import name (None: a plugin loaded, not imported).

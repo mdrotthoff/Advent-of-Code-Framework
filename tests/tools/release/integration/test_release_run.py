@@ -12,6 +12,8 @@ import tomllib
 lazy from pathlib import Path
 
 import pytest
+lazy from tests.support.tools_release import Project
+lazy from tests.support.tools_snapshot import Kit
 
 from tools import release
 
@@ -25,7 +27,7 @@ EDITED = {
 }
 
 
-def run(project, *extra: str, apply: bool = False) -> int:
+def run(project: Project, *extra: str, apply: bool = False) -> int:
     """Run the script's ``main`` against ``project`` with the fixed date."""
     argv = [
         "--summary",
@@ -41,7 +43,7 @@ def run(project, *extra: str, apply: bool = False) -> int:
     return release.main(argv=argv)
 
 
-def lock_version(project) -> str:
+def lock_version(project: Project) -> str:
     """Return the version of the demo project in its lock file."""
     lock = tomllib.loads(project.read("uv.lock"))
     return next(
@@ -51,7 +53,7 @@ def lock_version(project) -> str:
     )
 
 
-def changed_files(project, kit) -> set[str]:
+def changed_files(project: Project, kit: Kit) -> set[str]:
     """Return the tracked files that differ from the commit."""
     out = kit.git(project.repo, "status", "--porcelain", "--untracked-files=no")
     return {line[3:] for line in out.splitlines()}
@@ -61,12 +63,18 @@ def changed_files(project, kit) -> set[str]:
 
 
 @pytest.mark.integration
-def test_a_dry_run_reports_the_plan_and_writes_nothing(project, kit, capsys) -> None:
+def test_a_dry_run_reports_the_plan_and_writes_nothing(
+    project: Project, kit: Kit, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Show that a dry run reports the plan and writes nothing."""
+    # Arrange
     before = project.snapshot()
 
+    # Act
     status = run(project)
-    out = capsys.readouterr().out
 
+    # Assert
+    out = capsys.readouterr().out
     assert status == 0
     assert project.snapshot() == before
     assert changed_files(project, kit) == set()
@@ -83,9 +91,14 @@ def test_a_dry_run_reports_the_plan_and_writes_nothing(project, kit, capsys) -> 
 
 
 @pytest.mark.integration
-def test_apply_edits_exactly_the_four_files(project, kit, capsys) -> None:
+def test_apply_edits_exactly_the_four_files(
+    project: Project, kit: Kit, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Show that apply edits exactly the four files."""
+    # Act
     status = run(project, apply=True)
 
+    # Assert
     assert status == 0
     assert "0.4.0" in capsys.readouterr().out
     assert changed_files(project, kit) == EDITED
@@ -101,9 +114,12 @@ def test_apply_edits_exactly_the_four_files(project, kit, capsys) -> None:
 
 
 @pytest.mark.integration
-def test_apply_leaves_the_lock_file_consistent(project) -> None:
+def test_apply_leaves_the_lock_file_consistent(project: Project) -> None:
+    """Show that apply leaves the lock file consistent."""
+    # Arrange
     run(project, apply=True)
 
+    # Act
     checked = subprocess.run(
         ["uv", "lock", "--check", "--offline"],  # noqa: S607
         cwd=project.repo,
@@ -111,6 +127,7 @@ def test_apply_leaves_the_lock_file_consistent(project) -> None:
         check=False,
     )
 
+    # Assert
     assert checked.returncode == 0
 
 
@@ -119,7 +136,9 @@ def test_apply_leaves_the_lock_file_consistent(project) -> None:
     ("bump", "expected"),
     [("minor", "0.4.0"), ("patch", "0.3.1"), ("major", "1.0.0")],
 )
-def test_each_bump_kind_is_applied(project, bump: str, expected: str) -> None:
+def test_each_bump_kind_is_applied(project: Project, bump: str, expected: str) -> None:
+    """Show that each bump kind is applied."""
+    # Act / Assert
     assert run(project, "--bump", bump, apply=True) == 0
 
     assert f'VERSION = "{expected}"' in project.read("src/aoc_framework/_about.py")
@@ -127,22 +146,28 @@ def test_each_bump_kind_is_applied(project, bump: str, expected: str) -> None:
 
 
 @pytest.mark.integration
-def test_the_default_bump_is_minor(project) -> None:
+def test_the_default_bump_is_minor(project: Project) -> None:
+    """Show that the default bump is minor."""
+    # Act / Assert
     assert run(project, apply=True) == 0
 
     assert lock_version(project) == "0.4.0"
 
 
 @pytest.mark.integration
-def test_the_modes_of_the_edited_files_do_not_change(project) -> None:
+def test_the_modes_of_the_edited_files_do_not_change(project: Project) -> None:
+    """Show that the modes of the edited files do not change."""
+    # Arrange
     before = {
         name: stat.S_IMODE((project.repo / name).stat().st_mode) for name in EDITED
     }
     (project.repo / "CHANGELOG.md").chmod(0o640)
     before["CHANGELOG.md"] = 0o640
 
+    # Act
     run(project, apply=True)
 
+    # Assert
     after = {
         name: stat.S_IMODE((project.repo / name).stat().st_mode) for name in EDITED
     }
@@ -150,10 +175,13 @@ def test_the_modes_of_the_edited_files_do_not_change(project) -> None:
 
 
 @pytest.mark.integration
-def test_untracked_files_do_not_stop_a_release(project, kit) -> None:
+def test_untracked_files_do_not_stop_a_release(project: Project, kit: Kit) -> None:
+    """Show that untracked files do not stop a release."""
+    # Arrange
     kit.write(project.repo / "local" / "notes.md", "scratch\n")
     kit.write(project.repo / "stray.txt", "stray\n")
 
+    # Act / Assert
     assert run(project, apply=True) == 0
 
 
@@ -162,8 +190,12 @@ def test_untracked_files_do_not_stop_a_release(project, kit) -> None:
 
 @pytest.mark.integration
 def test_a_failing_lock_step_restores_every_file(
-    project, monkeypatch: pytest.MonkeyPatch, capsys
+    project: Project,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
 ) -> None:
+    """Show that a failing lock step restores every file."""
+    # Arrange
     before = project.snapshot()
 
     def failing(*, repo: Path) -> None:
@@ -173,8 +205,10 @@ def test_a_failing_lock_step_restores_every_file(
 
     monkeypatch.setattr(release, "run_lock", failing)
 
+    # Act
     status = run(project, apply=True)
 
+    # Assert
     assert status == 1
     assert "simulated" in capsys.readouterr().err
     assert project.snapshot() == before
@@ -184,8 +218,13 @@ def test_a_failing_lock_step_restores_every_file(
 @pytest.mark.integration
 @pytest.mark.parametrize("failing_name", ["pyproject.toml", "CHANGELOG.md"])
 def test_a_failing_write_restores_the_files_already_written(
-    project, monkeypatch: pytest.MonkeyPatch, failing_name: str, capsys
+    project: Project,
+    monkeypatch: pytest.MonkeyPatch,
+    failing_name: str,
+    capsys: pytest.CaptureFixture[str],
 ) -> None:
+    """Show that a failing write restores the files already written."""
+    # Arrange
     before = project.snapshot()
     real_write = release.write_atomic
 
@@ -196,8 +235,10 @@ def test_a_failing_write_restores_the_files_already_written(
 
     monkeypatch.setattr(release, "write_atomic", failing)
 
+    # Act
     status = run(project, apply=True)
 
+    # Assert
     assert status == 1
     assert "No space left" in capsys.readouterr().err
     assert project.snapshot() == before
@@ -207,7 +248,9 @@ def test_a_failing_write_restores_the_files_already_written(
 # ------------------------------------------------------------------------- refusals
 
 
-def refused(project, capsys, *extra: str, text: str) -> None:
+def refused(
+    project: Project, capsys: pytest.CaptureFixture[str], *extra: str, text: str
+) -> None:
     """Assert a refusal: status 1, one line naming ``text``, and no file changed."""
     before = project.snapshot()
 
@@ -221,42 +264,64 @@ def refused(project, capsys, *extra: str, text: str) -> None:
 
 
 @pytest.mark.integration
-def test_a_release_on_main_is_refused(project, kit, capsys) -> None:
+def test_a_release_on_main_is_refused(
+    project: Project, kit: Kit, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Show that a release on main is refused."""
+    # Arrange
     kit.git(project.repo, "switch", "-q", "-c", "main")
 
+    # Act / Assert
     refused(project, capsys, text="main")
 
 
 @pytest.mark.integration
-def test_uncommitted_changes_to_tracked_files_are_refused(project, kit, capsys) -> None:
+def test_uncommitted_changes_to_tracked_files_are_refused(
+    project: Project, kit: Kit, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Show that uncommitted changes to tracked files are refused."""
+    # Arrange
     kit.write(project.repo / "CHANGELOG.md", project.read("CHANGELOG.md") + "\nextra\n")
 
+    # Act / Assert
     refused(project, capsys, text="uncommitted")
 
 
 @pytest.mark.integration
-def test_staged_changes_are_refused(project, kit, capsys) -> None:
+def test_staged_changes_are_refused(
+    project: Project, kit: Kit, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Show that staged changes are refused."""
+    # Arrange
     kit.write(project.repo / ".gitignore", "local/\n")
     kit.git(project.repo, "add", ".gitignore")
 
+    # Act / Assert
     refused(project, capsys, text="uncommitted")
 
 
 @pytest.mark.integration
 def test_a_change_log_that_is_behind_the_version_is_refused(
-    project, kit, capsys
+    project: Project, kit: Kit, capsys: pytest.CaptureFixture[str]
 ) -> None:
+    """Show that a change log that is behind the version is refused."""
+    # Arrange
     log = project.read("CHANGELOG.md")
     start = log.index("## [0.3.0]")
     end = log.index("## [0.2.0]")
     kit.write(project.repo / "CHANGELOG.md", log[:start] + log[end:])
     kit.git(project.repo, "commit", "-q", "-am", "drop the newest entry")
 
+    # Act / Assert
     refused(project, capsys, text="V2")
 
 
 @pytest.mark.integration
-def test_versions_that_disagree_are_refused(project, kit, capsys) -> None:
+def test_versions_that_disagree_are_refused(
+    project: Project, kit: Kit, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Show that versions that disagree are refused."""
+    # Arrange
     kit.write(
         project.repo / "pyproject.toml",
         project.read("pyproject.toml").replace(
@@ -266,45 +331,71 @@ def test_versions_that_disagree_are_refused(project, kit, capsys) -> None:
     )
     kit.git(project.repo, "commit", "-q", "-am", "edit one place only")
 
+    # Act / Assert
     refused(project, capsys, text="V1")
 
 
 @pytest.mark.integration
-def test_a_date_before_the_previous_entry_is_refused(project, capsys) -> None:
+def test_a_date_before_the_previous_entry_is_refused(
+    project: Project, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Show that a date before the previous entry is refused."""
+    # Act / Assert
     refused(project, capsys, "--date", "2026-11-01", text="before")
 
 
 @pytest.mark.integration
-def test_an_invalid_summary_is_refused(project, kit, capsys) -> None:
+def test_an_invalid_summary_is_refused(
+    project: Project, kit: Kit, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Show that an invalid summary is refused."""
+    # Arrange
     kit.write(project.summary, "### Added\n- " + COOKIE + "\n")
 
+    # Act / Assert
     refused(project, capsys, text="session cookie")
 
 
 @pytest.mark.integration
-def test_a_missing_summary_file_is_refused(project, capsys) -> None:
+def test_a_missing_summary_file_is_refused(
+    project: Project, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Show that a missing summary file is refused."""
+    # Arrange
     project.summary.unlink()
 
+    # Act / Assert
     refused(project, capsys, text="summary")
 
 
 @pytest.mark.integration
-def test_a_missing_project_file_is_refused(project, kit, capsys) -> None:
+def test_a_missing_project_file_is_refused(
+    project: Project, kit: Kit, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Show that a missing project file is refused."""
+    # Arrange
     (project.repo / "pyproject.toml").unlink()
     kit.git(project.repo, "commit", "-q", "-am", "remove the project file")
 
+    # Act / Assert
     refused(project, capsys, text="pyproject.toml")
 
 
 @pytest.mark.integration
-def test_a_folder_that_is_not_a_repository_is_refused(tmp_path, capsys) -> None:
+def test_a_folder_that_is_not_a_repository_is_refused(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Show that a folder that is not a repository is refused."""
+    # Arrange
     summary = tmp_path / "s.md"
     summary.write_text("### Added\n- x\n", encoding="utf-8")
 
+    # Act
     status = release.main(
         argv=["--summary", str(summary), "--repo", str(tmp_path / "missing"), "--apply"]
     )
 
+    # Assert
     assert status == 1
     assert "repository" in capsys.readouterr().err
 
@@ -313,11 +404,17 @@ def test_a_folder_that_is_not_a_repository_is_refused(tmp_path, capsys) -> None:
 
 
 @pytest.mark.integration
-def test_the_script_never_commits_tags_or_changes_the_branch(project, kit) -> None:
+def test_the_script_never_commits_tags_or_changes_the_branch(
+    project: Project, kit: Kit
+) -> None:
+    """Show that the script never commits tags or changes the branch."""
+    # Arrange
     head = kit.git(project.repo, "rev-parse", "HEAD")
 
+    # Act
     run(project, apply=True)
 
+    # Assert
     assert kit.git(project.repo, "rev-parse", "HEAD") == head
     assert kit.git(project.repo, "tag") == ""
     assert kit.git(project.repo, "branch", "--show-current").strip() == "work"
@@ -325,12 +422,17 @@ def test_the_script_never_commits_tags_or_changes_the_branch(project, kit) -> No
 
 @pytest.mark.integration
 @pytest.mark.filterwarnings("ignore:.tools.release. found in sys.modules")
-def test_running_the_module_as_a_script_uses_main(project, monkeypatch) -> None:
+def test_running_the_module_as_a_script_uses_main(
+    project: Project, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Show that running the module as a script uses main."""
+    # Arrange
     monkeypatch.setattr(
         "sys.argv",
         ["release", "--summary", str(project.summary), "--repo", str(project.repo)],
     )
 
+    # Act / Assert
     with pytest.raises(SystemExit) as caught:
         runpy.run_module("tools.release", run_name="__main__")
 
@@ -339,8 +441,10 @@ def test_running_the_module_as_a_script_uses_main(project, monkeypatch) -> None:
 
 @pytest.mark.integration
 def test_a_lock_step_that_changed_the_lock_file_before_failing_is_restored(
-    project, monkeypatch: pytest.MonkeyPatch
+    project: Project, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    """Show that a lock step that changed the lock file before failing is restored."""
+    # Arrange
     before = project.snapshot()
 
     def half_done(*, repo: Path) -> None:
@@ -350,5 +454,6 @@ def test_a_lock_step_that_changed_the_lock_file_before_failing_is_restored(
 
     monkeypatch.setattr(release, "run_lock", half_done)
 
+    # Act / Assert
     assert run(project, apply=True) == 1
     assert project.snapshot() == before

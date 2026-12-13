@@ -47,8 +47,11 @@ def refusal(tmp_path: Path, text: str) -> str:
 
 @pytest.mark.unit
 def test_a_valid_file_is_loaded(tmp_path: Path) -> None:
+    """Show that a valid file is loaded."""
+    # Act
     data = load(tmp_path, GOOD)
 
+    # Assert
     assert data.terms == (TERM, "Jane Q Example")
     assert data.entries == (
         audit.Entry(
@@ -68,8 +71,11 @@ def test_a_valid_file_is_loaded(tmp_path: Path) -> None:
 
 @pytest.mark.unit
 def test_a_file_with_only_terms_is_valid(tmp_path: Path) -> None:
+    """Show that a file with only terms is valid."""
+    # Act
     data = load(tmp_path, f'[[private_term]]\ntext = "{TERM}"\n')
 
+    # Assert
     assert data.entries == ()
 
 
@@ -124,20 +130,26 @@ def test_a_file_with_only_terms_is_valid(tmp_path: Path) -> None:
 def test_each_refusal_names_the_problem(
     tmp_path: Path, fragment: str, expected: str
 ) -> None:
+    """Show that each refusal names the problem."""
+    # Act
     message = refusal(
         tmp_path, f'[[private_term]]\ntext = "{TERM}"\n\n[[accepted]]\n{fragment}\n'
     )
 
+    # Assert
     assert expected in message
     assert TERM not in message
 
 
 @pytest.mark.unit
 def test_two_identical_entries_are_refused(tmp_path: Path) -> None:
+    """Show that two identical entries are refused."""
+    # Arrange
     entry = 'kind = "private term"\npath = "docs/**"\nreason = "r"\n'
     head = f'[[private_term]]\ntext = "{TERM}"\n\n'
     text = f"{head}[[accepted]]\n{entry}\n[[accepted]]\n{entry}"
 
+    # Act / Assert
     assert "duplicate" in refusal(tmp_path, text)
 
 
@@ -153,15 +165,21 @@ def test_two_identical_entries_are_refused(tmp_path: Path) -> None:
 def test_a_private_term_must_have_text(
     tmp_path: Path, terms: str, expected: str
 ) -> None:
+    """Show that a private term must have text."""
+    # Act / Assert
     assert expected in refusal(tmp_path, f"[[private_term]]\n{terms}\n")
 
 
 @pytest.mark.unit
 def test_two_terms_equal_ignoring_case_are_refused(tmp_path: Path) -> None:
+    """Show that two terms equal ignoring case are refused."""
+    # Arrange
     text = '[[private_term]]\ntext = "Same"\n\n[[private_term]]\ntext = "SAME"\n'
 
+    # Act
     message = refusal(tmp_path, text)
 
+    # Assert
     assert "term" in message
     assert "Same" not in message
     assert "SAME" not in message
@@ -171,6 +189,8 @@ def test_two_terms_equal_ignoring_case_are_refused(tmp_path: Path) -> None:
 def test_invalid_toml_an_unknown_key_and_bad_encoding_are_refused(
     tmp_path: Path,
 ) -> None:
+    """Show that invalid toml an unknown key and bad encoding are refused."""
+    # Act / Assert
     assert "TOML" in refusal(tmp_path, "this is = = not toml")
     assert "unknown" in refusal(
         tmp_path, f'stray = 1\n[[private_term]]\ntext = "{TERM}"\n'
@@ -183,6 +203,8 @@ def test_invalid_toml_an_unknown_key_and_bad_encoding_are_refused(
 
 @pytest.mark.unit
 def test_a_missing_file_and_a_directory_are_refused(tmp_path: Path) -> None:
+    """Show that a missing file and a directory are refused."""
+    # Act / Assert
     with pytest.raises(audit.DataFileError, match="cannot read"):
         audit.load_data_file(path=tmp_path / "missing.toml")
     with pytest.raises(audit.DataFileError, match="cannot read"):
@@ -211,6 +233,8 @@ def test_a_missing_file_and_a_directory_are_refused(tmp_path: Path) -> None:
 def test_path_patterns_follow_full_match_semantics(
     pattern: str, path: str, expected: bool
 ) -> None:
+    """Show that path patterns follow full match semantics."""
+    # Act / Assert
     assert audit.path_matches(pattern=pattern, path=path) is expected
 
 
@@ -224,7 +248,10 @@ def test_path_patterns_follow_full_match_semantics(
     ],
 )
 def test_unknown_keys_and_wrong_shapes_are_refused(tmp_path: Path, text: str) -> None:
+    """Show that unknown keys and wrong shapes are refused."""
+    # Act
     message = refusal(tmp_path, text)
 
+    # Assert
     assert TERM not in message
     assert "data file is invalid" in message

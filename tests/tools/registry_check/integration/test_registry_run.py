@@ -52,10 +52,14 @@ def test_a_version_that_is_not_listed_may_be_published(
     capsys: pytest.CaptureFixture[str],
     token: str,
 ) -> None:
+    """Show that a version that is not listed may be published."""
+    # Arrange
     httpserver.expect_request(PACKAGES, query_string=FILTERS).respond_with_json([])
 
+    # Act
     status, out, err = run(capsys, make_environment(api(httpserver)), pyproject)
 
+    # Assert
     assert (status, err) == (0, "")
     assert out == f"registry_check: {NAME} 0.3.0 is not in the registry\n"
     request = httpserver.log[0][0]
@@ -72,6 +76,8 @@ def test_a_listed_version_stops_the_job_whatever_its_status(
     pyproject: Path,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
+    """Show that a listed version stops the job whatever its status."""
+    # Arrange
     listed = [
         {"name": "other", "version": "0.3.0"},
         {"name": NAME, "version": "0.2.0"},
@@ -79,8 +85,10 @@ def test_a_listed_version_stops_the_job_whatever_its_status(
     ]
     httpserver.expect_request(PACKAGES).respond_with_json(listed)
 
+    # Act
     status, out, err = run(capsys, make_environment(api(httpserver)), pyproject)
 
+    # Assert
     assert status == 1
     assert out == ""
     assert err == (
@@ -105,10 +113,14 @@ def test_another_version_or_another_package_does_not_block(
     capsys: pytest.CaptureFixture[str],
     listed: list[dict[str, str]],
 ) -> None:
+    """Show that another version or another package does not block."""
+    # Arrange
     httpserver.expect_request(PACKAGES).respond_with_json(listed)
 
+    # Act
     status, _out, _err = run(capsys, make_environment(api(httpserver)), pyproject)
 
+    # Assert
     assert status == 0
 
 
@@ -121,10 +133,14 @@ def test_any_other_status_cannot_be_checked(
     capsys: pytest.CaptureFixture[str],
     code: int,
 ) -> None:
+    """Show that any other status cannot be checked."""
+    # Arrange
     httpserver.expect_request(PACKAGES).respond_with_data("denied", status=code)
 
+    # Act
     status, out, err = run(capsys, make_environment(api(httpserver)), pyproject)
 
+    # Assert
     assert (status, out) == (1, "")
     assert err == (
         f"registry_check: cannot check the registry (HTTP {code}); "
@@ -148,11 +164,15 @@ def test_an_unusable_body_cannot_be_checked(
     capsys: pytest.CaptureFixture[str],
     case: tuple[str, str],
 ) -> None:
+    """Show that an unusable body cannot be checked."""
+    # Arrange
     body, reason = case
     httpserver.expect_request(PACKAGES).respond_with_data(body)
 
+    # Act
     status, _out, err = run(capsys, make_environment(api(httpserver)), pyproject)
 
+    # Assert
     assert status == 1
     assert f"cannot check the registry ({reason})" in err
 
@@ -164,6 +184,8 @@ def test_the_next_page_is_followed_with_100_per_page(
     pyproject: Path,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
+    """Show that the next page is followed with 100 per page."""
+    # Arrange
     httpserver.expect_request(PACKAGES, query_string=FILTERS).respond_with_json(
         [{"name": "other", "version": "1"}], headers={"X-Next-Page": "2"}
     )
@@ -171,8 +193,10 @@ def test_the_next_page_is_followed_with_100_per_page(
         PACKAGES, query_string={**FILTERS, "page": "2"}
     ).respond_with_json([{"name": NAME, "version": "0.3.0"}])
 
+    # Act
     status, _out, err = run(capsys, make_environment(api(httpserver)), pyproject)
 
+    # Assert
     assert status == 1
     assert "already in the registry" in err
     assert len(httpserver.log) == 2
@@ -185,12 +209,16 @@ def test_too_many_pages_cannot_be_checked(
     pyproject: Path,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
+    """Show that too many pages cannot be checked."""
+    # Arrange
     httpserver.expect_request(PACKAGES).respond_with_json(
         [], headers={"X-Next-Page": "2"}
     )
 
+    # Act
     status, _out, err = run(capsys, make_environment(api(httpserver)), pyproject)
 
+    # Assert
     assert status == 1
     assert "too many pages" in err
     assert len(httpserver.log) == check.MAX_PAGES
@@ -203,6 +231,8 @@ def test_a_redirect_is_not_followed_and_the_token_goes_nowhere_else(
     pyproject: Path,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
+    """Show that a redirect is not followed and the token goes nowhere else."""
+    # Act / Assert
     with HTTPServer(host="127.0.0.1", port=0) as elsewhere:
         elsewhere.expect_request("/stolen").respond_with_json([])
         httpserver.expect_request(PACKAGES).respond_with_data(
@@ -222,14 +252,18 @@ def test_a_refused_connection_is_reported_by_class_name_only(
     pyproject: Path,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
+    """Show that a refused connection is reported by class name only."""
+    # Arrange
     with socket.socket() as probe:
         probe.bind(("127.0.0.1", 0))
         port = probe.getsockname()[1]
 
+    # Act
     status, _out, err = run(
         capsys, make_environment(f"http://127.0.0.1:{port}/api/v4"), pyproject
     )
 
+    # Assert
     assert status == 1
     assert "cannot check the registry (URLError)" in err
     assert str(port) not in err
@@ -243,12 +277,16 @@ def test_the_alternative_token_is_the_only_credential_sent(
     capsys: pytest.CaptureFixture[str],
     token: str,
 ) -> None:
+    """Show that the alternative token is the only credential sent."""
+    # Arrange
     alternative = token + "-alt"
     httpserver.expect_request(PACKAGES).respond_with_json([])
     environment = make_environment(api(httpserver), REGISTRY_CHECK_TOKEN=alternative)
 
+    # Act
     status, out, err = run(capsys, environment, pyproject)
 
+    # Assert
     request = httpserver.log[0][0]
     assert status == 0
     assert request.headers.get("PRIVATE-TOKEN") == alternative
@@ -264,14 +302,18 @@ def test_the_probe_reports_how_many_packages_it_could_list(
     pyproject: Path,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
+    """Show that the probe reports how many packages it could list."""
+    # Arrange
     httpserver.expect_request(PACKAGES).respond_with_json(
         [{"name": "a", "version": "1"}, {"name": "b"}]
     )
 
+    # Act
     status, out, err = run(
         capsys, make_environment(api(httpserver)), pyproject, "--probe"
     )
 
+    # Assert
     request = httpserver.log[0][0]
     assert (status, err) == (0, "")
     assert out == "registry_check: list allowed (2 packages)\n"
@@ -296,13 +338,17 @@ def test_the_probe_names_why_the_list_is_not_usable(
     capsys: pytest.CaptureFixture[str],
     case: tuple[str, int, str],
 ) -> None:
+    """Show that the probe names why the list is not usable."""
+    # Arrange
     body, code, reason = case
     httpserver.expect_request(PACKAGES).respond_with_data(body, status=code)
 
+    # Act
     status, out, err = run(
         capsys, make_environment(api(httpserver)), pyproject, "--probe"
     )
 
+    # Assert
     assert (status, out) == (1, "")
     assert err == f"registry_check: list not allowed or unusable ({reason})\n"
 
@@ -315,6 +361,8 @@ def test_the_tip_is_checked_before_the_registry_is_asked(
     capsys: pytest.CaptureFixture[str],
     remote_repo: tuple[Path, str],
 ) -> None:
+    """Show that the tip is checked before the registry is asked."""
+    # Arrange
     path, tip = remote_repo
     httpserver.expect_request(PACKAGES).respond_with_json([])
     environment = make_environment(
@@ -326,8 +374,11 @@ def test_the_tip_is_checked_before_the_registry_is_asked(
 
     old, _o, old_err = run(capsys, environment, pyproject, "--require-tip")
     environment["CI_COMMIT_SHA"] = tip
+
+    # Act
     new, new_out, _e = run(capsys, environment, pyproject, "--require-tip")
 
+    # Assert
     assert old == 1
     assert old_err == (
         "registry_check: this commit is not the tip of main; nothing was uploaded\n"
@@ -345,7 +396,11 @@ def test_a_server_that_never_answers_is_given_up_on(
     capsys: pytest.CaptureFixture[str],
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
+    """Show that a server that never answers is given up on."""
+    # Arrange
     monkeypatch.setattr(check, "TIMEOUT", 0.5)
+
+    # Act
     with socket.socket() as silent:
         silent.bind(("127.0.0.1", 0))
         silent.listen()
@@ -356,6 +411,7 @@ def test_a_server_that_never_answers_is_given_up_on(
             capsys, make_environment(f"http://127.0.0.1:{port}/api/v4"), pyproject
         )
 
+    # Assert
     assert status == 1
     assert "cannot check the registry (" in err
     assert time.monotonic() - started < 10

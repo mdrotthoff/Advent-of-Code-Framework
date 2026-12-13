@@ -84,11 +84,15 @@ def prepare(
 def test_prepare_downloads_checks_and_prints_the_upload_command(
     httpserver: HTTPServer, project: ProjectLike, capsys: pytest.CaptureFixture[str]
 ) -> None:
+    """Show that prepare downloads checks and prints the upload command."""
+    # Arrange
     serve_index(httpserver, wheel=project.wheel, sdist=project.sdist)
     out_dir = project.root / "local" / "release-files" / VERSION
 
+    # Act
     status, out, err = prepare(capsys, httpserver, project.root)
 
+    # Assert
     assert (status, err) == (0, "")
     assert (out_dir / WHEEL).read_bytes() == project.wheel
     assert (out_dir / SDIST).read_bytes() == project.sdist
@@ -109,12 +113,16 @@ def test_prepare_downloads_checks_and_prints_the_upload_command(
 def test_prepare_refuses_a_file_whose_hash_differs(
     httpserver: HTTPServer, project: ProjectLike, capsys: pytest.CaptureFixture[str]
 ) -> None:
+    """Show that prepare refuses a file whose hash differs."""
+    # Arrange
     serve_index(
         httpserver, wheel=project.wheel, sdist=project.sdist, wheel_hash="00" * 32
     )
 
+    # Act
     status, out, err = prepare(capsys, httpserver, project.root)
 
+    # Assert
     assert (status, out) == (1, "")
     assert err == (
         f"release_files: {WHEEL}: sha256 differs from the index; nothing to upload\n"
@@ -128,10 +136,14 @@ def test_prepare_refuses_a_wheel_of_another_version(
     capsys: pytest.CaptureFixture[str],
     make_wheel: Callable[..., bytes],
 ) -> None:
+    """Show that prepare refuses a wheel of another version."""
+    # Arrange
     serve_index(httpserver, wheel=make_wheel(version="9.9.9"), sdist=project.sdist)
 
+    # Act
     status, _, err = prepare(capsys, httpserver, project.root)
 
+    # Assert
     assert status == 1
     assert "the wheel names version 9.9.9, not 0.5.0" in err
 
@@ -142,10 +154,14 @@ def test_prepare_refuses_when_the_tag_is_not_on_origin(
     untagged_project: ProjectLike,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
+    """Show that prepare refuses when the tag is not on origin."""
+    # Arrange
     serve_index(httpserver, wheel=untagged_project.wheel, sdist=untagged_project.sdist)
 
+    # Act
     status, _, err = prepare(capsys, httpserver, untagged_project.root)
 
+    # Assert
     assert status == 1
     assert f"the tag v{VERSION} is not on origin" in err
 
@@ -154,6 +170,8 @@ def test_prepare_refuses_when_the_tag_is_not_on_origin(
 def test_prepare_refuses_an_unreachable_index(
     project: ProjectLike, capsys: pytest.CaptureFixture[str]
 ) -> None:
+    """Show that prepare refuses an unreachable index."""
+    # Act
     status, _, err = run(
         capsys,
         "prepare",
@@ -165,6 +183,7 @@ def test_prepare_refuses_an_unreachable_index(
         str(project.root),
     )
 
+    # Assert
     assert status == 1
     assert err.startswith("release_files: cannot read ")
     assert err.endswith("; nothing to upload\n")
@@ -217,11 +236,15 @@ def place_local_files(root: Path, *, wheel: bytes, sdist: bytes) -> None:
 def test_verify_accepts_a_release_with_the_same_two_files(
     httpserver: HTTPServer, project: ProjectLike, capsys: pytest.CaptureFixture[str]
 ) -> None:
+    """Show that verify accepts a release with the same two files."""
+    # Arrange
     place_local_files(project.root, wheel=project.wheel, sdist=project.sdist)
     serve_release(httpserver, (WHEEL, project.wheel), (SDIST, project.sdist))
 
+    # Act
     status, out, err = verify(capsys, httpserver, project.root)
 
+    # Assert
     assert (status, err) == (0, "")
     assert out == f"release_files: v{VERSION} on {SLUG} holds the two registry files\n"
 
@@ -230,11 +253,15 @@ def test_verify_accepts_a_release_with_the_same_two_files(
 def test_verify_reports_each_difference(
     httpserver: HTTPServer, project: ProjectLike, capsys: pytest.CaptureFixture[str]
 ) -> None:
+    """Show that verify reports each difference."""
+    # Arrange
     place_local_files(project.root, wheel=project.wheel, sdist=project.sdist)
     serve_release(httpserver, (WHEEL, b"changed"), ("extra.txt", b"x"))
 
+    # Act
     status, out, err = verify(capsys, httpserver, project.root)
 
+    # Assert
     assert (status, out) == (1, "")
     assert err.splitlines() == [
         f"release_files: {WHEEL}: sha256 differs from the registry file",
@@ -247,10 +274,13 @@ def test_verify_reports_each_difference(
 def test_verify_needs_the_files_of_prepare(
     project: ProjectLike, capsys: pytest.CaptureFixture[str]
 ) -> None:
+    """Show that verify needs the files of prepare."""
+    # Act
     status, _, err = run(
         capsys, "verify", "--version", VERSION, "--repo", str(project.root)
     )
 
+    # Assert
     assert status == 1
     assert "run prepare first" in err
 
@@ -259,11 +289,15 @@ def test_verify_needs_the_files_of_prepare(
 def test_verify_reports_a_missing_release(
     httpserver: HTTPServer, project: ProjectLike, capsys: pytest.CaptureFixture[str]
 ) -> None:
+    """Show that verify reports a missing release."""
+    # Arrange
     place_local_files(project.root, wheel=project.wheel, sdist=project.sdist)
     httpserver.expect_request(RELEASE).respond_with_data("{}", status=404)
 
+    # Act
     status, _, err = verify(capsys, httpserver, project.root)
 
+    # Assert
     assert status == 1
     assert err.startswith("release_files: cannot read ")
 
@@ -276,8 +310,11 @@ def test_verify_reports_a_missing_release(
 def test_a_bad_argument_exits_with_two(
     argv: list[str], capsys: pytest.CaptureFixture[str]
 ) -> None:
+    """Show that a bad argument exits with two."""
+    # Act
     status, _, _ = run(capsys, *argv)
 
+    # Assert
     assert status == 2
 
 
@@ -285,6 +322,8 @@ def test_a_bad_argument_exits_with_two(
 def test_a_project_file_without_a_github_repository_is_refused(
     httpserver: HTTPServer, project: ProjectLike, capsys: pytest.CaptureFixture[str]
 ) -> None:
+    """Show that a project file without a github repository is refused."""
+    # Arrange
     pyproject = project.root / "pyproject.toml"
     pyproject.write_text(
         pyproject.read_text(encoding="utf-8").replace(
@@ -293,8 +332,10 @@ def test_a_project_file_without_a_github_repository_is_refused(
         encoding="utf-8",
     )
 
+    # Act
     status, _, err = verify(capsys, httpserver, project.root)
 
+    # Assert
     assert status == 1
     assert "not a GitHub repository" in err
 
@@ -306,9 +347,12 @@ def test_prepare_writes_to_the_given_folder(
     capsys: pytest.CaptureFixture[str],
     tmp_path: Path,
 ) -> None:
+    """Show that prepare writes to the given folder."""
+    # Arrange
     serve_index(httpserver, wheel=project.wheel, sdist=project.sdist)
     folder = tmp_path / "elsewhere"
 
+    # Act
     status, _, _ = run(
         capsys,
         "prepare",
@@ -322,6 +366,7 @@ def test_prepare_writes_to_the_given_folder(
         str(folder),
     )
 
+    # Assert
     assert status == 0
     assert {p.name for p in folder.iterdir()} == {SDIST, WHEEL, "notes.md"}
 
@@ -338,10 +383,14 @@ def test_verify_refuses_an_answer_that_is_not_a_release(
     body: str,
     message: str,
 ) -> None:
+    """Show that verify refuses an answer that is not a release."""
+    # Arrange
     place_local_files(project.root, wheel=project.wheel, sdist=project.sdist)
     httpserver.expect_request(RELEASE).respond_with_data(body)
 
+    # Act
     status, _, err = verify(capsys, httpserver, project.root)
 
+    # Assert
     assert status == 1
     assert message in err
