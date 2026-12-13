@@ -1,13 +1,18 @@
 """BDD: every error states its cause and its fix, and hides secrets (FR-021)."""
 
 import datetime as dt
+from pathlib import Path  # noqa: TC003  # pytest-bdd reads annotations at run time
+from typing import Any
 
 import pytest
 from pytest_bdd import parsers, scenarios, then, when
+from tests.support.fake_site import FakeAccount, FakeAdvent, ReplyBuilders  # noqa: TC002  # pytest-bdd reads annotations at run time
+from time_machine import TimeMachineFixture  # noqa: TC002  # pytest-bdd reads annotations at run time
 
 from aoc_framework import _about
 from aoc_framework.site.identity import user_agent
 from aoc_framework.site.settings import set_request_gap
+from aoc_framework.users.models import AocUser  # noqa: TC001  # pytest-bdd reads annotations at run time
 
 pytestmark = pytest.mark.bdd
 
@@ -18,14 +23,16 @@ YEAR = 2016
 DAY = 6
 
 
-def submit(users, value: str, *, year: int = YEAR, day: int = DAY) -> None:
+def submit(
+    users: dict[str, AocUser], value: str, *, year: int = YEAR, day: int = DAY
+) -> None:
     """Submit an answer as casey (the call is expected to fail)."""
-    users["casey"].puzzle(year=year, day=day).submit_answer(
+    users["casey"].puzzle(year=year, day=day).submit_answer(  # pyrefly: ignore[missing-attribute]  # puzzle() is typed as aocd's Puzzle; the object is the cached subclass
         part="a", value=value, sleep=lambda _seconds: None
     )
 
 
-def unusable_version(monkeypatch) -> None:
+def unusable_version(monkeypatch: pytest.MonkeyPatch) -> None:
     """Build the identification while the package version has unsafe characters."""
     monkeypatch.setattr(_about, "VERSION", "1 (x)")
     user_agent(contact_email="me@example.org")
@@ -33,15 +40,17 @@ def unusable_version(monkeypatch) -> None:
 
 @when(parsers.parse('the case "{case}" happens'))
 def the_case_happens(
-    case,
-    users,
-    fake_advent,
-    replies,
-    configured_data_dir,
-    monkeypatch,
-    time_machine,
-    results,
+    case: str,
+    users: dict[str, AocUser],
+    fake_advent: FakeAdvent,
+    replies: ReplyBuilders,
+    configured_data_dir: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    time_machine: TimeMachineFixture,
+    results: dict[str, Any],
 ) -> None:
+    """When the case "<case>" happens."""
+
     def damaged_file() -> None:
         (configured_data_dir / "config.json").write_text("{broken", encoding="utf-8")
         set_request_gap(seconds=1)
@@ -78,14 +87,16 @@ def the_case_happens(
 
 
 @then(parsers.parse('the message states the cause "{cause}" and the fix "{fix}"'))
-def states_cause_and_fix(results, cause: str, fix: str) -> None:
+def states_cause_and_fix(results: dict[str, Any], cause: str, fix: str) -> None:
+    """Then the message states the cause "<cause>" and the fix "<fix>"."""
     text = str(results["error"])
     assert cause in text
     assert fix in text
 
 
 @then("the message shows no token and no answer")
-def shows_no_secret(results, people) -> None:
+def shows_no_secret(results: dict[str, Any], people: dict[str, FakeAccount]) -> None:
+    """Then the message shows no token and no answer."""
     text = str(results["error"])
     assert ANSWER not in text
     assert all(person.token not in text for person in people.values())

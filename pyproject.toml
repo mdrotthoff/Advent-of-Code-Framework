@@ -118,17 +118,12 @@ convention = "google"
     "PLR2004", # magic values are fine in expected results
     "FBT",     # boolean positional args in tests
 ]
-# Annotations and docstrings of tests (ANN, D101, D102, D103) are ratcheted one package at
-# a time (PYTEST.md, feature 013): each retrofit branch deletes its line below. Files
-# written after the guard exists comply, so they need no line; tests/support gets none.
+# Annotations and docstrings of tests (ANN, D101, D102, D103) apply to every test file;
+# the retrofit of feature 013 is finished, so no transitional line is left.
 "tests/bdd/**" = [
     "ARG001",  # a step receives every parsed Gherkin value and fixture by name, used or not
     "PLR0913", # steps take many fixtures
     "PLR0917", # same: pytest-bdd passes steps their arguments by name
-    "ANN",     # transitional: B016 retrofits the steps and deletes these three lines
-    "D101",
-    "D102",
-    "D103",
 ]
 # pytest-bdd evaluates the annotations of a step and of a fixture it reads at run time,
 # so the imports they need must be real imports, never under TYPE_CHECKING (PYTEST.md).

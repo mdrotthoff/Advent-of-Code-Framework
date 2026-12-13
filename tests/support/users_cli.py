@@ -1,7 +1,7 @@
 """Fakes for the interactive sign-in: terminal, driver, sleep and prompt."""
 
 import sys
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 import pytest
 
@@ -160,13 +160,17 @@ def fake_sleep() -> FakeSleep:
 
 
 @pytest.fixture
-def context() -> dict[str, object]:
-    """Return a dictionary for passing results from one BDD step to the next."""
+def context() -> dict[str, Any]:
+    """Return a dictionary for passing results from one BDD step to the next.
+
+    The values differ per scenario (results, errors, paths, captured output), so the
+    steps that read them rely on the value types they put there.
+    """
     return {}
 
 
 @pytest.fixture
-def capture(context: dict[str, object]) -> Callable[[Callable[[], object]], None]:
+def capture(context: dict[str, Any]) -> Callable[[Callable[[], object]], None]:
     """Return a function that runs an action and keeps its result or its error."""
 
     def run(action: Callable[[], object]) -> None:

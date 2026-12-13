@@ -2,6 +2,7 @@
 
 from collections.abc import Callable
 from pathlib import Path
+from typing import Any
 
 from pytest_bdd import given, parsers, then, when
 from tests.support.fake_owner import (
@@ -37,7 +38,7 @@ def a_registered_user_without_token(configured_data_dir: Path, name: str) -> Non
 
 
 @then(parsers.parse('it fails with a message containing "{text}"'))
-def it_fails_with_a_message_containing(context: dict[str, object], text: str) -> None:
+def it_fails_with_a_message_containing(context: dict[str, Any], text: str) -> None:
     """Check the captured refusal mentions ``text``."""
     error = context.get("error")
     assert isinstance(error, Exception), "the action did not fail"
@@ -45,7 +46,7 @@ def it_fails_with_a_message_containing(context: dict[str, object], text: str) ->
 
 
 @then(parsers.parse('the message does not contain "{text}"'))
-def the_message_does_not_contain(context: dict[str, object], text: str) -> None:
+def the_message_does_not_contain(context: dict[str, Any], text: str) -> None:
     """Check the captured refusal does not mention ``text``."""
     assert text not in str(context.get("error"))
 
