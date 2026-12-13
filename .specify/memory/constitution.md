@@ -128,12 +128,6 @@ every test:
 - Conventions: sample or made-up data only (never real puzzle text or puzzle inputs); test names
   follow `test_<callable>_<condition>_<expected>`; tests follow Principle VI (docstrings,
   keyword arguments).
-- Transitional clause (until feature 013 closes): every rule of `PYTEST.md` that its
-  Transition status table lists as not yet enforced does not bind yet. That covers the legacy
-  lists and the per-package Ruff lines, the old folders (`tests/infra`, `tests/repository`, the
-  module `bdd/` folders, `tests/aoc`, `tests/utils`) and the old coverage option, and the trees
-  `tests/bdd`, `tests/support` and `tests/infrastructure` until they exist. The close-out merge
-  request deletes this clause.
 
 ### IX. Plan First, Approve Separately
 Every task MUST be planned before any file is edited: read-only exploration, a written plan, and
@@ -188,4 +182,4 @@ contradict it.
   principle or materially expanding guidance, PATCH for clarifications and wording.
 - **Compliance**: every merge request reviewer verifies compliance with this constitution.
 
-**Version**: 4.0.0 | **Ratified**: 2026-11-07 | **Last Amended**: 2026-12-12
+**Version**: 4.0.1 | **Ratified**: 2026-11-07 | **Last Amended**: 2026-12-13

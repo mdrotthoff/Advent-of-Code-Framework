@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-12
 
-**Status**: Draft
+**Status**: Implemented
 
 **Input**: User description: "Feature 013: the testing standard. A root `PYTEST.md`, referenced by `CLAUDE.md`, becomes the one testing standard of the framework (constitution 4.0.0, Principle VIII amended), and the whole test tree is brought into line with it, delivered by ratchet, one merge request per package, with no package change and no release. The work runs from the standard itself to the close-out: marks and guards, the test layout, the retrofit of every package, behavior files, and the final strict guards."
 

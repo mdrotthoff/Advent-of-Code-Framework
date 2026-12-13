@@ -1,8 +1,8 @@
 """Unit tests: the style guard for tests and BDD steps (feature 013, FR-012).
 
 The scanner (``style_scanner.py``) is tested on made-up source text and temporary
-trees; the last test runs the whole guard on the real repository, with its legacy
-list ``legacy_style.toml``.
+trees; the last test runs the whole guard on the real repository. The guard is strict:
+there is no list of files that may violate it.
 """
 
 import textwrap
@@ -50,15 +50,6 @@ def write(*, root: Path, relative: str, text: str) -> None:
     target = root / relative
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(text, encoding="utf-8")
-
-
-def legacy_text(*, maximum: int, paths: tuple[str, ...]) -> str:
-    """Return the text of a legacy list with ``paths`` and the recorded ``maximum``."""
-    entries = "".join(
-        f'\n[[entry]]\npath = "{path}"\nreason = "made up"\nbranch = "B999"\n'
-        for path in paths
-    )
-    return f"maximum = {maximum}\n{entries}"
 
 
 @pytest.mark.infrastructure
@@ -312,17 +303,12 @@ def test_file_violations_step_outside_a_bdd_folder_is_not_checked(
 
 
 @pytest.mark.infrastructure
-def test_problems_unlisted_violation_fails_naming_the_file_and_the_function(
+def test_problems_violation_fails_naming_the_file_and_the_function(
     style_scanner: ModuleType, tmp_path: Path
 ) -> None:
-    """A file with a violation that the legacy list does not name is a failure."""
+    """A file with a violation is a failure that names the file and the function."""
     # Arrange
     write(root=tmp_path, relative=TEST_PATH, text=build_test(docstring=False))
-    write(
-        root=tmp_path,
-        relative=style_scanner.LEGACY_FILE,
-        text=legacy_text(maximum=0, paths=()),
-    )
 
     # Act
     found = style_scanner.problems(root=tmp_path)
@@ -332,7 +318,7 @@ def test_problems_unlisted_violation_fails_naming_the_file_and_the_function(
 
 
 @pytest.mark.infrastructure
-def test_problems_new_violating_file_fails_without_a_list_entry(
+def test_problems_new_violating_file_fails_with_no_list_to_hide_in(
     style_scanner: ModuleType, tmp_path: Path
 ) -> None:
     """A test file created later must comply from the start."""
@@ -342,11 +328,6 @@ def test_problems_new_violating_file_fails_without_a_list_entry(
         root=tmp_path,
         relative="tests/infrastructure/test_new.py",
         text=build_test(labels=("Assert",)),
-    )
-    write(
-        root=tmp_path,
-        relative=style_scanner.LEGACY_FILE,
-        text=legacy_text(maximum=0, paths=()),
     )
 
     # Act
@@ -358,129 +339,6 @@ def test_problems_new_violating_file_fails_without_a_list_entry(
         "(found: Assert)"
     )
     assert found == [expected]
-
-
-@pytest.mark.infrastructure
-def test_problems_listed_violating_file_passes(
-    style_scanner: ModuleType, tmp_path: Path
-) -> None:
-    """A violation that the legacy list names (with the right count) is accepted."""
-    # Arrange
-    write(root=tmp_path, relative=TEST_PATH, text=build_test(docstring=False))
-    write(
-        root=tmp_path,
-        relative=style_scanner.LEGACY_FILE,
-        text=legacy_text(maximum=1, paths=(TEST_PATH,)),
-    )
-
-    # Act
-    found = style_scanner.problems(root=tmp_path)
-
-    # Assert
-    assert found == []
-
-
-@pytest.mark.infrastructure
-def test_problems_listed_file_that_complies_must_be_removed_from_the_list(
-    style_scanner: ModuleType, tmp_path: Path
-) -> None:
-    """A listed file that already complies is a failure that names the entry."""
-    # Arrange
-    write(root=tmp_path, relative=TEST_PATH, text=build_test())
-    write(
-        root=tmp_path,
-        relative=style_scanner.LEGACY_FILE,
-        text=legacy_text(maximum=1, paths=(TEST_PATH,)),
-    )
-
-    # Act
-    found = style_scanner.problems(root=tmp_path)
-
-    # Assert
-    assert found == [f"{TEST_PATH}: complies already, remove its legacy entry"]
-
-
-@pytest.mark.infrastructure
-def test_problems_listed_path_that_does_not_exist_fails(
-    style_scanner: ModuleType, tmp_path: Path
-) -> None:
-    """An entry whose file is gone is a failure."""
-    # Arrange
-    write(
-        root=tmp_path,
-        relative=style_scanner.LEGACY_FILE,
-        text=legacy_text(maximum=1, paths=(TEST_PATH,)),
-    )
-
-    # Act
-    found = style_scanner.problems(root=tmp_path)
-
-    # Assert
-    assert found == [f"{TEST_PATH}: listed in the legacy list but does not exist"]
-
-
-@pytest.mark.infrastructure
-def test_problems_listed_path_outside_the_scanned_folders_fails(
-    style_scanner: ModuleType, tmp_path: Path
-) -> None:
-    """An entry that no scan root covers can never be removed, so it is a failure."""
-    # Arrange
-    outside = "tests/elsewhere/test_y.py"
-    write(root=tmp_path, relative=outside, text=build_test(docstring=False))
-    write(
-        root=tmp_path,
-        relative=style_scanner.LEGACY_FILE,
-        text=legacy_text(maximum=1, paths=(outside,)),
-    )
-
-    # Act
-    found = style_scanner.problems(root=tmp_path)
-
-    # Assert
-    assert found == [f"{outside}: listed in the legacy list but outside the scan roots"]
-
-
-@pytest.mark.infrastructure
-def test_problems_path_listed_twice_fails(
-    style_scanner: ModuleType, tmp_path: Path
-) -> None:
-    """One entry per file: a repeated path is a failure."""
-    # Arrange
-    write(root=tmp_path, relative=TEST_PATH, text=build_test(docstring=False))
-    write(
-        root=tmp_path,
-        relative=style_scanner.LEGACY_FILE,
-        text=legacy_text(maximum=2, paths=(TEST_PATH, TEST_PATH)),
-    )
-
-    # Act
-    found = style_scanner.problems(root=tmp_path)
-
-    # Assert
-    assert found == [f"{TEST_PATH}: listed twice in the legacy list"]
-
-
-@pytest.mark.infrastructure
-@pytest.mark.parametrize("maximum", [0, 2])
-def test_problems_maximum_that_differs_from_the_entry_count_fails(
-    style_scanner: ModuleType, tmp_path: Path, maximum: int
-) -> None:
-    """The recorded maximum must equal the number of entries."""
-    # Arrange
-    write(root=tmp_path, relative=TEST_PATH, text=build_test(docstring=False))
-    write(
-        root=tmp_path,
-        relative=style_scanner.LEGACY_FILE,
-        text=legacy_text(maximum=maximum, paths=(TEST_PATH,)),
-    )
-
-    # Act
-    found = style_scanner.problems(root=tmp_path)
-
-    # Assert
-    assert found == [
-        f"legacy list: the recorded maximum is {maximum} but it has 1 entries"
-    ]
 
 
 @pytest.mark.infrastructure
@@ -499,11 +357,6 @@ def test_problems_helper_modules_and_other_trees_are_not_scanned(
         relative="tests/elsewhere/test_y.py",
         text=build_test(docstring=False),
     )
-    write(
-        root=tmp_path,
-        relative=style_scanner.LEGACY_FILE,
-        text=legacy_text(maximum=0, paths=()),
-    )
 
     # Act
     found = style_scanner.problems(root=tmp_path)
@@ -513,10 +366,10 @@ def test_problems_helper_modules_and_other_trees_are_not_scanned(
 
 
 @pytest.mark.infrastructure
-def test_problems_real_repository_matches_its_legacy_list(
+def test_problems_real_repository_has_no_violation(
     style_scanner: ModuleType,
 ) -> None:
-    """Every test of the repository complies, except the files the list names."""
+    """Every test of the repository complies; no file is excused."""
     # Act
     found = style_scanner.problems(root=REPOSITORY)
 

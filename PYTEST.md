@@ -1,8 +1,7 @@
 # Testing standard for this repository
 
-> **Status: in force** since constitution 4.0.0 (feature 013). Rules whose enforcement is
-> not yet in place are listed in [Transition status](#transition-status), each with the
-> branch that enforces it; that table is deleted when the transition ends. This file
+> **Status: in force** since constitution 4.0.0 (feature 013); every rule below is
+> enforced by a guard, with no list of exceptions. This file
 > changes only by an approved merge request. `src/aoc` and `src/utils` are **excluded**
 > from everything below: they are examples, not part of the framework.
 
@@ -20,7 +19,6 @@
 10. [Shared test support](#10-shared-test-support)
 11. [Coverage](#11-coverage)
 - [Appendix: mapping of the BDD files](#appendix-mapping-of-the-bdd-files)
-- [Transition status](#transition-status)
 
 ## 1. Quick start
 
@@ -477,16 +475,3 @@ conftest that needs it and listed in `__all__`. Never copy a fixture (DRY).
 
 The 35 feature files and the specification folder of each are listed in
 [`specs/013-testing-standard/contracts/test-layout.md`](specs/013-testing-standard/contracts/test-layout.md).
-
-## Transition status
-
-Rules of this standard that the suite does not enforce yet. Each row names the branch of
-feature 013 that enforces it; the state is `planned`, `in progress` or `enforced`. A row is
-removed when its branch merges, and the table is deleted at the close-out.
-
-| Rule | Enforced by | State |
-|------|-------------|-------|
-| Retrofit of every test and step to the style, package by package | B008 to B016 | planned |
-| Behavior-file guard and its legacy list | B017 | planned |
-| Behavior files for every in-scope module | B018 to B021 | planned |
-| Strict guards; no legacy list, no transition note | B022 | planned |

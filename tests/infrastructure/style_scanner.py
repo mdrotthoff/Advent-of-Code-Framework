@@ -3,19 +3,16 @@
 Standard library only. ``tests/infrastructure/test_test_style.py`` loads it by path (the
 suite runs in ``importlib`` mode, so siblings cannot be imported). Ruff checks the
 annotations; this module checks what Ruff cannot see (the ``# Arrange`` / ``# Act`` /
-``# Assert`` comments) and repeats the docstring check so that one legacy list covers
-both rules and a message names the test.
+``# Assert`` comments) and repeats the docstring check so that a message names the
+test. The guard is strict: no file is excused.
 """
 
 import ast
 import io
 import re
 import tokenize
-import tomllib
 from pathlib import Path
-from typing import Any
 
-LEGACY_FILE = "tests/infrastructure/legacy_style.toml"
 SCAN_ROOTS = (
     "tests/aoc_framework",
     "tests/tools",
@@ -157,41 +154,10 @@ def tree_violations(*, root: Path) -> dict[str, list[str]]:
     return result
 
 
-def legacy_problems(
-    *, root: Path, violations: dict[str, list[str]], legacy: dict[str, Any]
-) -> list[str]:
-    """Compare the violations with the legacy list and return what is wrong with it.
-
-    A listed file must exist, lie under a scan root, be listed once and still violate;
-    an unlisted violation is a failure; the recorded maximum equals the entry count.
-    """
-    entries = [str(entry["path"]) for entry in legacy.get("entry", [])]
-    problems: list[str] = []
-    for path in sorted(set(entries)):
-        if entries.count(path) > 1:
-            problems.append(f"{path}: listed twice in the legacy list")
-        if not (root / path).is_file():
-            problems.append(f"{path}: listed in the legacy list but does not exist")
-        elif not path.startswith(tuple(f"{scan}/" for scan in SCAN_ROOTS)):
-            problems.append(
-                f"{path}: listed in the legacy list but outside the scan roots"
-            )
-        elif path not in violations:
-            problems.append(f"{path}: complies already, remove its legacy entry")
-    for path, messages in violations.items():
-        if path not in entries:
-            problems.extend(messages)
-    if legacy.get("maximum") != len(entries):
-        problems.append(
-            f"legacy list: the recorded maximum is {legacy.get('maximum')} "
-            f"but it has {len(entries)} entries"
-        )
-    return problems
-
-
 def problems(*, root: Path) -> list[str]:
     """Run the whole guard on the tree under ``root`` and return its failures."""
-    legacy = tomllib.loads((root / LEGACY_FILE).read_text(encoding="utf-8"))
-    return legacy_problems(
-        root=root, violations=tree_violations(root=root), legacy=legacy
-    )
+    return [
+        message
+        for messages in tree_violations(root=root).values()
+        for message in messages
+    ]

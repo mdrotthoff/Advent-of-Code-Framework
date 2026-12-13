@@ -100,3 +100,28 @@ def test_tools_is_a_folder_of_scripts_and_imports_from_the_repository(
     assert (repository_root / "tools" / "session_snapshot.py").is_file()
     entries = {Path(entry).resolve() for entry in tools.__path__}
     assert entries == {(repository_root / "tools").resolve()}
+
+
+@pytest.mark.infrastructure
+def test_no_ignore_excuses_annotations_or_docstrings_of_tests(
+    repository_root: Path,
+) -> None:
+    """Show that no Ruff ignore excuses the annotations or docstrings of any test."""
+    # Arrange
+    ruff = project(root=repository_root)["tool"]["ruff"]["lint"]
+    rules = ("ANN", "D101", "D102", "D103")
+    ignores = [
+        *ruff.get("ignore", []),
+        *(
+            rule
+            for pattern, listed in ruff["per-file-ignores"].items()
+            if pattern.startswith("tests")
+            for rule in listed
+        ),
+    ]
+
+    # Act
+    excused = [rule for rule in ignores if rule.startswith(rules)]
+
+    # Assert
+    assert excused == []

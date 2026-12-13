@@ -1,7 +1,8 @@
 """Unit tests: the guards live in one flat ``tests/infrastructure`` (feature 013, B005).
 
 ``tests/repository`` and ``tests/infra`` are gone; ``tests/infrastructure`` holds the
-test files, their helper modules and the style legacy list, with no test sub-folder.
+test files and their helper modules, with no test sub-folder and no legacy list (the
+guards are strict since the close-out of feature 013).
 """
 
 from pathlib import Path
@@ -11,7 +12,7 @@ import pytest
 TESTS_ROOT = Path(__file__).resolve().parents[1]
 FLAT = "infrastructure"
 GONE = ("repository", "infra")
-LEGACY = "legacy_style.toml"
+LEGACY_PATTERN = "legacy_*.toml"
 
 
 def layout_violations(*, tests_root: Path) -> list[str]:
@@ -27,8 +28,10 @@ def layout_violations(*, tests_root: Path) -> list[str]:
         for folder in sorted(flat.iterdir())
         if folder.is_dir() and folder.name != "__pycache__"
     )
-    if not (flat / LEGACY).is_file():
-        violations.append(f"tests/{FLAT}/{LEGACY} is missing")
+    violations.extend(
+        f"tests/{FLAT}/{path.name} must not exist (the guards are strict)"
+        for path in sorted(flat.glob(LEGACY_PATTERN))
+    )
     return violations
 
 
@@ -66,10 +69,13 @@ def test_layout_violations_made_up_tree_with_old_folders_lists_them(
 def test_layout_violations_made_up_tree_with_a_sub_folder_lists_it(
     tmp_path: Path,
 ) -> None:
-    """A sub-folder of the flat folder is listed, and a missing legacy list too."""
+    """A sub-folder of the flat folder is listed, and a legacy list too."""
     # Arrange
     (tmp_path / FLAT / "unit").mkdir(parents=True)
     (tmp_path / FLAT / "__pycache__").mkdir()
+    (tmp_path / FLAT / "legacy_style.toml").write_text(
+        "maximum = 0\n", encoding="utf-8"
+    )
 
     # Act
     violations = layout_violations(tests_root=tmp_path)
@@ -77,16 +83,15 @@ def test_layout_violations_made_up_tree_with_a_sub_folder_lists_it(
     # Assert
     assert violations == [
         "tests/infrastructure/unit must not be a sub-folder",
-        "tests/infrastructure/legacy_style.toml is missing",
+        "tests/infrastructure/legacy_style.toml must not exist (the guards are strict)",
     ]
 
 
 @pytest.mark.infrastructure
 def test_layout_violations_made_up_flat_tree_has_none(tmp_path: Path) -> None:
-    """A flat folder with its legacy list is clean."""
+    """A flat folder with no legacy list is clean."""
     # Arrange
     (tmp_path / FLAT).mkdir()
-    (tmp_path / FLAT / LEGACY).write_text("maximum = 0\n", encoding="utf-8")
 
     # Act
     violations = layout_violations(tests_root=tmp_path)
