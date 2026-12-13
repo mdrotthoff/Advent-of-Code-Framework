@@ -28,11 +28,15 @@ def at_least(*, count: int, recorded: int) -> bool:
 def test_the_real_source_tree_has_no_violation_of_the_boundary_rules(
     scanning: ModuleType, allowlists: ModuleType, scan_root: Path
 ) -> None:
+    """Show that the real source tree breaks no boundary rule."""
+    # Arrange
     files = scanning.source_files(root=scan_root)
     base = scan_root / "src" / "aoc_framework"
 
+    # Act
     found = scanning.scan_source(root=scan_root, allow=allowlists)
 
+    # Assert
     assert at_least(count=len(files), recorded=RECORDED_SOURCE_FILES)
     assert {path.relative_to(base).parts[0] for path in files} >= PACKAGE_FOLDERS
     assert [item.message for item in found] == []
@@ -42,11 +46,15 @@ def test_the_real_source_tree_has_no_violation_of_the_boundary_rules(
 def test_the_real_test_tree_has_no_violation_of_the_test_boundary_rules(
     scanning: ModuleType, allowlists: ModuleType, scan_root: Path
 ) -> None:
+    """Show that the real test tree breaks no test boundary rule."""
+    # Arrange
     files = scanning.test_files(root=scan_root)
     base = scan_root / "tests"
 
+    # Act
     found = scanning.scan_tests(root=scan_root, allow=allowlists)
 
+    # Assert
     relative = [path.relative_to(base) for path in files]
     assert at_least(count=len(files), recorded=RECORDED_TEST_FILES)
     assert {parts.parts[0] for parts in relative} >= TEST_ROOTS
@@ -60,6 +68,8 @@ def test_the_real_test_tree_has_no_violation_of_the_test_boundary_rules(
 def test_every_allow_list_entry_is_used(
     scanning: ModuleType, allowlists: ModuleType, scan_root: Path
 ) -> None:
+    """Show that every allow-list entry is used by the real trees."""
+    # Act / Assert
     assert scanning.stale_entries(root=scan_root, allow=allowlists) == []
 
 
@@ -67,6 +77,8 @@ def test_every_allow_list_entry_is_used(
 def test_the_allow_lists_and_the_distribution_table_agree(
     allowlists: ModuleType,
 ) -> None:
+    """Show that the allow-lists and the distribution table agree."""
+    # Act / Assert
     imported = {name for name in allowlists.DISTRIBUTIONS.values() if name}
 
     assert imported == set(allowlists.THIRD_PARTY)

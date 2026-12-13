@@ -20,6 +20,8 @@ SCRIPT = (
 
 @pytest.mark.integration
 def test_a_fresh_interpreter_reports_the_version_and_the_name(tmp_path: Path) -> None:
+    """Show that a fresh interpreter reports the version and the name."""
+    # Arrange
     # No installation exists before C5, so the source folder is put on the path by hand;
     # -S keeps the interpreter free of everything else.
     environment = {
@@ -29,6 +31,7 @@ def test_a_fresh_interpreter_reports_the_version_and_the_name(tmp_path: Path) ->
         "PYTHONDONTWRITEBYTECODE": "1",
     }
 
+    # Act
     completed = subprocess.run(  # noqa: S603  # fixed script run with our own interpreter
         [sys.executable, "-S", "-c", SCRIPT],
         env=environment,
@@ -38,4 +41,5 @@ def test_a_fresh_interpreter_reports_the_version_and_the_name(tmp_path: Path) ->
         check=True,
     )
 
+    # Assert
     assert completed.stdout.split() == [_about.VERSION, _about.NAME]

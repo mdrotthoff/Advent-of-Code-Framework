@@ -45,8 +45,11 @@ def test_scan_source_flags_forbidden_imports(
     module: str,
     scan_files: Callable[..., list[Any]],
 ) -> None:
+    """Show that an import of solution or helper code is flagged (rule B1)."""
+    # Act
     found = scan_files({name: code})
 
+    # Assert
     assert [(item.rule, item.file) for item in found] == [("B1", name)]
     assert (
         found[0].message
@@ -58,13 +61,17 @@ def test_scan_source_flags_forbidden_imports(
 def test_scan_source_compares_the_exact_top_level_module(
     scanning: ModuleType, make_tree: TreeMaker, make_allow: AllowMaker
 ) -> None:
+    """Show that only the exact top-level module name is compared."""
+    # Arrange
     code = "import aocd\nimport aoc_framework.users\nfrom aoc_framework import site\n"
     root = make_tree({"mod.py": code})
 
+    # Act
     found = scanning.scan_source(
         root=root, allow=make_allow(THIRD_PARTY=frozenset({"aocd"}))
     )
 
+    # Assert
     assert found == []
 
 
@@ -91,8 +98,11 @@ def test_scan_source_checks_the_relative_import_depth(
     violates: bool,
     scan_files: Callable[..., list[Any]],
 ) -> None:
+    """Show that a relative import that leaves the package is flagged (rule B2)."""
+    # Act
     found = scan_files({name: code})
 
+    # Assert
     if violates:
         assert [item.rule for item in found] == ["B2"]
         assert (
@@ -107,12 +117,16 @@ def test_scan_source_checks_the_relative_import_depth(
 def test_scan_source_flags_an_undeclared_library_and_knows_the_standard_library(
     scanning: ModuleType, make_tree: TreeMaker, make_allow: AllowMaker
 ) -> None:
+    """Show that an undeclared library is flagged and the standard library is not."""
+    # Arrange
     code = "import json\nimport requests\nfrom urllib3 import PoolManager\n"
     root = make_tree({"mod.py": code})
     allow = make_allow(THIRD_PARTY=frozenset({"urllib3"}))
 
+    # Act
     found = scanning.scan_source(root=root, allow=allow)
 
+    # Assert
     assert [item.rule for item in found] == ["B3"]
     assert found[0].message == (
         "mod.py:2: third-party import requests is not on the allow-list "
@@ -124,11 +138,15 @@ def test_scan_source_flags_an_undeclared_library_and_knows_the_standard_library(
 def test_scan_source_accepts_a_library_listed_for_one_file_only(
     scanning: ModuleType, make_tree: TreeMaker, make_allow: AllowMaker
 ) -> None:
+    """Show that a library listed for one file is accepted there only."""
+    # Arrange
     root = make_tree({"a.py": "import bs4\n", "b.py": "import bs4\n"})
     allow = make_allow(THIRD_PARTY_EXCEPTIONS={("a.py", "bs4"): "temporary"})
 
+    # Act
     found = scanning.scan_source(root=root, allow=allow)
 
+    # Assert
     assert [item.file for item in found] == ["b.py"]
 
 
@@ -159,10 +177,14 @@ def test_scan_source_flags_a_dynamic_import_at_an_unlisted_site(
     make_tree: TreeMaker,
     make_allow: AllowMaker,
 ) -> None:
+    """Show that a dynamic import at an unlisted site is flagged (rule B4)."""
+    # Arrange
     root = make_tree({"mod.py": code})
 
+    # Act
     found = scanning.scan_source(root=root, allow=make_allow())
 
+    # Assert
     assert [item.rule for item in found] == ["B4"]
     assert found[0].message.endswith(
         f"dynamic import not allowed here (rule B4; {HINT})"
@@ -173,6 +195,8 @@ def test_scan_source_flags_a_dynamic_import_at_an_unlisted_site(
 def test_scan_source_accepts_a_dynamic_import_at_the_listed_site(
     scanning: ModuleType, make_tree: TreeMaker, make_allow: AllowMaker
 ) -> None:
+    """Show that a dynamic import at the listed site is accepted."""
+    # Arrange
     code = (
         "import importlib\n"
         "_EXPORTS: dict[str, str] = {'A': 'aoc_framework.site.a'}\n"
@@ -182,6 +206,7 @@ def test_scan_source_accepts_a_dynamic_import_at_the_listed_site(
     root = make_tree({"site/__init__.py": code})
     allow = make_allow(DYNAMIC_SITES={"site/__init__.py": "aoc_framework."})
 
+    # Act / Assert
     assert scanning.scan_source(root=root, allow=allow) == []
 
 
@@ -189,6 +214,8 @@ def test_scan_source_accepts_a_dynamic_import_at_the_listed_site(
 def test_scan_source_flags_a_foreign_target_in_the_lazy_export_table(
     scanning: ModuleType, make_tree: TreeMaker, make_allow: AllowMaker
 ) -> None:
+    """Show that a foreign target in the lazy export table is flagged."""
+    # Arrange
     code = (
         "import importlib\n"
         "_EXPORTS: dict[str, str] = {\n"
@@ -200,8 +227,10 @@ def test_scan_source_flags_a_foreign_target_in_the_lazy_export_table(
     root = make_tree({"site/__init__.py": code})
     allow = make_allow(DYNAMIC_SITES={"site/__init__.py": "aoc_framework."})
 
+    # Act
     found = scanning.scan_source(root=root, allow=allow)
 
+    # Assert
     assert [(item.rule, item.line) for item in found] == [("B4", 4), ("B4", 6)]
     assert "target other.module" in found[0].message
 
@@ -233,10 +262,14 @@ def test_scan_source_flags_a_new_reference_outside_the_tree(
     make_tree: TreeMaker,
     make_allow: AllowMaker,
 ) -> None:
+    """Show that a new reference to a place outside the tree is flagged (rule B5)."""
+    # Arrange
     root = make_tree({"users/mod.py": code})
 
+    # Act
     found = scanning.scan_source(root=root, allow=make_allow())
 
+    # Assert
     assert [item.rule for item in found] == ["B5"], pattern
     assert found[0].message.startswith("users/mod.py:")
     assert found[0].message.endswith(f"(rule B5; {HINT})")
@@ -247,6 +280,8 @@ def test_scan_source_flags_a_new_reference_outside_the_tree(
 def test_scan_source_accepts_a_listed_reference_and_skips_docstrings(
     scanning: ModuleType, make_tree: TreeMaker, make_allow: AllowMaker
 ) -> None:
+    """Show that a listed reference is accepted and docstrings are skipped."""
+    # Arrange
     code = (
         '"""Mentions pyproject.toml, /usr and ~ in prose only."""\n'
         "def find():\n"
@@ -256,6 +291,7 @@ def test_scan_source_accepts_a_listed_reference_and_skips_docstrings(
     root = make_tree({"users/mod.py": code})
     allow = make_allow(REFERENCES={("users/mod.py", "pyproject.toml"): "lookup"})
 
+    # Act / Assert
     assert scanning.scan_source(root=root, allow=allow) == []
 
 
@@ -263,10 +299,14 @@ def test_scan_source_accepts_a_listed_reference_and_skips_docstrings(
 def test_scan_source_reports_files_relative_to_the_package_and_sorted(
     scanning: ModuleType, make_tree: TreeMaker, make_allow: AllowMaker
 ) -> None:
+    """Show that violations name files relative to the package, sorted."""
+    # Arrange
     root = make_tree({"b/y.py": "import utils\n", "a/x.py": "import aoc\n"})
 
+    # Act
     found = scanning.scan_source(root=root, allow=make_allow())
 
+    # Assert
     assert [item.file for item in found] == ["a/x.py", "b/y.py"]
 
 
@@ -274,13 +314,17 @@ def test_scan_source_reports_files_relative_to_the_package_and_sorted(
 def test_imports_lists_the_absolute_top_level_modules(
     scanning: ModuleType, make_tree: TreeMaker
 ) -> None:
+    """Show that the import listing names the absolute top-level modules only."""
+    # Arrange
     code = (
         "import aocd.models\nfrom urllib3 import PoolManager\nfrom . import sibling\n"
     )
     root = make_tree({"mod.py": code})
 
+    # Act
     records = scanning.imports(root=root)
 
+    # Assert
     assert [(item.file, item.line, item.module) for item in records] == [
         ("mod.py", 1, "aocd"),
         ("mod.py", 2, "urllib3"),
