@@ -2,6 +2,7 @@
 
 import ast
 from pathlib import Path
+lazy from collections.abc import Callable
 
 import pytest
 
@@ -38,35 +39,46 @@ def calls_of_the_repair(path: Path) -> list[int]:
 
 @pytest.mark.unit
 def test_no_module_of_the_framework_calls_the_repair() -> None:
+    """Show that no module of the framework calls the repair."""
+    # Act
     callers = {
         path.relative_to(SOURCE).as_posix(): lines
         for path in SOURCE.rglob("*.py")
         if path != REPAIR_MODULE and (lines := calls_of_the_repair(path))
     }
 
+    # Assert
     assert callers == {}
 
 
 @pytest.mark.unit
 def test_the_scan_sees_a_call(tmp_path: Path) -> None:
+    """Show that the scan sees a call."""
+    # Arrange
     sample = tmp_path / "sample.py"
     sample.write_text("from x import repair_settings\nrepair_settings()\n", "utf-8")
     other = tmp_path / "other.py"
     other.write_text("import x\nx.repair_settings(dry_run=True)\n", "utf-8")
 
+    # Act / Assert
     assert calls_of_the_repair(sample) == [2]
     assert calls_of_the_repair(other) == [2]
 
 
 @pytest.mark.unit
 def test_reads_leave_a_damaged_file_byte_for_byte(configured_data_dir: Path) -> None:
+    """Show that reads leave a damaged file byte for byte."""
+    # Arrange
     path = configured_data_dir / "config.json"
     path.write_bytes(DAMAGED)
 
     current_settings()
     wait_limit_for(name="anyone")
+
+    # Act
     reload_settings()
 
+    # Assert
     assert path.read_bytes() == DAMAGED
     assert list(configured_data_dir.glob("config.json.damaged-*")) == []
 
@@ -82,11 +94,14 @@ def test_reads_leave_a_damaged_file_byte_for_byte(configured_data_dir: Path) -> 
     ids=["gap", "limit", "contact"],
 )
 def test_a_setter_raises_and_leaves_a_damaged_file_byte_for_byte(
-    configured_data_dir: Path, setter
+    configured_data_dir: Path, setter: Callable[[], object]
 ) -> None:
+    """Show that a setter raises and leaves a damaged file byte for byte."""
+    # Arrange
     path = configured_data_dir / "config.json"
     path.write_bytes(DAMAGED)
 
+    # Act / Assert
     with pytest.raises(SettingsFileDamagedError):
         setter()
 
@@ -96,8 +111,11 @@ def test_a_setter_raises_and_leaves_a_damaged_file_byte_for_byte(
 
 @pytest.mark.unit
 def test_the_damaged_file_message_points_to_the_repair() -> None:
+    """Show that the damaged file message points to the repair."""
+    # Act
     message = str(SettingsFileDamagedError(path="config.json"))
 
+    # Assert
     assert "repair_settings" in message
     assert "backup" in message
     assert "by hand" not in message

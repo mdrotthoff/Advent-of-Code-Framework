@@ -1,5 +1,7 @@
 """Unit tests for the request identification (FR-001, FR-002, FR-012, FR-013)."""
 
+lazy from pathlib import Path
+
 import pytest
 from hypothesis import given
 from hypothesis import strategies as st
@@ -25,6 +27,8 @@ def demo_package(monkeypatch: pytest.MonkeyPatch) -> None:
 @pytest.mark.unit
 @pytest.mark.usefixtures("demo_package")
 def test_the_identification_has_name_version_and_contact() -> None:
+    """Show that the identification has name version and contact."""
+    # Act / Assert
     assert (
         user_agent(contact_email="me@example.org") == "demo-app/1.2.3 (me@example.org)"
     )
@@ -33,14 +37,19 @@ def test_the_identification_has_name_version_and_contact() -> None:
 @pytest.mark.unit
 @pytest.mark.usefixtures("demo_package")
 def test_an_empty_contact_leaves_name_and_version_only() -> None:
+    """Show that an empty contact leaves name and version only."""
+    # Act / Assert
     assert user_agent(contact_email="") == "demo-app/1.2.3"
 
 
 @pytest.mark.unit
 @pytest.mark.usefixtures("demo_package")
 def test_the_identification_has_no_url_user_name_or_token() -> None:
+    """Show that the identification has no url user name or token."""
+    # Act
     text = user_agent(contact_email="me@example.org")
 
+    # Assert
     assert "http" not in text
     assert "://" not in text
     assert text.count("(") == text.count(")") == 1
@@ -49,24 +58,34 @@ def test_the_identification_has_no_url_user_name_or_token() -> None:
 @pytest.mark.unit
 @pytest.mark.usefixtures("demo_package")
 def test_name_and_version_come_from_the_package() -> None:
+    """Show that name and version come from the package."""
+    # Act / Assert
     assert project_identity() == ("demo-app", "1.2.3")
 
 
 @pytest.mark.unit
 def test_a_changed_value_takes_effect_at_once(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Show that a changed value takes effect at once."""
+    # Arrange
     monkeypatch.setattr(_about, "VERSION", "1.0.0")
     first = project_identity()
+
+    # Act
     monkeypatch.setattr(_about, "VERSION", "2.0.0")
 
+    # Assert
     assert (first[1], project_identity()[1]) == ("1.0.0", "2.0.0")
 
 
 @pytest.mark.unit
 def test_the_identity_reads_no_project_file(
-    tmp_path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    """Show that the identity reads no project file."""
+    # Arrange
     monkeypatch.chdir(tmp_path)
 
+    # Act / Assert
     assert project_identity() == (_about.NAME, _about.VERSION)
     assert not hasattr(identity, "find_project_root")
 
@@ -85,9 +104,12 @@ def test_the_identity_reads_no_project_file(
 def test_an_unsafe_name_or_version_raises_a_clear_error(
     name: str, version: str, field: str, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    """Show that an unsafe name or version raises a clear error."""
+    # Arrange
     monkeypatch.setattr(_about, "NAME", name)
     monkeypatch.setattr(_about, "VERSION", version)
 
+    # Act / Assert
     with pytest.raises(ProjectIdentityError) as raised:
         project_identity()
 
@@ -100,8 +122,11 @@ def test_an_unsafe_name_or_version_raises_a_clear_error(
 def test_an_unsafe_version_stops_the_identification_before_any_request(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
+    """Show that an unsafe version stops the identification before any request."""
+    # Arrange
     monkeypatch.setattr(_about, "VERSION", "1 (x)")
 
+    # Act / Assert
     with pytest.raises(ProjectIdentityError):
         user_agent(contact_email="me@example.org")
 
@@ -109,6 +134,8 @@ def test_an_unsafe_version_stops_the_identification_before_any_request(
 @pytest.mark.unit
 @pytest.mark.usefixtures("demo_package")
 def test_an_invalid_contact_is_refused_before_it_can_reach_a_header() -> None:
+    """Show that an invalid contact is refused before it can reach a header."""
+    # Act / Assert
     with pytest.raises(InvalidSettingError):
         user_agent(contact_email="a b@c.org")
 
@@ -119,6 +146,8 @@ def test_an_invalid_contact_is_refused_before_it_can_reach_a_header() -> None:
     ["", "drotthoff@gmail.com", "a.b+c@sub.example.org", "x_y%z@a-b.co", "u@h.io"],
 )
 def test_acceptable_contacts(address: str) -> None:
+    """Show that every acceptable form of contact is taken."""
+    # Act / Assert
     assert is_valid_contact(address=address)
 
 
@@ -148,11 +177,15 @@ def test_acceptable_contacts(address: str) -> None:
     ],
 )
 def test_unacceptable_contacts(address: str) -> None:
+    """Show that every unacceptable form of contact is refused."""
+    # Act / Assert
     assert not is_valid_contact(address=address)
 
 
 @pytest.mark.unit
 def test_the_default_contact_is_itself_valid_and_the_owners() -> None:
+    """Show that the default contact is itself valid and the owners."""
+    # Act / Assert
     assert DEFAULT_CONTACT_EMAIL == "drotthoff@gmail.com"
     assert is_valid_contact(address=DEFAULT_CONTACT_EMAIL)
 
@@ -168,6 +201,8 @@ BAD = " ()\"',\n\t\x00\x7f@"
 def test_generated_addresses_of_the_allowed_form_are_valid(
     local: str, host: str
 ) -> None:
+    """Show that generated addresses of the allowed form are valid."""
+    # Act / Assert
     assert is_valid_contact(address=f"{local}@{host}")
 
 
@@ -176,15 +211,22 @@ def test_generated_addresses_of_the_allowed_form_are_valid(
 def test_inserting_a_forbidden_character_makes_an_address_invalid(
     local: str, host: str, bad: str, at: int
 ) -> None:
+    """Show that inserting a forbidden character makes an address invalid."""
+    # Arrange
     address = f"{local}@{host}"
     position = at % (len(address) + 1)
+
+    # Act
     spoiled = address[:position] + bad + address[position:]
 
+    # Assert
     assert not is_valid_contact(address=spoiled)
 
 
 @pytest.mark.unit
 def test_the_real_identification_is_the_distribution_name_and_version() -> None:
+    """Show that the real identification is the distribution name and version."""
+    # Act / Assert
     assert (
         user_agent(contact_email=DEFAULT_CONTACT_EMAIL)
         == f"{_about.NAME}/{_about.VERSION} (drotthoff@gmail.com)"

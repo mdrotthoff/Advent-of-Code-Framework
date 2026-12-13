@@ -81,8 +81,11 @@ def test_each_message_states_the_cause_and_the_fix(
     arguments: dict[str, object],
     snippets: list[str],
 ) -> None:
+    """Show that each message states the cause and the fix."""
+    # Act
     message = str(error_type(**arguments))
 
+    # Assert
     for snippet in snippets:
         assert snippet in message, (snippet, message)
 
@@ -94,8 +97,11 @@ def test_each_error_is_a_site_error_and_a_user_error(
     arguments: dict[str, object],
     snippets: list[str],
 ) -> None:
+    """Show that each error is a site error and a user error."""
+    # Act
     error = error_type(**arguments)
 
+    # Assert
     assert isinstance(error, SiteError)
     assert isinstance(error, UserError)
     assert snippets  # every case states something
@@ -108,10 +114,14 @@ def test_each_error_survives_pickling_with_its_message(
     arguments: dict[str, object],
     snippets: list[str],
 ) -> None:
+    """Show that each error survives pickling with its message."""
+    # Arrange
     error = error_type(**arguments)
 
+    # Act
     clone = pickle.loads(pickle.dumps(error))  # noqa: S301  # our own value
 
+    # Assert
     assert type(clone) is type(error)
     assert str(clone) == str(error)
     assert snippets  # every case states something
@@ -119,24 +129,33 @@ def test_each_error_survives_pickling_with_its_message(
 
 @pytest.mark.unit
 def test_a_token_like_setting_value_is_never_shown_in_full() -> None:
+    """Show that a token like setting value is never shown in full."""
+    # Act
     message = str(InvalidSettingError(setting="contact_email", value=TOKEN_LIKE))
 
+    # Assert
     assert TOKEN_LIKE not in message
     assert TOKEN_LIKE[:20] in message  # shortened, not hidden
 
 
 @pytest.mark.unit
 def test_a_long_rejection_reason_value_is_kept_out_of_the_attributes_message() -> None:
+    """Show that a long rejection reason value is kept out of the attributes message."""
+    # Act
     error = SubmissionRejectedError(reason="the value is empty")
 
+    # Assert
     assert error.reason == "the value is empty"
 
 
 @pytest.mark.unit
 def test_the_wait_errors_expose_their_remaining_time() -> None:
+    """Show that the wait errors expose their remaining time."""
+    # Act
     unlocked = PuzzleNotUnlockedError(year=2099, day=3, remaining=timedelta(hours=2))
     soon = SubmissionTooSoonError(remaining=75.5, limit=30.0)
 
+    # Assert
     assert unlocked.remaining == timedelta(hours=2)
     assert (unlocked.year, unlocked.day) == (2099, 3)
     assert soon.remaining == 75.5
@@ -149,9 +168,12 @@ def test_the_wait_errors_expose_their_remaining_time() -> None:
 
 @pytest.mark.unit
 def test_the_request_error_exposes_status_and_reason() -> None:
+    """Show that the request error exposes status and reason."""
+    # Act
     http = SubmissionRequestError(status=500, reason="")
     down = SubmissionRequestError(status=None, reason="TimeoutError")
 
+    # Assert
     assert (http.status, http.reason) == (500, "")
     assert (down.status, down.reason) == (None, "TimeoutError")
 
@@ -171,11 +193,15 @@ def test_the_request_error_exposes_status_and_reason() -> None:
 def test_the_remaining_time_is_shown_in_its_largest_units(
     remaining: timedelta, text: str
 ) -> None:
+    """Show that the remaining time is shown in its largest units."""
+    # Act / Assert
     assert format_remaining(remaining=remaining) == text
 
 
 @pytest.mark.unit
 def test_the_module_exports_every_error() -> None:
+    """Show that the module exports every error."""
+    # Act
     names = {
         "SiteError",
         "InvalidSettingError",
@@ -187,4 +213,5 @@ def test_the_module_exports_every_error() -> None:
         "ProjectIdentityError",
     }
 
+    # Assert
     assert names <= set(dir(errors))

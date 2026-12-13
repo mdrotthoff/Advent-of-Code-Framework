@@ -32,11 +32,15 @@ def backups(folder: Path) -> list[Path]:
 
 @pytest.mark.integration
 def test_the_files_are_owner_only(configured_data_dir: Path) -> None:
+    """Show that the files are owner only."""
+    # Arrange
     (configured_data_dir / "config.json").write_bytes(b"{broken")
     (configured_data_dir / "config.json").chmod(0o644)
 
+    # Act
     repair_settings(dry_run=False)
 
+    # Assert
     assert mode_of(configured_data_dir / "config.json") == 0o600
     (backup,) = backups(configured_data_dir)
     assert mode_of(backup) == 0o600
@@ -47,11 +51,15 @@ def test_the_files_are_owner_only(configured_data_dir: Path) -> None:
 def test_a_missing_folder_is_created_owner_only(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    """Show that a missing folder is created owner only."""
+    # Arrange
     folder = tmp_path / "fresh" / "data"
     monkeypatch.setenv(VARIABLE, str(folder))
 
+    # Act
     report = repair_settings(dry_run=False)
 
+    # Assert
     assert [action.kind for action in report.actions] == ["created"]
     assert mode_of(folder) == 0o700
     assert mode_of(folder / "config.json") == 0o600
@@ -63,6 +71,8 @@ def test_no_folder_to_choose_raises_and_creates_nothing(
     no_data_folder: None,  # noqa: ARG001  # the fixture hides every folder choice
     tmp_path: Path,
 ) -> None:
+    """Show that no folder to choose raises and creates nothing."""
+    # Act / Assert
     with pytest.raises(DataFolderNotFoundError):
         repair_settings(dry_run=False)
 
@@ -74,6 +84,8 @@ def test_two_repairs_started_together_leave_one_file_and_every_backup(
     configured_data_dir: Path,
     fast_thread_switching: None,  # noqa: ARG001
 ) -> None:
+    """Show that two repairs started together leave one file and every backup."""
+    # Arrange
     (configured_data_dir / "config.json").write_bytes(b"{broken")
     start = threading.Barrier(4)
     reports: list[repair.RepairReport] = []
@@ -87,11 +99,14 @@ def test_two_repairs_started_together_leave_one_file_and_every_backup(
             failures.append(error)
 
     threads = [threading.Thread(target=run) for _ in range(4)]
+
+    # Act
     for thread in threads:
         thread.start()
     for thread in threads:
         thread.join()
 
+    # Assert
     assert failures == []
     assert sum(1 for report in reports if report.changed) == 1
     (backup,) = backups(configured_data_dir)
@@ -107,6 +122,8 @@ def test_two_repairs_started_together_leave_one_file_and_every_backup(
 def test_a_failure_while_writing_leaves_the_old_file(
     configured_data_dir: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    """Show that a failure while writing leaves the old file."""
+    # Arrange
     path = configured_data_dir / "config.json"
     path.write_text('{"request_gap": -1}', encoding="utf-8")
 
@@ -116,6 +133,7 @@ def test_a_failure_while_writing_leaves_the_old_file(
 
     monkeypatch.setattr(repair, "write_private_atomic", broken)
 
+    # Act / Assert
     with pytest.raises(OSError, match="disk full"):
         repair_settings(dry_run=False)
 
@@ -127,8 +145,14 @@ def test_a_failure_while_writing_leaves_the_old_file(
 def test_the_settings_of_the_process_are_reloaded_after_a_repair_only(
     configured_data_dir: Path,
 ) -> None:
+    """Show that the settings of the process are reloaded after a repair only."""
+    # Arrange
     path = configured_data_dir / "config.json"
+
+    # Act
     path.write_text('{"request_gap": -1}', encoding="utf-8")
+
+    # Assert
     assert settings.current_settings().request_gap == 2.0  # unusable: the default
     path.write_text('{"request_gap": 8, "default_wait_limit": 30}', encoding="utf-8")
 
@@ -145,11 +169,14 @@ def test_the_settings_of_the_process_are_reloaded_after_a_repair_only(
 def test_a_folder_chosen_by_the_variable_with_a_damaged_file_is_repaired(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, content: bytes
 ) -> None:
+    """Show that a folder chosen by the variable with a damaged file is repaired."""
+    # Arrange
     folder = tmp_path / "chosen"
     folder.mkdir(mode=0o700)
     (folder / "config.json").write_bytes(content)
     monkeypatch.setenv(VARIABLE, str(folder))
 
+    # Act / Assert
     with pytest.raises(DataFolderRejectedError):
         settings.set_request_gap(seconds=1)
 
@@ -165,11 +192,14 @@ def test_a_folder_chosen_by_the_variable_with_a_damaged_file_is_repaired(
 def test_a_setter_on_a_damaged_folder_points_to_the_repair(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    """Show that a setter on a damaged folder points to the repair."""
+    # Arrange
     folder = tmp_path / "chosen"
     folder.mkdir(mode=0o700)
     (folder / "config.json").write_bytes(b"[]")
     monkeypatch.setenv(VARIABLE, str(folder))
 
+    # Act / Assert
     with pytest.raises(DataFolderRejectedError) as caught:
         settings.set_request_gap(seconds=1)
 
@@ -180,9 +210,12 @@ def test_a_setter_on_a_damaged_folder_points_to_the_repair(
 def test_a_configured_folder_damaged_afterwards_is_repaired(
     aoc_data_dir: Path,
 ) -> None:
+    """Show that a configured folder damaged afterwards is repaired."""
+    # Arrange
     configure_aocd(data_dir=aoc_data_dir)
     (aoc_data_dir / "config.json").write_bytes(b"{broken")
 
+    # Act / Assert
     with pytest.raises(SettingsFileDamagedError, match="repair_settings"):
         settings.set_request_gap(seconds=1)
 
@@ -196,11 +229,14 @@ def test_a_configured_folder_damaged_afterwards_is_repaired(
 def test_repair_mode_does_not_accept_a_folder_that_is_not_a_data_folder(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    """Show that repair mode does not accept a folder that is not a data folder."""
+    # Arrange
     folder = tmp_path / "foreign"
     folder.mkdir(mode=0o700)
     (folder / "notes.txt").write_text("keep", encoding="utf-8")
     monkeypatch.setenv(VARIABLE, str(folder))
 
+    # Act / Assert
     with pytest.raises(DataFolderRejectedError):
         repair_settings(dry_run=False)
 

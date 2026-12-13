@@ -1,9 +1,14 @@
 """Integration tests: the gate installed on the real aocd client spaces requests."""
 
 import itertools
+from typing import TYPE_CHECKING
 
 import pytest
 from aocd.utils import http
+
+if TYPE_CHECKING:
+    from tests.support.clocks import FakeClock, FakeSleeper
+    from tests.support.fake_site import FakeAccount, FakeAdvent
 
 GAP = 2.0
 PAGE = "https://adventofcode.com/2016/day/6"
@@ -14,11 +19,18 @@ ANSWER = f"{PAGE}/answer"
 @pytest.mark.integration
 @pytest.mark.usefixtures("configured_data_dir", "real_policy")
 def test_get_and_post_calls_of_two_accounts_are_spaced_by_the_gap(
-    fake_advent, fake_clock, fake_sleeper, account_a, account_b
+    fake_advent: FakeAdvent,
+    fake_clock: FakeClock,
+    fake_sleeper: FakeSleeper,
+    account_a: FakeAccount,
+    account_b: FakeAccount,
 ) -> None:
+    """Show that get and post calls of two accounts are spaced by the gap."""
+    # Arrange
     fake_advent.clock = fake_clock.now
     fake_advent.register(account_a, account_b)
 
+    # Act
     for index in range(6):
         account = account_a if index % 2 == 0 else account_b
         if index % 3 == 2:
@@ -26,6 +38,7 @@ def test_get_and_post_calls_of_two_accounts_are_spaced_by_the_gap(
         else:
             http.get(INPUT, token=account.token)
 
+    # Assert
     times = fake_advent.arrival_times()
     assert len(times) == 6
     assert all(later - earlier >= GAP for earlier, later in itertools.pairwise(times))

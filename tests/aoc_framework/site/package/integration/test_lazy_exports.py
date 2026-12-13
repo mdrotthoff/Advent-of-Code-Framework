@@ -74,8 +74,11 @@ def run(*, code: str, tmp_path: Path) -> subprocess.CompletedProcess[str]:
 
 @pytest.mark.integration
 def test_importing_the_package_loads_no_aocd_and_exports_lazily(tmp_path: Path) -> None:
+    """Show that importing the package loads no aocd and exports lazily."""
+    # Act
     completed = run(code=LAZY_SCRIPT, tmp_path=tmp_path)
 
+    # Assert
     assert completed.returncode == 0, completed.stderr
     assert completed.stdout.startswith("ok ")
 
@@ -98,15 +101,21 @@ def test_importing_the_package_loads_no_aocd_and_exports_lazily(tmp_path: Path) 
 def test_each_module_can_be_the_first_import_without_a_cycle(
     tmp_path: Path, module: str
 ) -> None:
+    """Show that each module can be the first import without a cycle."""
+    # Act
     completed = run(code=FIRST_IMPORT_SCRIPT.format(module=module), tmp_path=tmp_path)
 
+    # Assert
     assert completed.returncode == 0, completed.stderr
     assert completed.stdout.strip() == "ok"
 
 
 @pytest.mark.integration
 def test_the_gate_annotations_resolve_without_loading_aocd(tmp_path: Path) -> None:
+    """Show that the gate annotations resolve without loading aocd."""
+    # Act
     completed = run(code=HINTS_SCRIPT, tmp_path=tmp_path)
 
+    # Assert
     assert completed.returncode == 0, completed.stderr
     assert completed.stdout.startswith("ok ")
