@@ -3,6 +3,7 @@
 import json
 import logging
 from typing import TYPE_CHECKING
+lazy from collections.abc import Callable
 
 import pytest
 
@@ -10,9 +11,13 @@ from aoc_framework.site.errors import SubmissionTooSoonError
 from aoc_framework.site.settings import set_wait_limit
 from aoc_framework.site.submission import SubmitKind
 from aoc_framework.users.store import TokenStore
+lazy from aoc_framework.cache import CachedPuzzle
+lazy from aoc_framework.users.models import AocUser
 
 if TYPE_CHECKING:
     from pathlib import Path
+
+    from tests.support.fake_site import FakeAccount, FakeAdvent, ReplyBuilders
 
 YEAR = 2016
 DAY = 6
@@ -20,27 +25,37 @@ ANSWER = "48151623-secret"
 
 
 @pytest.fixture
-def puzzle_of(make_user, configured_data_dir: Path):
+def puzzle_of(
+    make_user: Callable[..., AocUser], configured_data_dir: Path
+) -> Callable[[FakeAccount], CachedPuzzle]:
     """Return a builder of puzzles for a made-up account, registered by name."""
 
-    def build(account):
+    def build(account: FakeAccount) -> CachedPuzzle:
         TokenStore(directory=configured_data_dir).add(name=account.name)
-        return make_user(account).puzzle(year=YEAR, day=DAY)
+        return make_user(account).puzzle(year=YEAR, day=DAY)  # pyrefly: ignore[bad-return]
 
     return build
 
 
 @pytest.mark.integration
 def test_a_wait_within_the_limit_ends_correct_after_one_sleep_and_one_message(
-    puzzle_of, account_a, fake_advent, replies, caplog: pytest.LogCaptureFixture
+    puzzle_of: Callable[[FakeAccount], CachedPuzzle],
+    account_a: FakeAccount,
+    fake_advent: FakeAdvent,
+    replies: ReplyBuilders,
+    caplog: pytest.LogCaptureFixture,
 ) -> None:
+    """Show that a wait within the limit ends correct after one sleep and message."""
+    # Arrange
     puzzle = puzzle_of(account_a)
     fake_advent.script_answers(replies.too_soon(minutes=1, seconds=30), replies.right())
     sleeps: list[float] = []
 
+    # Act
     with caplog.at_level(logging.INFO):
         result = puzzle.submit_answer(part="a", value=ANSWER, sleep=sleeps.append)
 
+    # Assert
     assert result.kind is SubmitKind.CORRECT
     assert sleeps == [91.0]
     messages = [r.getMessage() for r in caplog.records if "waiting" in r.getMessage()]
@@ -53,12 +68,18 @@ def test_a_wait_within_the_limit_ends_correct_after_one_sleep_and_one_message(
 
 @pytest.mark.integration
 def test_a_wait_beyond_the_default_limit_ends_with_the_error_after_no_waiting(
-    puzzle_of, account_a, fake_advent, replies
+    puzzle_of: Callable[[FakeAccount], CachedPuzzle],
+    account_a: FakeAccount,
+    fake_advent: FakeAdvent,
+    replies: ReplyBuilders,
 ) -> None:
+    """Show that a wait beyond the default limit raises without waiting."""
+    # Arrange
     puzzle = puzzle_of(account_a)
     fake_advent.script_answers(replies.too_soon(minutes=5), replies.right())
     sleeps: list[float] = []
 
+    # Act / Assert
     with pytest.raises(SubmissionTooSoonError) as caught:
         puzzle.submit_answer(part="a", value=ANSWER, sleep=sleeps.append)
 
@@ -70,28 +91,42 @@ def test_a_wait_beyond_the_default_limit_ends_with_the_error_after_no_waiting(
 
 @pytest.mark.integration
 def test_an_account_with_a_larger_limit_waits_it_out(
-    puzzle_of, account_a, fake_advent, replies
+    puzzle_of: Callable[[FakeAccount], CachedPuzzle],
+    account_a: FakeAccount,
+    fake_advent: FakeAdvent,
+    replies: ReplyBuilders,
 ) -> None:
+    """Show that an account with a larger limit waits it out."""
+    # Arrange
     puzzle = puzzle_of(account_a)
     set_wait_limit(name=account_a.name, seconds=400)
     fake_advent.script_answers(replies.too_soon(minutes=5), replies.right())
     sleeps: list[float] = []
 
+    # Act
     result = puzzle.submit_answer(part="a", value=ANSWER, sleep=sleeps.append)
 
+    # Assert
     assert result.kind is SubmitKind.CORRECT
     assert sleeps == [301.0]
 
 
 @pytest.mark.integration
 def test_changing_the_limit_applies_to_the_next_call(
-    puzzle_of, account_a, fake_advent, replies
+    puzzle_of: Callable[[FakeAccount], CachedPuzzle],
+    account_a: FakeAccount,
+    fake_advent: FakeAdvent,
+    replies: ReplyBuilders,
 ) -> None:
+    """Show that changing the limit applies to the next call."""
+    # Arrange
     puzzle = puzzle_of(account_a)
     fake_advent.script_answers(
         replies.too_soon(minutes=5), replies.too_soon(minutes=5), replies.right()
     )
     sleeps: list[float] = []
+
+    # Act / Assert
     with pytest.raises(SubmissionTooSoonError):
         puzzle.submit_answer(part="a", value=ANSWER, sleep=sleeps.append)
 
@@ -104,8 +139,14 @@ def test_changing_the_limit_applies_to_the_next_call(
 
 @pytest.mark.integration
 def test_two_accounts_with_different_limits_behave_independently(
-    puzzle_of, account_a, account_b, fake_advent, replies
+    puzzle_of: Callable[[FakeAccount], CachedPuzzle],
+    account_a: FakeAccount,
+    account_b: FakeAccount,
+    fake_advent: FakeAdvent,
+    replies: ReplyBuilders,
 ) -> None:
+    """Show that two accounts with different limits behave independently."""
+    # Arrange
     first, second = puzzle_of(account_a), puzzle_of(account_b)
     set_wait_limit(name=account_a.name, seconds=400)
     set_wait_limit(name=account_b.name, seconds=10)
@@ -118,6 +159,8 @@ def test_two_accounts_with_different_limits_behave_independently(
     sleeps: list[float] = []
 
     waited = first.submit_answer(part="a", value=ANSWER, sleep=sleeps.append)
+
+    # Act / Assert
     with pytest.raises(SubmissionTooSoonError) as caught:
         second.submit_answer(part="a", value=ANSWER, sleep=sleeps.append)
 

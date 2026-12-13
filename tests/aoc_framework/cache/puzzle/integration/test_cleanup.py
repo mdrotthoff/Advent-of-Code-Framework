@@ -7,9 +7,12 @@ import time_machine
 from aocd.models import User
 
 from aoc_framework.users.registry import add_user, get_user, remove_user
+lazy from aoc_framework.users.models import AocUser
 
 if TYPE_CHECKING:
     from pathlib import Path
+
+    from tests.support.fake_site import FakeAccount, FakeAdvent
 
 YEAR = 2016
 DAY = 6
@@ -26,7 +29,7 @@ def snapshot(root: Path) -> dict[str, tuple[bytes, int]]:
     }
 
 
-def cache_everything(*users, fake_advent) -> None:
+def cache_everything(*users: AocUser, fake_advent: FakeAdvent) -> None:
     """Fetch input, page, answers and examples for each user."""
     for user in users:
         puzzle = user.puzzle(**YEAR_ARGS)
@@ -36,7 +39,12 @@ def cache_everything(*users, fake_advent) -> None:
 
 
 @pytest.fixture
-def two_users(configured_data_dir: Path, fake_advent, account_a, account_b):
+def two_users(
+    configured_data_dir: Path,
+    fake_advent: FakeAdvent,
+    account_a: FakeAccount,
+    account_b: FakeAccount,
+) -> list[AocUser]:
     """Register both accounts as users and cache a puzzle for each."""
     assert configured_data_dir.is_dir()
     fake_advent.register(account_a, account_b)
@@ -52,11 +60,14 @@ def two_users(configured_data_dir: Path, fake_advent, account_a, account_b):
 
 @pytest.mark.integration
 def test_years_pass_and_nothing_is_requested_or_changed(
-    two_users, fake_advent, configured_data_dir: Path
+    two_users: list[AocUser], fake_advent: FakeAdvent, configured_data_dir: Path
 ) -> None:
+    """Show that years pass and nothing is requested or changed."""
+    # Arrange
     before = snapshot(configured_data_dir)
     requests = len(fake_advent.requests)
 
+    # Act
     with time_machine.travel("2036-12-25", tick=False):
         for user in two_users:
             puzzle = user.puzzle(**YEAR_ARGS)
@@ -65,6 +76,7 @@ def test_years_pass_and_nothing_is_requested_or_changed(
             puzzle.title  # noqa: B018
             puzzle.easter_eggs  # noqa: B018
 
+    # Assert
     assert snapshot(configured_data_dir) == before
     assert len(fake_advent.requests) == requests
 
@@ -72,16 +84,20 @@ def test_years_pass_and_nothing_is_requested_or_changed(
 @pytest.mark.integration
 @pytest.mark.usefixtures("two_users")
 def test_removing_a_user_with_data_removes_only_that_accounts_folders(
-    account_a, account_b, configured_data_dir: Path
+    account_a: FakeAccount, account_b: FakeAccount, configured_data_dir: Path
 ) -> None:
+    """Show that removing a user with data removes only that account's folders."""
+    # Arrange
     other_before = {
         name: value
         for name, value in snapshot(configured_data_dir).items()
         if name.startswith((account_b.account_id, "prose", "examples"))
     }
 
+    # Act
     remove_user(name=account_a.name, purge_data=True)
 
+    # Assert
     assert not (configured_data_dir / account_a.account_id).exists()
     after = snapshot(configured_data_dir)
     assert {
@@ -96,16 +112,20 @@ def test_removing_a_user_with_data_removes_only_that_accounts_folders(
 @pytest.mark.integration
 @pytest.mark.usefixtures("two_users")
 def test_removing_a_user_without_data_leaves_everything_in_place(
-    account_a, configured_data_dir: Path
+    account_a: FakeAccount, configured_data_dir: Path
 ) -> None:
+    """Show that removing a user without data leaves everything in place."""
+    # Arrange
     data_before = {
         name: value
         for name, value in snapshot(configured_data_dir).items()
         if name.startswith(account_a.account_id)
     }
 
+    # Act
     remove_user(name=account_a.name, purge_data=False)
 
+    # Assert
     assert data_before
     assert {
         name: value
@@ -117,10 +137,13 @@ def test_removing_a_user_without_data_leaves_everything_in_place(
 @pytest.mark.integration
 @pytest.mark.usefixtures("two_users")
 def test_statistics_are_never_cached(
-    account_a, fake_advent, configured_data_dir: Path
+    account_a: FakeAccount, fake_advent: FakeAdvent, configured_data_dir: Path
 ) -> None:
+    """Show that statistics are never cached."""
+    # Act
     User(token=account_a.token).get_stats(YEAR)
 
+    # Assert
     assert fake_advent.count("GET", f"/{YEAR}/leaderboard/self") >= 1
     allowed_names = FEATURE_ONE_FILES
     for path in configured_data_dir.rglob("*"):

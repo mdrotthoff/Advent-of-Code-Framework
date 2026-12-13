@@ -29,6 +29,8 @@ if TYPE_CHECKING:
     from pathlib import Path
     from types import ModuleType
 
+    from tests.support.fake_site import FakeAccount, FakeAdvent, ReplyBuilders
+
 PACKAGE = "cache"
 ANSWER = "48151623"
 
@@ -95,7 +97,13 @@ def the_layout_recipes(*, folder: Path) -> dict[str, Recipe]:
 
 
 @pytest.fixture
-def kit(build_puzzle, open_puzzle, fake_advent, replies, account_a) -> SimpleNamespace:
+def kit(
+    build_puzzle: Callable[..., CachedPuzzle],
+    open_puzzle: Callable[..., CachedPuzzle],
+    fake_advent: FakeAdvent,
+    replies: ReplyBuilders,
+    account_a: FakeAccount,
+) -> SimpleNamespace:
     """Bundle the fixtures that build puzzles on the fake site."""
     return SimpleNamespace(
         build_puzzle=build_puzzle,
@@ -143,14 +151,17 @@ def puzzle_recipes(*, kit: SimpleNamespace, folder: Path) -> dict[str, Recipe]:
 def test_every_cache_callable_gives_the_same_result_by_position(
     surface: ModuleType, configured_data_dir: Path, kit: SimpleNamespace
 ) -> None:
+    """Show that every cache callable gives the same result by position."""
+    # Arrange
     entries = {entry.key: entry for entry in surface.public_entries(package=PACKAGE)}
     folder = configured_data_dir
     recipes = {
         **the_layout_recipes(folder=folder),
         **puzzle_recipes(kit=kit, folder=folder),
     }
-
     needed = {key for key, entry in entries.items() if entry.parameters}
+
+    # Act / Assert
     assert needed - set(recipes) == set(), "a public callable has no recipe"
     assert set(recipes) - needed == set(), "a recipe has no public callable"
 

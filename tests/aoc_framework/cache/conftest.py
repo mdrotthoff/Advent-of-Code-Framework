@@ -17,6 +17,8 @@ if TYPE_CHECKING:
     from collections.abc import Callable, Iterable
     from pathlib import Path
 
+    from tests.support.fake_site import FakeAccount
+
 
 @pytest.fixture
 def files_under() -> Callable[[Path], list[Path]]:
@@ -54,13 +56,13 @@ def build_puzzle(configured_data_dir: Path) -> Callable[..., CachedPuzzle]:
     """
 
     def build(
-        account,
+        account: FakeAccount,
         *,
         year: int = 2025,
         day: int = 1,
         root: Path | None = None,
         name: str | None = None,
-    ):
+    ) -> CachedPuzzle:
         _prime_user_memo(token=account.token, account_id=account.account_id)
         layout = CacheLayout(
             root=root or configured_data_dir, account_id=account.account_id

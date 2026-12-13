@@ -1,5 +1,7 @@
 """Unit tests for the strict HTML well-formedness check used on cached pages."""
 
+lazy from collections.abc import Callable
+
 import pytest
 
 GOOD = (
@@ -11,7 +13,11 @@ GOOD = (
 
 
 @pytest.mark.unit
-def test_a_well_formed_document_passes(assert_valid_html) -> None:
+def test_a_well_formed_document_passes(
+    assert_valid_html: Callable[[str], None],
+) -> None:
+    """Show that a well formed document passes."""
+    # Act / Assert
     assert_valid_html(GOOD)
 
 
@@ -45,13 +51,21 @@ def test_a_well_formed_document_passes(assert_valid_html) -> None:
         "document never closed",
     ],
 )
-def test_a_malformed_document_is_rejected(assert_valid_html, bad: str) -> None:
+def test_a_malformed_document_is_rejected(
+    assert_valid_html: Callable[[str], None], bad: str
+) -> None:
+    """Show that a malformed document is rejected."""
+    # Act / Assert
     with pytest.raises(AssertionError):
         assert_valid_html(bad)
 
 
 @pytest.mark.unit
-def test_void_elements_need_no_closing_tag(assert_valid_html) -> None:
+def test_void_elements_need_no_closing_tag(
+    assert_valid_html: Callable[[str], None],
+) -> None:
+    """Show that void elements need no closing tag."""
+    # Act / Assert
     assert_valid_html(
         GOOD.replace("<br/>", "<br>").replace(
             "<meta charset='utf-8'/>", "<meta charset='utf-8'>"

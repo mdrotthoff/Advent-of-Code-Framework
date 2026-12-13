@@ -53,14 +53,19 @@ EXPECTED_SIGNATURES: dict[str, tuple[str, ...]] = {
 
 @pytest.mark.unit
 def test_every_public_callable_has_its_parameters_pinned(surface: ModuleType) -> None:
+    """Show that every public callable has its parameters pinned."""
+    # Arrange
     entries = surface.public_entries(package=PACKAGE)
 
+    # Act / Assert
     assert surface.compare_tables(expected=EXPECTED_SIGNATURES, entries=entries) == []
     assert len(entries) >= MINIMUM_ENTRIES
 
 
 @pytest.mark.unit
 def test_no_public_callable_has_a_keyword_only_parameter(surface: ModuleType) -> None:
+    """Show that no public callable has a keyword only parameter."""
+    # Act / Assert
     for entry in surface.public_entries(package=PACKAGE):
         signature = surface.signature_of(target=entry.target)
         kinds = {parameter.kind for parameter in signature.parameters.values()}
@@ -71,12 +76,15 @@ def test_no_public_callable_has_a_keyword_only_parameter(surface: ModuleType) ->
 def test_the_docstring_lists_the_parameters_in_signature_order(
     surface: ModuleType,
 ) -> None:
+    """Show that the docstring lists the parameters in signature order."""
+    # Act
     problems = [
         problem
         for entry in surface.public_entries(package=PACKAGE)
         if (problem := surface.order_problem(entry=entry)) is not None
     ]
 
+    # Assert
     assert problems == []
 
 
@@ -93,6 +101,8 @@ def test_the_docstring_lists_the_parameters_in_signature_order(
 def test_a_changed_table_is_reported_naming_the_key(
     surface: ModuleType, change: str, message: str
 ) -> None:
+    """Show that a changed table is reported naming the key."""
+    # Arrange
     entries = surface.public_entries(package=PACKAGE)
     changed = dict(EXPECTED_SIGNATURES)
     key = next(entry.key for entry in entries if len(entry.parameters) >= 2)
@@ -106,8 +116,10 @@ def test_a_changed_table_is_reported_naming_the_key(
         changed["aoc_framework.gone.removed"] = ("a",)
         key = "aoc_framework.gone.removed"
 
+    # Act
     problems = surface.compare_tables(expected=changed, entries=entries)
 
+    # Assert
     assert len(problems) == 1
     assert problems[0].startswith(key)
     assert message in problems[0]

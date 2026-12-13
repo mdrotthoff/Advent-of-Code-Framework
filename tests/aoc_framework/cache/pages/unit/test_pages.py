@@ -15,6 +15,8 @@ from aoc_framework.cache.pages import clean_initial_page, sanitise_solved_page
 if TYPE_CHECKING:
     from collections.abc import Callable
 
+    from tests.support.fake_site import FakeAccount, PageBuilders
+
 YEAR = 2016  # a puzzle whose example is read with the parser's default locators
 DAY = 6
 TITLE = "Day 6 - Advent of Code 2016"
@@ -36,12 +38,18 @@ def shell(articles: str) -> str:
 
 @pytest.mark.unit
 def test_cleaning_an_initial_page_gives_the_fixed_template(
-    pages, account_a, assert_valid_html: Callable[[str], None]
+    pages: PageBuilders,
+    account_a: FakeAccount,
+    assert_valid_html: Callable[[str], None],
 ) -> None:
+    """Show that cleaning an initial page gives the fixed template."""
+    # Arrange
     raw = pages.initial(account_a, year=YEAR, day=DAY)
 
+    # Act
     cleaned = clean_initial_page(html=raw, year=YEAR, day=DAY)
 
+    # Assert
     assert cleaned.startswith(HEAD + '<article class="day-desc">')
     assert cleaned.endswith("</article>" + TAIL)
     assert cleaned.count("<article") == 1
@@ -50,13 +58,17 @@ def test_cleaning_an_initial_page_gives_the_fixed_template(
 
 @pytest.mark.unit
 def test_cleaning_keeps_the_puzzle_text_and_drops_everything_about_the_account(
-    pages, account_a
+    pages: PageBuilders, account_a: FakeAccount
 ) -> None:
+    """Show that cleaning keeps the puzzle text and drops all account data."""
+    # Arrange
     raw = pages.initial(account_a, year=YEAR, day=DAY)
     example = pages.example(year=YEAR, day=DAY)
 
+    # Act
     cleaned = clean_initial_page(html=raw, year=YEAR, day=DAY)
 
+    # Assert
     assert example.input_data in cleaned
     assert example.answer_a in cleaned
     for forbidden in (
@@ -74,23 +86,33 @@ def test_cleaning_keeps_the_puzzle_text_and_drops_everything_about_the_account(
 
 
 @pytest.mark.unit
-def test_cleaning_is_idempotent(pages, account_a) -> None:
+def test_cleaning_is_idempotent(pages: PageBuilders, account_a: FakeAccount) -> None:
+    """Show that cleaning is idempotent."""
+    # Act
     once = clean_initial_page(
         html=pages.initial(account_a, year=YEAR, day=DAY), year=YEAR, day=DAY
     )
 
+    # Assert
     assert clean_initial_page(html=once, year=YEAR, day=DAY) == once
 
 
 @pytest.mark.unit
 @pytest.mark.parametrize("state", ["part_one_solved", "solved"])
 def test_a_solved_page_loses_every_answer_paragraph(
-    pages, account_a, assert_valid_html, state: str
+    pages: PageBuilders,
+    account_a: FakeAccount,
+    assert_valid_html: Callable[[str], None],
+    state: str,
 ) -> None:
+    """Show that a solved page loses every answer paragraph."""
+    # Arrange
     raw = getattr(pages, state)(account_a, year=YEAR, day=DAY)
 
+    # Act
     sanitised = sanitise_solved_page(html=raw, year=YEAR, day=DAY)
 
+    # Assert
     assert "Your puzzle answer was" not in sanitised
     for part in ("a", "b"):
         assert account_a.answer_for(year=YEAR, day=DAY, part=part) not in sanitised
@@ -102,13 +124,17 @@ def test_a_solved_page_loses_every_answer_paragraph(
 @pytest.mark.unit
 @pytest.mark.parametrize("state", ["part_one_solved", "solved"])
 def test_the_example_parser_gets_the_example_not_the_real_answers(
-    pages, account_a, state: str
+    pages: PageBuilders, account_a: FakeAccount, state: str
 ) -> None:
+    """Show that the example parser gets the example not the real answers."""
+    # Arrange
     raw = getattr(pages, state)(account_a, year=YEAR, day=DAY)
     example = pages.example(year=YEAR, day=DAY)
 
+    # Act
     sanitised = sanitise_solved_page(html=raw, year=YEAR, day=DAY)
 
+    # Assert
     assert reference(Page.from_raw(sanitised), []) == [
         Example(example.input_data, example.answer_a, example.answer_b)
     ]
@@ -117,27 +143,36 @@ def test_the_example_parser_gets_the_example_not_the_real_answers(
 @pytest.mark.unit
 @pytest.mark.parametrize(("year", "day"), [(2024, 25), (2025, 12)])
 def test_a_final_day_keeps_its_single_article(
-    pages, account_a, year: int, day: int
+    pages: PageBuilders, account_a: FakeAccount, year: int, day: int
 ) -> None:
+    """Show that a final day keeps its single article."""
+    # Arrange
     raw = pages.solved(account_a, year=year, day=day)
 
+    # Act
     sanitised = sanitise_solved_page(html=raw, year=year, day=day)
 
+    # Assert
     assert sanitised.count("<article") == 1
     assert "Your puzzle answer was" not in sanitised
     assert account_a.answer_for(year=year, day=day, part="a") not in sanitised
 
 
 @pytest.mark.unit
-def test_the_title_is_rebuilt_from_the_requested_puzzle(pages, account_a) -> None:
+def test_the_title_is_rebuilt_from_the_requested_puzzle(
+    pages: PageBuilders, account_a: FakeAccount
+) -> None:
+    """Show that the title is rebuilt from the requested puzzle."""
+    # Act
     cleaned = clean_initial_page(
         html=pages.initial(account_a, year=YEAR, day=DAY), year=YEAR, day=DAY
     )
 
+    # Assert
     assert f"<title>{TITLE}</title>" in cleaned
 
 
-def unreadable_pages(pages, account) -> dict[str, str]:
+def unreadable_pages(pages: PageBuilders, account: FakeAccount) -> dict[str, str]:
     """Return pages that cannot be turned into a cached page, by description."""
     return {
         "empty": "",
@@ -163,10 +198,16 @@ def unreadable_pages(pages, account) -> dict[str, str]:
 )
 @pytest.mark.parametrize("function", [clean_initial_page, sanitise_solved_page])
 def test_an_unreadable_page_names_the_puzzle_and_quotes_nothing(
-    pages, account_a, description: str, function: Callable[..., str]
+    pages: PageBuilders,
+    account_a: FakeAccount,
+    description: str,
+    function: Callable[..., str],
 ) -> None:
+    """Show that an unreadable page names the puzzle and quotes nothing."""
+    # Arrange
     raw = unreadable_pages(pages, account_a)[description]
 
+    # Act / Assert
     with pytest.raises(PageNotRecognisedError) as raised:
         function(html=raw, year=YEAR, day=DAY)
 
@@ -177,7 +218,11 @@ def test_an_unreadable_page_names_the_puzzle_and_quotes_nothing(
 
 
 @pytest.mark.unit
-def test_nested_markup_and_multi_line_blocks_survive(assert_valid_html) -> None:
+def test_nested_markup_and_multi_line_blocks_survive(
+    assert_valid_html: Callable[[str], None],
+) -> None:
+    """Show that nested markup and multi line blocks survive."""
+    # Arrange
     article = (
         '<article class="day-desc"><h2>--- Day 6: Nested ---</h2>'
         "<ul><li>one <span>two <em>three</em></span></li><li>four</li></ul>"
@@ -185,8 +230,10 @@ def test_nested_markup_and_multi_line_blocks_survive(assert_valid_html) -> None:
         "<p>a &lt; b &amp; c &quot;d&quot; café ☃</p></article>"
     )
 
+    # Act
     cleaned = clean_initial_page(html=shell(article), year=YEAR, day=DAY)
 
+    # Assert
     assert_valid_html(cleaned)
     assert "line 1\nline 2\n  line 3" in cleaned
     assert "<span>two <em>three</em></span>" in cleaned
@@ -206,16 +253,21 @@ texts = st.text(
 @settings(max_examples=60, suppress_health_check=[HealthCheck.function_scoped_fixture])
 @given(text=texts)
 def test_any_text_inside_an_article_stays_valid_html_and_unchanged(
-    assert_valid_html, text: str
+    assert_valid_html: Callable[[str], None],
+    text: str,
 ) -> None:
+    """Show that any text inside an article stays valid html and unchanged."""
+    # Arrange
     safe = html.escape(text)
     article = (
         f'<article class="day-desc"><h2>--- Day 6: T ---</h2><p>{safe}</p>'
         f"<pre><code>{safe}</code></pre></article>"
     )
 
+    # Act
     cleaned = clean_initial_page(html=shell(article), year=YEAR, day=DAY)
 
+    # Assert
     assert_valid_html(cleaned)
     paragraph = Page.from_raw(cleaned).article_a.find("p")
     assert paragraph is not None
@@ -225,14 +277,18 @@ def test_any_text_inside_an_article_stays_valid_html_and_unchanged(
 
 @pytest.mark.unit
 def test_sanitising_leaves_aocds_cached_view_of_the_raw_page_untouched(
-    pages, account_a
+    pages: PageBuilders, account_a: FakeAccount
 ) -> None:
+    """Show that sanitising leaves the view of aocd on the raw page untouched."""
+    # Arrange
     raw = pages.solved(account_a, year=YEAR, day=DAY)
     real_answer = account_a.answer_for(year=YEAR, day=DAY, part="a")
 
+    # Act
     sanitise_solved_page(html=raw, year=YEAR, day=DAY)
     clean_initial_page(html=raw, year=YEAR, day=DAY)
 
+    # Assert
     # aocd caches the parsed soup by page text; editing it would hide the answers
     # from every later reader of the same text
     assert real_answer in Page.from_raw(raw).article_a.get_text()
