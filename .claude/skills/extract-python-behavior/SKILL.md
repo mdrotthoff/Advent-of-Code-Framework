@@ -41,7 +41,8 @@ Markdown file per source file, in a tree that mirrors the source tree.
      `see behavior/src/database_accounts/oracle/errors.md`, whether or not
      it exists yet. Give the row a `case` that starts with `dependency_`,
      put the treatment in `effects`, and put what the callable returns or
-     raises in `expected`.
+     raises in `expected`. Its `tests` cell follows the rules below like any
+     other row.
    - A call from one public callable to another public callable of the
      same file is also a dependency row: refer to the callee by name and
      say how the caller treats its result or failure. The callee has its
@@ -56,8 +57,8 @@ Markdown file per source file, in a tree that mirrors the source tree.
      nested functions into their caller, even when the caller hands them to
      a thread. A public module-level constant whose value defines
      behavior, such as a fixed SQL text, a status word or an exit code,
-     gets one section whose table has the columns `case`, `expected` and
-     `note` and one row, with `case` set to `value`. A message constant that
+     gets one section whose table has the columns `case`, `expected`, `tests`
+     and `note` and one row, with `case` set to `value`. A message constant that
      the rows of a raising callable already quote gets none.
    - **Entry points** count as public, so they are never unreachable:
      Textual `action_*`, `on_*`, `compose` and `check_action` methods, and
@@ -74,7 +75,9 @@ Markdown file per source file, in a tree that mirrors the source tree.
      `.py` replaced by `.md`, for example
      `behavior/src/database_accounts/oracle/drift.md`. Create folders as
      needed. To overwrite an existing file, read it first, then write
-     the new content over it; never delete it first. Write nothing else.
+     the new content over it; never delete it first. Carry over the `tests`
+     cell of every row whose section title and `case` are unchanged, and
+     never delete a test name that is already there. Write nothing else.
    - The file starts with a `` # `<module path>` `` heading, where the path
      is the repo-relative source path with forward slashes, for example
      `` # `src/database_accounts/oracle/drift.py` ``, and then the `##`
@@ -131,7 +134,8 @@ Markdown file per source file, in a tree that mirrors the source tree.
    classes that got no section
    (enums, generated dataclasses, and any class that defines no callable
    of its own, such as an exception), and every row marked NEEDS REVIEW as
-   `callable: case (reason)`. For a directory run, also list the behavior
+   `callable: case (reason)`, and every row whose `tests` cell is empty as
+   `callable: case (no test)`. For a directory run, also list the behavior
    files under the matching `behavior/` subtree whose source file no
    longer exists; never delete them. In a split run (below) this is the
    merged report.
@@ -169,17 +173,23 @@ Use this template for every section:
 
     Source: <docstring, comment, or requirement>.
 
-    | case        | <parameter> | expected                         | note     |
-    | ----------- | ----------- | -------------------------------- | -------- |
-    | <condition> | <value>     | <exact return value>             | boundary |
-    | <condition> | <value>     | raises <Error>: "<full message>" | error    |
+    | case        | <parameter> | expected                         | tests         | note     |
+    | ----------- | ----------- | -------------------------------- | ------------- | -------- |
+    | <condition> | <value>     | <exact return value>             | <test names>  | boundary |
+    | <condition> | <value>     | raises <Error>: "<full message>" |               | error    |
 
 ## Rules
 
 - Columns, in this order: `case`, `given`, one per parameter, `expected`,
-  `effects`, `note`. Leave out `effects` unless the callable has any or
+  `effects`, `tests`, `note`. Leave out `effects` unless the callable has any or
   has a dependency row. When the column is present, a row with no effect
   says `none`.
+- `tests` names the tests that cover the row, for example
+  `test_derive_plain_name_alex`; a defect row names its strict `xfail` test
+  and the issue, for example `test_derive_odd_name_x (xfail #12)`. The skill
+  writes no test and invents no name: a new row gets an empty cell (the
+  guard `tests/infrastructure/test_behavior_files.py` shows it as a missing
+  test), and a re-run keeps what a person wrote there.
 - `case` is a snake_case phrase for the condition. The test name is
   `test_<callable>_<condition>_<expected>`.
 - `given` records the constructor arguments and the starting state.
