@@ -4,6 +4,7 @@ import json
 from typing import TYPE_CHECKING
 
 import pytest
+lazy from tests.support.fake_owner import OwnerFake
 
 from aoc_framework.users.errors import (
     AccountAlreadyRegisteredError,
@@ -51,12 +52,16 @@ def two_users_with_data(*, directory: Path) -> None:
 def test_remove_deletes_only_that_users_entries_and_keeps_the_data(
     configured_data_dir: Path,
 ) -> None:
+    """Show that remove deletes only that users entries and keeps the data."""
+    # Arrange
     two_users_with_data(directory=configured_data_dir)
     path = configured_data_dir / "accounts.json"
     sam_before = json.loads(path.read_text(encoding="utf-8"))["accounts"]["sam"]
 
+    # Act
     remove_user(name="alex")
 
+    # Assert
     entries = json.loads(path.read_text(encoding="utf-8"))["accounts"]
     assert entries == {"sam": {"token": OTHER_TOKEN, **SAM}}
     assert entries["sam"] == sam_before
@@ -66,10 +71,14 @@ def test_remove_deletes_only_that_users_entries_and_keeps_the_data(
 
 @pytest.mark.unit
 def test_purge_data_deletes_only_that_users_folder(configured_data_dir: Path) -> None:
+    """Show that purge data deletes only that users folder."""
+    # Arrange
     two_users_with_data(directory=configured_data_dir)
 
+    # Act
     remove_user(name="alex", purge_data=True)
 
+    # Assert
     assert not (configured_data_dir / "123456").exists()
     assert (configured_data_dir / "777" / "2025_01_input.txt").exists()
     assert (configured_data_dir / "accounts.json").exists()
@@ -79,11 +88,15 @@ def test_purge_data_deletes_only_that_users_folder(configured_data_dir: Path) ->
 def test_purge_data_without_a_recorded_account_deletes_nothing(
     configured_data_dir: Path,
 ) -> None:
+    """Show that purge data without a recorded account deletes nothing."""
+    # Arrange
     add_user(name="alex", token=TOKEN)
     (configured_data_dir / "123456").mkdir()
 
+    # Act
     remove_user(name="alex", purge_data=True)
 
+    # Assert
     assert (configured_data_dir / "123456").is_dir()
 
 
@@ -91,6 +104,8 @@ def test_purge_data_without_a_recorded_account_deletes_nothing(
 def test_purge_data_refuses_a_folder_that_escapes_the_data_directory(
     configured_data_dir: Path, tmp_path: Path
 ) -> None:
+    """Show that purge data refuses a folder that escapes the data directory."""
+    # Arrange
     add_user(name="alex", token=TOKEN)
     AccountStore(directory=configured_data_dir).record_verified(
         name="alex", record=OCTOCAT
@@ -100,8 +115,10 @@ def test_purge_data_refuses_a_folder_that_escapes_the_data_directory(
     (outside / "precious.txt").write_text("keep", encoding="utf-8")
     (configured_data_dir / "123456").symlink_to(outside, target_is_directory=True)
 
+    # Act
     remove_user(name="alex", purge_data=True)
 
+    # Assert
     assert (outside / "precious.txt").read_text(encoding="utf-8") == "keep"
 
 
@@ -109,20 +126,27 @@ def test_purge_data_refuses_a_folder_that_escapes_the_data_directory(
 def test_purge_data_never_follows_a_link_to_another_folder_in_the_data_directory(
     configured_data_dir: Path,
 ) -> None:
+    """Show that purging data never follows a link out of the data directory."""
+    # Arrange
     two_users_with_data(directory=configured_data_dir)
     (configured_data_dir / "123456" / "2025_01_input.txt").unlink()
     (configured_data_dir / "123456").rmdir()
     (configured_data_dir / "123456").symlink_to("777", target_is_directory=True)
 
+    # Act
     remove_user(name="alex", purge_data=True)
 
+    # Assert
     assert (configured_data_dir / "777" / "2025_01_input.txt").exists()
 
 
 @pytest.mark.unit
 def test_removing_an_unknown_user_deletes_nothing(configured_data_dir: Path) -> None:
+    """Show that removing an unknown user deletes nothing."""
+    # Arrange
     two_users_with_data(directory=configured_data_dir)
 
+    # Act / Assert
     with pytest.raises(UnknownUserError):
         remove_user(name="ghost", purge_data=True)
 
@@ -134,6 +158,8 @@ def test_removing_an_unknown_user_deletes_nothing(configured_data_dir: Path) -> 
 def test_list_users_shows_details_or_not_yet_verified_and_never_a_token(
     configured_data_dir: Path,
 ) -> None:
+    """Show that list users shows details or not yet verified and never a token."""
+    # Arrange
     add_user(name="sam", token=OTHER_TOKEN)
     add_user(name="alex", token=TOKEN)
     add_user(name="zed")
@@ -141,8 +167,10 @@ def test_list_users_shows_details_or_not_yet_verified_and_never_a_token(
         name="alex", record=OCTOCAT
     )
 
+    # Act
     summaries = list_users()
 
+    # Assert
     assert [summary.name for summary in summaries] == ["alex", "sam", "zed"]
     assert summaries[0].account == AccountDetails.from_record(record=OCTOCAT)
     assert summaries[1].account is None
@@ -154,18 +182,24 @@ def test_list_users_shows_details_or_not_yet_verified_and_never_a_token(
 @pytest.mark.unit
 @pytest.mark.usefixtures("configured_data_dir")
 def test_list_users_on_an_empty_workspace_is_empty() -> None:
+    """Show that list users on an empty workspace is empty."""
+    # Act / Assert
     assert list_users() == []
 
 
 @pytest.mark.unit
 def test_check_token_records_the_account_on_first_success(
-    configured_data_dir: Path, fake_owner_of
+    configured_data_dir: Path, fake_owner_of: OwnerFake
 ) -> None:
+    """Show that check token records the account on first success."""
+    # Arrange
     add_user(name="alex", token=TOKEN)
     fake_owner_of.owners[TOKEN] = "github.octocat.123456"
 
+    # Act
     details = check_token(name="alex", owner_of=fake_owner_of)
 
+    # Assert
     assert details == AccountDetails.from_record(record=OCTOCAT)
     assert fake_owner_of.calls == [TOKEN]
     assert AccountStore(directory=configured_data_dir).get(name="alex") == OCTOCAT
@@ -173,16 +207,20 @@ def test_check_token_records_the_account_on_first_success(
 
 @pytest.mark.unit
 def test_check_token_updates_the_name_of_the_same_account(
-    configured_data_dir: Path, fake_owner_of
+    configured_data_dir: Path, fake_owner_of: OwnerFake
 ) -> None:
+    """Show that check token updates the name of the same account."""
+    # Arrange
     add_user(name="alex", token=TOKEN)
     AccountStore(directory=configured_data_dir).record_verified(
         name="alex", record=OCTOCAT
     )
     fake_owner_of.owners[TOKEN] = "github.renamed.123456"
 
+    # Act
     check_token(name="alex", owner_of=fake_owner_of)
 
+    # Assert
     record = AccountStore(directory=configured_data_dir).get(name="alex")
     assert record is not None
     assert record["account_name"] == "renamed"
@@ -191,14 +229,17 @@ def test_check_token_updates_the_name_of_the_same_account(
 
 @pytest.mark.unit
 def test_check_token_refuses_a_different_account_unless_allowed(
-    configured_data_dir: Path, fake_owner_of
+    configured_data_dir: Path, fake_owner_of: OwnerFake
 ) -> None:
+    """Show that check token refuses a different account unless allowed."""
+    # Arrange
     add_user(name="alex", token=TOKEN)
     AccountStore(directory=configured_data_dir).record_verified(
         name="alex", record=OCTOCAT
     )
     fake_owner_of.owners[TOKEN] = "google.sam.777"
 
+    # Act / Assert
     with pytest.raises(AccountMismatchError) as raised:
         check_token(name="alex", owner_of=fake_owner_of)
 
@@ -213,8 +254,10 @@ def test_check_token_refuses_a_different_account_unless_allowed(
 
 @pytest.mark.unit
 def test_check_token_refuses_an_account_held_by_another_user(
-    configured_data_dir: Path, fake_owner_of
+    configured_data_dir: Path, fake_owner_of: OwnerFake
 ) -> None:
+    """Show that check token refuses an account held by another user."""
+    # Arrange
     add_user(name="alex", token=TOKEN)
     add_user(name="sam", token=OTHER_TOKEN)
     AccountStore(directory=configured_data_dir).record_verified(
@@ -222,6 +265,7 @@ def test_check_token_refuses_an_account_held_by_another_user(
     )
     fake_owner_of.owners[OTHER_TOKEN] = "github.octocat.123456"
 
+    # Act / Assert
     with pytest.raises(AccountAlreadyRegisteredError) as raised:
         check_token(name="sam", owner_of=fake_owner_of)
 
@@ -231,20 +275,26 @@ def test_check_token_refuses_an_account_held_by_another_user(
 
 @pytest.mark.unit
 @pytest.mark.usefixtures("configured_data_dir")
-def test_check_token_reports_an_expired_token(fake_owner_of) -> None:
+def test_check_token_reports_an_expired_token(fake_owner_of: OwnerFake) -> None:
+    """Show that check token reports an expired token."""
+    # Arrange
     add_user(name="alex", token=TOKEN)
 
+    # Act / Assert
     with pytest.raises(ExpiredTokenError):
         check_token(name="alex", owner_of=fake_owner_of)
 
 
 @pytest.mark.unit
 def test_check_token_reports_an_unreachable_site_and_records_nothing(
-    configured_data_dir: Path, fake_owner_of
+    configured_data_dir: Path, fake_owner_of: OwnerFake
 ) -> None:
+    """Show that check token reports an unreachable site and records nothing."""
+    # Arrange
     add_user(name="alex", token=TOKEN)
     fake_owner_of.failure = OSError("down")
 
+    # Act / Assert
     with pytest.raises(VerificationUnavailableError):
         check_token(name="alex", owner_of=fake_owner_of)
 
@@ -253,23 +303,30 @@ def test_check_token_reports_an_unreachable_site_and_records_nothing(
 
 @pytest.mark.unit
 def test_check_token_returns_but_does_not_record_an_undeterminable_account(
-    configured_data_dir: Path, fake_owner_of
+    configured_data_dir: Path, fake_owner_of: OwnerFake
 ) -> None:
+    """Show that check token returns but does not record an undeterminable account."""
+    # Arrange
     add_user(name="alex", token=TOKEN)
     fake_owner_of.owners[TOKEN] = "unknown.unknown.0"
 
+    # Act
     details = check_token(name="alex", owner_of=fake_owner_of)
 
+    # Assert
     assert details.is_determinable is False
     assert AccountStore(directory=configured_data_dir).get(name="alex") is None
 
 
 @pytest.mark.unit
 def test_check_token_needs_a_known_user_with_a_token(
-    configured_data_dir: Path, fake_owner_of
+    configured_data_dir: Path, fake_owner_of: OwnerFake
 ) -> None:
+    """Show that check token needs a known user with a token."""
+    # Arrange
     add_user(name="alex")
 
+    # Act / Assert
     with pytest.raises(MissingTokenError):
         check_token(name="alex", owner_of=fake_owner_of)
     with pytest.raises(UnknownUserError):

@@ -1,6 +1,7 @@
 """Unit tests for the listing fields and for ``align_user_name`` (feature 004)."""
 
 from typing import TYPE_CHECKING
+lazy from collections.abc import Mapping
 
 import pytest
 
@@ -19,6 +20,8 @@ if TYPE_CHECKING:
     from collections.abc import Callable
     from pathlib import Path
 
+    from aoc_framework.users.accounts import Entry
+
 TOKEN_A = "t0k3n0ne0123456789"
 TOKEN_B = "t0k3ntw00123456789"
 OCTOCAT = {"provider": "github", "account_name": "octocat", "account_id": "1001"}
@@ -31,7 +34,7 @@ def writes(monkeypatch: pytest.MonkeyPatch) -> list[object]:
     seen: list[object] = []
     real = AccountsFile.write
 
-    def spy(self: AccountsFile, data) -> None:
+    def spy(self: AccountsFile, data: Mapping[str, Entry]) -> None:
         seen.append(dict(data))
         real(self, data)
 
@@ -40,7 +43,11 @@ def writes(monkeypatch: pytest.MonkeyPatch) -> list[object]:
 
 
 @pytest.mark.unit
-def test_every_kind_of_entry_gets_its_two_fields(write_accounts) -> None:
+def test_every_kind_of_entry_gets_its_two_fields(
+    write_accounts: Callable[[Mapping[str, Mapping[str, object]]], Path],
+) -> None:
+    """Show that every kind of entry gets its two fields."""
+    # Arrange
     write_accounts(
         {
             "github-octocat": {"token": TOKEN_A, **OCTOCAT},
@@ -55,10 +62,12 @@ def test_every_kind_of_entry_gets_its_two_fields(write_accounts) -> None:
         }
     )
 
+    # Act
     flags = {
         item.name: (item.needs_sign_in, item.matches_account) for item in list_users()
     }
 
+    # Assert
     assert flags == {
         "github-octocat": (False, True),
         "uat-b": (False, False),
@@ -70,8 +79,10 @@ def test_every_kind_of_entry_gets_its_two_fields(write_accounts) -> None:
 
 @pytest.mark.unit
 def test_a_suffixed_name_still_matches_while_the_base_name_belongs_to_another(
-    write_accounts,
+    write_accounts: Callable[[Mapping[str, Mapping[str, object]]], Path],
 ) -> None:
+    """Show that a suffixed name matches while the base name is another's."""
+    # Arrange
     other = {**OCTOCAT, "account_id": "9999"}
     write_accounts(
         {
@@ -80,28 +91,44 @@ def test_a_suffixed_name_still_matches_while_the_base_name_belongs_to_another(
         }
     )
 
+    # Act / Assert
     assert all(item.matches_account for item in list_users())
 
 
 @pytest.mark.unit
-def test_listing_writes_nothing(write_accounts, writes) -> None:
+def test_listing_writes_nothing(
+    write_accounts: Callable[[Mapping[str, Mapping[str, object]]], Path],
+    writes: list[object],
+) -> None:
+    """Show that listing writes nothing."""
+    # Arrange
     write_accounts({"uat-a": {"token": TOKEN_A, **OCTOCAT}})
     writes.clear()
 
+    # Act
     list_users()
 
+    # Assert
     assert writes == []
 
 
 @pytest.mark.unit
-def test_align_renames_in_one_write(write_accounts, read_accounts, writes) -> None:
+def test_align_renames_in_one_write(
+    write_accounts: Callable[[Mapping[str, Mapping[str, object]]], Path],
+    read_accounts: Callable[[], dict[str, object]],
+    writes: list[object],
+) -> None:
+    """Show that align renames in one write."""
+    # Arrange
     write_accounts(
         {"uat-a": {"token": TOKEN_A, **OCTOCAT, "wait_limit": 90, "note": "kept"}}
     )
     writes.clear()
 
+    # Act
     result = align_user_name(name="uat-a")
 
+    # Assert
     assert result == AlignResult(old="uat-a", new="github-octocat", changed=True)
     assert read_accounts() == {
         "github-octocat": {
@@ -116,12 +143,19 @@ def test_align_renames_in_one_write(write_accounts, read_accounts, writes) -> No
 
 
 @pytest.mark.unit
-def test_a_name_that_already_matches_writes_nothing(write_accounts, writes) -> None:
+def test_a_name_that_already_matches_writes_nothing(
+    write_accounts: Callable[[Mapping[str, Mapping[str, object]]], Path],
+    writes: list[object],
+) -> None:
+    """Show that a name that already matches writes nothing."""
+    # Arrange
     write_accounts({"github-octocat": {"token": TOKEN_A, **OCTOCAT}})
     writes.clear()
 
+    # Act
     result = align_user_name(name="github-octocat")
 
+    # Assert
     assert result == AlignResult(
         old="github-octocat", new="github-octocat", changed=False
     )
@@ -130,8 +164,11 @@ def test_a_name_that_already_matches_writes_nothing(write_accounts, writes) -> N
 
 @pytest.mark.unit
 def test_a_different_account_holding_the_name_gives_the_suffixed_name(
-    write_accounts, read_accounts
+    write_accounts: Callable[[Mapping[str, Mapping[str, object]]], Path],
+    read_accounts: Callable[[], dict[str, object]],
 ) -> None:
+    """Show that a different account holding the name gives the suffixed name."""
+    # Arrange
     write_accounts(
         {
             "github-octocat": {"token": TOKEN_A, **OCTOCAT, "account_id": "9999"},
@@ -139,8 +176,10 @@ def test_a_different_account_holding_the_name_gives_the_suffixed_name(
         }
     )
 
+    # Act
     result = align_user_name(name="uat-a")
 
+    # Assert
     assert result.new == "github-octocat-1001"
     assert sorted(read_accounts()) == ["github-octocat", "github-octocat-1001"]
 
@@ -170,14 +209,17 @@ def test_a_different_account_holding_the_name_gives_the_suffixed_name(
 )
 def test_a_refusal_writes_nothing(
     write_accounts: Callable[..., Path],
-    writes,
-    entries,
+    writes: list[object],
+    entries: Mapping[str, Mapping[str, object]],
     name: str,
     error: type[Exception],
 ) -> None:
+    """Show that a refusal writes nothing."""
+    # Arrange
     write_accounts(entries)
     writes.clear()
 
+    # Act / Assert
     with pytest.raises(error):
         align_user_name(name=name)
 
@@ -185,9 +227,14 @@ def test_a_refusal_writes_nothing(
 
 
 @pytest.mark.unit
-def test_an_unknown_name_lists_the_known_ones(write_accounts) -> None:
+def test_an_unknown_name_lists_the_known_ones(
+    write_accounts: Callable[[Mapping[str, Mapping[str, object]]], Path],
+) -> None:
+    """Show that an unknown name lists the known ones."""
+    # Arrange
     write_accounts({"uat-a": {"token": TOKEN_A, **OCTOCAT}})
 
+    # Act / Assert
     with pytest.raises(UnknownUserError) as caught:
         align_user_name(name="ghost")
 

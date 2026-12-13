@@ -10,6 +10,8 @@ from aoc_framework.users.registry import add_user, check_token, get_user
 if TYPE_CHECKING:
     from pathlib import Path
 
+    from tests.support.fake_owner import LoopbackAdvent, OwnerFake
+
 AMBIENT_TOKEN = "ambient0ambient0"
 USER_TOKEN = "cccc3333cccc3333"
 
@@ -26,11 +28,14 @@ def ambient_session(configured_data_dir: Path, monkeypatch: pytest.MonkeyPatch) 
 @pytest.mark.parametrize("missing", [None, ""])
 @pytest.mark.usefixtures("ambient_session")
 def test_omitting_the_user_is_an_error_even_with_an_ambient_session(
-    loopback_advent,
+    loopback_advent: LoopbackAdvent,
     missing: str | None,
 ) -> None:
+    """Show that omitting the user is an error even with an ambient session."""
+    # Arrange
     add_user(name="alex", token=USER_TOKEN)
 
+    # Act / Assert
     with pytest.raises(UnknownUserError) as raised:
         get_user(name=cast("str", missing))
 
@@ -42,11 +47,14 @@ def test_omitting_the_user_is_an_error_even_with_an_ambient_session(
 @pytest.mark.integration
 @pytest.mark.usefixtures("ambient_session")
 def test_misnaming_the_user_is_an_error_and_never_uses_the_ambient_session(
-    loopback_advent,
-    fake_owner_of,
+    loopback_advent: LoopbackAdvent,
+    fake_owner_of: OwnerFake,
 ) -> None:
+    """Show that misnaming the user is an error and never uses the ambient session."""
+    # Arrange
     add_user(name="alex", token=USER_TOKEN)
 
+    # Act / Assert
     with pytest.raises(UnknownUserError):
         get_user(name="alexx", owner_of=fake_owner_of)
     with pytest.raises(InvalidUserNameError):
@@ -61,10 +69,12 @@ def test_misnaming_the_user_is_an_error_and_never_uses_the_ambient_session(
 @pytest.mark.integration
 def test_the_default_user_function_is_never_called_and_cache_is_not_read(
     ambient_session: Path,
-    loopback_advent,
-    fake_owner_of,
+    loopback_advent: LoopbackAdvent,
+    fake_owner_of: OwnerFake,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
+    """Show that the default user function is never called and cache is not read."""
+    # Arrange
     calls: list[str] = []
 
     def spy() -> None:
@@ -80,6 +90,7 @@ def test_the_default_user_function_is_never_called_and_cache_is_not_read(
         "stale", encoding="utf-8"
     )
 
+    # Act / Assert
     with pytest.raises(UnknownUserError):
         get_user(name=cast("str", None), owner_of=fake_owner_of)
     data = get_user(name="alex", owner_of=fake_owner_of).puzzle(year=2025, day=1)

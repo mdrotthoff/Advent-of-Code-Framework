@@ -17,10 +17,13 @@ TOKEN = "0123456789abcdef"
 def test_a_token_held_by_another_user_is_refused_without_changing_anything(
     tmp_path: Path,
 ) -> None:
+    """Show that a token held by another user is refused without changing anything."""
+    # Arrange
     store = TokenStore(directory=tmp_path / "aoc-data")
     store.add(name="alex", token=TOKEN)
     before = store.path.read_bytes()
 
+    # Act / Assert
     with pytest.raises(DuplicateTokenError) as raised:
         store.check_available(name="sam", token=TOKEN)
 
@@ -35,17 +38,24 @@ def test_a_token_held_by_another_user_is_refused_without_changing_anything(
 def test_own_empty_and_unused_tokens_are_available(
     tmp_path: Path, name_and_token: tuple[str, str]
 ) -> None:
+    """Show that own empty and unused tokens are available."""
+    # Arrange
     store = TokenStore(directory=tmp_path / "aoc-data")
     store.add(name="alex", token=TOKEN)
     name, token = name_and_token
 
+    # Act / Assert
     store.check_available(name=name, token=token)
 
 
 @pytest.mark.unit
 def test_check_available_on_a_missing_file_is_fine(tmp_path: Path) -> None:
+    """Show that check available on a missing file is fine."""
+    # Arrange
     store = TokenStore(directory=tmp_path / "aoc-data")
 
+    # Act
     store.check_available(name="alex", token=TOKEN)
 
+    # Assert
     assert not store.path.exists()

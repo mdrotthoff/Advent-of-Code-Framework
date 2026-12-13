@@ -76,6 +76,8 @@ def mode_of(path: Path) -> int:
 
 @pytest.mark.integration
 def test_concurrent_processes_lose_no_updates(tmp_path: Path) -> None:
+    """Show that concurrent processes lose no updates."""
+    # Arrange
     directory = tmp_path / "aoc-data"
     processes = [
         run_python(
@@ -86,8 +88,10 @@ def test_concurrent_processes_lose_no_updates(tmp_path: Path) -> None:
         for number in range(PROCESS_COUNT)
     ]
 
+    # Act
     results = [process.communicate(timeout=60) for process in processes]
 
+    # Assert
     assert [process.returncode for process in processes] == [0] * PROCESS_COUNT, results
     store = TokenStore(directory=directory)
     assert len(store.names()) == PROCESS_COUNT * ADDS_PER_PROCESS
@@ -96,32 +100,40 @@ def test_concurrent_processes_lose_no_updates(tmp_path: Path) -> None:
 
 @pytest.mark.integration
 def test_a_held_lock_blocks_writes_in_the_same_process(tmp_path: Path) -> None:
+    """Show that a held lock blocks writes in the same process."""
+    # Arrange
     directory = tmp_path / "aoc-data"
     store = TokenStore(directory=directory, lock=LockSettings(timeout=0.3))
     store.add(name="alex", token="first-token-value")
     before = store.path.read_bytes()
 
+    # Act
     with exclusive_lock(path=directory / ".tokens.lock", settings=LockSettings()):
         with pytest.raises(LockTimeoutError):
             store.add(name="sam", token="second-token-value")
         with pytest.raises(LockTimeoutError):
             store.remove(name="alex")
 
+    # Assert
     assert store.path.read_bytes() == before
 
 
 @pytest.mark.integration
 def test_a_held_lock_blocks_writes_from_another_process(tmp_path: Path) -> None:
+    """Show that a held lock blocks writes from another process."""
+    # Arrange
     directory = tmp_path / "aoc-data"
     TokenStore(directory=directory).add(name="alex", token="first-token-value")
     before = (directory / "accounts.json").read_bytes()
 
+    # Act
     with exclusive_lock(path=directory / ".tokens.lock", settings=LockSettings()):
         process = run_python(
             script=LOCKED_SCRIPT, arguments=[str(directory)], home=tmp_path
         )
         stdout, stderr = process.communicate(timeout=60)
 
+    # Assert
     assert process.returncode == 0, stderr
     assert stdout.strip() == "timeout"
     assert (directory / "accounts.json").read_bytes() == before
@@ -131,6 +143,8 @@ def test_a_held_lock_blocks_writes_from_another_process(tmp_path: Path) -> None:
 def test_a_damaged_token_file_stops_every_operation_and_is_never_rewritten(
     tmp_path: Path,
 ) -> None:
+    """Show that a damaged token file stops every operation and is never rewritten."""
+    # Arrange
     store = TokenStore(directory=tmp_path / "aoc-data")
     store.path.parent.mkdir()
     store.path.write_text("{not json", encoding="utf-8")
@@ -143,10 +157,13 @@ def test_a_damaged_token_file_stops_every_operation_and_is_never_rewritten(
         partial(store.replace, name="alex", token="a-token-value"),
         partial(store.remove, name="alex"),
     ]
+
+    # Act
     for operation in operations:
         with pytest.raises(DamagedTokenFileError):
             operation()
 
+    # Assert
     assert store.path.read_bytes() == before
 
 
@@ -154,6 +171,8 @@ def test_a_damaged_token_file_stops_every_operation_and_is_never_rewritten(
 def test_a_damaged_account_file_stops_every_operation_and_is_never_rewritten(
     tmp_path: Path,
 ) -> None:
+    """Show that a damaged account file stops every operation and is never rewritten."""
+    # Arrange
     store = AccountStore(directory=tmp_path / "aoc-data")
     store.path.parent.mkdir()
     store.path.write_text("[]", encoding="utf-8")
@@ -166,15 +185,20 @@ def test_a_damaged_account_file_stops_every_operation_and_is_never_rewritten(
         partial(store.remove, name="alex"),
         partial(store.name_for_account, account_id="1"),
     ]
+
+    # Act
     for operation in operations:
         with pytest.raises(DamagedTokenFileError):
             operation()
 
+    # Assert
     assert store.path.read_bytes() == before
 
 
 @pytest.mark.integration
 def test_modes_stay_owner_only_across_repeated_updates(tmp_path: Path) -> None:
+    """Show that modes stay owner only across repeated updates."""
+    # Arrange
     directory = tmp_path / "aoc-data"
     tokens = TokenStore(directory=directory)
     accounts = AccountStore(directory=directory)
@@ -189,8 +213,11 @@ def test_modes_stay_owner_only_across_repeated_updates(tmp_path: Path) -> None:
         directory.chmod(0o755)
 
     tokens.add(name="last", token="token-value-last")
+
+    # Act
     accounts.set(name="last", record={**OCTOCAT, "account_id": "999"})
 
+    # Assert
     assert mode_of(directory) == 0o700
     assert mode_of(tokens.path) == 0o600
     assert tokens.path == accounts.path

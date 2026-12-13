@@ -30,6 +30,8 @@ else:
 
 @pytest.mark.integration
 def test_only_one_of_many_concurrent_processes_wins_an_account(tmp_path: Path) -> None:
+    """Show that only one of many concurrent processes wins an account."""
+    # Arrange
     directory = tmp_path / "aoc-data"
     environment = {
         "PATH": os.environ["PATH"],
@@ -48,8 +50,10 @@ def test_only_one_of_many_concurrent_processes_wins_an_account(tmp_path: Path) -
         for number in range(PROCESS_COUNT)
     ]
 
+    # Act
     results = [process.communicate(timeout=60) for process in processes]
 
+    # Assert
     assert [process.returncode for process in processes] == [0] * PROCESS_COUNT, results
     outcomes = sorted(stdout.strip() for stdout, _stderr in results)
     assert outcomes == ["taken"] * (PROCESS_COUNT - 1) + ["won"]

@@ -6,6 +6,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 import pytest
+lazy from tests.support.fake_owner import OwnerFake
 
 from aoc_framework.users import registry
 from aoc_framework.users.errors import DamagedTokenFileError, LockTimeoutError
@@ -45,9 +46,11 @@ class FakeClock:
         self.now = 0.0
 
     def __call__(self) -> float:
+        """Return the current time."""
         return self.now
 
     def sleep(self, seconds: float) -> None:
+        """Advance the clock instead of sleeping."""
         self.now += seconds
 
 
@@ -67,9 +70,11 @@ def operations(*, owner_of: OwnerLookup) -> dict[str, Callable[[], object]]:
 @pytest.mark.parametrize("content", [b"", b"{not json", b"[1]", b'{"alex": 5}'])
 def test_a_damaged_file_stops_every_operation_and_is_not_modified(
     configured_data_dir: Path,
-    fake_owner_of,
+    fake_owner_of: OwnerFake,
     content: bytes,
 ) -> None:
+    """Show that a damaged file stops every operation and is not modified."""
+    # Arrange
     add_user(name="alex", token=TOKEN)
     fake_owner_of.owners[TOKEN] = "github.octocat.111"
     damaged = configured_data_dir / "accounts.json"
@@ -80,10 +85,12 @@ def test_a_damaged_file_stops_every_operation_and_is_not_modified(
         if path.is_file()
     }
 
+    # Act
     for operation in operations(owner_of=fake_owner_of).values():
         with pytest.raises(DamagedTokenFileError):
             operation()
 
+    # Assert
     after = {
         path.name: path.read_bytes()
         for path in configured_data_dir.iterdir()
@@ -97,6 +104,8 @@ def test_a_lock_held_by_another_process_makes_writes_fail_and_change_nothing(
     configured_data_dir: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
+    """Show that a lock held by another process makes writes fail and change nothing."""
+    # Arrange
     add_user(name="alex", token=TOKEN)
     before = (configured_data_dir / "accounts.json").read_bytes()
     clock = FakeClock()
@@ -107,6 +116,7 @@ def test_a_lock_held_by_another_process_makes_writes_fail_and_change_nothing(
     )
     environment = {"PYTHONPATH": str(REPO_ROOT / "src"), "PATH": ""}
 
+    # Act
     with subprocess.Popen(  # noqa: S603  # fixed script run with our own interpreter
         [sys.executable, "-c", HOLDER, str(configured_data_dir / ".tokens.lock")],
         env=environment,
@@ -129,5 +139,6 @@ def test_a_lock_held_by_another_process_makes_writes_fail_and_change_nothing(
             holder.stdin.write("\n")
             holder.stdin.close()
 
+    # Assert
     assert (configured_data_dir / "accounts.json").read_bytes() == before
     assert clock.now >= 3.0
