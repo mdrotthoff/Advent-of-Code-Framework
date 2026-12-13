@@ -1,7 +1,7 @@
 """The allow-lists of the framework boundary (feature 005): the one place to edit.
 
 A change that needs a new entry must add it here on purpose, with a reason. The
-scanner (``scanning.py``) reads these constants; ``tests/repository`` reads the
+scanner (``scanning.py``) reads these constants; ``tests/infrastructure`` reads the
 distribution table (rule B6). Entries are keyed by files relative to the scanned
 ``src/aoc_framework`` or ``tests/aoc_framework`` folder. An entry that nothing uses
 fails a test (stale entries), so delete an entry when the code that needed it goes

@@ -2,8 +2,8 @@
 
 ``scanning.py`` and ``allowlists.py`` are plain modules next to this file. Tests run
 with ``--import-mode=importlib``, so a test cannot import a sibling by name; they are
-loaded here by path instead (and ``tests/repository`` loads the same two files the same
-way).
+loaded here by path instead (and ``tests/infrastructure`` loads the same two files
+the same way).
 """
 
 import importlib.util

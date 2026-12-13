@@ -4,7 +4,7 @@ Rules checked on ``src/aoc_framework`` (B1 to B5) and on ``tests/aoc_framework``
 T2) are described in
 ``specs/005-installable-framework/contracts/boundary-rules.md``. The scanner only
 parses files, it never imports them. This is a plain module: the package conftest (and
-``tests/repository``) load it by path.
+``tests/infrastructure``) load it by path.
 
 The ``allow`` argument is the loaded ``allowlists`` module (or any object with the same
 attributes): ``THIRD_PARTY``, ``THIRD_PARTY_EXCEPTIONS``, ``REFERENCES``,

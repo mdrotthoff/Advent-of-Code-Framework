@@ -458,7 +458,6 @@ What exists today, and where it goes:
 |---|---|
 | `tests/aoc_framework/users/conftest.py` (`fake_owner_of`, `loopback_advent`, fake drivers) | the definitions move to `tests/support/`; the conftest imports and re-exports them |
 | `tests/aoc_framework/conftest.py`, `surface.py` | stay; shared parts move to `tests/support/` |
-| `tests/repository/conftest.py` (`repository_root`, `built`, the CI reader) | `tests/infrastructure/conftest.py` (one conftest; PYTEST.md has none, but 22 guards share these) |
 
 Why `tests/support/`: conftest scoping stops at the folder, and 26 of the 35 BDD test files
 use fixtures defined in a parent conftest under `tests/aoc_framework/`. A fixture used by
@@ -485,7 +484,6 @@ removed when its branch merges, and the table is deleted at the close-out.
 
 | Rule | Enforced by | State |
 |------|-------------|-------|
-| `tests/infrastructure/` replaces `tests/repository` and `tests/infra` | B005 | planned |
 | `tests/support/` for shared fixtures, steps and isolation | B006 | planned |
 | `tests/bdd/<NNN-slug>/` replaces the module `bdd/` folders | B007 | planned |
 | Retrofit of every test and step to the style, package by package | B008 to B016 | planned |

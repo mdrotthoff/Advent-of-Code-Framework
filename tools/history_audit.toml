@@ -95,3 +95,8 @@ reason = "The tests of account naming and sign-in use the owner's own user name 
 kind = "private term"
 path = "tests/repository/unit/test_project_file.py"
 reason = "The test checks the project's own address and author, which the project already publishes."
+
+[[accepted]]
+kind = "private term"
+path = "tests/infrastructure/test_project_file.py"
+reason = "The test checks the project's own address and author, which the project already publishes."
