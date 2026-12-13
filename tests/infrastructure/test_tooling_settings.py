@@ -20,16 +20,22 @@ def project(*, root: Path) -> dict:
 def test_ruff_knows_tools_as_a_source_folder_of_plain_scripts(
     repository_root: Path,
 ) -> None:
+    """Show that ruff knows tools as a source folder of plain scripts."""
+    # Act
     ruff = project(root=repository_root)["tool"]["ruff"]
 
+    # Assert
     assert "tools" in ruff["src"]
     assert ruff["namespace-packages"] == ["tools"]
 
 
 @pytest.mark.infrastructure
 def test_pytest_imports_tools_and_measures_it(repository_root: Path) -> None:
+    """Show that pytest imports tools and measures it."""
+    # Act
     pytest_options = project(root=repository_root)["tool"]["pytest"]["ini_options"]
 
+    # Assert
     assert "." in pytest_options["pythonpath"]
     assert "src" in pytest_options["pythonpath"]
     addopts = " ".join(pytest_options["addopts"].split())
@@ -39,32 +45,44 @@ def test_pytest_imports_tools_and_measures_it(repository_root: Path) -> None:
 
 @pytest.mark.infrastructure
 def test_coverage_measures_tools(repository_root: Path) -> None:
+    """Show that coverage measures tools."""
+    # Act
     source = project(root=repository_root)["tool"]["coverage"]["run"]["source"]
 
+    # Assert
     assert source == ["src/aoc_framework", "tools"]
 
 
 @pytest.mark.infrastructure
 def test_pyrefly_checks_tools(repository_root: Path) -> None:
+    """Show that pyrefly checks tools."""
+    # Act
     pyrefly = project(root=repository_root)["tool"]["pyrefly"]
 
+    # Assert
     assert "tools" in pyrefly["project-includes"]
     assert any(path in pyrefly["search-path"] for path in (".", "tools"))
 
 
 @pytest.mark.infrastructure
 def test_the_build_leaves_tools_out(repository_root: Path) -> None:
+    """Show that the build leaves tools out."""
+    # Act
     excluded = project(root=repository_root)["tool"]["uv"]["build-backend"][
         "source-exclude"
     ]
 
+    # Assert
     assert "tools/**" in excluded
 
 
 @pytest.mark.infrastructure
 def test_the_lint_ignore_list_does_not_grow_for_tools(repository_root: Path) -> None:
+    """Show that the lint ignore list does not grow for tools."""
+    # Act
     ruff = project(root=repository_root)["tool"]["ruff"]["lint"]
 
+    # Assert
     assert not [key for key in ruff["per-file-ignores"] if key.startswith("tools")]
     assert len(ruff["ignore"]) == 5
 
@@ -73,8 +91,11 @@ def test_the_lint_ignore_list_does_not_grow_for_tools(repository_root: Path) -> 
 def test_tools_is_a_folder_of_scripts_and_imports_from_the_repository(
     repository_root: Path,
 ) -> None:
+    """Show that tools is a folder of scripts and imports from the repository."""
+    # Act
     import tools  # noqa: PLC0415  # the namespace package under check
 
+    # Assert
     assert not (repository_root / "tools" / "__init__.py").exists()
     assert (repository_root / "tools" / "session_snapshot.py").is_file()
     entries = {Path(entry).resolve() for entry in tools.__path__}

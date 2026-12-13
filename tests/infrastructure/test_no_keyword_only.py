@@ -87,8 +87,11 @@ def write(*, root: Path, text: str) -> Path:
 def test_a_keyword_only_marker_is_found_with_file_and_line(
     tmp_path: Path, source: str
 ) -> None:
+    """Show that a keyword only marker is found with file and line."""
+    # Act
     scanned, found = scan_markers(root=write(root=tmp_path, text=source))
 
+    # Assert
     assert scanned == 1
     assert len(found) == 1
     assert found[0].startswith("src/aoc_framework/planted.py:")
@@ -110,8 +113,11 @@ def test_a_keyword_only_marker_is_found_with_file_and_line(
     ids=["plain", "variadic", "after-variadic", "dataclass"],
 )
 def test_ordinary_parameters_are_not_a_marker(tmp_path: Path, source: str) -> None:
+    """Show that ordinary parameters are not a marker."""
+    # Act
     _scanned, found = scan_markers(root=write(root=tmp_path, text=source))
 
+    # Assert
     assert found == []
 
 
@@ -119,8 +125,11 @@ def test_ordinary_parameters_are_not_a_marker(tmp_path: Path, source: str) -> No
 def test_the_framework_source_has_no_keyword_only_marker(
     repository_root: Path,
 ) -> None:
+    """Show that the framework source has no keyword only marker."""
+    # Act
     scanned, found = scan_markers(root=repository_root)
 
+    # Assert
     assert scanned >= MINIMUM_FILES
     assert found == []
 
@@ -151,8 +160,12 @@ def public_callables() -> list[tuple[str, object]]:
 def test_no_exported_function_method_or_constructor_has_a_keyword_only_parameter() -> (
     None
 ):
+    """Show that no exported callable has a keyword only parameter."""
+    # Arrange
     offenders = []
     checked = 0
+
+    # Act
     for name, item in public_callables():
         try:
             signature = inspect.signature(item)  # type: ignore[arg-type]
@@ -165,5 +178,6 @@ def test_no_exported_function_method_or_constructor_has_a_keyword_only_parameter
             if parameter.kind is inspect.Parameter.KEYWORD_ONLY
         ]
 
+    # Assert
     assert checked >= 60
     assert offenders == []

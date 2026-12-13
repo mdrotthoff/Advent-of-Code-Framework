@@ -96,8 +96,11 @@ def scan(
 def test_a_positional_call_to_an_imported_framework_name_is_found(
     tmp_path: Path, callsites: ModuleType, source: str, rule: str
 ) -> None:
+    """Show that a positional call to an imported framework name is found."""
+    # Arrange
     root = build(root=tmp_path, files={"tests/test_a.py": source})
 
+    # Act / Assert
     assert scan(root=root, callsites=callsites) == [("tests/test_a.py", 2, rule)]
 
 
@@ -105,9 +108,12 @@ def test_a_positional_call_to_an_imported_framework_name_is_found(
 def test_a_positional_call_inside_the_defining_framework_file_is_found(
     tmp_path: Path, callsites: ModuleType
 ) -> None:
+    """Show that a positional call inside the defining framework file is found."""
+    # Arrange
     paths = FRAMEWORK[PATHS].replace("helper(value=1)", "helper(1)")
     root = build(root=tmp_path, files={PATHS: paths})
 
+    # Act / Assert
     assert scan(root=root, callsites=callsites) == [(PATHS, 10, "C1")]
 
 
@@ -115,9 +121,12 @@ def test_a_positional_call_inside_the_defining_framework_file_is_found(
 def test_a_method_with_a_framework_method_name_is_found_unless_excluded(
     tmp_path: Path, callsites: ModuleType
 ) -> None:
+    """Show that a method with a framework method name is found unless excluded."""
+    # Arrange
     source = "def f(layout):\n    return layout.read('x')\n"
     root = build(root=tmp_path, files={"tests/test_a.py": source})
 
+    # Act / Assert
     assert scan(root=root, callsites=callsites) == [("tests/test_a.py", 2, "C3")]
     assert scan(root=root, callsites=callsites, excluded=("read",)) == []
 
@@ -126,11 +135,15 @@ def test_a_method_with_a_framework_method_name_is_found_unless_excluded(
 def test_the_messages_name_the_file_the_line_the_callee_and_the_rule(
     tmp_path: Path, callsites: ModuleType
 ) -> None:
+    """Show that the messages name the file the line the callee and the rule."""
+    # Arrange
     source = IMPORTED + 'data_dir("x")\nLayout("r")\nlayout = None\nlayout.read("n")\n'
     root = build(root=tmp_path, files={"tests/test_a.py": source})
 
+    # Act
     messages = [item.message for item in callsites.scan_calls(root=root, excluded=())]
 
+    # Assert
     assert messages == [
         "tests/test_a.py:2: positional argument in call to data_dir (rule C1)",
         (
@@ -150,8 +163,11 @@ def test_the_messages_name_the_file_the_line_the_callee_and_the_rule(
 def test_calls_that_are_not_positional_framework_calls_are_not_found(
     tmp_path: Path, callsites: ModuleType, source: str
 ) -> None:
+    """Show that calls that are not positional framework calls are not found."""
+    # Arrange
     root = build(root=tmp_path, files={"tests/test_a.py": source})
 
+    # Act / Assert
     assert scan(root=root, callsites=callsites) == []
 
 
@@ -159,8 +175,11 @@ def test_calls_that_are_not_positional_framework_calls_are_not_found(
 def test_the_excluded_names_have_a_reason_and_are_framework_methods(
     callsites: ModuleType, excluded_names: ModuleType, repository_root: Path
 ) -> None:
+    """Show that the excluded names have a reason and are framework methods."""
+    # Arrange
     methods = callsites.collect_names(root=repository_root).methods
 
+    # Act / Assert
     for name, reason in excluded_names.EXCLUDED_NAMES:
         assert reason.strip(), f"{name}: an excluded name needs a reason"
         assert name in methods, f"{name}: stale, the framework defines no such method"
@@ -170,10 +189,13 @@ def test_the_excluded_names_have_a_reason_and_are_framework_methods(
 def test_the_real_repository_calls_the_framework_by_keyword(
     callsites: ModuleType, excluded_names: ModuleType, repository_root: Path
 ) -> None:
+    """Show that the real repository calls the framework by keyword."""
+    # Arrange
     names = callsites.collect_names(root=repository_root)
     scanned = callsites.python_files(root=repository_root)
     excluded = tuple(name for name, _reason in excluded_names.EXCLUDED_NAMES)
 
+    # Act / Assert
     assert len(scanned) >= 200
     assert len(names.functions) >= 50
     assert len(names.classes) >= 20

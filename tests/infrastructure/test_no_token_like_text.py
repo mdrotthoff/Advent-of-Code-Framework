@@ -40,14 +40,19 @@ def findings(*, texts: dict[str, str]) -> list[str]:
 def test_no_tracked_test_or_tool_file_holds_token_like_text(
     tracked_text_files: dict[str, str],
 ) -> None:
+    """Show that no tracked test or tool file holds token like text."""
+    # Arrange
     folders = [name for name in tracked_text_files if name.startswith(FOLDERS)]
 
+    # Act / Assert
     assert len(folders) >= 200
     assert findings(texts=tracked_text_files) == []
 
 
 @pytest.mark.infrastructure
 def test_the_check_sees_each_kind_of_token_like_text() -> None:
+    """Show that the check sees each kind of token like text."""
+    # Arrange
     texts = {
         "tests/a.py": "x = '" + "session=" + "ab" * 10 + "'\n",
         "tools/b.py": "y = '" + "gl" + "pat-" + "z" * 10 + "'\n",
@@ -58,6 +63,7 @@ def test_the_check_sees_each_kind_of_token_like_text() -> None:
         "docs/ignored.md": "session=" + "ab" * 10 + "\n",
     }
 
+    # Act / Assert
     assert findings(texts=texts) == [
         "tests/a.py:1: cookie",
         "tests/c.txt:1: hex",
@@ -70,13 +76,18 @@ def test_the_check_sees_each_kind_of_token_like_text() -> None:
 
 @pytest.mark.infrastructure
 def test_a_lock_file_entry_is_not_token_like_text() -> None:
+    """Show that a lock file entry is not token like text."""
+    # Arrange
     entry = 'hash = "sha256:' + "a" * 64 + '"\n'
 
+    # Act / Assert
     assert findings(texts={"tests/lock.txt": entry}) == []
 
 
 @pytest.mark.infrastructure
 def test_a_bare_sha256_prefix_does_not_hide_a_secret() -> None:
+    """Show that a bare sha256 prefix does not hide a secret."""
+    # Act / Assert
     assert findings(texts={"tests/lock.txt": "sha256:" + "a" * 64 + "\n"}) == [
         "tests/lock.txt:1: hex"
     ]

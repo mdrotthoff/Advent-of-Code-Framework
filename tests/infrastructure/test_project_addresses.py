@@ -138,8 +138,11 @@ def read_urls(*, root: Path) -> dict[str, str]:
 def test_the_site_group_names_one_address(
     tracked_text_files: dict[str, str], repository_root: Path
 ) -> None:
+    """Show that the site group names one address."""
+    # Arrange
     urls = read_urls(root=repository_root)
 
+    # Act / Assert
     assert site_errors(urls=urls, readme=tracked_text_files["README.md"]) == []
 
 
@@ -147,11 +150,14 @@ def test_the_site_group_names_one_address(
 def test_the_remote_group_names_one_address(
     tracked_text_files: dict[str, str],
 ) -> None:
+    """Show that the remote group names one address."""
+    # Act
     errors = remote_errors(
         claude=tracked_text_files["CLAUDE.md"],
         rules=tracked_text_files[".claude/gitlab-skill-rules.md"],
     )
 
+    # Assert
     assert errors == []
 
 
@@ -159,10 +165,15 @@ def test_the_remote_group_names_one_address(
 def test_no_current_file_names_the_old_project_path(
     tracked_text_files: dict[str, str],
 ) -> None:
+    """Show that no current file names the old project path."""
+    # Arrange
     remote = remote_address(claude=tracked_text_files["CLAUDE.md"])
     old = old_project_path(remote=remote)
+
+    # Act
     scanned = [n for n in tracked_text_files if not is_excluded(name=n)]
 
+    # Assert
     assert len(scanned) >= MINIMUM_SCANNED
     assert old_address_lines(texts=tracked_text_files, old=old) == []
 
@@ -171,8 +182,11 @@ def test_no_current_file_names_the_old_project_path(
 def test_the_readme_shows_the_remote_update_command(
     tracked_text_files: dict[str, str],
 ) -> None:
+    """Show that the readme shows the remote update command."""
+    # Arrange
     remote = remote_address(claude=tracked_text_files["CLAUDE.md"])
 
+    # Act / Assert
     assert (
         readme_update_errors(readme=tracked_text_files["README.md"], remote=remote)
         == []
@@ -199,9 +213,12 @@ def host_errors(*, repository: str, remote: str) -> list[str]:
 def test_the_site_is_on_github_and_the_remote_on_gitlab(
     tracked_text_files: dict[str, str], repository_root: Path
 ) -> None:
+    """Show that the site is on github and the remote on gitlab."""
+    # Arrange
     repository = read_urls(root=repository_root)["Repository"]
     remote = remote_address(claude=tracked_text_files["CLAUDE.md"])
 
+    # Act / Assert
     assert host_errors(repository=repository, remote=remote) == []
 
 
@@ -238,8 +255,11 @@ def make_readme(*, repository: str) -> str:
 def test_the_site_check_accepts_an_agreeing_group(
     repository: str, suffixes: tuple[str, str]
 ) -> None:
+    """Show that the site check accepts an agreeing group."""
+    # Arrange
     urls = make_urls(repository=repository, suffixes=suffixes)
 
+    # Act / Assert
     assert site_errors(urls=urls, readme=make_readme(repository=repository)) == []
 
 
@@ -255,19 +275,26 @@ def test_the_site_check_accepts_an_agreeing_group(
 def test_the_site_check_reports_a_changed_member(
     entry: str | None, value: str | None, readme_address: str
 ) -> None:
+    """Show that the site check reports a changed member."""
+    # Arrange
     urls = make_urls(repository=REPOSITORY, suffixes=GITLAB_SUFFIXES)
     if entry is not None and value is not None:
         urls[entry] = value
 
+    # Act
     errors = site_errors(urls=urls, readme=make_readme(repository=readme_address))
 
+    # Assert
     assert errors != []
 
 
 @pytest.mark.infrastructure
 def test_the_site_check_reports_a_repository_that_is_no_address() -> None:
+    """Show that the site check reports a repository that is no address."""
+    # Arrange
     urls = make_urls(repository="not an address", suffixes=GITLAB_SUFFIXES)
 
+    # Act / Assert
     assert site_errors(urls=urls, readme="") == [
         "Repository is not an address: 'not an address'"
     ]
@@ -290,8 +317,11 @@ def make_rules(*, address: str) -> str:
 def test_the_remote_check_accepts_one_project_in_either_form(
     rules_address: str,
 ) -> None:
+    """Show that the remote check accepts one project in either form."""
+    # Arrange
     claude = f"Intro.\nRemote: `{REMOTE}`.\n"
 
+    # Act / Assert
     assert remote_errors(claude=claude, rules=make_rules(address=rules_address)) == []
 
 
@@ -314,6 +344,8 @@ def test_the_remote_check_accepts_one_project_in_either_form(
 def test_the_remote_check_reports_a_disagreement_or_a_missing_address(
     claude: str, rules: str
 ) -> None:
+    """Show that the remote check reports a disagreement or a missing address."""
+    # Act / Assert
     assert remote_errors(claude=claude, rules=rules) != []
 
 
@@ -331,6 +363,8 @@ def test_the_remote_check_reports_a_disagreement_or_a_missing_address(
 def test_the_old_path_search_ignores_longer_names_and_the_records(
     texts: dict[str, str],
 ) -> None:
+    """Show that the old path search ignores longer names and the records."""
+    # Act / Assert
     assert old_address_lines(texts=texts, old="puzzles/puzzles") == []
 
 
@@ -346,13 +380,18 @@ def test_the_old_path_search_ignores_longer_names_and_the_records(
     ],
 )
 def test_the_old_path_search_reports_the_line(texts: dict[str, str]) -> None:
+    """Show that the old path search reports the line."""
+    # Arrange
     (name,) = texts
 
+    # Act / Assert
     assert old_address_lines(texts=texts, old="puzzles/puzzles") == [f"{name}:2"]
 
 
 @pytest.mark.infrastructure
 def test_the_old_path_is_the_group_twice() -> None:
+    """Show that the old path is the group twice."""
+    # Act / Assert
     assert old_project_path(remote=REMOTE) == "puzzles/puzzles"
 
 
@@ -365,6 +404,8 @@ def test_the_old_path_is_the_group_twice() -> None:
     ],
 )
 def test_the_update_check_accepts_the_command(readme: str) -> None:
+    """Show that the update check accepts the command."""
+    # Act / Assert
     assert readme_update_errors(readme=readme, remote=REMOTE) == []
 
 
@@ -378,17 +419,23 @@ def test_the_update_check_accepts_the_command(readme: str) -> None:
     ],
 )
 def test_the_update_check_reports_a_missing_or_wrong_command(readme: str) -> None:
+    """Show that the update check reports a missing or wrong command."""
+    # Act / Assert
     assert readme_update_errors(readme=readme, remote=REMOTE) != []
 
 
 @pytest.mark.infrastructure
 @pytest.mark.parametrize("address", ["", "ftp://h.test/x", "http://h.test/", "word"])
 def test_parse_address_rejects_what_is_not_a_project_address(address: str) -> None:
+    """Show that parse address rejects what is not a project address."""
+    # Act / Assert
     assert parse_address(address=address) is None
 
 
 @pytest.mark.infrastructure
 def test_the_host_check_accepts_a_github_site_and_a_gitlab_remote() -> None:
+    """Show that the host check accepts a github site and a gitlab remote."""
+    # Act / Assert
     assert host_errors(repository=GITHUB, remote=REMOTE) == []
 
 
@@ -403,4 +450,6 @@ def test_the_host_check_accepts_a_github_site_and_a_gitlab_remote() -> None:
 def test_the_host_check_reports_a_site_off_github_or_a_github_remote(
     repository: str, remote: str
 ) -> None:
+    """Show that the host check reports a site off github or a github remote."""
+    # Act / Assert
     assert len(host_errors(repository=repository, remote=remote)) == 1

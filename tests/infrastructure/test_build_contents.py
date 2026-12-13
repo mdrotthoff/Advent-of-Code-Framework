@@ -63,9 +63,12 @@ def wheel_files(*, wheel: Path) -> list[str]:
 def test_the_wheel_holds_only_the_framework_and_its_metadata(
     built: dict[str, Path],
 ) -> None:
+    """Show that the wheel holds only the framework and its metadata."""
+    # Arrange
     files = wheel_files(wheel=built["wheel"])
     dist_info = f"advent_of_code_framework-{_about.VERSION}.dist-info"
 
+    # Act / Assert
     assert {name.split("/")[0] for name in files} == {"aoc_framework", dist_info}
     assert "aoc_framework/py.typed" in files
     assert f"{dist_info}/licenses/LICENSE" in files
@@ -77,10 +80,15 @@ def test_the_wheel_holds_only_the_framework_and_its_metadata(
 
 @pytest.mark.infrastructure
 def test_neither_archive_holds_the_repository_tools(built: dict[str, Path]) -> None:
+    """Show that neither archive holds the repository tools."""
+    # Arrange
     with tarfile.open(built["sdist"]) as archive:
         sdist_names = archive.getnames()
 
+    # Act
     wheel_names = wheel_files(wheel=built["wheel"])
+
+    # Assert
     assert not [name for name in wheel_names if "tools" in name.split("/")]
     assert not [
         name for name in sdist_names if "/tools/" in name or "session_snapshot" in name
@@ -91,10 +99,13 @@ def test_neither_archive_holds_the_repository_tools(built: dict[str, Path]) -> N
 def test_the_wheel_metadata_names_the_package_licence_and_dependencies(
     built: dict[str, Path],
 ) -> None:
+    """Show that the wheel metadata names the package licence and dependencies."""
+    # Act
     with zipfile.ZipFile(built["wheel"]) as archive:
         name = next(n for n in archive.namelist() if n.endswith("/METADATA"))
         metadata = email.message_from_bytes(archive.read(name))
 
+    # Assert
     assert metadata["Name"] == "advent-of-code-framework"
     assert metadata["Version"] == _about.VERSION
     assert metadata["License-Expression"] == "MIT"
@@ -108,11 +119,14 @@ def test_the_wheel_metadata_names_the_package_licence_and_dependencies(
 def test_the_source_distribution_holds_only_the_framework_and_its_project_files(
     built: dict[str, Path],
 ) -> None:
+    """Show that the sdist holds only the framework and its project files."""
+    # Arrange
     with tarfile.open(built["sdist"]) as archive:
         members = [member.name for member in archive.getmembers() if member.isfile()]
     top = {name.split("/")[0] for name in members}
     relative = [name.split("/", 1)[1] for name in members]
 
+    # Act / Assert
     assert top == {f"advent_of_code_framework-{_about.VERSION}"}
     assert {name for name in relative if "/" not in name} == SDIST_FILES
     assert all(
@@ -162,11 +176,14 @@ def both_metadata(*, built: dict[str, Path]) -> list[email.message.Message]:
 def test_both_archives_carry_the_registry_page_metadata(
     built: dict[str, Path], repository_root: Path
 ) -> None:
+    """Show that both archives carry the registry page metadata."""
+    # Arrange
     project = tomllib.loads(
         (repository_root / "pyproject.toml").read_text(encoding="utf-8")
     )["project"]
     [author] = project["authors"]
 
+    # Act / Assert
     for metadata in both_metadata(built=built):
         assert metadata["Author"] == author["name"]
         assert metadata["Author-email"] == f"{author['name']} <{author['email']}>"
@@ -190,10 +207,13 @@ def test_both_archives_carry_the_registry_page_metadata(
 def test_the_metadata_holds_private_terms_only_in_the_allowed_fields(
     built: dict[str, Path], repository_root: Path
 ) -> None:
+    """Show that the metadata holds private terms only in the allowed fields."""
+    # Arrange
     terms = audit.load_data_file(
         path=repository_root / "tools" / "history_audit.toml"
     ).terms
 
+    # Act / Assert
     for metadata in both_metadata(built=built):
         for name, value in metadata.items():
             if name not in PRIVATE_HEADERS:
@@ -206,6 +226,8 @@ def test_the_metadata_holds_private_terms_only_in_the_allowed_fields(
 def test_no_package_file_holds_a_token_or_a_private_term(
     built: dict[str, Path], repository_root: Path
 ) -> None:
+    """Show that no package file holds a token or a private term."""
+    # Arrange
     terms = audit.load_data_file(
         path=repository_root / "tools" / "history_audit.toml"
     ).terms
@@ -214,6 +236,8 @@ def test_no_package_file_holds_a_token_or_a_private_term(
         for name in archive.namelist():
             if name.startswith("aoc_framework/") and name.endswith(".py"):
                 texts[f"wheel:{name}"] = archive.read(name).decode("utf-8")
+
+    # Act
     with tarfile.open(built["sdist"]) as archive:
         for member in archive.getmembers():
             if "/src/aoc_framework/" in member.name and member.name.endswith(".py"):
@@ -221,6 +245,7 @@ def test_no_package_file_holds_a_token_or_a_private_term(
                 assert extracted is not None
                 texts[f"sdist:{member.name}"] = extracted.read().decode("utf-8")
 
+    # Assert
     assert len(texts) >= 40
     assert [n for n, t in texts.items() if session_snapshot.scan_text(t)] == []
     assert [

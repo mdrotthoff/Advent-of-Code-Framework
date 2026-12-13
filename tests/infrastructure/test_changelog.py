@@ -55,8 +55,12 @@ GOOD = (
 def test_the_real_change_log_matches_the_package_version(
     tracked_text_files: dict[str, str],
 ) -> None:
+    """Show that the real change log matches the package version."""
+    # Arrange
     about = tracked_text_files["src/aoc_framework/_about.py"]
     version = VERSION_LINE.search(about)
+
+    # Act / Assert
     assert version is not None
 
     assert (
@@ -71,9 +75,12 @@ def test_the_real_change_log_matches_the_package_version(
 def test_the_change_log_records_the_three_releases_so_far(
     tracked_text_files: dict[str, str],
 ) -> None:
+    """Show that the change log records the three releases so far."""
+    # Arrange
     text = tracked_text_files["CHANGELOG.md"]
     versions = {m.group(1) for m in map(HEADING.match, text.splitlines()) if m}
 
+    # Act / Assert
     assert set(HISTORY) <= versions
 
 
@@ -81,11 +88,15 @@ def test_the_change_log_records_the_three_releases_so_far(
 def test_the_change_log_holds_no_token_like_text(
     tracked_text_files: dict[str, str],
 ) -> None:
+    """Show that the change log holds no token like text."""
+    # Act / Assert
     assert session_snapshot.scan_text(text=tracked_text_files["CHANGELOG.md"]) == []
 
 
 @pytest.mark.infrastructure
 def test_a_consistent_change_log_has_no_problem() -> None:
+    """Show that a consistent change log has no problem."""
+    # Act / Assert
     assert v2_problems(changelog=GOOD, version="0.3.0") == []
 
 
@@ -108,6 +119,8 @@ def test_a_consistent_change_log_has_no_problem() -> None:
 def test_each_inconsistency_is_reported(
     changelog: str, version: str, expected: str
 ) -> None:
+    """Show that each inconsistency is reported."""
+    # Act / Assert
     assert any(
         expected in problem
         for problem in v2_problems(changelog=changelog, version=version)

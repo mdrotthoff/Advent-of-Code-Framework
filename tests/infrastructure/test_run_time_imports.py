@@ -39,6 +39,8 @@ def unjustified(*, text: str) -> list[int]:
     ],
 )
 def test_a_tc_noqa_without_a_reason_is_found(line: str, expected: list[int]) -> None:
+    """Show that a tc noqa without a reason is found."""
+    # Act / Assert
     assert unjustified(text=line) == expected
 
 
@@ -46,12 +48,17 @@ def test_a_tc_noqa_without_a_reason_is_found(line: str, expected: list[int]) -> 
 def test_every_tc_noqa_in_the_framework_states_its_reason(
     repository_root: Path,
 ) -> None:
+    """Show that every tc noqa in the framework states its reason."""
+    # Arrange
     files = sorted((repository_root / "src" / "aoc_framework").rglob("*.py"))
+
+    # Act
     problems = [
         f"{path.relative_to(repository_root).as_posix()}:{number}: no reason"
         for path in files
         for number in unjustified(text=path.read_text(encoding="utf-8"))
     ]
 
+    # Assert
     assert len(files) >= MINIMUM_FILES
     assert problems == []

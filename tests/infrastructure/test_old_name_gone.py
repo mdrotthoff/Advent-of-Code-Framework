@@ -49,8 +49,11 @@ def offending_lines(*, texts: dict[str, str]) -> list[str]:
 def test_no_tracked_file_uses_the_old_import_name(
     tracked_text_files: dict[str, str],
 ) -> None:
+    """Show that no tracked file uses the old import name."""
+    # Act
     scanned = [n for n in tracked_text_files if not is_excluded(name=n)]
 
+    # Assert
     assert len(scanned) >= MINIMUM_SCANNED
     assert offending_lines(texts=tracked_text_files) == []
 
@@ -69,13 +72,18 @@ def test_no_tracked_file_uses_the_old_import_name(
     ],
 )
 def test_the_scanner_reports_each_form_of_the_old_name(line: str) -> None:
+    """Show that the scanner reports each form of the old name."""
+    # Act
     found = offending_lines(texts={"mod.py": line + "\n"})
 
+    # Assert
     assert found == [f"mod.py:1: {line}"]
 
 
 @pytest.mark.infrastructure
 def test_the_scanner_ignores_the_new_name_prose_and_the_historical_records() -> None:
+    """Show that the scanner ignores the new name prose and the historical records."""
+    # Arrange
     texts = {
         "mod.py": "from aoc_"
         + OLD
@@ -86,4 +94,5 @@ def test_the_scanner_ignores_the_new_name_prose_and_the_historical_records() -> 
         "docs/user-acceptance-testing.md": "import " + OLD + "\n",
     }
 
+    # Act / Assert
     assert offending_lines(texts=texts) == []

@@ -27,8 +27,11 @@ def read_project(*, root: Path) -> dict:
 def test_the_project_carries_the_mit_licence_and_its_file(
     repository_root: Path,
 ) -> None:
+    """Show that the project carries the mit licence and its file."""
+    # Act
     project = read_project(root=repository_root)["project"]
 
+    # Assert
     assert project["license"] == "MIT"
     assert project["license-files"] == ["LICENSE"]
 
@@ -37,8 +40,11 @@ def test_the_project_carries_the_mit_licence_and_its_file(
 def test_the_licence_file_names_the_holder_and_grants_the_mit_permission(
     repository_root: Path,
 ) -> None:
+    """Show that the licence file names the holder and grants the mit permission."""
+    # Arrange
     lines = (repository_root / "LICENSE").read_text(encoding="utf-8").splitlines()
 
+    # Act / Assert
     assert LICENCE_LINE in lines
     assert "MIT License" in lines[0]
     assert any(MIT_PERMISSION in line for line in lines)
@@ -46,8 +52,11 @@ def test_the_licence_file_names_the_holder_and_grants_the_mit_permission(
 
 @pytest.mark.infrastructure
 def test_the_package_says_that_it_needs_a_posix_system(repository_root: Path) -> None:
+    """Show that the package says that it needs a posix system."""
+    # Act
     project = read_project(root=repository_root)["project"]
 
+    # Assert
     assert "Operating System :: POSIX" in project["classifiers"]
 
 
@@ -55,20 +64,28 @@ def test_the_package_says_that_it_needs_a_posix_system(repository_root: Path) ->
 def test_the_repository_readme_is_the_package_description(
     repository_root: Path,
 ) -> None:
+    """Show that the repository readme is the package description."""
+    # Act / Assert
     assert read_project(root=repository_root)["project"]["readme"] == "README.md"
 
 
 @pytest.mark.infrastructure
 def test_the_project_is_built_with_the_uv_backend(repository_root: Path) -> None:
+    """Show that the project is built with the uv backend."""
+    # Act
     build = read_project(root=repository_root)["build-system"]
 
+    # Assert
     assert build == {"requires": [BACKEND_RANGE], "build-backend": "uv_build"}
 
 
 @pytest.mark.infrastructure
 def test_only_the_framework_module_is_built(repository_root: Path) -> None:
+    """Show that only the framework module is built."""
+    # Act
     uv = read_project(root=repository_root)["tool"]["uv"]
 
+    # Assert
     assert "package" not in uv
     assert uv["build-backend"]["module-name"] == "aoc_framework"
     assert uv["build-backend"]["module-root"] == "src"
@@ -79,8 +96,11 @@ def test_only_the_framework_module_is_built(repository_root: Path) -> None:
 def test_the_backend_is_also_a_dev_dependency_as_a_fallback(
     repository_root: Path,
 ) -> None:
+    """Show that the backend is also a dev dependency as a fallback."""
+    # Act
     dev = read_project(root=repository_root)["dependency-groups"]["dev"]
 
+    # Assert
     assert BACKEND_RANGE.replace("uv_build", "uv-build") in dev
 
 
@@ -103,9 +123,12 @@ def ci_uv_problems(*, ci: str, requires: str) -> list[str]:
 
 @pytest.mark.infrastructure
 def test_ci_installs_a_uv_inside_the_backend_range(repository_root: Path) -> None:
+    """Show that ci installs a uv inside the backend range."""
+    # Arrange
     ci = (repository_root / ".gitlab-ci.yml").read_text(encoding="utf-8")
     requires = read_project(root=repository_root)["build-system"]["requires"][0]
 
+    # Act / Assert
     assert ci_uv_problems(ci=ci, requires=requires) == []
 
 
@@ -131,21 +154,29 @@ def test_ci_installs_a_uv_inside_the_backend_range(repository_root: Path) -> Non
 def test_ci_uv_problems_finds_a_uv_outside_the_range(
     ci: str, expected: list[str]
 ) -> None:
+    """Show that ci uv problems finds a uv outside the range."""
+    # Act / Assert
     assert ci_uv_problems(ci=ci, requires="x>=0.13.13,<0.14") == expected
 
 
 @pytest.mark.infrastructure
 def test_the_typing_marker_exists_and_is_empty(repository_root: Path) -> None:
+    """Show that the typing marker exists and is empty."""
+    # Arrange
     marker = repository_root / "src" / "aoc_framework" / "py.typed"
 
+    # Act / Assert
     assert marker.is_file()
     assert marker.read_bytes() == b""
 
 
 @pytest.mark.infrastructure
 def test_the_build_folder_is_ignored_by_git(repository_root: Path) -> None:
+    """Show that the build folder is ignored by git."""
+    # Arrange
     lines = (repository_root / ".gitignore").read_text(encoding="utf-8").splitlines()
 
+    # Act / Assert
     assert "/dist/" in lines
 
 
@@ -158,9 +189,12 @@ GLOBAL_IGNORES = ["D203", "D213", "COM812", "ISC001", "CPY001"]
 def test_the_positional_argument_rules_are_ignored_for_the_framework_only(
     repository_root: Path,
 ) -> None:
+    """Show that the positional argument rules are ignored for the framework only."""
+    # Arrange
     lint = read_project(root=repository_root)["tool"]["ruff"]["lint"]
     ignores = lint["per-file-ignores"]
 
+    # Act / Assert
     assert sorted(ignores["src/aoc_framework/**"]) == sorted(FRAMEWORK_IGNORED_RULES)
     others = {
         glob: rules
@@ -177,13 +211,18 @@ def test_the_positional_argument_rules_are_ignored_for_the_framework_only(
 
 @pytest.mark.infrastructure
 def test_the_global_ignore_list_does_not_grow(repository_root: Path) -> None:
+    """Show that the global ignore list does not grow."""
+    # Act
     lint = read_project(root=repository_root)["tool"]["ruff"]["lint"]
 
+    # Assert
     assert lint["ignore"] == GLOBAL_IGNORES
 
 
 @pytest.mark.infrastructure
 def test_the_framework_ignore_entry_states_its_reason(repository_root: Path) -> None:
+    """Show that the framework ignore entry states its reason."""
+    # Arrange
     lines = (
         (repository_root / "pyproject.toml").read_text(encoding="utf-8").splitlines()
     )
@@ -192,5 +231,6 @@ def test_the_framework_ignore_entry_states_its_reason(repository_root: Path) -> 
         line for line in lines[max(0, entry - 3) : entry + 1] if "#" in line
     )
 
+    # Act / Assert
     assert "call-site guard" in reason
     assert "max-positional-args" in reason
