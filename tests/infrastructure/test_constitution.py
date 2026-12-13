@@ -1,9 +1,10 @@
 """Unit tests: the constitution carries the amendments of features 012 and 013.
 
 They read the tracked ``.specify/memory/constitution.md``. The version is checked as
-"at least 4.0.0" so that the next amendment does not break the test. Feature 012 changed
+"at least 4.0.1" so that the next amendment does not break the test. Feature 012 changed
 the publishing bullet; feature 013 (version 4.0.0) moved the testing rules to the root
-``PYTEST.md`` and added a transitional clause. Phrases that must not appear are built by
+``PYTEST.md`` and added a transitional clause, which its close-out (version 4.0.1)
+deleted. Phrases that must not appear are built by
 concatenation, so this file never matches itself.
 """
 
@@ -12,7 +13,7 @@ import re
 import pytest
 
 CONSTITUTION = ".specify/memory/constitution.md"
-MINIMUM_VERSION = (4, 0, 0)
+MINIMUM_VERSION = (4, 0, 1)
 RATIFIED = "**Ratified**: 2026-11-07"
 BULLET = (
     "The distribution is built explicitly, locally or by the manual CI job of this "
@@ -34,11 +35,13 @@ OLD_TEXTS = (
     "publishing to any other registry or " + "remote requires its own amendment",
 )
 SYNC_REPORT = "Sync Impact " + "Report"
+# The transitional clause of 4.0.0, built from pieces; the close-out deleted it.
+TRANSITIONAL = "Transitional " + "clause"
 HOST_PART = "rotthoff"
 BULLET_COUNT = 5
 PRINCIPLES = ("I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX")
 # Phrases that the amendment of feature 013 puts into three principles (backticks as in
-# the text). The transitional clause names the table of PYTEST.md that tracks the work.
+# the text).
 REQUIRED_PHRASES = {
     "I": ("tests/aoc_framework", "tests/bdd", "tests/support"),
     "VI": ("Arrange/Act/Assert",),
@@ -48,7 +51,6 @@ REQUIRED_PHRASES = {
         "test_<callable>_<condition>_<expected>",
         "`src/aoc_framework` and `tools/`",
         "`infrastructure`",
-        "Transition status table",
     ),
 }
 VERSION_LINE = re.compile(
@@ -96,7 +98,7 @@ def problems(*, text: str) -> list[str]:
     found = []
     version = version_of(text=text)
     if version is None or version < MINIMUM_VERSION:
-        found.append("the version is below 4.0.0")
+        found.append("the version is below 4.0.1")
     if RATIFIED not in text:
         found.append("the ratification date changed")
     items = bullets(text=section(text=text, heading="Additional Constraints"))
@@ -107,6 +109,8 @@ def problems(*, text: str) -> list[str]:
     joined = " ".join(text.split())
     if any(old in joined for old in OLD_TEXTS):
         found.append("the old publishing sentence is still there")
+    if TRANSITIONAL in text:
+        found.append("the transitional clause is still there")
     if SYNC_REPORT in text:
         found.append("a Sync Impact Report comment is left in the file")
     found += [
@@ -128,7 +132,7 @@ def phrases(*, name: str) -> str:
     return " ".join(REQUIRED_PHRASES.get(name, ()))
 
 
-def good_text(*, version: str = "4.0.0", bullet: str = BULLET) -> str:
+def good_text(*, version: str = "4.0.1", bullet: str = BULLET) -> str:
     """Return a made-up constitution that satisfies every assertion."""
     principles = "\n".join(
         f"### {name}. Principle {name}\nText. {phrases(name=name)}\n"
@@ -172,7 +176,7 @@ def test_a_later_version_is_accepted() -> None:
 def test_the_version_before_the_amendment_is_reported() -> None:
     """Show that the version before the amendment is reported."""
     # Act / Assert
-    assert problems(text=good_text(version="3.3.0")) == ["the version is below 4.0.0"]
+    assert problems(text=good_text(version="4.0.0")) == ["the version is below 4.0.1"]
 
 
 @pytest.mark.infrastructure
@@ -182,7 +186,7 @@ def test_a_missing_version_line_is_reported() -> None:
     text = good_text().replace("**Version**", "**Release**")
 
     # Act / Assert
-    assert "the version is below 4.0.0" in problems(text=text)
+    assert "the version is below 4.0.1" in problems(text=text)
 
 
 @pytest.mark.infrastructure
@@ -281,6 +285,16 @@ def test_a_sync_impact_report_is_reported() -> None:
 
     # Act / Assert
     assert "a Sync Impact Report comment is left in the file" in problems(text=text)
+
+
+@pytest.mark.infrastructure
+def test_a_transitional_clause_is_reported() -> None:
+    """Show that a transitional clause left in the file is reported."""
+    # Arrange
+    text = good_text() + "- " + TRANSITIONAL + " (until a feature closes).\n"
+
+    # Act / Assert
+    assert "the transitional clause is still there" in problems(text=text)
 
 
 @pytest.mark.infrastructure

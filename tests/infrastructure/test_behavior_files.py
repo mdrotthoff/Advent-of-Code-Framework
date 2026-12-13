@@ -1,7 +1,7 @@
 """Unit tests: the behavior-file guard (feature 013, FR-024 and FR-025).
 
 The scanner (``behavior_scanner.py``) is tested on temporary trees; the last tests run
-the whole guard on the real repository, with its legacy list ``legacy_behavior.toml``,
+the whole guard on the real repository, which is strict (no list excuses a module),
 and check that the skill that writes the files describes the Tests column.
 """
 
@@ -39,7 +39,7 @@ def behavior_text(*, table: str = GOOD_TABLE) -> str:
 
 
 def legacy_text(*, maximum: int, modules: tuple[str, ...]) -> str:
-    """Return the text of a legacy list with ``modules`` and the given ``maximum``."""
+    """Return the text of an old legacy list that the strict guard must ignore."""
     entries = "".join(
         f'\n[[entry]]\nmodule = "{module}"\nreason = "made up"\nbranch = "B999"\n'
         for module in modules
@@ -54,16 +54,17 @@ def build_tree(
     behavior: dict[str, str] | None = None,
     legacy: str | None = None,
 ) -> None:
-    """Build a made-up repository: source modules, behavior files and a legacy list."""
+    """Build a made-up repository: source modules and behavior files."""
     for module in modules:
         write(root=root, relative=module, text="VALUE = 1\n")
     for relative, text in (behavior or {}).items():
         write(root=root, relative=relative, text=text)
-    write(
-        root=root,
-        relative="tests/infrastructure/legacy_behavior.toml",
-        text=legacy if legacy is not None else legacy_text(maximum=0, modules=()),
-    )
+    if legacy is not None:
+        write(
+            root=root,
+            relative="tests/infrastructure/legacy_behavior.toml",
+            text=legacy,
+        )
 
 
 @pytest.mark.infrastructure
@@ -250,10 +251,10 @@ def test_problems_non_empty_init_needs_a_file(
 
 
 @pytest.mark.infrastructure
-def test_problems_listed_module_without_a_file_passes(
+def test_problems_an_old_legacy_list_excuses_no_module(
     behavior_scanner: ModuleType, tmp_path: Path
 ) -> None:
-    """A module on the legacy list is allowed to have no file yet."""
+    """The guard is strict: a leftover legacy list does not excuse a missing file."""
     # Arrange
     build_tree(root=tmp_path, legacy=legacy_text(maximum=1, modules=(MODULE,)))
 
@@ -261,75 +262,7 @@ def test_problems_listed_module_without_a_file_passes(
     found = behavior_scanner.problems(root=tmp_path)
 
     # Assert
-    assert found == []
-
-
-@pytest.mark.infrastructure
-def test_problems_listed_module_that_is_covered_already_fails(
-    behavior_scanner: ModuleType, tmp_path: Path
-) -> None:
-    """A listed module that has its file already must be removed from the list."""
-    # Arrange
-    build_tree(
-        root=tmp_path,
-        behavior={FILE: behavior_text()},
-        legacy=legacy_text(maximum=1, modules=(MODULE,)),
-    )
-
-    # Act
-    found = behavior_scanner.problems(root=tmp_path)
-
-    # Assert
-    assert found == [f"{MODULE}: covered already, remove its legacy entry"]
-
-
-@pytest.mark.infrastructure
-def test_problems_listed_module_that_no_longer_exists_fails(
-    behavior_scanner: ModuleType, tmp_path: Path
-) -> None:
-    """A listed module that is not an in-scope module any more is reported."""
-    # Arrange
-    build_tree(
-        root=tmp_path,
-        behavior={FILE: behavior_text()},
-        legacy=legacy_text(maximum=1, modules=("tools/gone.py",)),
-    )
-
-    # Act
-    found = behavior_scanner.problems(root=tmp_path)
-
-    # Assert
-    assert found == ["tools/gone.py: listed in the legacy list but is not in scope"]
-
-
-@pytest.mark.infrastructure
-def test_problems_module_listed_twice_fails(
-    behavior_scanner: ModuleType, tmp_path: Path
-) -> None:
-    """A module that appears twice in the legacy list is reported once."""
-    # Arrange
-    build_tree(root=tmp_path, legacy=legacy_text(maximum=2, modules=(MODULE, MODULE)))
-
-    # Act
-    found = behavior_scanner.problems(root=tmp_path)
-
-    # Assert
-    assert found == [f"{MODULE}: listed twice in the legacy list"]
-
-
-@pytest.mark.infrastructure
-def test_problems_maximum_different_from_the_entry_count_fails(
-    behavior_scanner: ModuleType, tmp_path: Path
-) -> None:
-    """A recorded maximum that differs from the number of entries is reported."""
-    # Arrange
-    build_tree(root=tmp_path, legacy=legacy_text(maximum=5, modules=(MODULE,)))
-
-    # Act
-    found = behavior_scanner.problems(root=tmp_path)
-
-    # Assert
-    assert found == ["legacy list: the recorded maximum is 5 but it has 1 entries"]
+    assert found == [f"missing behavior file for {MODULE}"]
 
 
 @pytest.mark.infrastructure
@@ -343,10 +276,10 @@ def test_in_scope_modules_real_repository_has_41(behavior_scanner: ModuleType) -
 
 
 @pytest.mark.infrastructure
-def test_problems_real_repository_matches_its_legacy_list(
+def test_problems_real_repository_has_no_problem(
     behavior_scanner: ModuleType,
 ) -> None:
-    """Every in-scope module has a file, except the modules the list names."""
+    """Every in-scope module has a file, and no list excuses one."""
     # Act
     found = behavior_scanner.problems(root=REPOSITORY)
 

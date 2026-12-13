@@ -4,16 +4,12 @@ Standard library only. ``tests/infrastructure/test_behavior_files.py`` loads it 
 (the suite runs in ``importlib`` mode, so siblings cannot be imported). It maps every
 in-scope source module to ``behavior/<path without .py>.md``, reports a module without
 a file and a file without a module, and checks that every table row of a behavior file
-names at least one test. A legacy list names the modules whose files are not written
-yet; it can only shrink.
+names at least one test. The guard is strict: no module is excused.
 """
 
 import re
-import tomllib
-from typing import Any
 lazy from pathlib import Path
 
-LEGACY_FILE = "tests/infrastructure/legacy_behavior.toml"
 SOURCE_ROOTS = ("src/aoc_framework", "tools")
 BEHAVIOR_ROOT = "behavior"
 UNESCAPED_PIPE = re.compile(r"(?<!\\)\|")
@@ -85,35 +81,8 @@ def table_problems(*, text: str, path: str) -> list[str]:
     return messages
 
 
-def legacy_problems(
-    *, root: Path, modules: list[str], legacy: dict[str, Any]
-) -> list[str]:
-    """Compare the legacy list with the tree and return what is wrong with it.
-
-    A listed module must be in scope, listed once and still without a file; the
-    recorded maximum equals the entry count.
-    """
-    entries = [str(entry["module"]) for entry in legacy.get("entry", [])]
-    messages: list[str] = []
-    for module in sorted(set(entries)):
-        if entries.count(module) > 1:
-            messages.append(f"{module}: listed twice in the legacy list")
-        if module not in modules:
-            messages.append(f"{module}: listed in the legacy list but is not in scope")
-        elif (root / behavior_path(module=module)).is_file():
-            messages.append(f"{module}: covered already, remove its legacy entry")
-    if legacy.get("maximum") != len(entries):
-        messages.append(
-            f"legacy list: the recorded maximum is {legacy.get('maximum')} "
-            f"but it has {len(entries)} entries"
-        )
-    return messages
-
-
 def problems(*, root: Path) -> list[str]:
     """Run the whole guard on the tree under ``root`` and return its failures."""
-    legacy = tomllib.loads((root / LEGACY_FILE).read_text(encoding="utf-8"))
-    listed = {str(entry["module"]) for entry in legacy.get("entry", [])}
     modules = in_scope_modules(root=root)
     expected = {behavior_path(module=module): module for module in modules}
     files = sorted(
@@ -123,7 +92,7 @@ def problems(*, root: Path) -> list[str]:
     messages = [
         f"missing behavior file for {module}"
         for path, module in expected.items()
-        if path not in files and module not in listed
+        if path not in files
     ]
     messages.extend(
         f"orphan behavior file {path}" for path in files if path not in expected
@@ -132,5 +101,4 @@ def problems(*, root: Path) -> list[str]:
         if path in expected:
             text = (root / path).read_text(encoding="utf-8")
             messages.extend(table_problems(text=text, path=path))
-    messages.extend(legacy_problems(root=root, modules=modules, legacy=legacy))
     return messages
