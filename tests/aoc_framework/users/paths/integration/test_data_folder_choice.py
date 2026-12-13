@@ -70,9 +70,14 @@ print(json.dumps(outcome))
 def test_the_variable_chooses_a_real_folder_and_listing_creates_nothing(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    """Show that the variable chooses a real folder and listing creates nothing."""
+    # Arrange
     target = tmp_path / "chosen"
+
+    # Act
     monkeypatch.setenv(VARIABLE, str(target))
 
+    # Assert
     assert data_dir() == target
     assert list_users() == []
     assert not target.exists()
@@ -82,10 +87,13 @@ def test_the_variable_chooses_a_real_folder_and_listing_creates_nothing(
 def test_a_variable_naming_a_foreign_folder_is_refused_and_nothing_changes(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    """Show that a variable naming a foreign folder is refused and nothing changes."""
+    # Arrange
     (tmp_path / "holiday.txt").write_text("keep", encoding="utf-8")
     before = stat.S_IMODE(tmp_path.stat().st_mode)
     monkeypatch.setenv(VARIABLE, str(tmp_path))
 
+    # Act / Assert
     with pytest.raises(DataFolderRejectedError, match=VARIABLE):
         list_users()
 
@@ -97,9 +105,14 @@ def test_a_variable_naming_a_foreign_folder_is_refused_and_nothing_changes(
 def test_a_settings_file_made_by_the_framework_marks_a_data_folder(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    """Show that a settings file made by the framework marks a data folder."""
+    # Arrange
     (tmp_path / "config.json").write_text(json.dumps({"request_gap": 2}), "utf-8")
+
+    # Act
     monkeypatch.setenv(VARIABLE, str(tmp_path))
 
+    # Assert
     assert data_dir() == tmp_path
     assert list_users() == []
 
@@ -108,6 +121,8 @@ def test_a_settings_file_made_by_the_framework_marks_a_data_folder(
 def test_with_nothing_chosen_every_entry_point_stops_and_creates_nothing(
     tmp_path: Path,
 ) -> None:
+    """Show that with nothing chosen every entry point stops and creates nothing."""
+    # Arrange
     copy = tmp_path / "copy"
     shutil.copytree(
         SOURCE, copy / "aoc_framework", ignore=shutil.ignore_patterns("__pycache__")
@@ -126,6 +141,7 @@ def test_with_nothing_chosen_every_entry_point_stops_and_creates_nothing(
         "PYTHONDONTWRITEBYTECODE": "1",
     }
 
+    # Act
     completed = subprocess.run(  # noqa: S603  # fixed script run with our own interpreter
         [sys.executable, "-S", "-c", SCRIPT],
         env=environment,
@@ -135,6 +151,7 @@ def test_with_nothing_chosen_every_entry_point_stops_and_creates_nothing(
         check=False,
     )
 
+    # Assert
     assert completed.returncode == 0, completed.stderr
     outcome = json.loads(completed.stdout)
     assert set(outcome.values()) == {DataFolderNotFoundError.__name__}

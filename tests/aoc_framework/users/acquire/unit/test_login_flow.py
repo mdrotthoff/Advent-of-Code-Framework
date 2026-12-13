@@ -4,6 +4,7 @@ import logging
 from typing import TYPE_CHECKING
 
 import pytest
+lazy from tests.support.fake_owner import OwnerFake
 
 from aoc_framework.users.acquire import LOGIN_URL, refresh_token
 from aoc_framework.users.errors import (
@@ -18,6 +19,8 @@ from aoc_framework.users.store import AccountStore, TokenStore
 if TYPE_CHECKING:
     from pathlib import Path
 
+    from tests.support.users_cli import FakeDriverFactory, FakeSleep
+
     from aoc_framework.users.models import AccountDetails
 
 OLD_TOKEN = "0ld0ld0ld0ld0ld0"
@@ -27,7 +30,7 @@ OCTOCAT = "github.octocat.111"
 
 @pytest.fixture
 def alex(
-    configured_data_dir: Path, fake_owner_of, request: pytest.FixtureRequest
+    configured_data_dir: Path, fake_owner_of: OwnerFake, request: pytest.FixtureRequest
 ) -> Path:
     """Register alex (old token) and teach the owner lookup about the new token."""
     request.getfixturevalue("terminal")
@@ -38,9 +41,9 @@ def alex(
 
 def run(
     *,
-    factory,
-    sleep,
-    owner_of,
+    factory: FakeDriverFactory,
+    sleep: FakeSleep,
+    owner_of: OwnerFake,
     login_timeout: float = 300.0,
     poll_interval: float = 1.0,
 ) -> AccountDetails:
@@ -62,12 +65,19 @@ def stored_token(*, directory: Path) -> str:
 
 @pytest.mark.unit
 def test_the_login_page_is_opened_and_the_token_is_stored(
-    alex: Path, fake_driver_factory, fake_sleep, fake_owner_of
+    alex: Path,
+    fake_driver_factory: FakeDriverFactory,
+    fake_sleep: FakeSleep,
+    fake_owner_of: OwnerFake,
 ) -> None:
+    """Show that the login page is opened and the token is stored."""
+    # Arrange
     driver = fake_driver_factory.sign_in(token=NEW_TOKEN)
 
+    # Act
     details = run(factory=fake_driver_factory, sleep=fake_sleep, owner_of=fake_owner_of)
 
+    # Assert
     assert driver.visited == ["https://adventofcode.com/auth/login"]
     assert LOGIN_URL == "https://adventofcode.com/auth/login"
     assert stored_token(directory=alex) == NEW_TOKEN
@@ -78,10 +88,15 @@ def test_the_login_page_is_opened_and_the_token_is_stored(
 @pytest.mark.unit
 @pytest.mark.usefixtures("alex")
 def test_the_wait_ends_when_the_cookie_appears_and_honours_the_interval(
-    fake_driver_factory, fake_sleep, fake_owner_of
+    fake_driver_factory: FakeDriverFactory,
+    fake_sleep: FakeSleep,
+    fake_owner_of: OwnerFake,
 ) -> None:
+    """Show that the wait ends when the cookie appears and honours the interval."""
+    # Arrange
     driver = fake_driver_factory.sign_in(token=NEW_TOKEN, polls_before_cookie=3)
 
+    # Act
     run(
         factory=fake_driver_factory,
         sleep=fake_sleep,
@@ -89,6 +104,7 @@ def test_the_wait_ends_when_the_cookie_appears_and_honours_the_interval(
         poll_interval=0.5,
     )
 
+    # Assert
     assert fake_sleep.waits == [0.5, 0.5, 0.5]
     assert driver.cookie_requests == ["session"] * 4
 
@@ -96,22 +112,35 @@ def test_the_wait_ends_when_the_cookie_appears_and_honours_the_interval(
 @pytest.mark.unit
 @pytest.mark.usefixtures("alex")
 def test_only_the_session_cookie_is_ever_read(
-    fake_driver_factory, fake_sleep, fake_owner_of
+    fake_driver_factory: FakeDriverFactory,
+    fake_sleep: FakeSleep,
+    fake_owner_of: OwnerFake,
 ) -> None:
+    """Show that only the session cookie is ever read."""
+    # Arrange
     driver = fake_driver_factory.sign_in(token=NEW_TOKEN, polls_before_cookie=2)
 
+    # Act
     run(factory=fake_driver_factory, sleep=fake_sleep, owner_of=fake_owner_of)
 
     # FakeDriver.get_cookies raises AssertionError, so getting here proves no use.
+
+    # Assert
     assert set(driver.cookie_requests) == {"session"}
 
 
 @pytest.mark.unit
 def test_the_default_timeout_is_three_hundred_seconds(
-    alex: Path, fake_driver_factory, fake_sleep, fake_owner_of
+    alex: Path,
+    fake_driver_factory: FakeDriverFactory,
+    fake_sleep: FakeSleep,
+    fake_owner_of: OwnerFake,
 ) -> None:
+    """Show that the default timeout is three hundred seconds."""
+    # Arrange
     fake_driver_factory.sign_in(token=None)
 
+    # Act / Assert
     with pytest.raises(LoginTimeoutError) as raised:
         run(factory=fake_driver_factory, sleep=fake_sleep, owner_of=fake_owner_of)
 
@@ -122,10 +151,16 @@ def test_the_default_timeout_is_three_hundred_seconds(
 
 @pytest.mark.unit
 def test_a_short_timeout_raises_and_stores_nothing(
-    alex: Path, fake_driver_factory, fake_sleep, fake_owner_of
+    alex: Path,
+    fake_driver_factory: FakeDriverFactory,
+    fake_sleep: FakeSleep,
+    fake_owner_of: OwnerFake,
 ) -> None:
+    """Show that a short timeout raises and stores nothing."""
+    # Arrange
     driver = fake_driver_factory.sign_in(token=None)
 
+    # Act / Assert
     with pytest.raises(LoginTimeoutError):
         run(
             factory=fake_driver_factory,
@@ -143,10 +178,16 @@ def test_a_short_timeout_raises_and_stores_nothing(
 
 @pytest.mark.unit
 def test_a_browser_closed_by_the_owner_ends_the_refresh_at_once(
-    alex: Path, fake_driver_factory, fake_sleep, fake_owner_of
+    alex: Path,
+    fake_driver_factory: FakeDriverFactory,
+    fake_sleep: FakeSleep,
+    fake_owner_of: OwnerFake,
 ) -> None:
+    """Show that a browser closed by the owner ends the refresh at once."""
+    # Arrange
     driver = fake_driver_factory.sign_in(token=None, gone=True)
 
+    # Act / Assert
     with pytest.raises(BrowserClosedError):
         run(factory=fake_driver_factory, sleep=fake_sleep, owner_of=fake_owner_of)
 
@@ -158,25 +199,37 @@ def test_a_browser_closed_by_the_owner_ends_the_refresh_at_once(
 @pytest.mark.unit
 @pytest.mark.usefixtures("alex")
 def test_the_browser_is_closed_on_success(
-    fake_driver_factory, fake_sleep, fake_owner_of
+    fake_driver_factory: FakeDriverFactory,
+    fake_sleep: FakeSleep,
+    fake_owner_of: OwnerFake,
 ) -> None:
+    """Show that the browser is closed on success."""
+    # Arrange
     driver = fake_driver_factory.sign_in(token=NEW_TOKEN)
 
+    # Act
     run(factory=fake_driver_factory, sleep=fake_sleep, owner_of=fake_owner_of)
 
+    # Assert
     assert driver.quit_calls == 1
 
 
 @pytest.mark.unit
 def test_the_browser_is_closed_when_the_account_does_not_match(
-    alex: Path, fake_driver_factory, fake_sleep, fake_owner_of
+    alex: Path,
+    fake_driver_factory: FakeDriverFactory,
+    fake_sleep: FakeSleep,
+    fake_owner_of: OwnerFake,
 ) -> None:
+    """Show that the browser is closed when the account does not match."""
+    # Arrange
     AccountStore(directory=alex).record_verified(
         name="alex",
         record={"provider": "google", "account_name": "sam", "account_id": "222"},
     )
     driver = fake_driver_factory.sign_in(token=NEW_TOKEN)
 
+    # Act / Assert
     with pytest.raises(AccountMismatchError):
         run(factory=fake_driver_factory, sleep=fake_sleep, owner_of=fake_owner_of)
 
@@ -186,10 +239,16 @@ def test_the_browser_is_closed_when_the_account_does_not_match(
 
 @pytest.mark.unit
 def test_the_browser_is_closed_when_the_token_is_dead(
-    alex: Path, fake_driver_factory, fake_sleep, fake_owner_of
+    alex: Path,
+    fake_driver_factory: FakeDriverFactory,
+    fake_sleep: FakeSleep,
+    fake_owner_of: OwnerFake,
 ) -> None:
+    """Show that the browser is closed when the token is dead."""
+    # Arrange
     driver = fake_driver_factory.sign_in(token="dead0000dead0000")
 
+    # Act / Assert
     with pytest.raises(ExpiredTokenError):
         run(factory=fake_driver_factory, sleep=fake_sleep, owner_of=fake_owner_of)
 
@@ -200,11 +259,16 @@ def test_the_browser_is_closed_when_the_token_is_dead(
 @pytest.mark.unit
 @pytest.mark.usefixtures("alex")
 def test_the_browser_is_closed_on_an_unexpected_error(
-    fake_driver_factory, fake_sleep, fake_owner_of
+    fake_driver_factory: FakeDriverFactory,
+    fake_sleep: FakeSleep,
+    fake_owner_of: OwnerFake,
 ) -> None:
+    """Show that the browser is closed on an unexpected error."""
+    # Arrange
     driver = fake_driver_factory.sign_in(token=NEW_TOKEN)
     fake_owner_of.failure = RuntimeError("unexpected")
 
+    # Act / Assert
     with pytest.raises(RuntimeError, match="unexpected"):
         run(factory=fake_driver_factory, sleep=fake_sleep, owner_of=fake_owner_of)
 
@@ -214,24 +278,36 @@ def test_the_browser_is_closed_on_an_unexpected_error(
 @pytest.mark.unit
 @pytest.mark.usefixtures("alex")
 def test_a_failure_while_closing_never_hides_the_real_error(
-    fake_driver_factory, fake_sleep, fake_owner_of
+    fake_driver_factory: FakeDriverFactory,
+    fake_sleep: FakeSleep,
+    fake_owner_of: OwnerFake,
 ) -> None:
+    """Show that a failure while closing never hides the real error."""
+    # Arrange
     fake_driver_factory.sign_in(
         token="dead0000dead0000", quit_error=OSError("already gone")
     )
 
+    # Act / Assert
     with pytest.raises(ExpiredTokenError):
         run(factory=fake_driver_factory, sleep=fake_sleep, owner_of=fake_owner_of)
 
 
 @pytest.mark.unit
 def test_a_failure_while_closing_after_success_is_not_an_error(
-    alex: Path, fake_driver_factory, fake_sleep, fake_owner_of
+    alex: Path,
+    fake_driver_factory: FakeDriverFactory,
+    fake_sleep: FakeSleep,
+    fake_owner_of: OwnerFake,
 ) -> None:
+    """Show that a failure while closing after success is not an error."""
+    # Arrange
     fake_driver_factory.sign_in(token=NEW_TOKEN, quit_error=OSError("already gone"))
 
+    # Act
     run(factory=fake_driver_factory, sleep=fake_sleep, owner_of=fake_owner_of)
 
+    # Assert
     assert stored_token(directory=alex) == NEW_TOKEN
 
 
@@ -239,18 +315,21 @@ def test_a_failure_while_closing_after_success_is_not_an_error(
 @pytest.mark.usefixtures("alex")
 @pytest.mark.parametrize("outcome", ["success", "timeout", "dead", "closed"])
 def test_the_token_never_appears_in_output_logs_or_errors(  # noqa: PLR0913, PLR0917  # fixtures
-    fake_driver_factory,
-    fake_sleep,
-    fake_owner_of,
+    fake_driver_factory: FakeDriverFactory,
+    fake_sleep: FakeSleep,
+    fake_owner_of: OwnerFake,
     capsys: pytest.CaptureFixture[str],
     caplog: pytest.LogCaptureFixture,
     outcome: str,
 ) -> None:
+    """Show that the token never appears in output logs or errors."""
+    # Arrange
     caplog.set_level(logging.DEBUG)
     token = {"success": NEW_TOKEN, "dead": "dead0000dead0000"}.get(outcome)
     fake_driver_factory.sign_in(token=token, gone=outcome == "closed")
     texts: list[str] = []
 
+    # Act
     try:
         run(
             factory=fake_driver_factory,
@@ -262,6 +341,7 @@ def test_the_token_never_appears_in_output_logs_or_errors(  # noqa: PLR0913, PLR
         texts.append(str(error))
         texts.append(repr(error))
 
+    # Assert
     captured = capsys.readouterr()
     for secret in (NEW_TOKEN, "dead0000dead0000", OLD_TOKEN):
         assert secret not in captured.out + captured.err + caplog.text
@@ -271,15 +351,19 @@ def test_the_token_never_appears_in_output_logs_or_errors(  # noqa: PLR0913, PLR
 @pytest.mark.unit
 @pytest.mark.usefixtures("alex")
 def test_the_owner_is_told_what_to_do_without_any_token(
-    fake_driver_factory,
-    fake_sleep,
-    fake_owner_of,
+    fake_driver_factory: FakeDriverFactory,
+    fake_sleep: FakeSleep,
+    fake_owner_of: OwnerFake,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
+    """Show that the owner is told what to do without any token."""
+    # Arrange
     fake_driver_factory.sign_in(token=NEW_TOKEN)
 
+    # Act
     run(factory=fake_driver_factory, sleep=fake_sleep, owner_of=fake_owner_of)
 
+    # Assert
     message = capsys.readouterr().err
     assert "alex" in message
     assert "sign in" in message.lower()
@@ -291,15 +375,19 @@ def test_the_owner_is_told_what_to_do_without_any_token(
 @pytest.mark.unit
 @pytest.mark.usefixtures("alex")
 def test_the_window_is_described_as_not_automated_and_any_provider_works(
-    fake_driver_factory,
-    fake_sleep,
-    fake_owner_of,
+    fake_driver_factory: FakeDriverFactory,
+    fake_sleep: FakeSleep,
+    fake_owner_of: OwnerFake,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
+    """Show that the window is described as not automated and any provider works."""
+    # Arrange
     fake_driver_factory.sign_in(token=NEW_TOKEN)
 
+    # Act
     run(factory=fake_driver_factory, sleep=fake_sleep, owner_of=fake_owner_of)
 
+    # Assert
     message = capsys.readouterr().err
     assert "not automated" in message
     assert "any provider" in message
@@ -312,9 +400,15 @@ def test_the_window_is_described_as_not_automated_and_any_provider_works(
 @pytest.mark.unit
 @pytest.mark.usefixtures("alex")
 def test_the_failures_carry_no_provider_advice(
-    fake_driver_factory, fake_sleep, fake_owner_of
+    fake_driver_factory: FakeDriverFactory,
+    fake_sleep: FakeSleep,
+    fake_owner_of: OwnerFake,
 ) -> None:
+    """Show that the failures carry no provider advice."""
+    # Arrange
     fake_driver_factory.sign_in(token=None, gone=True)
+
+    # Act / Assert
     with pytest.raises(BrowserClosedError) as closed:
         run(factory=fake_driver_factory, sleep=fake_sleep, owner_of=fake_owner_of)
     fake_driver_factory.sign_in(token=None)
@@ -332,28 +426,38 @@ def test_the_failures_carry_no_provider_advice(
 
 @pytest.mark.unit
 def test_the_default_browser_is_the_plain_window() -> None:
+    """Show that the default browser is the plain window."""
+    # Arrange
     import inspect  # noqa: PLC0415
 
     from aoc_framework.users.plain_browser import plain_firefox_factory  # noqa: PLC0415
 
     signature = inspect.signature(refresh_token)
+
+    # Act
     default = signature.parameters["driver_factory"].default
 
+    # Assert
     assert default is plain_firefox_factory
 
 
 @pytest.mark.unit
 @pytest.mark.usefixtures("alex")
 def test_the_owner_is_told_when_the_window_is_closing_itself(
-    fake_driver_factory,
-    fake_sleep,
-    fake_owner_of,
+    fake_driver_factory: FakeDriverFactory,
+    fake_sleep: FakeSleep,
+    fake_owner_of: OwnerFake,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
+    """Show that the owner is told when the window is closing itself."""
+    # Arrange
     fake_driver_factory.sign_in(token=NEW_TOKEN)
 
     run(factory=fake_driver_factory, sleep=fake_sleep, owner_of=fake_owner_of)
 
+    # Act
     message = capsys.readouterr().err
+
+    # Assert
     assert "Signed in; closing the window." in message
     assert NEW_TOKEN not in message

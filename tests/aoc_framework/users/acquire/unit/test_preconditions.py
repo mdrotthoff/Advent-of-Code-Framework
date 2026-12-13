@@ -1,8 +1,10 @@
 """Unit tests for the refresh preconditions: terminal, display, known user (FR-012)."""
 
 from typing import TYPE_CHECKING
+lazy from collections.abc import Callable
 
 import pytest
+lazy from tests.support.fake_owner import OwnerFake
 
 from aoc_framework.users.acquire import refresh_token
 from aoc_framework.users.errors import (
@@ -17,11 +19,15 @@ from aoc_framework.users.store import TokenStore
 if TYPE_CHECKING:
     from pathlib import Path
 
+    from tests.support.users_cli import FakeDriverFactory, FakeSleep
+
 OLD_TOKEN = "0ld0ld0ld0ld0ld0"
 NEW_TOKEN = "n3wn3wn3wn3wn3wn"
 
 
-def attempt(*, name: str, factory, sleep, owner_of) -> None:
+def attempt(
+    *, name: str, factory: FakeDriverFactory, sleep: FakeSleep, owner_of: OwnerFake
+) -> None:
     """Call ``refresh_token`` with every collaborator faked."""
     refresh_token(name=name, driver_factory=factory, sleep=sleep, owner_of=owner_of)
 
@@ -37,14 +43,17 @@ def alex(configured_data_dir: Path) -> Path:
 @pytest.mark.usefixtures("terminal")
 def test_without_an_interactive_terminal_nothing_starts(
     alex: Path,
-    set_tty,
-    fake_driver_factory,
-    fake_sleep,
-    fake_owner_of,
+    set_tty: Callable[[bool], None],
+    fake_driver_factory: FakeDriverFactory,
+    fake_sleep: FakeSleep,
+    fake_owner_of: OwnerFake,
 ) -> None:
+    """Show that without an interactive terminal nothing starts."""
+    # Arrange
     set_tty(False)
     before = TokenStore(directory=alex).path.read_bytes()
 
+    # Act / Assert
     with pytest.raises(NotInteractiveError):
         attempt(
             name="alex",
@@ -62,13 +71,16 @@ def test_without_an_interactive_terminal_nothing_starts(
 @pytest.mark.usefixtures("terminal", "alex")
 def test_without_a_display_nothing_starts(
     monkeypatch: pytest.MonkeyPatch,
-    fake_driver_factory,
-    fake_sleep,
-    fake_owner_of,
+    fake_driver_factory: FakeDriverFactory,
+    fake_sleep: FakeSleep,
+    fake_owner_of: OwnerFake,
 ) -> None:
+    """Show that without a display nothing starts."""
+    # Arrange
     monkeypatch.delenv("DISPLAY", raising=False)
     monkeypatch.delenv("WAYLAND_DISPLAY", raising=False)
 
+    # Act / Assert
     with pytest.raises(NoDisplayError):
         attempt(
             name="alex",
@@ -84,15 +96,18 @@ def test_without_a_display_nothing_starts(
 @pytest.mark.usefixtures("terminal", "alex")
 def test_a_wayland_display_is_enough(
     monkeypatch: pytest.MonkeyPatch,
-    fake_driver_factory,
-    fake_sleep,
-    fake_owner_of,
+    fake_driver_factory: FakeDriverFactory,
+    fake_sleep: FakeSleep,
+    fake_owner_of: OwnerFake,
 ) -> None:
+    """Show that a wayland display is enough."""
+    # Arrange
     monkeypatch.delenv("DISPLAY", raising=False)
     monkeypatch.setenv("WAYLAND_DISPLAY", "wayland-0")
     fake_driver_factory.sign_in(token=NEW_TOKEN)
     fake_owner_of.owners[NEW_TOKEN] = "github.octocat.111"
 
+    # Act
     attempt(
         name="alex",
         factory=fake_driver_factory,
@@ -100,6 +115,7 @@ def test_a_wayland_display_is_enough(
         owner_of=fake_owner_of,
     )
 
+    # Assert
     assert fake_driver_factory.calls == 1
 
 
@@ -112,10 +128,12 @@ def test_a_wayland_display_is_enough(
 def test_an_unknown_or_invalid_user_never_starts_a_browser(
     name: str,
     expected: type[Exception],
-    fake_driver_factory,
-    fake_sleep,
-    fake_owner_of,
+    fake_driver_factory: FakeDriverFactory,
+    fake_sleep: FakeSleep,
+    fake_owner_of: OwnerFake,
 ) -> None:
+    """Show that an unknown or invalid user never starts a browser."""
+    # Act / Assert
     with pytest.raises(expected):
         attempt(
             name=name,
