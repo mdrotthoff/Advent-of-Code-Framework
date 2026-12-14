@@ -4,7 +4,7 @@ The request policy: every request is identified and spaced. `install` puts it on
 
 ## `USER_AGENT` `(constant)`
 
-Source: `src/aoc_framework/site/policy.py:36`.
+Source: `src/aoc_framework/site/policy.py:38`.
 
 | case | expected | tests | note |
 | ---- | -------- | ----- | ---- |
@@ -14,7 +14,7 @@ Source: `src/aoc_framework/site/policy.py:36`.
 
 A header dictionary that keeps the `User-Agent` equal to the identification. Merging with `|` first calls `refresh` on itself, then returns a plain merged dictionary.
 
-Source: docstring of `IdentifiedHeaders`, `src/aoc_framework/site/policy.py:58-71`.
+Source: docstring of `IdentifiedHeaders`, `src/aoc_framework/site/policy.py:60-73`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -25,7 +25,7 @@ Source: docstring of `IdentifiedHeaders`, `src/aoc_framework/site/policy.py:58-7
 
 Puts the policy on a client and returns the gate. Installing again with neither argument keeps the installation and its gate; a new `gate` or `settings_source` replaces it. Without a `gate`, one is built that reads its gap from the settings; without a `settings_source`, the settings files of the data folder are used.
 
-Source: docstring of `install`, `src/aoc_framework/site/policy.py:74-113`.
+Source: docstring of `install`, `src/aoc_framework/site/policy.py:76-115`.
 
 | case | given | params | expected | effects | tests | note |
 | ---- | ----- | ------ | -------- | ------- | ----- | ---- |
@@ -49,7 +49,7 @@ Source: docstring of `install`, `src/aoc_framework/site/policy.py:74-113`.
 
 The policy relies on the shape of aocd's client; a guard fails when the installed aocd differs.
 
-Source: `src/aoc_framework/site/policy.py:1-24`.
+Source: `src/aoc_framework/site/policy.py:1-26`.
 
 | case | given | expected | effects | tests | note |
 | ---- | ----- | -------- | ------- | ----- | ---- |

@@ -2,7 +2,7 @@
 
 ## Constants `(constant)`
 
-Source: `src/aoc_framework/users/acquire.py:40-43`.
+Source: `src/aoc_framework/users/acquire.py:44-47`.
 
 | case | expected | tests | note |
 | ---- | -------- | ----- | ---- |
@@ -15,7 +15,7 @@ Source: `src/aoc_framework/users/acquire.py:40-43`.
 
 A protocol of the three browser operations the login uses (`get`, `get_cookie`, `quit`) and the type of a function that starts one. No behavior of its own: the methods are empty protocol stubs.
 
-Source: `src/aoc_framework/users/acquire.py:48-68`. `get_cookie` raises `BrowserGoneError` when the window is closed (see `behavior/src/aoc_framework/users/browser.md`).
+Source: `src/aoc_framework/users/acquire.py:52-72`. `get_cookie` raises `BrowserGoneError` when the window is closed (see `behavior/src/aoc_framework/users/browser.md`).
 
 | case | expected | tests | note |
 | ---- | -------- | ----- | ---- |
@@ -25,7 +25,7 @@ Source: `src/aoc_framework/users/acquire.py:48-68`. `get_cookie` raises `Browser
 
 Refuses to run without an interactive terminal.
 
-Source: docstring of `require_terminal`, `src/aoc_framework/users/acquire.py:71-82`.
+Source: docstring of `require_terminal`, `src/aoc_framework/users/acquire.py:75-86`.
 
 | case | given | operation | expected | tests | note |
 | ---- | ----- | --------- | -------- | ----- | ---- |
@@ -37,7 +37,7 @@ Source: docstring of `require_terminal`, `src/aoc_framework/users/acquire.py:71-
 
 Refuses to run without `DISPLAY` or `WAYLAND_DISPLAY`.
 
-Source: `_require_display`, `src/aoc_framework/users/acquire.py:85-96`.
+Source: `_require_display`, `src/aoc_framework/users/acquire.py:89-100`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -49,7 +49,7 @@ Source: `_require_display`, `src/aoc_framework/users/acquire.py:85-96`.
 
 Checks the terminal first and then the display.
 
-Source: `_preconditions`, `src/aoc_framework/users/acquire.py:147-154`.
+Source: `_preconditions`, `src/aoc_framework/users/acquire.py:151-158`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -60,7 +60,7 @@ Source: `_preconditions`, `src/aoc_framework/users/acquire.py:147-154`.
 
 Opens the sign-in window, waits for the session cookie, closes the window and returns the token. The private `_wait_for_session`, `_opening_line` and `_close` are folded in.
 
-Source: docstring of `collect_session`, `src/aoc_framework/users/acquire.py:157-198`; `TOKEN_FILTER` is a dependency (see `behavior/src/aoc_framework/users/redaction.md`).
+Source: docstring of `collect_session`, `src/aoc_framework/users/acquire.py:161-202`; `TOKEN_FILTER` is a dependency (see `behavior/src/aoc_framework/users/redaction.md`).
 
 | case | given | expected | effects | tests | note |
 | ---- | ----- | -------- | ------- | ----- | ---- |
@@ -81,7 +81,7 @@ Source: docstring of `collect_session`, `src/aoc_framework/users/acquire.py:157-
 
 Signs in through a browser window and registers the account under a derived name.
 
-Source: docstring of `sign_in`, `src/aoc_framework/users/acquire.py:201-248`; `AccountBook.register` is a dependency (see `behavior/src/aoc_framework/users/book.md`).
+Source: docstring of `sign_in`, `src/aoc_framework/users/acquire.py:205-252`; `AccountBook.register` is a dependency (see `behavior/src/aoc_framework/users/book.md`).
 
 | case | given | expected | effects | tests | note |
 | ---- | ----- | -------- | ------- | ----- | ---- |
@@ -102,7 +102,7 @@ Source: docstring of `sign_in`, `src/aoc_framework/users/acquire.py:201-248`; `A
 
 Signs in through a browser window and stores the new token of a named user, with the account, in one write.
 
-Source: docstring of `refresh_token`, `src/aoc_framework/users/acquire.py:251-302`; `AccountBook.refresh` is a dependency (see `behavior/src/aoc_framework/users/book.md`).
+Source: docstring of `refresh_token`, `src/aoc_framework/users/acquire.py:255-306`; `AccountBook.refresh` is a dependency (see `behavior/src/aoc_framework/users/book.md`).
 
 | case | given | expected | effects | tests | note |
 | ---- | ----- | -------- | ------- | ----- | ---- |

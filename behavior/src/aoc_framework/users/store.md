@@ -4,7 +4,7 @@
 
 The shared building blocks of `store_core` are re-exported here so existing imports keep working (see `behavior/src/aoc_framework/users/store_core.md`).
 
-Source: `src/aoc_framework/users/store.py:25-78`.
+Source: `src/aoc_framework/users/store.py:27-80`.
 
 | case | expected | tests | note |
 | ---- | -------- | ----- | ---- |
@@ -15,7 +15,7 @@ Source: `src/aoc_framework/users/store.py:25-78`.
 
 The combined file and the shared lock; `__init__`, `__repr__`, `directory`, `path` and `locked`.
 
-Source: `src/aoc_framework/users/store.py:84-110`.
+Source: `src/aoc_framework/users/store.py:86-112`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -28,7 +28,7 @@ Source: `src/aoc_framework/users/store.py:84-110`.
 
 Account fields and the wait limit are cut off an entry; a replaced record keeps the old `wait_limit` unless it brings its own; an entry that does not exist gets an empty token.
 
-Source: `src/aoc_framework/users/store.py:113-117`, `src/aoc_framework/users/store.py:228-248`.
+Source: `src/aoc_framework/users/store.py:115-119`, `src/aoc_framework/users/store.py:230-250`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -42,7 +42,7 @@ Source: `src/aoc_framework/users/store.py:113-117`, `src/aoc_framework/users/sto
 
 Names with their tokens (empty when none), and the sorted names. Every token read is registered with the redaction filter.
 
-Source: `src/aoc_framework/users/store.py:120-136`.
+Source: `src/aoc_framework/users/store.py:122-138`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -57,7 +57,7 @@ Source: `src/aoc_framework/users/store.py:120-136`.
 
 Returns a user's token.
 
-Source: docstring of `TokenStore.token_for`, `src/aoc_framework/users/store.py:138-153`.
+Source: docstring of `TokenStore.token_for`, `src/aoc_framework/users/store.py:140-155`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -68,7 +68,7 @@ Source: docstring of `TokenStore.token_for`, `src/aoc_framework/users/store.py:1
 
 Registers a new user, optionally with a token.
 
-Source: docstring of `TokenStore.add`, `src/aoc_framework/users/store.py:155-179`.
+Source: docstring of `TokenStore.add`, `src/aoc_framework/users/store.py:157-181`.
 
 | case | given | expected | effects | tests | note |
 | ---- | ----- | -------- | ------- | ----- | ---- |
@@ -85,7 +85,7 @@ Source: docstring of `TokenStore.add`, `src/aoc_framework/users/store.py:155-179
 
 Changes a user's token, keeping its account and settings.
 
-Source: docstring of `TokenStore.replace`, `src/aoc_framework/users/store.py:181-208`.
+Source: docstring of `TokenStore.replace`, `src/aoc_framework/users/store.py:183-210`.
 
 | case | given | expected | effects | tests | note |
 | ---- | ----- | -------- | ------- | ----- | ---- |
@@ -102,7 +102,7 @@ Source: docstring of `TokenStore.replace`, `src/aoc_framework/users/store.py:181
 
 Checks that no other user holds the token, without changing anything.
 
-Source: docstring of `TokenStore.check_available`, `src/aoc_framework/users/store.py:210-220`.
+Source: docstring of `TokenStore.check_available`, `src/aoc_framework/users/store.py:212-222`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -114,7 +114,7 @@ Source: docstring of `TokenStore.check_available`, `src/aoc_framework/users/stor
 
 Unregisters a user: token, account and settings go together.
 
-Source: docstring of `TokenStore.remove`, `src/aoc_framework/users/store.py:222-236`.
+Source: docstring of `TokenStore.remove`, `src/aoc_framework/users/store.py:224-238`.
 
 | case | given | expected | effects | tests | note |
 | ---- | ----- | -------- | ------- | ----- | ---- |
@@ -125,7 +125,7 @@ Source: docstring of `TokenStore.remove`, `src/aoc_framework/users/store.py:222-
 
 Recorded accounts of the entries that have one; the sorted names; one record or `None`.
 
-Source: `src/aoc_framework/users/store.py:251-280`.
+Source: `src/aoc_framework/users/store.py:253-282`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -139,7 +139,7 @@ Source: `src/aoc_framework/users/store.py:251-280`.
 
 Records or replaces a user's account details; a missing entry is created without a token.
 
-Source: docstring of `AccountStore.set`, `src/aoc_framework/users/store.py:282-315`.
+Source: docstring of `AccountStore.set`, `src/aoc_framework/users/store.py:284-317`.
 
 | case | given | expected | effects | tests | note |
 | ---- | ----- | -------- | ------- | ----- | ---- |
@@ -154,7 +154,7 @@ Source: docstring of `AccountStore.set`, `src/aoc_framework/users/store.py:282-3
 
 Sets, replaces or clears one account's wait limit; every other field stays.
 
-Source: docstring of `AccountStore.set_wait_limit`, `src/aoc_framework/users/store.py:317-342`.
+Source: docstring of `AccountStore.set_wait_limit`, `src/aoc_framework/users/store.py:319-344`.
 
 | case | given | expected | effects | tests | note |
 | ---- | ----- | -------- | ------- | ----- | ---- |
@@ -166,7 +166,7 @@ Source: docstring of `AccountStore.set_wait_limit`, `src/aoc_framework/users/sto
 
 Records the account a verified token belongs to under one lock, applying the account rules.
 
-Source: docstring of `AccountStore.record_verified`, `src/aoc_framework/users/store.py:344-398`.
+Source: docstring of `AccountStore.record_verified`, `src/aoc_framework/users/store.py:346-400`.
 
 | case | given | expected | effects | tests | note |
 | ---- | ----- | -------- | ------- | ----- | ---- |
@@ -185,7 +185,7 @@ Source: docstring of `AccountStore.record_verified`, `src/aoc_framework/users/st
 
 Forgets a user's account details; the token stays; does nothing when none are recorded.
 
-Source: docstring of `AccountStore.remove`, `src/aoc_framework/users/store.py:400-415`.
+Source: docstring of `AccountStore.remove`, `src/aoc_framework/users/store.py:402-417`.
 
 | case | given | expected | effects | tests | note |
 | ---- | ----- | -------- | ------- | ----- | ---- |

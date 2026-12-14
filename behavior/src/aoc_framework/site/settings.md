@@ -4,7 +4,7 @@
 
 ## `CONFIG_FILENAME`, `DEFAULT_REQUEST_GAP`, `DEFAULT_WAIT_LIMIT`, `LOCK_SETTINGS`, `DEFAULTS` `(constant)`
 
-Source: `src/aoc_framework/site/settings.py:44-69`.
+Source: `src/aoc_framework/site/settings.py:46-71`.
 
 | case | expected | tests | note |
 | ---- | -------- | ----- | ---- |
@@ -16,7 +16,7 @@ Source: `src/aoc_framework/site/settings.py:44-69`.
 
 A frozen value holding the three program-level settings.
 
-Source: docstring of `SiteSettings`, `src/aoc_framework/site/settings.py:54-66`.
+Source: docstring of `SiteSettings`, `src/aoc_framework/site/settings.py:56-68`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -26,7 +26,7 @@ Source: docstring of `SiteSettings`, `src/aoc_framework/site/settings.py:54-66`.
 
 True for a JSON number (not a boolean) that is finite and not negative.
 
-Source: docstring of `is_valid_seconds`, `src/aoc_framework/site/settings.py:76-89`.
+Source: docstring of `is_valid_seconds`, `src/aoc_framework/site/settings.py:78-91`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -37,7 +37,7 @@ Source: docstring of `is_valid_seconds`, `src/aoc_framework/site/settings.py:76-
 
 The three defaults as a dictionary; the form in which `config.json` is always written (two-space indent, sorted keys, a final newline); the text of a fresh file.
 
-Source: `src/aoc_framework/site/settings.py:92-107`.
+Source: `src/aoc_framework/site/settings.py:94-109`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -48,7 +48,7 @@ Source: `src/aoc_framework/site/settings.py:92-107`.
 
 Returns the program-level settings of the current data folder; the first call reads `config.json` (creating it with the defaults when absent), later calls return the same values until the cache is dropped. The private `_pick_number`, `_pick_contact`, `_parse_config`, `_load_config`, `_create_defaults` and `_read_config` belong to this behavior.
 
-Source: docstring of `current_settings`, `src/aoc_framework/site/settings.py:241-251`.
+Source: docstring of `current_settings`, `src/aoc_framework/site/settings.py:243-253`.
 
 | case | given | expected | effects | tests | note |
 | ---- | ----- | -------- | ------- | ----- | ---- |
@@ -70,7 +70,7 @@ Source: docstring of `current_settings`, `src/aoc_framework/site/settings.py:241
 
 The account's own limit, else the default in `config.json`, else 120 seconds. An unusable account limit falls to the next layer for that account only; a damaged accounts file gives the defaults with a warning (`_read_account_limits`).
 
-Source: docstring of `wait_limit_for`, `src/aoc_framework/site/settings.py:254-264`.
+Source: docstring of `wait_limit_for`, `src/aoc_framework/site/settings.py:256-266`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -83,7 +83,7 @@ Source: docstring of `wait_limit_for`, `src/aoc_framework/site/settings.py:254-2
 
 `reset_settings_cache` drops the cached settings; `reload_settings` also reads both files again and returns the settings now in force.
 
-Source: `src/aoc_framework/site/settings.py:267-282`.
+Source: `src/aoc_framework/site/settings.py:269-284`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -94,7 +94,7 @@ Source: `src/aoc_framework/site/settings.py:267-282`.
 
 Change one value of `config.json` under the shared lock, keeping every other entry, and apply it in the running program at once. A missing file is created from the defaults first; a damaged one is refused and left as it was.
 
-Source: docstrings of the three setters, `src/aoc_framework/site/settings.py:330-388`; `_read_raw_config`, `_set_config_key`, `_change_program_setting` and `_checked_seconds` belong to this behavior.
+Source: docstrings of the three setters, `src/aoc_framework/site/settings.py:332-390`; `_read_raw_config`, `_set_config_key`, `_change_program_setting` and `_checked_seconds` belong to this behavior.
 
 | case | given | params | expected | effects | tests | note |
 | ---- | ----- | ------ | -------- | ------- | ----- | ---- |
@@ -112,7 +112,7 @@ Source: docstrings of the three setters, `src/aoc_framework/site/settings.py:330
 
 Give one account its own wait limit in `accounts.json` and apply it at once, or remove it so the default applies. The value is checked before the user.
 
-Source: docstrings of both functions, `src/aoc_framework/site/settings.py:391-430`; `_change_account_limit` belongs to this behavior.
+Source: docstrings of both functions, `src/aoc_framework/site/settings.py:393-432`; `_change_account_limit` belongs to this behavior.
 
 | case | given | params | expected | effects | tests | note |
 | ---- | ----- | ------ | -------- | ------- | ----- | ---- |
