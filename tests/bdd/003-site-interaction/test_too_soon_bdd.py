@@ -1,10 +1,13 @@
 """BDD: a too-soon reply is waited out within a limit (US3; FR-011, FR-012)."""
 
+# Standard libraries
 from typing import Any
 
+# Third-party packages
 import pytest
 from pytest_bdd import parsers, scenarios, then, when
 
+# Local application
 from aoc_framework.site.errors import InvalidSettingError
 from aoc_framework.site.settings import set_wait_limit, wait_limit_for
 from aoc_framework.users.models import (

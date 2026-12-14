@@ -1,11 +1,14 @@
 """BDD: managing users safely (US1-3, US1-4, US2-1, US2-1a, US2-3, FR-008/9/20)."""
 
+# Standard libraries
 from collections.abc import Callable  # pytest-bdd reads annotations at run time
 from pathlib import Path  # pytest-bdd reads annotations at run time
 
+# Third-party packages
 import pytest
 from pytest_bdd import given, parsers, scenarios, then, when
 
+# Local application
 from aoc_framework.users import UserSummary  # pytest-bdd reads annotations at run time
 from aoc_framework.users.registry import (
     add_user,

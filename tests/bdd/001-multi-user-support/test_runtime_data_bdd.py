@@ -1,12 +1,15 @@
 """BDD: runtime data lives in the private, ignored aoc-data folder (FR-005, FR-017)."""
 
+# Standard libraries
 import os
 import stat
 from pathlib import Path
 
+# Third-party packages
 import pytest
 from pytest_bdd import given, scenarios, then, when
 
+# Local application
 from aoc_framework.users.paths import configure_aocd, resolve_data_dir
 
 pytestmark = pytest.mark.bdd

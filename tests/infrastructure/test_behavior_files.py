@@ -7,10 +7,15 @@ and check that the skill that writes the files describes the Tests column.
 
 from __future__ import annotations
 
+# Standard libraries
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+# Third-party packages
 import pytest
+
+# Local application
+# None
 
 if TYPE_CHECKING:
     from types import ModuleType

@@ -7,6 +7,13 @@ specification folder. The shared steps are registered by the conftest of the fol
 whose scenarios use them.
 """
 
+# Standard libraries
+# None
+
+# Third-party packages
+# None
+
+# Local application
 from tests.support.accounts import *  # noqa: F403
 from tests.support.bdd_scene import *  # noqa: F403
 from tests.support.bdd_world import *  # noqa: F403

@@ -6,6 +6,7 @@ source distribution whose bytes are built at run time. No test reads the real
 registry or GitHub; the servers are loopback ``pytest-httpserver`` instances.
 """
 
+# Standard libraries
 import hashlib
 import io
 import subprocess
@@ -14,7 +15,11 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
+# Third-party packages
 import pytest
+
+# Local application
+# None
 
 __all__ = ["make_wheel_fixture", "release_files_project", "untagged_project"]
 

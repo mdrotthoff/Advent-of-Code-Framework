@@ -1,11 +1,14 @@
 """BDD: derived local names (US1, FR-002 to FR-006)."""
 
+# Standard libraries
 from collections.abc import Callable  # pytest-bdd reads annotations at run time
 from typing import Any
 
+# Third-party packages
 import pytest
 from pytest_bdd import given, parsers, scenarios, then, when
 
+# Local application
 from aoc_framework.users.models import AccountDetails
 from aoc_framework.users.naming import derive_name
 

@@ -1,13 +1,16 @@
 """BDD: removing a user's data, explicit refresh, and no expiry (US4)."""
 
+# Standard libraries
 import json
 from collections.abc import Callable  # pytest-bdd reads annotations at run time
 from pathlib import Path  # pytest-bdd reads annotations at run time
 
+# Third-party packages
 import pytest
 import time_machine
 from pytest_bdd import given, parsers, scenarios, then, when
 
+# Local application
 from aoc_framework.users.models import (
     AocUser,  # pytest-bdd reads annotations at run time
 )

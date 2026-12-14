@@ -1,12 +1,15 @@
 """BDD: private files are all-or-nothing and owner-only (FR-015)."""
 
+# Standard libraries
 import stat
 from pathlib import Path
 from unittest.mock import patch
 
+# Third-party packages
 import pytest
 from pytest_bdd import given, parsers, scenarios, then, when
 
+# Local application
 from aoc_framework.private_files import (
     ensure_private_tree,
     private_path,

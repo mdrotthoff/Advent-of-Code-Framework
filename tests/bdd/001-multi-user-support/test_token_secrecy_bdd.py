@@ -1,11 +1,14 @@
 """BDD: tokens are shown only masked (US2-4, FR-007, SC-002)."""
 
+# Standard libraries
 import logging
 from typing import Any
 
+# Third-party packages
 import pytest
 from pytest_bdd import given, parsers, scenarios, then, when
 
+# Local application
 from aoc_framework.users.redaction import TOKEN_FILTER, attach_to_aocd_loggers
 from aoc_framework.users.registry import get_user
 

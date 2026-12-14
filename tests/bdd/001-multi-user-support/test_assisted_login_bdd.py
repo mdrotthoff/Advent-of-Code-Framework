@@ -1,12 +1,15 @@
 """BDD: assisted login with a fake browser (US3-1, US3-3..US3-8, FR-010..FR-016)."""
 
+# Standard libraries
 from collections.abc import Callable  # pytest-bdd reads annotations at run time
 from pathlib import Path  # pytest-bdd reads annotations at run time
 from typing import Any
 
+# Third-party packages
 import pytest
 from pytest_bdd import given, parsers, scenarios, then, when
 
+# Local application
 from aoc_framework.users.acquire import refresh_token
 from aoc_framework.users.store import AccountStore, TokenStore
 from tests.support.fake_owner import (

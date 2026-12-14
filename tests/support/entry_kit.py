@@ -2,11 +2,14 @@
 
 from __future__ import annotations
 
+# Standard libraries
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
+# Third-party packages
 import pytest
 
+# Local application
 from aoc_framework.users.manual import enter_token
 
 if TYPE_CHECKING:

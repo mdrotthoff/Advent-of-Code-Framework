@@ -1,12 +1,15 @@
 """BDD: the installed request policy (FR-001 to FR-003, FR-023)."""
 
+# Standard libraries
 from pathlib import Path  # pytest-bdd reads annotations at run time
 from typing import Any
 
+# Third-party packages
 import pytest
 from aocd.utils import http
 from pytest_bdd import parsers, scenarios, then, when
 
+# Local application
 from aoc_framework.site import policy
 from aoc_framework.site.identity import user_agent
 from aoc_framework.site.settings import (

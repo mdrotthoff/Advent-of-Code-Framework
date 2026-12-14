@@ -5,10 +5,15 @@ linted, type-checked, tested and measured like ``src/``, is never built into the
 distribution, and does not make the lint ignore list grow.
 """
 
+# Standard libraries
 import tomllib
 from pathlib import Path
 
+# Third-party packages
 import pytest
+
+# Local application
+# None
 
 
 def project(*, root: Path) -> dict:

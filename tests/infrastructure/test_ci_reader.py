@@ -1,8 +1,13 @@
 """Unit tests: the small reader of the CI file, on made-up text."""
 
+# Standard libraries
 from types import ModuleType
 
+# Third-party packages
 import pytest
+
+# Local application
+# None
 
 SAMPLE = """\
 # a comment

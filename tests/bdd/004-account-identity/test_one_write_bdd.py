@@ -1,5 +1,6 @@
 """BDD: every change to a stored account is one atomic write (FR-016, 018, 020)."""
 
+# Standard libraries
 import contextlib
 import os
 from collections.abc import (  # pytest-bdd reads annotations at run time
@@ -9,9 +10,11 @@ from collections.abc import (  # pytest-bdd reads annotations at run time
 from pathlib import Path  # pytest-bdd reads annotations at run time
 from typing import Any
 
+# Third-party packages
 import pytest
 from pytest_bdd import given, parsers, scenarios, then, when
 
+# Local application
 from aoc_framework.users.accounts import AccountsFile, Entry
 from aoc_framework.users.book import AccountBook
 from aoc_framework.users.models import AccountDetails

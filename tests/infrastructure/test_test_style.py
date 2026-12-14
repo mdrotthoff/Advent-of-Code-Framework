@@ -7,11 +7,16 @@ there is no list of files that may violate it.
 
 from __future__ import annotations
 
+# Standard libraries
 import textwrap
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+# Third-party packages
 import pytest
+
+# Local application
+# None
 
 if TYPE_CHECKING:
     from types import ModuleType

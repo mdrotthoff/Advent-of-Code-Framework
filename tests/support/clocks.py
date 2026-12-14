@@ -1,7 +1,14 @@
 """A fake clock and sleeper, and the request policy that uses them."""
 
+# Standard libraries
+# None
+
+# Third-party packages
 import pytest
 from aocd.utils import http
+
+# Local application
+# None
 
 __all__ = ["fake_clock", "fake_sleeper", "real_policy"]
 

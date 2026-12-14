@@ -1,5 +1,6 @@
 """BDD: the token file is private, atomic, and safe (US2-1/2/5, FR-004..006)."""
 
+# Standard libraries
 import contextlib
 import os
 import stat
@@ -7,9 +8,11 @@ from collections.abc import Callable  # pytest-bdd reads annotations at run time
 from pathlib import Path  # pytest-bdd reads annotations at run time
 from typing import Any
 
+# Third-party packages
 import pytest
 from pytest_bdd import given, parsers, scenarios, then, when
 
+# Local application
 from aoc_framework.users.store import LockSettings, TokenStore, exclusive_lock
 
 pytestmark = pytest.mark.bdd

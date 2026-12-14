@@ -1,10 +1,15 @@
 """Smoke tests proving the async and time-travel plugins are active."""
 
+# Standard libraries
 import asyncio
 import datetime as dt
 
+# Third-party packages
 import pytest
 import time_machine
+
+# Local application
+# None
 
 
 @pytest.mark.infrastructure

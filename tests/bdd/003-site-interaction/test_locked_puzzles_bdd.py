@@ -1,12 +1,15 @@
 """BDD: a puzzle that has not opened is never requested (US4; FR-005, FR-006)."""
 
+# Standard libraries
 import datetime as dt
 from collections.abc import Callable  # pytest-bdd reads annotations at run time
 from typing import Any
 
+# Third-party packages
 import pytest
 from pytest_bdd import parsers, scenarios, then, when
 
+# Local application
 from aoc_framework.cache.errors import InvalidPuzzleDateError
 from aoc_framework.site.errors import PuzzleNotUnlockedError, format_remaining
 from aoc_framework.site.unlock import opening_moment

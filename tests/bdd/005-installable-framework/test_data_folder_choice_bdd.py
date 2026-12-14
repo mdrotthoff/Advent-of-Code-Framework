@@ -1,12 +1,15 @@
 """BDD: the data folder is chosen by argument, variable or checkout (FR-018, FR-019)."""
 
+# Standard libraries
 import os
 import stat
 from pathlib import Path
 
+# Third-party packages
 import pytest
 from pytest_bdd import given, scenarios, then, when
 
+# Local application
 from aoc_framework.users.errors import DataFolderNotFoundError, DataFolderRejectedError
 from aoc_framework.users.paths import configure_aocd, data_dir
 

@@ -1,8 +1,13 @@
 """BDD: cache errors give cause and fix and never show a token (FR-016..FR-018)."""
 
+# Standard libraries
+# None
+
+# Third-party packages
 import pytest
 from pytest_bdd import parsers, scenarios, then, when
 
+# Local application
 from aoc_framework.cache.errors import (
     CacheDirectoryError,
     CacheError,

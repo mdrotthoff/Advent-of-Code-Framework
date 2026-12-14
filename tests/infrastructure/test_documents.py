@@ -7,6 +7,7 @@ historical and excluded. Phrases that must not appear are built by concatenation
 this file never matches itself.
 """
 
+# Standard libraries
 import re
 import shlex
 import shutil
@@ -14,8 +15,10 @@ import subprocess
 import tomllib
 from pathlib import Path
 
+# Third-party packages
 import pytest
 
+# Local application
 from tools import session_snapshot
 
 OLD_NAME = "advent-of-code"

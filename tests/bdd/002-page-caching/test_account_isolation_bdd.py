@@ -1,11 +1,13 @@
 """BDD: one account never sees another's answers or inputs (US2, FR-008)."""
 
+# Standard libraries
 from collections.abc import (  # pytest-bdd reads annotations at run time
     Callable,
     Iterable,
 )
 from pathlib import Path
 
+# Third-party packages
 import pytest
 from aocd import examples as aocd_examples
 from aocd.exceptions import AocdError
@@ -13,6 +15,7 @@ from aocd.models import Puzzle
 from pytest_bdd import given, parsers, scenarios, then, when
 from pytest_mock import MockerFixture  # pytest-bdd reads annotations at run time
 
+# Local application
 from aoc_framework.users.models import (
     AocUser,  # pytest-bdd reads annotations at run time
 )

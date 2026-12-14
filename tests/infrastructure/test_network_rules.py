@@ -2,12 +2,17 @@
 
 from __future__ import annotations
 
+# Standard libraries
 import socket
 from typing import TYPE_CHECKING
 
+# Third-party packages
 import pytest
 import urllib3
 from pytest_socket import SocketConnectBlockedError
+
+# Local application
+# None
 
 if TYPE_CHECKING:
     from pytest_httpserver import HTTPServer

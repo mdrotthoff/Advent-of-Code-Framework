@@ -1,13 +1,16 @@
 """BDD: every error states its cause and its fix, and hides secrets (FR-021)."""
 
+# Standard libraries
 import datetime as dt
 from pathlib import Path  # pytest-bdd reads annotations at run time
 from typing import Any
 
+# Third-party packages
 import pytest
 from pytest_bdd import parsers, scenarios, then, when
 from time_machine import TimeMachineFixture  # pytest-bdd reads annotations at run time
 
+# Local application
 from aoc_framework import _about
 from aoc_framework.site.identity import user_agent
 from aoc_framework.site.settings import set_request_gap

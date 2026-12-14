@@ -5,11 +5,16 @@ file covers what makes the project buildable: the licence, the build backend, th
 that is built, the typing marker and the ignored build folder.
 """
 
+# Standard libraries
 import re
 import tomllib
 from pathlib import Path
 
+# Third-party packages
 import pytest
+
+# Local application
+# None
 
 BACKEND_RANGE = "uv_build>=0.13.13,<0.14"
 CI_UV = re.compile(r"\buv==(\d+(?:\.\d+)*)")

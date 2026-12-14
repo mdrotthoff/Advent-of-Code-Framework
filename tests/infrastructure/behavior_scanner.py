@@ -7,8 +7,15 @@ a file and a file without a module, and checks that every table row of a behavio
 names at least one test. The guard is strict: no module is excused.
 """
 
+# Standard libraries
 import re
 from pathlib import Path
+
+# Third-party packages
+# None
+
+# Local application
+# None
 
 SOURCE_ROOTS = ("src/aoc_framework", "tools")
 BEHAVIOR_ROOT = "behavior"

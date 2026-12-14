@@ -1,11 +1,14 @@
 """Shared steps of the user scenarios."""
 
+# Standard libraries
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
+# Third-party packages
 from pytest_bdd import given, parsers, then, when
 
+# Local application
 from aoc_framework.users.registry import add_user, get_user
 from tests.support.fake_owner import (
     OwnerFake,

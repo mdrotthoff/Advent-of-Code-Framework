@@ -4,12 +4,15 @@ The contract is ``specs/007-publication/contracts/publish-job.md``; this file ke
 what it compares. The CI file is read as text by the small reader of ``ci_reader.py``.
 """
 
+# Standard libraries
 import re
 from pathlib import Path
 from types import ModuleType
 
+# Third-party packages
 import pytest
 
+# Local application
 from tools import session_snapshot
 
 EXPECTED_KEYS = [

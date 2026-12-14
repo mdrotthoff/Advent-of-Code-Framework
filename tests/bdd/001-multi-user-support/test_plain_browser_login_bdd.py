@@ -1,12 +1,15 @@
 """BDD: sign in with an ordinary Firefox window (US3-9..US3-11, FR-011, FR-021)."""
 
+# Standard libraries
 from collections.abc import Callable  # pytest-bdd reads annotations at run time
 from pathlib import Path
 from typing import Any
 
+# Third-party packages
 import pytest
 from pytest_bdd import given, parsers, scenarios, then, when
 
+# Local application
 from aoc_framework.users.acquire import refresh_token
 from aoc_framework.users.plain_browser import PlainFirefoxSession, plain_firefox_factory
 from aoc_framework.users.store import TokenStore

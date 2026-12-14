@@ -6,6 +6,7 @@ only the data folder may be touched, with owner-only modes. The checkout run use
 source folder of ``repository_root`` so that a mutation run can aim it at a copy.
 """
 
+# Standard libraries
 import os
 import re
 import shutil
@@ -17,7 +18,11 @@ import zipfile
 from dataclasses import dataclass
 from pathlib import Path
 
+# Third-party packages
 import pytest
+
+# Local application
+# None
 
 REPOSITORY = Path(__file__).resolve().parents[2]
 PRIVATE_DIR = 0o700

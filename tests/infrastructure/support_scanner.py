@@ -16,8 +16,15 @@ in ``importlib`` mode, so siblings cannot be imported). Rules, all on the syntax
 
 from __future__ import annotations
 
+# Standard libraries
 import ast
 from typing import TYPE_CHECKING
+
+# Third-party packages
+# None
+
+# Local application
+# None
 
 if TYPE_CHECKING:
     from pathlib import Path
