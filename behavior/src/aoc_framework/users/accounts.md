@@ -75,7 +75,7 @@ Source: docstring of `build_entries`, `src/aoc_framework/users/accounts.py:104-1
 
 Describes the file `accounts.json` in the private data folder; nothing is read or created yet.
 
-Source: docstring of `AccountsFile.__init__`, `src/aoc_framework/users/accounts.py:129-137`.
+Source: docstring of `AccountsFile.__init__`, `src/aoc_framework/users/accounts.py:129-138`.
 
 | case | directory | lock | expected | tests | note |
 | ---- | --------- | ---- | -------- | ----- | ---- |
@@ -85,7 +85,7 @@ Source: docstring of `AccountsFile.__init__`, `src/aoc_framework/users/accounts.
 
 Holds the shared lock for a block; a read inside the block migrates without trying to take it again.
 
-Source: docstring of `AccountsFile.locked`, `src/aoc_framework/users/accounts.py:139-155`. Locking itself is `JsonStore.locked` (see `behavior/src/aoc_framework/users/store_core.md`).
+Source: docstring of `AccountsFile.locked`, `src/aoc_framework/users/accounts.py:140-157`. Locking itself is `JsonStore.locked` (see `behavior/src/aoc_framework/users/store_core.md`).
 
 | case | given | expected | effects | tests | note |
 | ---- | ----- | -------- | ------- | ----- | ---- |
@@ -99,7 +99,7 @@ Source: docstring of `AccountsFile.locked`, `src/aoc_framework/users/accounts.py
 
 Reads the entries; the first read creates the combined file from the old files when only those exist.
 
-Source: docstring of `AccountsFile.read`, `src/aoc_framework/users/accounts.py:157-177`; the private `_old_files_exist`, `_old_entries`, `_migrate`, `_require_combinable`, `_use_old_files` and `_warn_and_use` are folded into the rows. Old files are read by `LegacyTokens` and `LegacyAccounts` (see `behavior/src/aoc_framework/users/legacy.md`); writing is `JsonStore.write`.
+Source: docstring of `AccountsFile.read`, `src/aoc_framework/users/accounts.py:159-179`; the private `_old_files_exist`, `_old_entries`, `_migrate`, `_require_combinable`, `_use_old_files` and `_warn_and_use` are folded into the rows. Old files are read by `LegacyTokens` and `LegacyAccounts` (see `behavior/src/aoc_framework/users/legacy.md`); writing is `JsonStore.write`.
 
 | case | given | expected | effects | tests | note |
 | ---- | ----- | -------- | ------- | ----- | ---- |
@@ -127,7 +127,7 @@ Source: docstring of `AccountsFile.read`, `src/aoc_framework/users/accounts.py:1
 
 Writes the entries as one atomic replace of `accounts.json` (inherited `JsonStore.write`; the wrapper is added by `_document`).
 
-Source: `AccountsFile._document`, `src/aoc_framework/users/accounts.py:227-229`; `JsonStore.write` in `behavior/src/aoc_framework/users/store_core.md`.
+Source: `AccountsFile._document`, `src/aoc_framework/users/accounts.py:286-288`; `JsonStore.write` in `behavior/src/aoc_framework/users/store_core.md`.
 
 | case | given | expected | effects | tests | note |
 | ---- | ----- | -------- | ------- | ----- | ---- |
@@ -140,7 +140,7 @@ Source: `AccountsFile._document`, `src/aoc_framework/users/accounts.py:227-229`;
 
 Private; called by `JsonStore.read` with the decoded document. Checks the top-level keys, the format number and every entry, and keeps unknown keys.
 
-Source: `src/aoc_framework/users/accounts.py:231-268`; `_check_entry` and `_require_unique` are folded into the rows.
+Source: `src/aoc_framework/users/accounts.py:290-198`; `_check_entry` and `_require_unique` are folded into the rows.
 
 | case | raw | expected | tests | note |
 | ---- | --- | -------- | ----- | ---- |

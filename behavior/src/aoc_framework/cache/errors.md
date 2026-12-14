@@ -28,7 +28,7 @@ Source: `src/aoc_framework/cache/errors.py:23-24`.
 
 A year or day outside the range Advent of Code uses.
 
-Source: docstring of `InvalidPuzzleDateError`, `src/aoc_framework/cache/errors.py:27-42`.
+Source: docstring of `InvalidPuzzleDateError`, `src/aoc_framework/cache/errors.py:27-43`.
 
 | case | field | value | expected message | tests | note |
 | ---- | ----- | ----- | ---------------- | ----- | ---- |
@@ -41,7 +41,7 @@ Source: docstring of `InvalidPuzzleDateError`, `src/aoc_framework/cache/errors.p
 
 An account id that is not digits only.
 
-Source: docstring of `InvalidAccountIdError`, `src/aoc_framework/cache/errors.py:45-56`.
+Source: docstring of `InvalidAccountIdError`, `src/aoc_framework/cache/errors.py:46-58`.
 
 | case | account_id | expected message | tests | note |
 | ---- | ---------- | ---------------- | ----- | ---- |
@@ -53,7 +53,7 @@ Source: docstring of `InvalidAccountIdError`, `src/aoc_framework/cache/errors.py
 
 A cache folder that could not be created.
 
-Source: docstring of `CacheDirectoryError`, `src/aoc_framework/cache/errors.py:59-75`.
+Source: docstring of `CacheDirectoryError`, `src/aoc_framework/cache/errors.py:61-78`.
 
 | case | folder | reason | expected message | tests | note |
 | ---- | ------ | ------ | ---------------- | ----- | ---- |
@@ -64,7 +64,7 @@ Source: docstring of `CacheDirectoryError`, `src/aoc_framework/cache/errors.py:5
 
 A puzzle page with no readable title or puzzle text.
 
-Source: docstring of `PageNotRecognisedError`, `src/aoc_framework/cache/errors.py:78-94`.
+Source: docstring of `PageNotRecognisedError`, `src/aoc_framework/cache/errors.py:81-98`.
 
 | case | year | day | expected message | tests | note |
 | ---- | ---- | --- | ---------------- | ----- | ---- |
@@ -74,7 +74,7 @@ Source: docstring of `PageNotRecognisedError`, `src/aoc_framework/cache/errors.p
 
 The initial page cannot be refreshed because the account already solved part one.
 
-Source: docstring of `InitialPageUnavailableError`, `src/aoc_framework/cache/errors.py:97-113`.
+Source: docstring of `InitialPageUnavailableError`, `src/aoc_framework/cache/errors.py:101-118`.
 
 | case | year | day | expected message | tests | note |
 | ---- | ---- | --- | ---------------- | ----- | ---- |

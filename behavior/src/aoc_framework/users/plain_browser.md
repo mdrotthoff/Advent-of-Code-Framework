@@ -62,7 +62,7 @@ Source: docstring of `build_command`, `src/aoc_framework/users/plain_browser.py:
 
 Chooses the folder for the temporary profile: under `~/snap/firefox/common` for a snap Firefox, otherwise `None` (the system temporary folder).
 
-Source: docstring of `choose_profile_parent`, `src/aoc_framework/users/plain_browser.py:139-170`. `is_snap_executable` and `is_launcher_script` are dependencies (see `behavior/src/aoc_framework/users/browser.md`).
+Source: docstring of `choose_profile_parent`, `src/aoc_framework/users/plain_browser.py:139-171`. `is_snap_executable` and `is_launcher_script` are dependencies (see `behavior/src/aoc_framework/users/browser.md`).
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -76,7 +76,7 @@ Source: docstring of `choose_profile_parent`, `src/aoc_framework/users/plain_bro
 
 Remembers how to start Firefox; nothing is started.
 
-Source: docstring of `PlainFirefoxSession.__init__`, `src/aoc_framework/users/plain_browser.py:188-210`.
+Source: docstring of `PlainFirefoxSession.__init__`, `src/aoc_framework/users/plain_browser.py:189-212`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -86,7 +86,7 @@ Source: docstring of `PlainFirefoxSession.__init__`, `src/aoc_framework/users/pl
 
 Creates the temporary profile and opens `url` in a plain Firefox window.
 
-Source: docstring of `PlainFirefoxSession.get`, `src/aoc_framework/users/plain_browser.py:212-238`.
+Source: docstring of `PlainFirefoxSession.get`, `src/aoc_framework/users/plain_browser.py:214-240`.
 
 | case | given | expected | effects | tests | note |
 | ---- | ----- | -------- | ------- | ----- | ---- |
@@ -99,7 +99,7 @@ Source: docstring of `PlainFirefoxSession.get`, `src/aoc_framework/users/plain_b
 
 Returns the `session` cookie once the owner has signed in; the start-failure helpers `_start_failure_detail` and `_last_log_line` are folded in.
 
-Source: docstring of `PlainFirefoxSession.get_cookie`, `src/aoc_framework/users/plain_browser.py:240-333`.
+Source: docstring of `PlainFirefoxSession.get_cookie`, `src/aoc_framework/users/plain_browser.py:242-336`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -117,7 +117,7 @@ Source: docstring of `PlainFirefoxSession.get_cookie`, `src/aoc_framework/users/
 
 Closes the window and deletes the profile; never raises. The private `_wait_for_exit` and `_report_kept` are folded in.
 
-Source: docstring of `PlainFirefoxSession.quit`, `src/aoc_framework/users/plain_browser.py:335-374`.
+Source: docstring of `PlainFirefoxSession.quit`, `src/aoc_framework/users/plain_browser.py:338-377`.
 
 | case | given | expected | effects | tests | note |
 | ---- | ----- | -------- | ------- | ----- | ---- |
@@ -134,7 +134,7 @@ Source: docstring of `PlainFirefoxSession.quit`, `src/aoc_framework/users/plain_
 
 Prepares a plain Firefox sign-in; the default `driver_factory`. The private `_default_parent` is folded in.
 
-Source: docstring of `plain_firefox_factory` and `_default_parent`, `src/aoc_framework/users/plain_browser.py:177-257`.
+Source: docstring of `plain_firefox_factory` and `_default_parent`, `src/aoc_framework/users/plain_browser.py:178-286`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |

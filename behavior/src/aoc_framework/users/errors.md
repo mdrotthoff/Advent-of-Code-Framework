@@ -4,7 +4,7 @@ The error classes own their messages: each message states the user (when known),
 
 ## `MAX_SHOWN`, `SHOWN_FOLDER_LIMIT` `(constant)`
 
-Source: `src/aoc_framework/users/errors.py:23`, `src/aoc_framework/users/errors.py:429`.
+Source: `src/aoc_framework/users/errors.py:23`, `src/aoc_framework/users/errors.py:451`.
 
 | case | expected | tests | note |
 | ---- | -------- | ----- | ---- |
@@ -15,7 +15,7 @@ Source: `src/aoc_framework/users/errors.py:23`, `src/aoc_framework/users/errors.
 
 The eight reasons a data folder is refused, in the order they are checked, each with its fix sentence. No text contains a tilde.
 
-Source: `src/aoc_framework/users/errors.py:395-428`.
+Source: `src/aoc_framework/users/errors.py:415-450`.
 
 | case | expected | tests | note |
 | ---- | -------- | ----- | ---- |
@@ -49,7 +49,7 @@ Source: `src/aoc_framework/users/errors.py:40-57`.
 
 The base class: `__init__(message, details)`, `details` (a copy) and `__reduce__`.
 
-Source: docstrings of `UserError`, `src/aoc_framework/users/errors.py:60-86`.
+Source: docstrings of `UserError`, `src/aoc_framework/users/errors.py:60-89`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -63,7 +63,7 @@ Source: docstrings of `UserError`, `src/aoc_framework/users/errors.py:60-86`.
 
 ## Error classes (each message is the whole behavior of its class)
 
-Source: `src/aoc_framework/users/errors.py:89-537`.
+Source: `src/aoc_framework/users/errors.py:92-563`.
 
 | case | given | expected message | tests | note |
 | ---- | ----- | ---------------- | ----- | ---- |
@@ -96,7 +96,7 @@ Source: `src/aoc_framework/users/errors.py:89-537`.
 
 A refused folder: the message names the source, the folder as given (cut at 200 characters, control characters escaped) and the reason, then the fix of the matching rejection reason.
 
-Source: `src/aoc_framework/users/errors.py:431-470`.
+Source: `src/aoc_framework/users/errors.py:453-495`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |

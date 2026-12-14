@@ -4,7 +4,7 @@ Turns raw puzzle pages into the safe forms the cache stores: the shared initial 
 
 ## `ANSWER_PREFIX`, `TEMPLATE` `(constant)`
 
-Source: `src/aoc_framework/cache/pages.py:59-73`.
+Source: `src/aoc_framework/cache/pages.py:61-75`.
 
 | case | expected | tests | note |
 | ---- | -------- | ----- | ---- |
@@ -15,7 +15,7 @@ Source: `src/aoc_framework/cache/pages.py:59-73`.
 
 Structural types of what the cleanup needs from a paragraph and an article (a `bs4.Tag` satisfies both), which keeps `bs4` out of the framework's own imports.
 
-Source: `src/aoc_framework/cache/pages.py:31-56`.
+Source: `src/aoc_framework/cache/pages.py:31-58`.
 
 | case | expected | tests | note |
 | ---- | -------- | ----- | ---- |
@@ -25,7 +25,7 @@ Source: `src/aoc_framework/cache/pages.py:31-56`.
 
 Builds the shareable copy of a puzzle's initial page (fetched while part one is unsolved); the private `_build_page` and `_drop_answer_paragraphs` are folded in.
 
-Source: docstring of `clean_initial_page`, `src/aoc_framework/cache/pages.py:111-124`; `_build_page` at `src/aoc_framework/cache/pages.py:76-108`.
+Source: docstring of `clean_initial_page`, `src/aoc_framework/cache/pages.py:113-126`; `_build_page` at `src/aoc_framework/cache/pages.py:78-110`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -42,7 +42,7 @@ Source: docstring of `clean_initial_page`, `src/aoc_framework/cache/pages.py:111
 
 Builds the answer-free copy of an account's own solved page (both parts' puzzle text, no answers); it shares `_build_page` with `clean_initial_page`.
 
-Source: docstring of `sanitise_solved_page`, `src/aoc_framework/cache/pages.py:127-145`.
+Source: docstring of `sanitise_solved_page`, `src/aoc_framework/cache/pages.py:129-147`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |

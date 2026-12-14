@@ -41,7 +41,7 @@ Source: docstring of `mask_text`; `src/aoc_framework/users/redaction.py:43-56`. 
 
 Creates a filter with no registered tokens.
 
-Source: docstring of `TokenRedactionFilter.__init__`, `src/aoc_framework/users/redaction.py:69-73`.
+Source: docstring of `TokenRedactionFilter.__init__`, `src/aoc_framework/users/redaction.py:70-74`.
 
 | case | expected | tests | note |
 | ---- | -------- | ----- | ---- |
@@ -51,7 +51,7 @@ Source: docstring of `TokenRedactionFilter.__init__`, `src/aoc_framework/users/r
 
 Starts masking the token in every record the filter sees.
 
-Source: docstring of `TokenRedactionFilter.register`, `src/aoc_framework/users/redaction.py:75-82`.
+Source: docstring of `TokenRedactionFilter.register`, `src/aoc_framework/users/redaction.py:102-109`.
 
 | case | token | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -62,7 +62,7 @@ Source: docstring of `TokenRedactionFilter.register`, `src/aoc_framework/users/r
 
 Stops masking the token; an unknown token is ignored.
 
-Source: docstring of `TokenRedactionFilter.unregister`, `src/aoc_framework/users/redaction.py:84-91`.
+Source: docstring of `TokenRedactionFilter.unregister`, `src/aoc_framework/users/redaction.py:111-118`.
 
 | case | token | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -73,7 +73,7 @@ Source: docstring of `TokenRedactionFilter.unregister`, `src/aoc_framework/users
 
 Stops masking every token.
 
-Source: docstring of `TokenRedactionFilter.clear`, `src/aoc_framework/users/redaction.py:93-96`.
+Source: docstring of `TokenRedactionFilter.clear`, `src/aoc_framework/users/redaction.py:77-80`.
 
 | case | expected | tests | note |
 | ---- | -------- | ----- | ---- |
@@ -83,7 +83,7 @@ Source: docstring of `TokenRedactionFilter.clear`, `src/aoc_framework/users/reda
 
 Masks registered tokens in the record and lets it through; never drops a record.
 
-Source: docstring of `TokenRedactionFilter.filter`, `src/aoc_framework/users/redaction.py:98-115`.
+Source: docstring of `TokenRedactionFilter.filter`, `src/aoc_framework/users/redaction.py:82-99`.
 
 | case | record | registered | expected | effects | tests | note |
 | ---- | ------ | ---------- | -------- | ------- | ----- | ---- |
@@ -98,7 +98,7 @@ Source: docstring of `TokenRedactionFilter.filter`, `src/aoc_framework/users/red
 
 Attaches the shared filter to the `aocd` logger and to each `aocd.*` logger that exists; attaching again is harmless.
 
-Source: docstring of `attach_to_aocd_loggers`, `src/aoc_framework/users/redaction.py:121-138`.
+Source: docstring of `attach_to_aocd_loggers`, `src/aoc_framework/users/redaction.py:123-140`.
 
 | case | given | expected | effects | tests | note |
 | ---- | ----- | -------- | ------- | ----- | ---- |
@@ -110,7 +110,7 @@ Source: docstring of `attach_to_aocd_loggers`, `src/aoc_framework/users/redactio
 
 The one shared filter instance.
 
-Source: `src/aoc_framework/users/redaction.py:118`.
+Source: `src/aoc_framework/users/redaction.py:120`.
 
 | case | expected | tests | note |
 | ---- | -------- | ----- | ---- |

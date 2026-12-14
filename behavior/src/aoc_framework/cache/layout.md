@@ -53,7 +53,7 @@ Source: docstring of `PuzzlePaths`, `src/aoc_framework/cache/layout.py:98-125`.
 
 The cache layout of one account under one data folder; the account id is checked when the object is built.
 
-Source: docstring of `CacheLayout`, `src/aoc_framework/cache/layout.py:128-155`.
+Source: docstring of `CacheLayout`, `src/aoc_framework/cache/layout.py:128-157`.
 
 | case | account_id | expected | tests | note |
 | ---- | ---------- | -------- | ----- | ---- |

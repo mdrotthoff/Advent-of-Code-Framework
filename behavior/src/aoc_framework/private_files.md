@@ -69,7 +69,7 @@ Source: docstring of `write_private_atomic`, `src/aoc_framework/private_files.py
 
 A `Path` whose `write_text` is `write_private_atomic`; derived paths stay `PrivatePath`.
 
-Source: docstring of `PrivatePath`, `src/aoc_framework/private_files.py:132-163`.
+Source: docstring of `PrivatePath`, `src/aoc_framework/private_files.py:132-164`.
 
 | case | given | expected | effects | tests | note |
 | ---- | ----- | -------- | ------- | ----- | ---- |
@@ -84,7 +84,7 @@ Source: docstring of `PrivatePath`, `src/aoc_framework/private_files.py:132-163`
 
 Returns a `PrivatePath` for the same location (a subclass of `Path` cannot take keyword arguments, so this is the keyword entry).
 
-Source: docstring of `private_path`, `src/aoc_framework/private_files.py:166-179`.
+Source: docstring of `private_path`, `src/aoc_framework/private_files.py:167-180`.
 
 | case | given | expected | effects | tests | note |
 | ---- | ----- | -------- | ------- | ----- | ---- |
