@@ -58,7 +58,7 @@ COOKIE_QUERY = (
     "ORDER BY lastAccessed DESC LIMIT 1"
 )
 
-log = logging.getLogger(__name__)
+logger = logging.getLogger(__name__)
 
 
 def read_session_cookie(profile: Path) -> str | None:
@@ -207,13 +207,13 @@ class PlainFirefoxSession:
         try:
             # Firefox's error output goes to a file in the (owner-only) profile, so a
             # failure to start can be explained; it is deleted with the profile.
-            with (profile / START_LOG).open("wb") as log:
+            with (profile / START_LOG).open("wb") as logger:
                 self._started = self._monotonic()
                 self._process = self._popen(
                     build_command(firefox=self._firefox, profile=profile, url=url),
                     stdin=subprocess.DEVNULL,
                     stdout=subprocess.DEVNULL,
-                    stderr=log,
+                    stderr=logger,
                 )
         except OSError as error:
             shutil.rmtree(profile, ignore_errors=True)
@@ -276,7 +276,7 @@ class PlainFirefoxSession:
         try:
             shutil.rmtree(profile)
         except OSError:
-            log.debug("could not delete the temporary profile")
+            logger.debug("could not delete the temporary profile")
             self._report_kept(profile=profile, reason="it could not be deleted")
 
     # Private methods

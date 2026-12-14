@@ -42,7 +42,7 @@ if TYPE_CHECKING:
     from collections.abc import Generator, Mapping
     from pathlib import Path
 
-log = logging.getLogger(__name__)
+logger = logging.getLogger(__name__)
 
 FILENAME = "accounts.json"
 FORMAT = 1
@@ -282,7 +282,7 @@ class AccountsFile(JsonStore[Entry]):
     @staticmethod
     def _warn_and_use(entries: dict[str, Entry]) -> dict[str, Entry]:
         """Log one warning (naming the file, never a value) and return ``entries``."""
-        log.warning(
+        logger.warning(
             "could not create %s from the old files; using the old files as they "
             "are for now",
             FILENAME,

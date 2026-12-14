@@ -49,7 +49,7 @@ SESSION_COOKIE = "session"
 DEFAULT_LOGIN_TIMEOUT = 300.0
 DEFAULT_POLL_INTERVAL = 1.0
 
-log = logging.getLogger(__name__)
+logger = logging.getLogger(__name__)
 
 
 class DriverSession(Protocol):
@@ -143,7 +143,7 @@ def _close(driver: DriverSession) -> None:
     try:
         driver.quit()
     except Exception:  # noqa: BLE001  # closing is best effort, see above
-        log.debug("the browser did not close cleanly")
+        logger.debug("the browser did not close cleanly")
 
 
 def _preconditions(operation: str) -> None:

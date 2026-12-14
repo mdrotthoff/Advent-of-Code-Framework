@@ -26,7 +26,7 @@ from aoc_framework.users._aocd import Example
 if TYPE_CHECKING:
     from pathlib import Path
 
-log = logging.getLogger(__name__)
+logger = logging.getLogger(__name__)
 
 VERSION = 1
 PARTS = ("a", "b")
@@ -95,7 +95,7 @@ def read_shared_examples(path: Path) -> SharedExamples | None:
     except (OSError, UnicodeDecodeError, json.JSONDecodeError):
         value = None
     if not _is_valid(value=value):
-        log.warning("ignoring the damaged shared example file %s", path.name)
+        logger.warning("ignoring the damaged shared example file %s", path.name)
         return None
     return value  # type: ignore[return-value]  # validated by _is_valid above
 
