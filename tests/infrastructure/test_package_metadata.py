@@ -17,6 +17,8 @@ EMAIL = re.compile(r"[^@\s]+@[^@\s]+\.[^@\s]+")
 KEYWORDS = ["advent-of-code", "aocd", "aoc", "puzzle", "cache", "multi-user"]
 CLASSIFIERS = [
     "Operating System :: POSIX",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
     "Programming Language :: Python :: 3.15",
 ]
 URL_NAMES = {"Homepage", "Repository", "Changelog", "Issues"}

@@ -4,7 +4,7 @@ Workspace for the local framework (`aoc_framework`) that is also an installable 
 
 ## Development
 
-Python 3.15, managed with [uv](https://docs.astral.sh/uv/). Ruff, Pyrefly, Spec Kit (`specify`) and pre-commit are used from the global install.
+Python 3.13, 3.14 and 3.15 are supported; 3.15 is the development default (`.python-version`). The interpreters are managed with [uv](https://docs.astral.sh/uv/) and the older two can be installed into the git-ignored `python/` folder (`uv python install 3.13 3.14 3.15 --install-dir python`, one environment per version in `python/venv-<version>`). CI runs `lint` and `test` once per version. Ruff, Pyrefly, Spec Kit (`specify`) and pre-commit are used from the global install.
 
 ```bash
 uv sync                          # create .venv and install dependencies
@@ -21,7 +21,7 @@ Runtime data (tokens, cached pages, puzzle inputs, and the settings file `config
 
 ## The framework package
 
-The repository has one project file. It describes the distribution **`advent-of-code-framework`**, imported as **`aoc_framework`** (MIT licence, Python 3.15 or later, POSIX systems only: it uses file locks and owner-only modes). Only `aoc_framework` is built into it: the solutions (`aoc`) and helpers (`utils`) stay in the repository, the framework imports nothing from them, and there is no command-line program.
+The repository has one project file. It describes the distribution **`advent-of-code-framework`**, imported as **`aoc_framework`** (MIT licence, Python 3.13 or later, POSIX systems only: it uses file locks and owner-only modes). Only `aoc_framework` is built into it: the solutions (`aoc`) and helpers (`utils`) stay in the repository, the framework imports nothing from them, and there is no command-line program.
 
 ```bash
 uv build                                     # a wheel and a source distribution in dist/ (git-ignored)

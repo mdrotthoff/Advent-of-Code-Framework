@@ -158,3 +158,30 @@ def test_ruff_lints_every_test_tree(repository_root: Path) -> None:
     excluded = ruff["extend-exclude"]
     assert not [entry for entry in excluded if entry.startswith("tests")]
     assert "force-exclude" not in ruff
+
+
+@pytest.mark.infrastructure
+def test_the_project_supports_python_313_and_newer(repository_root: Path) -> None:
+    """Show that the project and the lock file both say ``>=3.13``."""
+    # Act
+    declared = project(root=repository_root)["project"]["requires-python"]
+    lock = tomllib.loads((repository_root / "uv.lock").read_text(encoding="utf-8"))
+
+    # Assert
+    assert declared == ">=3.13"
+    assert lock["requires-python"] == declared
+
+
+@pytest.mark.infrastructure
+def test_pyrefly_defaults_to_the_development_version(repository_root: Path) -> None:
+    """Show that pyrefly checks the development version unless a job overrides it.
+
+    The CI jobs and the documented per-version command pass ``--python-version``;
+    the pre-commit hook and a plain ``pyrefly check`` use this setting.
+    """
+    # Act
+    pyrefly = project(root=repository_root)["tool"]["pyrefly"]
+    development = (repository_root / ".python-version").read_text(encoding="utf-8")
+
+    # Assert
+    assert pyrefly["python-version"] == development.strip() == "3.15"
