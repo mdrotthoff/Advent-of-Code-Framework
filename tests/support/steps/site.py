@@ -1,18 +1,21 @@
 """Shared steps of the site scenarios (requests, identification, policy)."""
 
+# Standard libraries
 import datetime as dt
 
+# Third-party packages
 from aocd.utils import http
 from pytest_bdd import given, parsers, then, when
+from time_machine import TimeMachineFixture
+
+# Local application
+from aoc_framework.site.identity import DEFAULT_CONTACT_EMAIL, user_agent
+from aoc_framework.users._aocd import aocd_get_owner
 from tests.support.clocks import FakeClock
 from tests.support.fake_site import (
     FakeAccount,
     FakeAdvent,
 )
-from time_machine import TimeMachineFixture
-
-from aoc_framework.site.identity import DEFAULT_CONTACT_EMAIL, user_agent
-from aoc_framework.users._aocd import aocd_get_owner
 
 PAGE = "https://adventofcode.com/2016/day/6"
 

@@ -2,11 +2,14 @@
 
 from __future__ import annotations
 
+# Standard libraries
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+# Third-party packages
 import pytest
 
+# Local application
 from aoc_framework.cache.errors import PageNotRecognisedError
 from aoc_framework.cache.pages import clean_initial_page
 from aoc_framework.private_files import PrivatePath
@@ -17,10 +20,10 @@ if TYPE_CHECKING:
     from unittest.mock import MagicMock
 
     from pytest_mock import MockerFixture
-    from tests.support.fake_site import FakeAccount, FakeAdvent, PageBuilders
 
     from aoc_framework.cache import CachedPuzzle
     from aoc_framework.users.models import AocUser
+    from tests.support.fake_site import FakeAccount, FakeAdvent, PageBuilders
 
 YEAR = 2016
 DAY = 6

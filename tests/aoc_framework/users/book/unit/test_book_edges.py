@@ -2,11 +2,14 @@
 
 from __future__ import annotations
 
+# Standard libraries
 import logging
 from typing import TYPE_CHECKING, cast
 
+# Third-party packages
 import pytest
 
+# Local application
 from aoc_framework.users.book import AccountBook, derived_name_of
 from aoc_framework.users.errors import DamagedTokenFileError, NameNotDerivableError
 from aoc_framework.users.models import AccountDetails

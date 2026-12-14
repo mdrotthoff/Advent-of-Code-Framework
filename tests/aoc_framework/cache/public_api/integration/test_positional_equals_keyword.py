@@ -8,12 +8,15 @@ through an alias, the documented form, so the call-site guard stays green.
 
 from __future__ import annotations
 
+# Standard libraries
 from types import SimpleNamespace
 from typing import TYPE_CHECKING, Any
 
+# Third-party packages
 import pytest
 from aocd.models import User
 
+# Local application
 from aoc_framework.cache import (
     CacheDirectoryError,
     CachedPuzzle,

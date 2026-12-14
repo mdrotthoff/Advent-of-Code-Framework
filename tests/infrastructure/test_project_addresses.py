@@ -9,12 +9,17 @@ the tracked files at run time and the old path is built from the group name, so 
 file holds no address of the project.
 """
 
+# Standard libraries
 import re
 import tomllib
 import urllib.parse
 from pathlib import Path
 
+# Third-party packages
 import pytest
+
+# Local application
+# None
 
 # Change-log and issues suffixes by host; any other host is a GitLab instance.
 GITHUB_SUFFIXES = ("/blob/main/CHANGELOG.md", "/issues")

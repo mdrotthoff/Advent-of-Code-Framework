@@ -8,6 +8,7 @@ of this folder, loaded by path (tests run with ``--import-mode=importlib``, so
 siblings cannot be imported).
 """
 
+# Standard libraries
 import importlib.util
 import os
 import re
@@ -17,7 +18,11 @@ import sys
 from pathlib import Path
 from types import ModuleType
 
+# Third-party packages
 import pytest
+
+# Local application
+# None
 
 HERE = Path(__file__).resolve().parent
 REPOSITORY = HERE.parents[1]

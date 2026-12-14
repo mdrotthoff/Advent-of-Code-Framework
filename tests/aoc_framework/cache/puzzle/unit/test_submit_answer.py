@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+# Standard libraries
 import datetime as dt
 import json
 import logging
@@ -10,10 +11,12 @@ import webbrowser
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
+# Third-party packages
 import pytest
 import urllib3
 from aocd.models import Puzzle
 
+# Local application
 from aoc_framework.site.errors import (
     PuzzleNotUnlockedError,
     SubmissionRejectedError,
@@ -28,10 +31,10 @@ if TYPE_CHECKING:
     from unittest.mock import MagicMock
 
     from pytest_mock import MockerFixture
-    from tests.support.fake_site import FakeAccount, ReplyBuilders, SiteReply
     from time_machine import TimeMachineFixture
 
     from aoc_framework.cache import CachedPuzzle
+    from tests.support.fake_site import FakeAccount, ReplyBuilders, SiteReply
 
 YEAR = 2016
 DAY = 6

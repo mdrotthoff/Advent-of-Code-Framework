@@ -4,8 +4,13 @@ Every string that matches a scan pattern is built at run time, never written as 
 literal, so this file never matches itself.
 """
 
+# Standard libraries
+# None
+
+# Third-party packages
 import pytest
 
+# Local application
 from tools import history_audit as audit
 
 HEX64 = "0123456789abcdef" * 4

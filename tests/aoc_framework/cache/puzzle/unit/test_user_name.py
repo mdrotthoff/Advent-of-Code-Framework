@@ -2,16 +2,20 @@
 
 from __future__ import annotations
 
+# Standard libraries
 from typing import TYPE_CHECKING
 
+# Third-party packages
 import pytest
+
+# Local application
+# None
 
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-    from tests.support.fake_site import FakeAccount
-
     from aoc_framework.cache import CachedPuzzle
+    from tests.support.fake_site import FakeAccount
 
 
 @pytest.mark.unit

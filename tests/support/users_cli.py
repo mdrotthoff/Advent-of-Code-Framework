@@ -2,10 +2,15 @@
 
 from __future__ import annotations
 
+# Standard libraries
 import sys
 from typing import TYPE_CHECKING, Any
 
+# Third-party packages
 import pytest
+
+# Local application
+# None
 
 if TYPE_CHECKING:
     from collections.abc import Callable

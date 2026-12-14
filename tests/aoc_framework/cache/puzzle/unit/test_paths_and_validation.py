@@ -2,13 +2,16 @@
 
 from __future__ import annotations
 
+# Standard libraries
 import logging
 import os
 import stat
 from typing import TYPE_CHECKING
 
+# Third-party packages
 import pytest
 
+# Local application
 from aoc_framework.cache.errors import CacheDirectoryError, InvalidPuzzleDateError
 from aoc_framework.cache.layout import CacheLayout
 from aoc_framework.private_files import PrivatePath
@@ -18,9 +21,8 @@ if TYPE_CHECKING:
     from collections.abc import Callable, Iterator
     from pathlib import Path
 
-    from tests.support.fake_site import FakeAccount
-
     from aoc_framework.cache import CachedPuzzle
+    from tests.support.fake_site import FakeAccount
 
 DIR_MODE = 0o700
 PRIVATE_NAMES = (

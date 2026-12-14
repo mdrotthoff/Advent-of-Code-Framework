@@ -1,11 +1,14 @@
 """Unit tests: nothing but an explicit call repairs the settings (FR-010)."""
 
+# Standard libraries
 import ast
 from collections.abc import Callable
 from pathlib import Path
 
+# Third-party packages
 import pytest
 
+# Local application
 from aoc_framework.site.errors import SettingsFileDamagedError
 from aoc_framework.site.settings import (
     current_settings,

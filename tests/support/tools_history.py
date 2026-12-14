@@ -8,6 +8,7 @@ holds a hostile git configuration, so that a pin that is dropped or moved is not
 Token-like and private text is always built at run time, never written as a literal.
 """
 
+# Standard libraries
 import hashlib
 import os
 import subprocess
@@ -15,7 +16,11 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
+# Third-party packages
 import pytest
+
+# Local application
+# None
 
 __all__ = ["data_file", "folder_repo", "hostile_home", "make_repo"]
 

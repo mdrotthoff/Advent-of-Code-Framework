@@ -6,8 +6,15 @@ timings" for an example that is fast on replay. The project profile switches the
 deadline off for every property test, once, in one place.
 """
 
+# Standard libraries
+# None
+
+# Third-party packages
 import pytest
 from hypothesis import settings
+
+# Local application
+# None
 
 PROFILE_NAME = "project"
 

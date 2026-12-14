@@ -1,9 +1,12 @@
 """Unit tests for the two uniqueness rules of the combined account file."""
 
+# Standard libraries
 from typing import cast
 
+# Third-party packages
 import pytest
 
+# Local application
 from aoc_framework.users.accounts import (
     Entry,
     require_free_account,

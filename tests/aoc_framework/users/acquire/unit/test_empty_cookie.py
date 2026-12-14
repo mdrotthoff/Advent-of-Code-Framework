@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
+# Standard libraries
 from typing import TYPE_CHECKING
 
+# Third-party packages
 import pytest
 
+# Local application
 from aoc_framework.users.acquire import collect_session
 from aoc_framework.users.redaction import TOKEN_FILTER
 

@@ -2,12 +2,15 @@
 
 from __future__ import annotations
 
+# Standard libraries
 import json
 import logging
 from typing import TYPE_CHECKING, cast
 
+# Third-party packages
 import pytest
 
+# Local application
 from aoc_framework.private_files import write_private_atomic
 from aoc_framework.users.accounts import AccountsFile, build_entries
 from aoc_framework.users.errors import DamagedTokenFileError

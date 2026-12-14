@@ -5,10 +5,15 @@ status table of ``PYTEST.md`` is gone. Mark names are built by concatenation, so
 this file never matches the check it makes on ``CLAUDE.md``.
 """
 
+# Standard libraries
 import json
 import re
 
+# Third-party packages
 import pytest
+
+# Local application
+# None
 
 STANDARD = "PYTEST.md"
 CLAUDE = "CLAUDE.md"

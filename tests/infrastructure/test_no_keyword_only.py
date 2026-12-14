@@ -8,12 +8,17 @@ honours ``REPOSITORY_ROOT``); the run-time check inspects the exported names.
 
 from __future__ import annotations
 
+# Standard libraries
 import ast
 import importlib
 import inspect
 from typing import TYPE_CHECKING
 
+# Third-party packages
 import pytest
+
+# Local application
+# None
 
 if TYPE_CHECKING:
     from pathlib import Path

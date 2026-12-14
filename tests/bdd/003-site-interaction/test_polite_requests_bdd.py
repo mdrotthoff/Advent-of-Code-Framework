@@ -1,5 +1,6 @@
 """BDD: every request is identified and spaced (US1; FR-001 to FR-003)."""
 
+# Standard libraries
 import itertools
 import threading
 import time
@@ -10,9 +11,14 @@ from collections.abc import (  # pytest-bdd reads annotations at run time
 from pathlib import Path  # pytest-bdd reads annotations at run time
 from typing import Any
 
+# Third-party packages
 import pytest
 from aocd.utils import http
 from pytest_bdd import given, parsers, scenarios, then, when
+
+# Local application
+from aoc_framework.site import policy
+from aoc_framework.site.gate import RequestGate
 from tests.support.clocks import (  # pytest-bdd reads annotations at run time
     FakeClock,
     FakeSleeper,
@@ -21,9 +27,6 @@ from tests.support.fake_site import (  # pytest-bdd reads annotations at run tim
     FakeAccount,
     FakeAdvent,
 )
-
-from aoc_framework.site import policy
-from aoc_framework.site.gate import RequestGate
 
 pytestmark = pytest.mark.bdd
 

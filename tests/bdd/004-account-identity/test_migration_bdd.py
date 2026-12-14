@@ -1,18 +1,21 @@
 """BDD: the first read migrates the old files (scenarios 9 and 10, FR-026)."""
 
+# Standard libraries
 import contextlib
 from collections.abc import Callable  # pytest-bdd reads annotations at run time
 from pathlib import Path  # pytest-bdd reads annotations at run time
 from typing import Any
 
+# Third-party packages
 import pytest
 from pytest_bdd import given, parsers, scenarios, then, when
+
+# Local application
+from aoc_framework.users.accounts import AccountsFile
+from aoc_framework.users.store_core import LockSettings, exclusive_lock
 from tests.support.data_folder import (
     LegacyFiles,  # pytest-bdd reads annotations at run time
 )
-
-from aoc_framework.users.accounts import AccountsFile
-from aoc_framework.users.store_core import LockSettings, exclusive_lock
 
 pytestmark = pytest.mark.bdd
 

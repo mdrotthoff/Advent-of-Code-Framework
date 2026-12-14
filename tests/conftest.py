@@ -9,10 +9,15 @@ Rules (constitution Principle VIII, ``PYTEST.md`` section 4):
     * ``debug`` tests are skipped unless ``--run-debug`` or ``--run-all`` is given.
 """
 
+# Standard libraries
 from pathlib import Path
 
+# Third-party packages
 import pytest
 from hypothesis import settings
+
+# Local application
+# None
 
 TEST_TYPES = frozenset({"unit", "integration", "bdd", "infrastructure"})
 STACKING_MARKS = frozenset({"slow", "debug", "flaky"})

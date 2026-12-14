@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
+# Standard libraries
 from typing import TYPE_CHECKING
 
+# Third-party packages
 import pytest
 
+# Local application
 from aoc_framework.users.plain_browser import build_command, choose_profile_parent
 
 if TYPE_CHECKING:

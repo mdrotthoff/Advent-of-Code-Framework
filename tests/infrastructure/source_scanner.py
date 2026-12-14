@@ -15,11 +15,18 @@ The module uses none of the forms it looks for, so it also runs on 3.13.
 
 from __future__ import annotations
 
+# Standard libraries
 import ast
 import io
 import sys
 import tokenize
 from typing import TYPE_CHECKING, NamedTuple
+
+# Third-party packages
+# None
+
+# Local application
+# None
 
 if TYPE_CHECKING:
     from collections.abc import Iterator

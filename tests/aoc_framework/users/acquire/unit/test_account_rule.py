@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
+# Standard libraries
 from typing import TYPE_CHECKING
 
+# Third-party packages
 import pytest
 
+# Local application
 from aoc_framework.users.acquire import refresh_token
 from aoc_framework.users.errors import (
     AccountAlreadyRegisteredError,
@@ -22,10 +25,9 @@ if TYPE_CHECKING:
     from collections.abc import Callable
     from pathlib import Path
 
+    from aoc_framework.users.models import AccountDetails
     from tests.support.fake_owner import OwnerFake
     from tests.support.users_cli import FakeDriverFactory, FakeSleep
-
-    from aoc_framework.users.models import AccountDetails
 
 OLD_TOKEN = "0ld0ld0ld0ld0ld0"
 NEW_TOKEN = "n3wn3wn3wn3wn3wn"

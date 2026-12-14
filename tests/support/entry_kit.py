@@ -2,21 +2,23 @@
 
 from __future__ import annotations
 
+# Standard libraries
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
+# Third-party packages
 import pytest
 
+# Local application
 from aoc_framework.users.manual import enter_token
 
 if TYPE_CHECKING:
     from collections.abc import Callable
     from pathlib import Path
 
+    from aoc_framework.users.registration import Registration
     from tests.support.fake_owner import OwnerFake
     from tests.support.users_cli import FakePrompt
-
-    from aoc_framework.users.registration import Registration
 
 __all__ = ["entry"]
 

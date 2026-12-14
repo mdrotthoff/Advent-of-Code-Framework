@@ -1,22 +1,25 @@
 """BDD: a user's puzzle data is organised by account and year (US1)."""
 
+# Standard libraries
 import stat
 from collections.abc import Callable  # pytest-bdd reads annotations at run time
 from pathlib import Path  # pytest-bdd reads annotations at run time
 
+# Third-party packages
 import pytest
 from pytest_bdd import given, parsers, scenarios, then, when
-from tests.support.fake_site import (  # pytest-bdd reads annotations at run time
-    FakeAccount,
-    FakeAdvent,
-)
 
+# Local application
 from aoc_framework.cache.errors import InvalidPuzzleDateError
 from aoc_framework.cache.puzzle import CachedPuzzle
 from aoc_framework.users.models import (
     AocUser,  # pytest-bdd reads annotations at run time
 )
 from aoc_framework.users.registry import check_token, get_user, replace_token
+from tests.support.fake_site import (  # pytest-bdd reads annotations at run time
+    FakeAccount,
+    FakeAdvent,
+)
 
 pytestmark = pytest.mark.bdd
 

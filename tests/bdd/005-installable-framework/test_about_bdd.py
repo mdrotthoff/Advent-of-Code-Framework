@@ -1,10 +1,13 @@
 """BDD: the package carries its own name and version (FR-012, FR-014, FR-015)."""
 
+# Standard libraries
 import re
 
+# Third-party packages
 import pytest
 from pytest_bdd import given, parsers, scenarios, then, when
 
+# Local application
 import aoc_framework
 from aoc_framework import _about
 from aoc_framework.site.identity import user_agent

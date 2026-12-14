@@ -1,12 +1,15 @@
 """Unit tests for the opening moment of a puzzle and the guard (FR-005, FR-006)."""
 
+# Standard libraries
 import datetime as dt
 
+# Third-party packages
 import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 from time_machine import TimeMachineFixture
 
+# Local application
 from aoc_framework.cache.errors import InvalidPuzzleDateError
 from aoc_framework.site.errors import PuzzleNotUnlockedError
 from aoc_framework.site.unlock import (

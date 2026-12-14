@@ -6,6 +6,7 @@ that every public entry point that can reach aocd's folder stops with
 the network (FR-018, FR-019, SC-007).
 """
 
+# Standard libraries
 import json
 import os
 import shutil
@@ -15,8 +16,10 @@ import sys
 import sysconfig
 from pathlib import Path
 
+# Third-party packages
 import pytest
 
+# Local application
 from aoc_framework.users import (
     DataFolderNotFoundError,
     DataFolderRejectedError,

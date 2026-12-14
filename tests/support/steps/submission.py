@@ -1,5 +1,6 @@
 """Shared steps of the submission scenarios (answers and too-soon waits)."""
 
+# Standard libraries
 import json
 import logging
 import re
@@ -8,17 +9,19 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
+# Third-party packages
 import pytest
 from pytest_bdd import given, parsers, then, when
+
+# Local application
+from aoc_framework.site.settings import clear_wait_limit, set_wait_limit
+from aoc_framework.users.models import AocUser
 from tests.support.fake_site import (
     FakeAccount,
     FakeAdvent,
     ReplyBuilders,
     SiteReply,
 )
-
-from aoc_framework.site.settings import clear_wait_limit, set_wait_limit
-from aoc_framework.users.models import AocUser
 
 TOO_SOON = re.compile(r"too soon (\d+)s")
 

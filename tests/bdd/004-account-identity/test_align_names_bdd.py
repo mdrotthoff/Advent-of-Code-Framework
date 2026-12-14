@@ -1,5 +1,6 @@
 """BDD: names match accounts and can be aligned (US2, FR-017 to FR-021)."""
 
+# Standard libraries
 import contextlib
 from collections.abc import (  # pytest-bdd reads annotations at run time
     Callable,
@@ -8,12 +9,11 @@ from collections.abc import (  # pytest-bdd reads annotations at run time
 from pathlib import Path  # pytest-bdd reads annotations at run time
 from typing import Any
 
+# Third-party packages
 import pytest
 from pytest_bdd import given, parsers, scenarios, then, when
-from tests.support.fake_owner import (
-    OwnerFake,  # pytest-bdd reads annotations at run time
-)
 
+# Local application
 from aoc_framework.users import UserSummary, registry
 from aoc_framework.users.registry import (
     align_user_name,
@@ -22,6 +22,9 @@ from aoc_framework.users.registry import (
     remove_user,
 )
 from aoc_framework.users.store_core import LockSettings, exclusive_lock
+from tests.support.fake_owner import (
+    OwnerFake,  # pytest-bdd reads annotations at run time
+)
 
 pytestmark = pytest.mark.bdd
 

@@ -5,9 +5,14 @@ test files and their helper modules, with no test sub-folder and no legacy list 
 guards are strict since the close-out of feature 013).
 """
 
+# Standard libraries
 from pathlib import Path
 
+# Third-party packages
 import pytest
+
+# Local application
+# None
 
 TESTS_ROOT = Path(__file__).resolve().parents[1]
 FLAT = "infrastructure"

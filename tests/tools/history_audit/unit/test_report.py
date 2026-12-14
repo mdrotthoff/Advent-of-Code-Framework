@@ -3,10 +3,13 @@
 Private terms and tokens are made up or built at run time.
 """
 
+# Standard libraries
 from pathlib import Path
 
+# Third-party packages
 import pytest
 
+# Local application
 from tools import history_audit as audit
 
 TERMS = ("acme-secret-host", "jqexample")

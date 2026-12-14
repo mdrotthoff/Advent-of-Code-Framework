@@ -2,23 +2,26 @@
 
 from __future__ import annotations
 
+# Standard libraries
 import datetime as dt
 from typing import TYPE_CHECKING
 
+# Third-party packages
 import pytest
 from aocd.exceptions import PuzzleLockedError
 
+# Local application
 from aoc_framework.site.errors import PuzzleNotUnlockedError
 
 if TYPE_CHECKING:
     from collections.abc import Callable
     from pathlib import Path
 
-    from tests.support.fake_site import FakeAccount, FakeAdvent
     from time_machine import TimeMachineFixture
 
     from aoc_framework.cache import CachedPuzzle
     from aoc_framework.users.models import AocUser
+    from tests.support.fake_site import FakeAccount, FakeAdvent
 
 YEAR = 2025
 DAY = 3

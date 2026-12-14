@@ -2,13 +2,16 @@
 
 from __future__ import annotations
 
+# Standard libraries
 import subprocess
 import sys
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+# Third-party packages
 import pytest
 
+# Local application
 from aoc_framework.users import registry
 from aoc_framework.users.errors import DamagedTokenFileError, LockTimeoutError
 from aoc_framework.users.registry import (
@@ -24,9 +27,8 @@ from aoc_framework.users.store import LockSettings
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-    from tests.support.fake_owner import OwnerFake
-
     from aoc_framework.users.models import OwnerLookup
+    from tests.support.fake_owner import OwnerFake
 
 REPO_ROOT = Path(__file__).resolve().parents[5]
 TOKEN = "dddd4444dddd4444"

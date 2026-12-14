@@ -1,16 +1,19 @@
 """What the BDD scenarios of the site and the cache share: people, users, results."""
 
+# Standard libraries
 import webbrowser
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
+# Third-party packages
 import pytest
+
+# Local application
+from aoc_framework.users.models import AocUser
 from tests.support.fake_site import (
     FakeAccount,
 )
-
-from aoc_framework.users.models import AocUser
 
 __all__ = ["browser", "listing", "people", "results", "sleeps", "users"]
 

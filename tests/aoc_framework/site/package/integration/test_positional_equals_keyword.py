@@ -8,11 +8,14 @@ alias, the documented form, so the call-site guard stays green.
 
 from __future__ import annotations
 
+# Standard libraries
 import datetime as dt
 from typing import TYPE_CHECKING, Any
 
+# Third-party packages
 import pytest
 
+# Local application
 from aoc_framework.site import (
     InvalidSettingError,
     ProjectIdentityError,

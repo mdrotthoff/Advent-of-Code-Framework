@@ -2,20 +2,22 @@
 
 from __future__ import annotations
 
+# Standard libraries
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
+# Third-party packages
 import pytest
 
+# Local application
 from aoc_framework.users.acquire import sign_in
 
 if TYPE_CHECKING:
     from pathlib import Path
 
+    from aoc_framework.users.registration import Registration
     from tests.support.fake_owner import OwnerFake
     from tests.support.users_cli import FakeDriverFactory, FakeSleep
-
-    from aoc_framework.users.registration import Registration
 
 __all__ = ["kit"]
 

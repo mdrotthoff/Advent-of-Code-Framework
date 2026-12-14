@@ -2,9 +2,14 @@
 
 from __future__ import annotations
 
+# Standard libraries
 from typing import TYPE_CHECKING
 
+# Third-party packages
 import pytest
+
+# Local application
+# None
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterable

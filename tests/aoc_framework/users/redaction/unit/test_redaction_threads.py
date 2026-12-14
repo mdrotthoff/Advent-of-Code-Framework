@@ -2,12 +2,15 @@
 
 from __future__ import annotations
 
+# Standard libraries
 import logging
 import threading
 from typing import TYPE_CHECKING, Self
 
+# Third-party packages
 import pytest
 
+# Local application
 from aoc_framework.users.redaction import TokenRedactionFilter
 
 if TYPE_CHECKING:

@@ -3,4 +3,11 @@
 Nothing is defined here.
 """
 
+# Standard libraries
+# None
+
+# Third-party packages
+# None
+
+# Local application
 from tests.support.steps.fake_site import *  # noqa: F403

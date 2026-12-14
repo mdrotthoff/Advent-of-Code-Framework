@@ -2,16 +2,19 @@
 
 from __future__ import annotations
 
+# Standard libraries
 import json
 import math
 import stat
 from typing import TYPE_CHECKING
 
+# Third-party packages
 import pytest
 from hypothesis import HealthCheck, given
 from hypothesis import settings as hyp_settings
 from hypothesis import strategies as st
 
+# Local application
 from aoc_framework.site.errors import InvalidSettingError, SettingsFileDamagedError
 from aoc_framework.site.identity import DEFAULT_CONTACT_EMAIL
 from aoc_framework.site.settings import (

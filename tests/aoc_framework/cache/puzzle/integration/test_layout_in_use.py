@@ -2,23 +2,25 @@
 
 from __future__ import annotations
 
+# Standard libraries
 import json
 import stat
 from pathlib import Path
 from typing import TYPE_CHECKING
 from unittest.mock import patch
 
+# Third-party packages
 import pytest
 
+# Local application
 from aoc_framework.cache.puzzle import CachedPuzzle
 from aoc_framework.users.registry import add_user, check_token, get_user, replace_token
 
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-    from tests.support.fake_site import FakeAccount, FakeAdvent, PageBuilders
-
     from aoc_framework.users.models import AocUser
+    from tests.support.fake_site import FakeAccount, FakeAdvent, PageBuilders
 
 FILE_MODE = 0o600
 MAX_FILES_PER_FOLDER = 150

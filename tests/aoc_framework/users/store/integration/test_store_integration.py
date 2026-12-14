@@ -1,5 +1,6 @@
 """Integration tests: real files, real locks, and real concurrent processes."""
 
+# Standard libraries
 import os
 import stat
 import subprocess
@@ -7,8 +8,10 @@ import sys
 from functools import partial
 from pathlib import Path
 
+# Third-party packages
 import pytest
 
+# Local application
 from aoc_framework.users.errors import DamagedTokenFileError, LockTimeoutError
 from aoc_framework.users.store import (
     AccountRecord,

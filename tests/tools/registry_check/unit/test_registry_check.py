@@ -4,6 +4,7 @@ The name and version come from a made-up project file. The fake ``git`` is a scr
 patched ``PATH``. Tokens and URLs are made up or built at run time.
 """
 
+# Standard libraries
 import os
 import stat
 import sys
@@ -11,8 +12,10 @@ import time
 from collections.abc import Callable
 from pathlib import Path
 
+# Third-party packages
 import pytest
 
+# Local application
 from tools import registry_check as check
 
 NAME = "advent-of-code-framework"

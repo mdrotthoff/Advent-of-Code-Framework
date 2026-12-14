@@ -9,10 +9,15 @@ The scan reads ``src/aoc_framework`` and honours
 
 from __future__ import annotations
 
+# Standard libraries
 import re
 from typing import TYPE_CHECKING
 
+# Third-party packages
 import pytest
+
+# Local application
+# None
 
 if TYPE_CHECKING:
     from pathlib import Path

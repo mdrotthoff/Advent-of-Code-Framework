@@ -1,5 +1,6 @@
 """BDD: sign in creates the account under a derived name (US1, FR-009 to FR-015)."""
 
+# Standard libraries
 from collections.abc import (  # pytest-bdd reads annotations at run time
     Callable,
     Mapping,
@@ -7,8 +8,14 @@ from collections.abc import (  # pytest-bdd reads annotations at run time
 from pathlib import Path  # pytest-bdd reads annotations at run time
 from typing import Any
 
+# Third-party packages
 import pytest
 from pytest_bdd import given, parsers, scenarios, then, when
+
+# Local application
+from aoc_framework.users.acquire import sign_in
+from aoc_framework.users.registration import Registration
+from aoc_framework.users.registry import check_token
 from tests.support.fake_owner import (
     OwnerFake,  # pytest-bdd reads annotations at run time
 )
@@ -16,10 +23,6 @@ from tests.support.users_cli import (  # pytest-bdd reads annotations at run tim
     FakeDriverFactory,
     FakeSleep,
 )
-
-from aoc_framework.users.acquire import sign_in
-from aoc_framework.users.registration import Registration
-from aoc_framework.users.registry import check_token
 
 pytestmark = pytest.mark.bdd
 

@@ -11,10 +11,15 @@ one.
 
 from __future__ import annotations
 
+# Standard libraries
 import shutil
 from typing import TYPE_CHECKING
 
+# Third-party packages
 import pytest
+
+# Local application
+# None
 
 if TYPE_CHECKING:
     from pathlib import Path

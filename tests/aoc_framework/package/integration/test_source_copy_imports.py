@@ -5,6 +5,7 @@ chooses a data folder: the import must succeed and create nothing (FR-007, FR-01
 SC-002).
 """
 
+# Standard libraries
 import os
 import shutil
 import subprocess
@@ -12,8 +13,10 @@ import sys
 import sysconfig
 from pathlib import Path
 
+# Third-party packages
 import pytest
 
+# Local application
 from aoc_framework import _about
 from aoc_framework.site.identity import user_agent
 

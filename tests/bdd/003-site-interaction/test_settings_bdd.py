@@ -1,5 +1,6 @@
 """BDD: settings in config.json and the account record (FR-004, FR-012, FR-023-025)."""
 
+# Standard libraries
 import json
 import logging
 import stat
@@ -7,9 +8,11 @@ from collections.abc import Callable  # pytest-bdd reads annotations at run time
 from pathlib import Path  # pytest-bdd reads annotations at run time
 from typing import Any
 
+# Third-party packages
 import pytest
 from pytest_bdd import given, parsers, scenarios, then, when
 
+# Local application
 from aoc_framework.site.settings import (
     clear_wait_limit,
     current_settings,

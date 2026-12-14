@@ -4,24 +4,29 @@ The contract is ``specs/014-python-standards/contracts/guards.md``. After the do
 (and a ``from __future__`` line) a module that imports anything has the comments
 ``# Standard libraries``, ``# Third-party packages`` and ``# Local application`` in this
 order, each followed by its imports or by ``# None``. The guard scans
-``src/aoc_framework`` and ``tools`` (the tests join it in feature 014-009); the rules
-are those of ``source_scanner.py``, shared with the one-off script that inserted the
-comments. Each rule is proved by planting a violation in a temporary copy of the tree,
-never in the working tree.
+``src/aoc_framework``, ``tools`` and all of ``tests``; the rules are those of
+``source_scanner.py``, shared with the one-off script that inserted the comments.
+Each rule is proved by planting a violation in a temporary copy of the
+tree, never in the working tree.
 """
 
 from __future__ import annotations
 
+# Standard libraries
 import shutil
 from typing import TYPE_CHECKING
 
+# Third-party packages
 import pytest
+
+# Local application
+# None
 
 if TYPE_CHECKING:
     from pathlib import Path
     from types import ModuleType
 
-SCANNED = ("src/aoc_framework", "tools")
+SCANNED = ("src/aoc_framework", "tools", "tests")
 PLANTED = {
     "missing": '"""Doc."""\n\nimport os\n\nX = os\n',
     "wrong-comment": (

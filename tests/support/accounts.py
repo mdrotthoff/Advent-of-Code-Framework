@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
+# Standard libraries
 from typing import TYPE_CHECKING
 
+# Third-party packages
 import pytest
 
+# Local application
 from aoc_framework.users.models import AocUser
 from aoc_framework.users.store import AccountStore
 
@@ -13,9 +16,8 @@ if TYPE_CHECKING:
     from collections.abc import Callable
     from pathlib import Path
 
-    from tests.support.fake_site import FakeAccount, FakeAdvent
-
     from aoc_framework.users._aocd import Puzzle
+    from tests.support.fake_site import FakeAccount, FakeAdvent
 
 
 __all__ = ["make_user", "open_puzzle"]

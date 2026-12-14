@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
+# Standard libraries
 from typing import TYPE_CHECKING, cast
 
+# Third-party packages
 import pytest
 
+# Local application
 from aoc_framework.users.errors import InvalidUserNameError, UnknownUserError
 from aoc_framework.users.registry import add_user, check_token, get_user
 

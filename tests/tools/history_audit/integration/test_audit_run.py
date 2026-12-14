@@ -6,14 +6,17 @@ private terms are made up). The audit runs with a hostile git configuration in `
 
 from __future__ import annotations
 
+# Standard libraries
 import re
 import runpy
 import subprocess
 import sys
 from typing import TYPE_CHECKING
 
+# Third-party packages
 import pytest
 
+# Local application
 from tools import history_audit as audit
 
 if TYPE_CHECKING:

@@ -4,9 +4,14 @@
 ``tools`` only, and their tests keep ``unit/`` and ``integration/`` folders below them.
 """
 
+# Standard libraries
 from pathlib import Path
 
+# Third-party packages
 import pytest
+
+# Local application
+# None
 
 TESTS_ROOT = Path(__file__).resolve().parents[1]
 REMOVED_FOLDERS = ("aoc", "utils", "src")

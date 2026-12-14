@@ -7,7 +7,14 @@ uses (plain, quoted and ``[a, b]`` values, block lists with ``- ``); anything el
 reason to extend this reader and its tests, not to guess.
 """
 
+# Standard libraries
 import re
+
+# Third-party packages
+# None
+
+# Local application
+# None
 
 TOP_KEY = re.compile(r"^([A-Za-z_][\w.-]*):(?:\s|$)")
 CREDENTIAL_KEY = re.compile(r"pass|token|secret|user", re.IGNORECASE)

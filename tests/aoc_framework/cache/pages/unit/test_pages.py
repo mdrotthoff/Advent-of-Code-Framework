@@ -2,15 +2,18 @@
 
 from __future__ import annotations
 
+# Standard libraries
 import html
 from typing import TYPE_CHECKING
 
+# Third-party packages
 import pytest
 from aocd.examples import Example, Page
 from aocd_example_parser import reference
 from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
 
+# Local application
 from aoc_framework.cache.errors import PageNotRecognisedError
 from aoc_framework.cache.pages import clean_initial_page, sanitise_solved_page
 

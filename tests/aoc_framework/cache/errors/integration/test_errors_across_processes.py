@@ -1,5 +1,6 @@
 """Integration test: cache errors cross a real process boundary intact."""
 
+# Standard libraries
 import base64
 import os
 import pickle
@@ -7,8 +8,10 @@ import subprocess
 import sys
 from pathlib import Path
 
+# Third-party packages
 import pytest
 
+# Local application
 from aoc_framework.cache.errors import (
     CacheDirectoryError,
     InitialPageUnavailableError,

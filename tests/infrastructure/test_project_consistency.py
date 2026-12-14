@@ -8,6 +8,7 @@ framework equal. Both read files under ``repository_root`` and never import the 
 so a mutation run can aim them at a copy.
 """
 
+# Standard libraries
 import ast
 import re
 import sys
@@ -15,7 +16,11 @@ import tomllib
 from pathlib import Path
 from types import ModuleType
 
+# Third-party packages
 import pytest
+
+# Local application
+# None
 
 EXPECTED_DEPENDENCIES = [
     "advent-of-code-data>=2.2.1,<3",

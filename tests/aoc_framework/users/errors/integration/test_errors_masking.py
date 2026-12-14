@@ -1,9 +1,12 @@
 """Integration tests: errors logged under the filter keep tokens out (FR-007)."""
 
+# Standard libraries
 import logging
 
+# Third-party packages
 import pytest
 
+# Local application
 from aoc_framework.users.errors import UserError
 from aoc_framework.users.redaction import TOKEN_FILTER, attach_to_aocd_loggers
 

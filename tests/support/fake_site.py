@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+# Standard libraries
 import re
 import time
 import webbrowser
@@ -10,9 +11,13 @@ from dataclasses import dataclass
 from html.parser import HTMLParser
 from typing import TYPE_CHECKING, Literal
 
+# Third-party packages
 import pytest
 from aocd.utils import get_owner, http
 from werkzeug.wrappers import Response
+
+# Local application
+# None
 
 if TYPE_CHECKING:
     from collections.abc import Callable

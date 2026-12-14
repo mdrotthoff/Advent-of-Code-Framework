@@ -7,11 +7,18 @@ annotations; this module checks what Ruff cannot see (the ``# Arrange`` / ``# Ac
 test. The guard is strict: no file is excused.
 """
 
+# Standard libraries
 import ast
 import io
 import re
 import tokenize
 from pathlib import Path
+
+# Third-party packages
+# None
+
+# Local application
+# None
 
 SCAN_ROOTS = (
     "tests/aoc_framework",

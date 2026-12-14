@@ -1,9 +1,13 @@
 """BDD: submit an answer and get a clear result (US2; FR-007 to FR-016, FR-022)."""
 
+# Standard libraries
 from typing import Any
 
+# Third-party packages
 import pytest
 from pytest_bdd import parsers, scenarios, then
+
+# Local application
 from tests.support.fake_site import (  # pytest-bdd reads annotations at run time
     FakeAccount,
     FakeAdvent,

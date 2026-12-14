@@ -5,6 +5,7 @@ files) and GitHub's release answer; the project folder and its ``origin`` are lo
 git repositories. Every output is checked for the absence of credentials.
 """
 
+# Standard libraries
 import hashlib
 import json
 import shlex
@@ -12,9 +13,11 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Protocol
 
+# Third-party packages
 import pytest
 from pytest_httpserver import HTTPServer
 
+# Local application
 from tools import release_files as rf
 
 VERSION = "0.5.0"

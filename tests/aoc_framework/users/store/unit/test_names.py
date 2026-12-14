@@ -1,7 +1,12 @@
 """Unit tests for user-name validation (FR-004)."""
 
+# Standard libraries
+# None
+
+# Third-party packages
 import pytest
 
+# Local application
 from aoc_framework.users.errors import InvalidUserNameError
 from aoc_framework.users.store import validate_name
 

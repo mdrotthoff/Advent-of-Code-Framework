@@ -4,12 +4,15 @@ The fields are read from ``pyproject.toml``. The private terms come from the aud
 file, never from a literal here, so this file holds none of them.
 """
 
+# Standard libraries
 import re
 import tomllib
 from pathlib import Path
 
+# Third-party packages
 import pytest
 
+# Local application
 from tools import history_audit as audit
 from tools import session_snapshot
 

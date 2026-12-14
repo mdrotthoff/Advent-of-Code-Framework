@@ -6,9 +6,14 @@ and behavior-file checks, the earlier records). The check reads only the files t
 git tracks. Every pattern is built by concatenation, so this file never matches itself.
 """
 
+# Standard libraries
 import re
 
+# Third-party packages
 import pytest
+
+# Local application
+# None
 
 SOLUTIONS = "src/" + "aoc"
 HELPERS = "src/" + "utils"

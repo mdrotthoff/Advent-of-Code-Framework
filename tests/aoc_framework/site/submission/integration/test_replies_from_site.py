@@ -2,12 +2,15 @@
 
 from __future__ import annotations
 
+# Standard libraries
 import json
 from typing import TYPE_CHECKING
 
+# Third-party packages
 import pytest
 from aocd.utils import http
 
+# Local application
 from aoc_framework.site.submission import (
     TOO_SOON,
     SubmitKind,
@@ -20,14 +23,13 @@ from aoc_framework.users._aocd import get_soup
 if TYPE_CHECKING:
     from collections.abc import Callable
 
+    from aoc_framework.users.models import AocUser
     from tests.support.fake_site import (
         FakeAccount,
         FakeAdvent,
         ReplyBuilders,
         SiteReply,
     )
-
-    from aoc_framework.users.models import AocUser
 
 YEAR = 2016
 DAY = 6

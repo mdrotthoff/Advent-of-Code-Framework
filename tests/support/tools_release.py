@@ -6,13 +6,17 @@ a real lock file made offline by ``uv``, and one commit on the branch ``work``. 
 summary file lives outside the repository. Token-like text is always built at run time.
 """
 
+# Standard libraries
 import os
 import shutil
 import subprocess
 from dataclasses import dataclass
 from pathlib import Path
 
+# Third-party packages
 import pytest
+
+# Local application
 from tests.support.tools_snapshot import Kit
 
 __all__ = ["release_project"]

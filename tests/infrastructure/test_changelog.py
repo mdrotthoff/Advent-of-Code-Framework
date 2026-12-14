@@ -5,10 +5,13 @@ its own parser on purpose, so a defect in ``tools/release.py`` cannot hide a bad
 log. Token-like text is built at run time.
 """
 
+# Standard libraries
 import re
 
+# Third-party packages
 import pytest
 
+# Local application
 from tools import session_snapshot
 
 HEADING = re.compile(r"^## \[(\d+\.\d+\.\d+)\] - (\d{4}-\d{2}-\d{2})$")

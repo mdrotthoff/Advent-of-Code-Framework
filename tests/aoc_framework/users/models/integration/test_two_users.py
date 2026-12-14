@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
+# Standard libraries
 from typing import TYPE_CHECKING
 
+# Third-party packages
 import pytest
 
+# Local application
 from aoc_framework.users import registry
 from aoc_framework.users.errors import ExpiredTokenError
 from aoc_framework.users.registry import add_user, get_user

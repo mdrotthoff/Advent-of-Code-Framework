@@ -6,10 +6,15 @@ they should. Each test also checks that enough files were scanned, so a wrong sc
 can never make it pass vacuously.
 """
 
+# Standard libraries
 from pathlib import Path
 from types import ModuleType
 
+# Third-party packages
 import pytest
+
+# Local application
+# None
 
 # Counts recorded: 34 source modules (T001) and 204 scanned test modules (B007: the
 # aoc_framework, bdd and support trees).

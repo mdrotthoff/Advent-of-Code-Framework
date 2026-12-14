@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+# Standard libraries
 import contextlib
 import logging
 import os
@@ -10,9 +11,11 @@ import tempfile
 from dataclasses import replace
 from typing import TYPE_CHECKING, cast
 
+# Third-party packages
 import pytest
 from aocd.utils import http
 
+# Local application
 from aoc_framework.users import paths
 from aoc_framework.users.redaction import TOKEN_FILTER
 

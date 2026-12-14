@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+# Standard libraries
 import ast
 import importlib.metadata
 import inspect
@@ -9,11 +10,13 @@ from functools import cached_property
 from pathlib import Path
 from typing import TYPE_CHECKING, cast
 
+# Third-party packages
 import aocd
 import pytest
 from aocd import examples as aocd_examples
 from aocd.models import Puzzle
 
+# Local application
 from aoc_framework.cache.puzzle import CachedPuzzle
 from aoc_framework.private_files import PrivatePath
 
@@ -21,6 +24,7 @@ if TYPE_CHECKING:
     from collections.abc import Callable
 
     from pytest_mock import MockerFixture
+
     from tests.support.fake_site import FakeAccount, FakeAdvent, PageBuilders
 
 VERIFIED_VERSION = "2.2.1"

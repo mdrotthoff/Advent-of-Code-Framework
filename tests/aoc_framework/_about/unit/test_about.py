@@ -1,9 +1,12 @@
 """Unit tests for the identity constants carried by the package (FR-012, FR-014)."""
 
+# Standard libraries
 import re
 
+# Third-party packages
 import pytest
 
+# Local application
 import aoc_framework
 from aoc_framework import _about
 

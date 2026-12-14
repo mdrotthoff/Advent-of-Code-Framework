@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
+# Standard libraries
 from typing import TYPE_CHECKING
 
+# Third-party packages
 import pytest
 
+# Local application
 from aoc_framework.users.legacy import LegacyAccounts, LegacyTokens
 from aoc_framework.users.store_core import DEFAULT_LOCK_TIMEOUT, LockSettings
 

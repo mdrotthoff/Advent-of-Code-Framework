@@ -1,15 +1,18 @@
 """Shared steps that set up the fake site and register its users."""
 
+# Standard libraries
 from pathlib import Path
 
+# Third-party packages
 from pytest_bdd import given, parsers
+
+# Local application
+from aoc_framework.users.models import AocUser
+from aoc_framework.users.registry import add_user, get_user
 from tests.support.fake_site import (
     FakeAccount,
     FakeAdvent,
 )
-
-from aoc_framework.users.models import AocUser
-from aoc_framework.users.registry import add_user, get_user
 
 
 @given(parsers.parse("the fake site knows {first} and {second}"))

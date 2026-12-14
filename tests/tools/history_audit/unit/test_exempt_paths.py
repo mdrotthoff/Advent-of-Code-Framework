@@ -1,10 +1,13 @@
 """Unit tests: which data file paths may hold the private terms."""
 
+# Standard libraries
 import argparse
 from pathlib import Path
 
+# Third-party packages
 import pytest
 
+# Local application
 from tools import history_audit as audit
 
 

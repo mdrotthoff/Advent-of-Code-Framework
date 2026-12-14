@@ -1,12 +1,15 @@
 """Unit tests for the pure parts of answer submission (FR-007 to FR-010, FR-014)."""
 
+# Standard libraries
 import dataclasses
 import logging
 
+# Third-party packages
 import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
+# Local application
 from aoc_framework.site.errors import SubmissionRejectedError
 from aoc_framework.site.submission import (
     JUDGED,

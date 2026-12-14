@@ -2,17 +2,20 @@
 
 from __future__ import annotations
 
+# Standard libraries
 import hashlib
 import json
 import sys
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
+# Third-party packages
 import pytest
-from tests.support.isolation import FRAMEWORK_ENV_VAR
 
+# Local application
 from aoc_framework.users import paths
 from aoc_framework.users.paths import configure_aocd
+from tests.support.isolation import FRAMEWORK_ENV_VAR
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Generator, Mapping

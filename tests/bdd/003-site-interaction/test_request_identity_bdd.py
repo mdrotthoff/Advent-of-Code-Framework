@@ -1,18 +1,21 @@
 """BDD: the identification of every request (FR-001, FR-002, SC-001)."""
 
+# Standard libraries
 import logging
 from pathlib import Path  # pytest-bdd reads annotations at run time
 from typing import Any
 
+# Third-party packages
 import pytest
 from pytest_bdd import given, parsers, scenarios, then, when
-from tests.support.fake_site import (
-    FakeAdvent,  # pytest-bdd reads annotations at run time
-)
 
+# Local application
 from aoc_framework import _about
 from aoc_framework.site.identity import DEFAULT_CONTACT_EMAIL, user_agent
 from aoc_framework.site.settings import current_settings
+from tests.support.fake_site import (
+    FakeAdvent,  # pytest-bdd reads annotations at run time
+)
 
 pytestmark = pytest.mark.bdd
 

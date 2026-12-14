@@ -2,20 +2,22 @@
 
 from __future__ import annotations
 
+# Standard libraries
 from typing import TYPE_CHECKING
 
+# Third-party packages
 import pytest
 import time_machine
 from aocd.models import User
 
+# Local application
 from aoc_framework.users.registry import add_user, get_user, remove_user
 
 if TYPE_CHECKING:
     from pathlib import Path
 
-    from tests.support.fake_site import FakeAccount, FakeAdvent
-
     from aoc_framework.users.models import AocUser
+    from tests.support.fake_site import FakeAccount, FakeAdvent
 
 YEAR = 2016
 DAY = 6

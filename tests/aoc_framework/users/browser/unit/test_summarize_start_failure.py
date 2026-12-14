@@ -1,9 +1,14 @@
 """Unit tests for reducing a browser start failure to one short line (issue #3)."""
 
+# Standard libraries
+# None
+
+# Third-party packages
 import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
+# Local application
 from aoc_framework.users.browser import summarize_start_failure
 
 

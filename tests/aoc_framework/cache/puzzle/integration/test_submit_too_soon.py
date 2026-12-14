@@ -2,12 +2,15 @@
 
 from __future__ import annotations
 
+# Standard libraries
 import json
 import logging
 from typing import TYPE_CHECKING
 
+# Third-party packages
 import pytest
 
+# Local application
 from aoc_framework.site.errors import SubmissionTooSoonError
 from aoc_framework.site.settings import set_wait_limit
 from aoc_framework.site.submission import SubmitKind
@@ -17,10 +20,9 @@ if TYPE_CHECKING:
     from collections.abc import Callable
     from pathlib import Path
 
-    from tests.support.fake_site import FakeAccount, FakeAdvent, ReplyBuilders
-
     from aoc_framework.cache import CachedPuzzle
     from aoc_framework.users.models import AocUser
+    from tests.support.fake_site import FakeAccount, FakeAdvent, ReplyBuilders
 
 YEAR = 2016
 DAY = 6

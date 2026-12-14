@@ -8,9 +8,14 @@ excluded names, kept in ``excluded_names.py``.
 
 from __future__ import annotations
 
+# Standard libraries
 from typing import TYPE_CHECKING
 
+# Third-party packages
 import pytest
+
+# Local application
+# None
 
 if TYPE_CHECKING:
     from pathlib import Path

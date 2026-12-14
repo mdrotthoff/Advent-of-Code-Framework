@@ -1,9 +1,12 @@
 """Unit tests: the terminal and display errors name the operation (FR-011, SC-005)."""
 
+# Standard libraries
 import pickle
 
+# Third-party packages
 import pytest
 
+# Local application
 from aoc_framework import users
 from aoc_framework.users.errors import NoDisplayError, NotInteractiveError, UserError
 

@@ -2,13 +2,16 @@
 
 from __future__ import annotations
 
+# Standard libraries
 import copy
 from typing import TYPE_CHECKING, cast
 
+# Third-party packages
 import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
+# Local application
 from aoc_framework.users.errors import (
     DuplicateTokenError,
     NameInUseError,

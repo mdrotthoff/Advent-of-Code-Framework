@@ -2,12 +2,15 @@
 
 from __future__ import annotations
 
+# Standard libraries
 import fcntl
 import os
 from typing import TYPE_CHECKING
 
+# Third-party packages
 import pytest
 
+# Local application
 from aoc_framework.users.store_core import LockSettings, check_record, exclusive_lock
 
 if TYPE_CHECKING:

@@ -2,12 +2,15 @@
 
 from __future__ import annotations
 
+# Standard libraries
 import pickle
 from datetime import timedelta
 from typing import TYPE_CHECKING
 
+# Third-party packages
 import pytest
 
+# Local application
 from aoc_framework.site import errors
 from aoc_framework.site.errors import (
     InvalidSettingError,

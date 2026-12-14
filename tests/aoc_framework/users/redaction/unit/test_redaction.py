@@ -1,12 +1,15 @@
 """Unit tests for token masking and the log redaction filter (FR-007, SC-002)."""
 
+# Standard libraries
 import logging
 import string
 
+# Third-party packages
 import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
+# Local application
 from aoc_framework.users.redaction import TokenRedactionFilter, mask_text, mask_token
 
 TOKEN_ALPHABET = string.ascii_letters + string.digits

@@ -2,11 +2,14 @@
 
 from __future__ import annotations
 
+# Standard libraries
 import datetime as dt
 from typing import TYPE_CHECKING
 
+# Third-party packages
 import pytest
 
+# Local application
 from aoc_framework import _about
 from aoc_framework.site.errors import (
     InvalidSettingError,
@@ -23,10 +26,10 @@ if TYPE_CHECKING:
     from collections.abc import Callable
     from pathlib import Path
 
-    from tests.support.fake_site import FakeAccount, FakeAdvent, ReplyBuilders
     from time_machine import TimeMachineFixture
 
     from aoc_framework.cache import CachedPuzzle
+    from tests.support.fake_site import FakeAccount, FakeAdvent, ReplyBuilders
 
 YEAR = 2016
 DAY = 6

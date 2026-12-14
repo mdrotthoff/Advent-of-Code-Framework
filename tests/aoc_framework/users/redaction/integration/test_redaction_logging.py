@@ -1,10 +1,13 @@
 """Integration tests: the redaction filter on the real aocd loggers (FR-007, SC-002)."""
 
+# Standard libraries
 import logging
 
+# Third-party packages
 import aocd.utils  # noqa: F401  # imported so the real aocd loggers exist
 import pytest
 
+# Local application
 from aoc_framework.users.redaction import TOKEN_FILTER, attach_to_aocd_loggers
 
 TOKEN = "0123456789abcdef"  # made-up value, not a real token

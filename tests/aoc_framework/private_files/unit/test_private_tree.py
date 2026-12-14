@@ -2,11 +2,14 @@
 
 from __future__ import annotations
 
+# Standard libraries
 import stat
 from typing import TYPE_CHECKING
 
+# Third-party packages
 import pytest
 
+# Local application
 from aoc_framework.private_files import ensure_private_tree
 
 if TYPE_CHECKING:

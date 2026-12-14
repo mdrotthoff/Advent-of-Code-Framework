@@ -5,11 +5,16 @@ specification that added them; no ``bdd`` folder remains below ``tests/aoc_frame
 the conftests of ``tests/bdd`` register shared code and define nothing.
 """
 
+# Standard libraries
 import ast
 import re
 from pathlib import Path
 
+# Third-party packages
 import pytest
+
+# Local application
+# None
 
 TESTS_ROOT = Path(__file__).resolve().parents[1]
 BDD = "bdd"

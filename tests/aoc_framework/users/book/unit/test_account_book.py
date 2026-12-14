@@ -2,11 +2,14 @@
 
 from __future__ import annotations
 
+# Standard libraries
 import logging
 from typing import TYPE_CHECKING
 
+# Third-party packages
 import pytest
 
+# Local application
 from aoc_framework.users.accounts import AccountsFile
 from aoc_framework.users.book import AccountBook
 from aoc_framework.users.errors import (

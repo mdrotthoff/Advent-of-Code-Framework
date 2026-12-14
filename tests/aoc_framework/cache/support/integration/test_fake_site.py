@@ -2,13 +2,18 @@
 
 from __future__ import annotations
 
+# Standard libraries
 import time
 from typing import TYPE_CHECKING
 
+# Third-party packages
 import pytest
 from aocd.exceptions import DeadTokenError
 from aocd.models import Puzzle, User
 from aocd.utils import http
+
+# Local application
+# None
 
 if TYPE_CHECKING:
     from tests.support.fake_site import FakeAccount, FakeAdvent, PageBuilders

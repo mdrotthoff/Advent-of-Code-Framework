@@ -1,7 +1,12 @@
 """Unit tests for the lazy exports of ``aoc_framework.site`` (in this process)."""
 
+# Standard libraries
+# None
+
+# Third-party packages
 import pytest
 
+# Local application
 from aoc_framework import site
 from aoc_framework.site import errors, settings
 

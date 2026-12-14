@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
+# Standard libraries
 from typing import TYPE_CHECKING
 
+# Third-party packages
 import pytest
 
+# Local application
 from aoc_framework.users._aocd import Example
 
 if TYPE_CHECKING:
@@ -14,10 +17,10 @@ if TYPE_CHECKING:
     from unittest.mock import Mock
 
     from pytest_mock import MockerFixture
-    from tests.support.fake_site import FakeAccount, FakeAdvent, PageBuilders
 
     from aoc_framework.cache import CachedPuzzle
     from aoc_framework.users.models import AocUser
+    from tests.support.fake_site import FakeAccount, FakeAdvent, PageBuilders
 
 YEAR = 2016
 DAY = 6

@@ -1,12 +1,15 @@
 """BDD: the owner repairs the settings file on demand (US3, FR-007 to FR-010)."""
 
+# Standard libraries
 import json
 import threading
 from pathlib import Path
 
+# Third-party packages
 import pytest
 from pytest_bdd import given, parsers, scenarios, then, when
 
+# Local application
 from aoc_framework.site.repair import RepairReport, repair_settings
 from aoc_framework.site.settings import current_settings
 

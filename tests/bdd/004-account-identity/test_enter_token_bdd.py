@@ -1,5 +1,6 @@
 """BDD: manual token entry (US3, FR-013 to FR-015)."""
 
+# Standard libraries
 import logging
 from collections.abc import (  # pytest-bdd reads annotations at run time
     Callable,
@@ -8,17 +9,19 @@ from collections.abc import (  # pytest-bdd reads annotations at run time
 from pathlib import Path  # pytest-bdd reads annotations at run time
 from typing import Any
 
+# Third-party packages
 import pytest
 from pytest_bdd import given, parsers, scenarios, then, when
+
+# Local application
+from aoc_framework.users.manual import enter_token
+from aoc_framework.users.registration import Registration
 from tests.support.fake_owner import (
     OwnerFake,  # pytest-bdd reads annotations at run time
 )
 from tests.support.users_cli import (
     FakePrompt,  # pytest-bdd reads annotations at run time
 )
-
-from aoc_framework.users.manual import enter_token
-from aoc_framework.users.registration import Registration
 
 pytestmark = pytest.mark.bdd
 

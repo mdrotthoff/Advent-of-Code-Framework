@@ -4,9 +4,14 @@ The scan patterns of the snapshot script are built here from pieces, so this fil
 matches itself, and applied to every tracked file under the two folders.
 """
 
+# Standard libraries
 import re
 
+# Third-party packages
 import pytest
+
+# Local application
+# None
 
 HEX = "[0-9a-fA-F]"
 PATTERNS = {

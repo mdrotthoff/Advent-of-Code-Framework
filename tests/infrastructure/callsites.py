@@ -18,10 +18,17 @@ deliberate positional call, and the known limit of a scan by name. This is a pla
 module: ``tests/infrastructure/conftest.py`` loads it by path.
 """
 
+# Standard libraries
 import ast
 from collections.abc import Collection, Iterator
 from dataclasses import dataclass
 from pathlib import Path
+
+# Third-party packages
+# None
+
+# Local application
+# None
 
 SCANNED = ("src", "tests", "tools")
 FRAMEWORK = ("src", "aoc_framework")

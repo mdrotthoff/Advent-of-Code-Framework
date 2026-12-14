@@ -1,9 +1,12 @@
 """Unit tests for the account-identity errors (feature 004, contracts/errors.md)."""
 
+# Standard libraries
 import pickle
 
+# Third-party packages
 import pytest
 
+# Local application
 from aoc_framework.users import errors
 
 NEW_ERRORS = (

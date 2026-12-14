@@ -1,15 +1,18 @@
 """Self-tests of the suite-wide quiet policy and the ``real_policy`` fixture."""
 
+# Standard libraries
 import time
 from pathlib import Path
 
+# Third-party packages
 import pytest
 from aocd.utils import http
 from pytest_httpserver import HTTPServer
+
+# Local application
+from aoc_framework.site.identity import DEFAULT_CONTACT_EMAIL, user_agent
 from tests.support.clocks import FakeSleeper
 from tests.support.fake_owner import LoopbackAdvent
-
-from aoc_framework.site.identity import DEFAULT_CONTACT_EMAIL, user_agent
 
 REQUESTS = 8
 

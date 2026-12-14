@@ -1,10 +1,13 @@
 """BDD: how a verified account is registered (US1, FR-005a, FR-009 to FR-011)."""
 
+# Standard libraries
 from typing import Any
 
+# Third-party packages
 import pytest
 from pytest_bdd import given, parsers, scenarios, then, when
 
+# Local application
 from aoc_framework.users.models import AccountDetails
 from aoc_framework.users.registration import (
     Adopt,

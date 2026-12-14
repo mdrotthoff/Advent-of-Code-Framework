@@ -8,9 +8,14 @@ deleted. Phrases that must not appear are built by
 concatenation, so this file never matches itself.
 """
 
+# Standard libraries
 import re
 
+# Third-party packages
 import pytest
+
+# Local application
+# None
 
 CONSTITUTION = ".specify/memory/constitution.md"
 MINIMUM_VERSION = (4, 2, 1)

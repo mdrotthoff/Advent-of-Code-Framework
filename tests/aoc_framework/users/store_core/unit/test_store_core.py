@@ -1,7 +1,12 @@
 """Unit tests for the shared store helpers and the re-exports of ``store.py``."""
 
+# Standard libraries
+# None
+
+# Third-party packages
 import pytest
 
+# Local application
 from aoc_framework.users import store, store_core
 
 

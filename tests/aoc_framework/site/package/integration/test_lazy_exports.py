@@ -1,11 +1,16 @@
 """Integration tests: the site package exports lazily and has no import cycle."""
 
+# Standard libraries
 import os
 import subprocess
 import sys
 from pathlib import Path
 
+# Third-party packages
 import pytest
+
+# Local application
+# None
 
 REPO_ROOT = Path(__file__).resolve().parents[5]
 LAZY_SCRIPT = """

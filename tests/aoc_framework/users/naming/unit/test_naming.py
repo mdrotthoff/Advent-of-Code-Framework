@@ -2,12 +2,15 @@
 
 from __future__ import annotations
 
+# Standard libraries
 from typing import TYPE_CHECKING
 
+# Third-party packages
 import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
+# Local application
 from aoc_framework.users.errors import NameNotDerivableError
 from aoc_framework.users.models import AccountDetails
 from aoc_framework.users.naming import derive_name

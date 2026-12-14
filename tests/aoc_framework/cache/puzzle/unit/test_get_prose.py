@@ -2,13 +2,16 @@
 
 from __future__ import annotations
 
+# Standard libraries
 import logging
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+# Third-party packages
 import pytest
 from aocd.exceptions import AocdError
 
+# Local application
 from aoc_framework.cache.errors import PageNotRecognisedError
 from aoc_framework.cache.pages import clean_initial_page, sanitise_solved_page
 from aoc_framework.users._aocd import Example
@@ -18,9 +21,9 @@ if TYPE_CHECKING:
     from unittest.mock import MagicMock, Mock
 
     from pytest_mock import MockerFixture
-    from tests.support.fake_site import FakeAccount, PageBuilders
 
     from aoc_framework.cache import CachedPuzzle
+    from tests.support.fake_site import FakeAccount, PageBuilders
 
 YEAR = 2016  # a puzzle read with the example parser's default locators
 DAY = 6

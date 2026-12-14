@@ -2,13 +2,18 @@
 
 from __future__ import annotations
 
+# Standard libraries
 import re
 from typing import TYPE_CHECKING
 
+# Third-party packages
 import pytest
 import urllib3
 from aocd.exceptions import DeadTokenError
 from werkzeug.wrappers import Response
+
+# Local application
+# None
 
 if TYPE_CHECKING:
     from pytest_httpserver import HTTPServer

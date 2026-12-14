@@ -1,7 +1,12 @@
 """Unit tests for ``shorten``: a long value is never shown in full."""
 
+# Standard libraries
+# None
+
+# Third-party packages
 import pytest
 
+# Local application
 from aoc_framework.users.errors import shorten
 
 

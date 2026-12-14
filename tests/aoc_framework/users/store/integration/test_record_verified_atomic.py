@@ -1,12 +1,15 @@
 """Integration test: recording one account from many processes has one winner."""
 
+# Standard libraries
 import os
 import subprocess
 import sys
 from pathlib import Path
 
+# Third-party packages
 import pytest
 
+# Local application
 from aoc_framework.users.store import AccountStore
 
 REPO_ROOT = Path(__file__).resolve().parents[5]

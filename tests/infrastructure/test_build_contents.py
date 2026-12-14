@@ -9,6 +9,7 @@ Decision (feature 007): the source distribution holds the README (the long descr
 but not ``CHANGELOG.md``; the change log is linked by address from the project URLs.
 """
 
+# Standard libraries
 import email
 import email.message
 import tarfile
@@ -16,9 +17,11 @@ import tomllib
 import zipfile
 from pathlib import Path
 
+# Third-party packages
 import pytest
 from packaging.requirements import Requirement
 
+# Local application
 from aoc_framework import _about
 from tools import history_audit as audit
 from tools import session_snapshot

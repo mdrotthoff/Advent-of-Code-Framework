@@ -1,10 +1,14 @@
 """Self-tests of the fake site's scripted submission replies (feature 003)."""
 
+# Standard libraries
 import re
 from collections.abc import Callable
 from typing import Literal
 
+# Third-party packages
 import pytest
+
+# Local application
 from tests.support.fake_site import ReplyBuilders
 
 RIGHT = "That's the right answer!"
