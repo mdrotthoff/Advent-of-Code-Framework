@@ -59,6 +59,7 @@ def _current_settings() -> SiteSettings:
 class IdentifiedHeaders(dict[str, str]):
     """A header mapping that keeps the ``User-Agent`` equal to the identification."""
 
+    # Initialization
     def __init__(
         self,
         entries: Mapping[str, str],
@@ -68,6 +69,7 @@ class IdentifiedHeaders(dict[str, str]):
         super().__init__(entries)
         self.refresh = refresh
 
+    # Dunder methods
     def __or__(self, other: dict[str, str]) -> dict[str, str]:  # type: ignore[override]
         """Merge for one request, with the identification first made current."""
         self.refresh(self)

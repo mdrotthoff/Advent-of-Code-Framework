@@ -132,6 +132,7 @@ class AccountsFile(JsonStore[Entry]):
     it from the old files (feature 004, FR-026); the old files are never changed.
     """
 
+    # Initialization
     def __init__(self, directory: Path, lock: LockSettings | None = None) -> None:
         """Describe the file; nothing is read or created yet.
 
@@ -142,6 +143,7 @@ class AccountsFile(JsonStore[Entry]):
         super().__init__(directory=directory, filename=FILENAME, lock=lock)
         self._held = threading.local()  # per thread: is the shared lock held by us?
 
+    # Public methods
     @contextlib.contextmanager
     def locked(self) -> Generator[None]:
         """Hold the shared lock; a read inside the block then migrates without it.
@@ -179,79 +181,7 @@ class AccountsFile(JsonStore[Entry]):
         except (LockTimeoutError, OSError):
             return self._use_old_files()
 
-    def _old_files_exist(self) -> bool:
-        """Return whether a file of feature 001 is present."""
-        return any(
-            (self.directory / name).exists()
-            for name in (TOKENS_FILENAME, ACCOUNTS_FILENAME)
-        )
-
-    def _old_entries(self) -> dict[str, Entry]:
-        """Read and validate both old files and merge them."""
-        tokens = LegacyTokens(directory=self.directory).read()
-        records = LegacyAccounts(directory=self.directory).read()
-        return build_entries(tokens=tokens, records=records)
-
-    def _migrate(self) -> dict[str, Entry]:
-        """Create ``accounts.json`` from the old files; the shared lock is held."""
-        if self.path.exists():  # another program migrated while we waited
-            return JsonStore.read(self)
-        entries = self._old_entries()
-        self._require_combinable(entries=entries)
-        try:
-            self.write(entries)
-            written = JsonStore.read(self)
-        except (OSError, DamagedTokenFileError):
-            self.path.unlink(missing_ok=True)
-            return self._warn_and_use(entries=entries)
-        if written != entries:
-            self.path.unlink(missing_ok=True)
-            return self._warn_and_use(entries=entries)
-        return written
-
-    def _require_combinable(self, entries: Mapping[str, Entry]) -> None:
-        """Refuse old files whose merge would not make a valid combined file."""
-        try:
-            self._validate(raw=cast("dict[str, object]", self._document(data=entries)))
-        except DamagedTokenFileError:
-            raise DamagedTokenFileError(path=LEGACY_FILES) from None
-
-    def _use_old_files(self) -> dict[str, Entry]:
-        """Serve the old files as they are, because the new file cannot be made now."""
-        return self._warn_and_use(entries=self._old_entries())
-
-    @staticmethod
-    def _warn_and_use(entries: dict[str, Entry]) -> dict[str, Entry]:
-        """Log one warning (naming the file, never a value) and return ``entries``."""
-        log.warning(
-            "could not create %s from the old files; using the old files as they "
-            "are for now",
-            FILENAME,
-        )
-        return entries
-
-    def _document(self, data: Mapping[str, Entry]) -> object:
-        """Wrap the entries with the format number."""
-        return {"format": FORMAT, "accounts": dict(data)}
-
-    def _validate(self, raw: dict[str, object]) -> dict[str, Entry]:
-        """Check the document and return its entries with unknown keys kept."""
-        format_number = raw.get("format")
-        entries = raw.get("accounts")
-        if (
-            set(raw) != TOP_LEVEL_KEYS
-            or isinstance(format_number, bool)
-            or format_number != FORMAT
-            or not isinstance(entries, dict)
-        ):
-            raise self._damaged()
-        checked = {
-            name: self._check_entry(name=name, value=value)
-            for name, value in entries.items()
-        }
-        self._require_unique(entries=checked)
-        return checked
-
+    # Private methods
     def _check_entry(self, name: str, value: object) -> Entry:
         """Return one entry if it is well formed, else raise the damaged-file error."""
         if NAME_PATTERN.fullmatch(name) is None or not isinstance(value, dict):
@@ -272,6 +202,47 @@ class AccountsFile(JsonStore[Entry]):
             TOKEN_FILTER.register(token=token)
         return cast("Entry", dict(value))
 
+    def _document(self, data: Mapping[str, Entry]) -> object:
+        """Wrap the entries with the format number."""
+        return {"format": FORMAT, "accounts": dict(data)}
+
+    def _migrate(self) -> dict[str, Entry]:
+        """Create ``accounts.json`` from the old files; the shared lock is held."""
+        if self.path.exists():  # another program migrated while we waited
+            return JsonStore.read(self)
+        entries = self._old_entries()
+        self._require_combinable(entries=entries)
+        try:
+            self.write(entries)
+            written = JsonStore.read(self)
+        except (OSError, DamagedTokenFileError):
+            self.path.unlink(missing_ok=True)
+            return self._warn_and_use(entries=entries)
+        if written != entries:
+            self.path.unlink(missing_ok=True)
+            return self._warn_and_use(entries=entries)
+        return written
+
+    def _old_entries(self) -> dict[str, Entry]:
+        """Read and validate both old files and merge them."""
+        tokens = LegacyTokens(directory=self.directory).read()
+        records = LegacyAccounts(directory=self.directory).read()
+        return build_entries(tokens=tokens, records=records)
+
+    def _old_files_exist(self) -> bool:
+        """Return whether a file of feature 001 is present."""
+        return any(
+            (self.directory / name).exists()
+            for name in (TOKENS_FILENAME, ACCOUNTS_FILENAME)
+        )
+
+    def _require_combinable(self, entries: Mapping[str, Entry]) -> None:
+        """Refuse old files whose merge would not make a valid combined file."""
+        try:
+            self._validate(raw=cast("dict[str, object]", self._document(data=entries)))
+        except DamagedTokenFileError:
+            raise DamagedTokenFileError(path=LEGACY_FILES) from None
+
     def _require_unique(self, entries: Mapping[str, Entry]) -> None:
         """Refuse a file in which two entries share an account id or a token."""
         account_ids: set[str] = set()
@@ -285,3 +256,35 @@ class AccountsFile(JsonStore[Entry]):
                 if entry["account_id"] in account_ids:
                     raise self._damaged()
                 account_ids.add(entry["account_id"])
+
+    def _use_old_files(self) -> dict[str, Entry]:
+        """Serve the old files as they are, because the new file cannot be made now."""
+        return self._warn_and_use(entries=self._old_entries())
+
+    def _validate(self, raw: dict[str, object]) -> dict[str, Entry]:
+        """Check the document and return its entries with unknown keys kept."""
+        format_number = raw.get("format")
+        entries = raw.get("accounts")
+        if (
+            set(raw) != TOP_LEVEL_KEYS
+            or isinstance(format_number, bool)
+            or format_number != FORMAT
+            or not isinstance(entries, dict)
+        ):
+            raise self._damaged()
+        checked = {
+            name: self._check_entry(name=name, value=value)
+            for name, value in entries.items()
+        }
+        self._require_unique(entries=checked)
+        return checked
+
+    @staticmethod
+    def _warn_and_use(entries: dict[str, Entry]) -> dict[str, Entry]:
+        """Log one warning (naming the file, never a value) and return ``entries``."""
+        log.warning(
+            "could not create %s from the old files; using the old files as they "
+            "are for now",
+            FILENAME,
+        )
+        return entries

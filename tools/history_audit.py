@@ -318,6 +318,7 @@ class Parser:
     first ``@@``) and ``hunk``. In ``hunk`` and ``header`` NUL bytes are content.
     """
 
+    # Initialization
     def __init__(self) -> None:
         """Start in the idle state."""
         self.state = "idle"
@@ -326,6 +327,7 @@ class Parser:
         self.pending: bytes | None = None
         self.old_path: str | None = None
 
+    # Public methods
     def feed(self, raw: bytes) -> Iterator[Event]:
         """Yield the events of one line."""
         if self.state == "message":
@@ -346,33 +348,6 @@ class Parser:
         else:
             yield from self.feed_header(raw)
 
-    def feed_message(self, raw: bytes) -> Iterator[Event]:
-        """Collect a message line; the first NUL byte ends the message."""
-        end = raw.find(b"\x00")
-        if end < 0:
-            self.message.append(raw)
-            return
-        self.message.append(raw[:end])
-        self.state = "idle"
-        text = b"".join(self.message).decode("utf-8", errors="replace")
-        yield Message(text=text)
-
-    def start_diff(self, raw: bytes) -> Iterator[Event]:
-        """Begin the diff of one file and yield its path when it is already clear."""
-        yield from self.flush()
-        self.state = "header"
-        self.old_path = None
-        line = raw.rstrip(b"\n")
-        if line.startswith(b"diff --cc "):
-            yield PathTouched(path=read_name(line[len(b"diff --cc ") :]))
-            return
-        rest = line[len(b"diff --git ") :]
-        path = split_git_header(rest)
-        if path is None:
-            self.pending = rest
-        else:
-            yield PathTouched(path=path)
-
     def feed_header(self, raw: bytes) -> Iterator[Event]:
         """Read the ``---`` and ``+++`` lines of a header that has no clear path yet."""
         if self.pending is None:
@@ -392,11 +367,38 @@ class Parser:
             text = raw[self.columns :].removesuffix(b"\n")
             yield AddedLine(text=text.decode("utf-8", errors="replace"))
 
+    def feed_message(self, raw: bytes) -> Iterator[Event]:
+        """Collect a message line; the first NUL byte ends the message."""
+        end = raw.find(b"\x00")
+        if end < 0:
+            self.message.append(raw)
+            return
+        self.message.append(raw[:end])
+        self.state = "idle"
+        text = b"".join(self.message).decode("utf-8", errors="replace")
+        yield Message(text=text)
+
     def flush(self) -> Iterator[Event]:
         """Yield the best-effort path of a header whose path never became clear."""
         if self.pending is not None:
             rest, self.pending = self.pending, None
             yield PathTouched(path=rest.decode("utf-8", errors="replace"))
+
+    def start_diff(self, raw: bytes) -> Iterator[Event]:
+        """Begin the diff of one file and yield its path when it is already clear."""
+        yield from self.flush()
+        self.state = "header"
+        self.old_path = None
+        line = raw.rstrip(b"\n")
+        if line.startswith(b"diff --cc "):
+            yield PathTouched(path=read_name(line[len(b"diff --cc ") :]))
+            return
+        rest = line[len(b"diff --git ") :]
+        path = split_git_header(rest)
+        if path is None:
+            self.pending = rest
+        else:
+            yield PathTouched(path=path)
 
 
 def parse_stream(*, lines: Iterable[bytes]) -> Iterator[Event]:

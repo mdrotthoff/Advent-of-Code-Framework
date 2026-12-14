@@ -79,17 +79,14 @@ class Link:
 class _AnchorParser(HTMLParser):
     """Collect the ``href`` and the text of every anchor of a page."""
 
+    # Initialization
     def __init__(self) -> None:
         super().__init__()
         self.anchors: list[tuple[str, str]] = []
         self._href: str | None = None
         self._text: list[str] = []
 
-    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
-        if tag == "a":
-            self._href = dict(attrs).get("href")
-            self._text = []
-
+    # Public methods
     def handle_data(self, data: str) -> None:
         if self._href is not None:
             self._text.append(data)
@@ -99,6 +96,11 @@ class _AnchorParser(HTMLParser):
             self.anchors.append((self._href, "".join(self._text).strip()))
         if tag == "a":
             self._href = None
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if tag == "a":
+            self._href = dict(attrs).get("href")
+            self._text = []
 
 
 def file_stem(*, name: str) -> str:

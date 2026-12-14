@@ -132,6 +132,7 @@ class CacheLayout:
     root: Path
     account_id: str
 
+    # Initialization
     def __post_init__(self) -> None:
         """Reject an account id that is not ASCII digits only.
 
@@ -142,6 +143,7 @@ class CacheLayout:
         if not ACCOUNT_ID_PATTERN.fullmatch(self.account_id):
             raise InvalidAccountIdError(account_id=self.account_id)
 
+    # Public methods
     def for_puzzle(self, year: int, day: int) -> PuzzlePaths:
         """Return the paths of one puzzle (nothing is created).
 

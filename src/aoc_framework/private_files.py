@@ -135,6 +135,7 @@ class PrivatePath(Path):
     paths derived from it (``/``, ``parent``, ``with_name``) are ``PrivatePath`` too.
     """
 
+    # Public methods
     def write_text(
         self,
         data: str,

@@ -61,6 +61,7 @@ def _rebuild(
 class UserError(Exception):
     """Base class for all multi-user support errors."""
 
+    # Initialization
     def __init__(self, message: str, details: Mapping[str, object]) -> None:
         """Store the message and the keyword arguments needed to rebuild the error.
 
@@ -71,6 +72,7 @@ class UserError(Exception):
         super().__init__(message)
         self._details = dict(details)
 
+    # Properties
     @property
     def details(self) -> dict[str, object]:
         """The keyword arguments the error was built with (a copy).
@@ -80,6 +82,7 @@ class UserError(Exception):
         """
         return dict(self._details)
 
+    # Dunder methods
     def __reduce__(self) -> tuple[object, ...]:
         """Support pickling although subclasses take keyword-only arguments."""
         return (_rebuild, (type(self), self._details))
@@ -88,6 +91,7 @@ class UserError(Exception):
 class InvalidUserNameError(UserError):
     """A user name is empty, too long, or has characters outside the allowed form."""
 
+    # Initialization
     def __init__(self, name: str, reason: str) -> None:
         """Describe the invalid name and the allowed form.
 
@@ -106,6 +110,7 @@ class InvalidUserNameError(UserError):
 class UserExistsError(UserError):
     """A user with this name is already registered."""
 
+    # Initialization
     def __init__(self, name: str) -> None:
         """Name the existing user and the way to change its token.
 
@@ -122,6 +127,7 @@ class UserExistsError(UserError):
 class UnknownUserError(UserError):
     """No user was named, or the named user is not registered."""
 
+    # Initialization
     def __init__(self, name: str | None, known: Sequence[str]) -> None:
         """List the known users.
 
@@ -145,6 +151,7 @@ class UnknownUserError(UserError):
 class DuplicateTokenError(UserError):
     """The token is already registered under a different user name."""
 
+    # Initialization
     def __init__(self, name: str, other: str) -> None:
         """Name the user that already holds the token.
 
@@ -162,6 +169,7 @@ class DuplicateTokenError(UserError):
 class MissingTokenError(UserError):
     """A registered user has no token."""
 
+    # Initialization
     def __init__(self, name: str) -> None:
         """Name the user and the refresh step.
 
@@ -178,6 +186,7 @@ class MissingTokenError(UserError):
 class ExpiredTokenError(UserError):
     """Advent of Code reports the user's token as expired or invalid."""
 
+    # Initialization
     def __init__(self, name: str | None, token: str) -> None:
         """Name the user, show the masked token, and name the refresh step.
 
@@ -203,6 +212,7 @@ class ExpiredTokenError(UserError):
 class AccountNotRecordedError(UserError):
     """The user's Advent of Code account has not been recorded yet."""
 
+    # Initialization
     def __init__(self, name: str | None) -> None:
         """Name the user and the ways to record the account.
 
@@ -226,6 +236,7 @@ class AccountNotRecordedError(UserError):
 class AccountMismatchError(UserError):
     """A refreshed token belongs to a different Advent of Code account."""
 
+    # Initialization
     def __init__(self, name: str, recorded: str, found: str) -> None:
         """Name both accounts and the override.
 
@@ -245,6 +256,7 @@ class AccountMismatchError(UserError):
 class DamagedTokenFileError(UserError):
     """A token or account file is empty, unreadable, or malformed."""
 
+    # Initialization
     def __init__(self, path: str) -> None:
         """Name the file without revealing its contents.
 
@@ -261,6 +273,7 @@ class DamagedTokenFileError(UserError):
 class LockTimeoutError(UserError):
     """The exclusive lock on the token files could not be taken in time."""
 
+    # Initialization
     def __init__(self, path: str, seconds: float) -> None:
         """Say how long was waited and that nothing changed.
 
@@ -278,6 +291,7 @@ class LockTimeoutError(UserError):
 class NotInteractiveError(UserError):
     """An operation that asks the owner something was started without a terminal."""
 
+    # Initialization
     def __init__(self, operation: str) -> None:
         """Name the operation and explain that a terminal is required.
 
@@ -296,6 +310,7 @@ class NotInteractiveError(UserError):
 class NoDisplayError(UserError):
     """An operation that opens a browser window was started without a display."""
 
+    # Initialization
     def __init__(self, operation: str) -> None:
         """Name the operation and explain that a display is required.
 
@@ -313,6 +328,7 @@ class NoDisplayError(UserError):
 class LoginTimeoutError(UserError):
     """The owner did not sign in within the allowed time."""
 
+    # Initialization
     def __init__(self, name: str | None, seconds: float) -> None:
         """Say how long was waited and that nothing was stored.
 
@@ -331,6 +347,7 @@ class LoginTimeoutError(UserError):
 class BrowserStartError(UserError):
     """The browser could not be started."""
 
+    # Initialization
     def __init__(self, detail: str) -> None:
         """Say what failed and that nothing was stored.
 
@@ -349,6 +366,7 @@ class BrowserStartError(UserError):
 class BrowserClosedError(UserError):
     """The owner closed the browser before signing in."""
 
+    # Initialization
     def __init__(self, name: str | None) -> None:
         """Say that nothing was stored and how to retry.
 
@@ -366,6 +384,7 @@ class BrowserClosedError(UserError):
 class VerificationUnavailableError(UserError):
     """Advent of Code could not be reached while verifying a token."""
 
+    # Initialization
     def __init__(self, name: str | None) -> None:
         """Say that nothing was stored or recorded.
 
@@ -384,6 +403,7 @@ class VerificationUnavailableError(UserError):
 class AccountAlreadyRegisteredError(UserError):
     """The verified account already belongs to a different local user."""
 
+    # Initialization
     def __init__(self, name: str, existing: str) -> None:
         """Name the existing user and say that nothing was stored.
 
@@ -401,6 +421,7 @@ class AccountAlreadyRegisteredError(UserError):
 class NameNotDerivableError(UserError):
     """No local name can be derived because the sign-in provider is not supported."""
 
+    # Initialization
     def __init__(self, provider: str) -> None:
         """Name the provider that was found and the supported ones.
 
@@ -418,6 +439,7 @@ class NameNotDerivableError(UserError):
 class NeedsSignInError(UserError):
     """An operation needs a verified account and the user has none yet."""
 
+    # Initialization
     def __init__(self, name: str) -> None:
         """Name the user and the sign-in step.
 
@@ -434,6 +456,7 @@ class NeedsSignInError(UserError):
 class NameInUseError(UserError):
     """The wanted local name is used by an entry that has no verified account."""
 
+    # Initialization
     def __init__(self, name: str) -> None:
         """Name the entry that uses the name and the fix.
 
@@ -451,6 +474,7 @@ class NameInUseError(UserError):
 class NoTokenEnteredError(UserError):
     """The hidden prompt received an empty value."""
 
+    # Initialization
     def __init__(self) -> None:
         """Say that nothing was entered and nothing was stored."""
         super().__init__(
@@ -462,6 +486,7 @@ class NoTokenEnteredError(UserError):
 class DataFolderNotFoundError(UserError):
     """No data folder was chosen and the source is not a checkout."""
 
+    # Initialization
     def __init__(self) -> None:
         """Say how to choose a data folder; nothing is created."""
         super().__init__(
@@ -517,6 +542,7 @@ def _fix_for(reason: str) -> str:
 class DataFolderRejectedError(UserError):
     """A chosen data folder, or the value naming it, cannot be used."""
 
+    # Initialization
     def __init__(self, source: str, folder: str, reason: str) -> None:
         """Name the source of the value, the folder as given, and why it is refused.
 
