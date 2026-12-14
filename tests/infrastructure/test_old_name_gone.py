@@ -23,7 +23,7 @@ EXCLUDED_FILES = ("docs/user-acceptance-testing.md",)
 # The audit data file names the old test folder because the history still holds files
 # there (the entry was approved by the owner in feature 007).
 ALLOWED_LINES: tuple[str, ...] = ('path = "tests/' + OLD + '/users/**"',)
-MINIMUM_SCANNED = 280  # about 90% of the 311 tracked files that are not excluded
+MINIMUM_SCANNED = 448  # about 90% of the 498 tracked files that are not excluded
 
 
 def is_excluded(*, name: str) -> bool:

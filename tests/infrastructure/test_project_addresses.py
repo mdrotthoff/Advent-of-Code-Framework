@@ -30,7 +30,7 @@ ADDRESS = re.compile(r"`((?:[\w.-]+@|https?://)[^`]+)`")
 SSH_FORM = re.compile(r"[\w.-]+@([\w.-]+):(.+)")
 EXCLUDED_PREFIXES = ("specs/",)
 EXCLUDED_FILES = ("docs/user-acceptance-testing.md",)
-MINIMUM_SCANNED = 330  # about 90% of the 371 tracked files that are not excluded
+MINIMUM_SCANNED = 448  # about 90% of the 498 tracked files that are not excluded
 
 
 def parse_address(*, address: str) -> tuple[str, str] | None:

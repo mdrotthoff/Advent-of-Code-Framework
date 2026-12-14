@@ -8,10 +8,32 @@ description: >
   with pytest-mock or monkeypatch, (6) Parallel test execution with pytest-xdist,
   (7) Async testing with pytest-asyncio, (8) Browser testing with pytest-playwright,
   (9) Database testing with pytest-postgresql, (10) Selecting or recommending pytest plugins,
-  (11) Migrating from unittest to pytest, (12) CI pipeline configuration for pytest.
+  (11) Migrating from unittest to pytest, (12) CI pipeline configuration for pytest,
+  (13) extracting a module's behavior into behavior files before writing its tests
+  (also `/pytest extract-behavior <path>`), (14) test practice and review: test-first,
+  Arrange-Act-Assert, isolation, error paths, over-mocking, property tests, coverage,
+  (15) BDD: Gherkin feature files and scenarios with pytest-bdd.
+argument-hint: "[extract-behavior <path/to/module.py | path/to/package/>]"
 ---
 
 # Pytest
+
+## Arguments and automatic behavior-first step
+
+- `/pytest extract-behavior <path>`: follow
+  [behavior-extraction.md](references/behavior-extraction.md) with `<path>` as the
+  target (a `.py` file or a package directory). Write only the files under `behavior/`.
+- Automatic rule: when asked to write or extend tests for a module that has no
+  behavior file, or when a module is reported code complete, first run that
+  extraction on it and show the result for review before writing tests. Skip it
+  only if the operator says to. The behavior tables become the test plan: one
+  test per row, named `test_<callable>_<case>_<expected>`.
+- Test practice (test first, structure, isolation, error paths, mocking,
+  coverage): [testing-practices.md](references/testing-practices.md).
+- BDD (acceptance behavior written as Gherkin scenarios, pytest-bdd): follow
+  [bdd.md](references/bdd.md).
+- A project's own testing standard overrides these defaults.
+- With no arguments the skill behaves as the sections below describe.
 
 ## Fixture Patterns
 
@@ -235,6 +257,9 @@ For full config options → See [configuration.md](references/configuration.md)
 
 ## Reference Files
 
+- **[behavior-extraction.md](references/behavior-extraction.md)** -- procedure that turns a module into reviewable behavior tables before tests are written
+- **[bdd.md](references/bdd.md)** -- Gherkin scenarios with pytest-bdd: wiring, steps, layout, tracing to behavior tables, anti-patterns
+- **[testing-practices.md](references/testing-practices.md)** -- test-first, AAA, isolation, error paths, mocking, property tests, time, coverage, layout
 - **[api-reference.md](references/api-reference.md)** -- API signatures, markers, hooks, exit codes, collection tree
 - **[configuration.md](references/configuration.md)** -- Config files, all INI options, all CLI flags, env vars
 - **[fixtures-reference.md](references/fixtures-reference.md)** -- Built-in fixtures: capture, logging, monkeypatch, tmp_path, cache, pytester

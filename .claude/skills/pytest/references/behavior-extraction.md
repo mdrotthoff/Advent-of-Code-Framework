@@ -1,22 +1,16 @@
----
-name: extract-python-behavior
-description: Extracts the intended behavior of a Python module or package
-  into a tree of behavior files under behavior/, one per source file, as
-  reviewable tables. Use before writing tests, and when a source module is
-  code complete.
-argument-hint: <path/to/module.py | path/to/package/>
----
+# Behavior extraction
 
-# Extract Behavior
-
-Extract the intended behavior of `$ARGUMENTS` into `behavior/`: one
-Markdown file per source file, in a tree that mirrors the source tree.
+Procedure for `/pytest extract-behavior <path>` and for the automatic
+behavior-first step. Extract the intended behavior of the **target** (a `.py`
+file or a package directory) into `behavior/`: one Markdown file per source
+file, in a tree that mirrors the source tree. The files are reviewable tables
+that tests are written against.
 
 ## Steps
 
 1. Collect the target modules:
-   - If `$ARGUMENTS` is a `.py` file, the target is that module.
-   - If it's a directory, the targets are all `.py` files under it,
+   - If the target is a `.py` file, the target module is that file.
+   - If it is a directory, the targets are all `.py` files under it,
      recursively, in path order. Skip test files and anything under a
      `__pycache__` directory. Include `__init__.py`, `__main__.py` and
      modules whose names start with an underscore (`_`). A target for
@@ -38,11 +32,10 @@ Markdown file per source file, in a tree that mirrors the source tree.
      to a result, swallowed) per public callable; callees treated alike
      share a row. The callee's own behavior belongs to its own behavior
      file: name it in the row's `effects` cell, for example
-     `see behavior/src/database_accounts/oracle/errors.md`, whether or not
-     it exists yet. Give the row a `case` that starts with `dependency_`,
-     put the treatment in `effects`, and put what the callable returns or
-     raises in `expected`. Its `tests` cell follows the rules below like any
-     other row.
+     `see behavior/src/shop/payments/errors.md`, whether or not it exists
+     yet. Give the row a `case` that starts with `dependency_`, put the
+     treatment in `effects`, and put what the callable returns or raises in
+     `expected`. Its `tests` cell follows the rules below like any other row.
    - A call from one public callable to another public callable of the
      same file is also a dependency row: refer to the callee by name and
      say how the caller treats its result or failure. The callee has its
@@ -61,28 +54,28 @@ Markdown file per source file, in a tree that mirrors the source tree.
      and `note` and one row, with `case` set to `value`. A message constant that
      the rows of a raising callable already quote gets none.
    - **Entry points** count as public, so they are never unreachable:
-     Textual `action_*`, `on_*`, `compose` and `check_action` methods, and
-     callbacks handed to workers or threads, except lambdas and nested
-     functions, which are always folded into their caller. A named private
-     method or private module-level function handed to a thread or runner
-     gets its own `##` section, and the rows of the callables that reach
-     it name it instead of repeating its rows.
+     framework hooks that the framework calls by name (for example UI
+     `action_*`, `on_*`, `compose` and `check_action` methods, request
+     handlers, signal handlers), and callbacks handed to workers or threads,
+     except lambdas and nested functions, which are always folded into their
+     caller. A named private method or private module-level function handed
+     to a thread or runner gets its own `##` section, and the rows of the
+     callables that reach it name it instead of repeating its rows.
    - Code outside any callable, such as an `if __name__ == "__main__"`
      guard, is folded into the callable it starts. If it starts none, give
      it a `module level` section.
 3. For each target module, write one behavior file.
    - Its path is `behavior/` plus the module's repo-relative path with
-     `.py` replaced by `.md`, for example
-     `behavior/src/database_accounts/oracle/drift.md`. Create folders as
-     needed. To overwrite an existing file, read it first, then write
-     the new content over it; never delete it first. Carry over the `tests`
-     cell of every row whose section title and `case` are unchanged, and
-     never delete a test name that is already there. Write nothing else.
+     `.py` replaced by `.md`, for example `behavior/src/shop/payments/refund.md`.
+     Create folders as needed. To overwrite an existing file, read it first,
+     then write the new content over it; never delete it first. Carry over the
+     `tests` cell of every row whose section title and `case` are unchanged,
+     and never delete a test name that is already there. Write nothing else.
    - The file starts with a `` # `<module path>` `` heading, where the path
      is the repo-relative source path with forward slashes, for example
-     `` # `src/database_accounts/oracle/drift.py` ``, and then the `##`
-     sections. End the file with one newline and leave no trailing spaces,
-     so the repository's whitespace hooks change nothing.
+     `` # `src/shop/payments/refund.py` ``, and then the `##` sections. End
+     the file with one newline and leave no trailing spaces, so whitespace
+     hooks change nothing.
    - If no `##` section would be written, the file holds only the heading
      and one line, `No behavior to document: <reason>.` The reason says
      why, for example `the module only re-exports names`, `the module is
@@ -131,25 +124,24 @@ Markdown file per source file, in a tree that mirrors the source tree.
 4. Report the behavior files and sections you wrote, the shared helpers,
    the unreachable private callables, states and branches (each with its
    reason), the files with no callables (each has a note file), the
-   classes that got no section
-   (enums, generated dataclasses, and any class that defines no callable
-   of its own, such as an exception), and every row marked NEEDS REVIEW as
-   `callable: case (reason)`, and every row whose `tests` cell is empty as
-   `callable: case (no test)`. For a directory run, also list the behavior
-   files under the matching `behavior/` subtree whose source file no
-   longer exists; never delete them. In a split run (below) this is the
-   merged report.
+   classes that got no section (enums, generated dataclasses, and any class
+   that defines no callable of its own, such as an exception), and every row
+   marked NEEDS REVIEW as `callable: case (reason)`, and every row whose
+   `tests` cell is empty as `callable: case (no test)`. For a directory run,
+   also list the behavior files under the matching `behavior/` subtree whose
+   source file no longer exists; never delete them. In a split run (below)
+   this is the merged report.
 
 ## Splitting the work
 
 Group the targets by folder: the files directly in each folder, not its
 sub-folders. If every target is in one folder, do the steps yourself, one
-file after another. If the targets are in more than one folder, do not
-map or write any file yourself. Start one sub-agent for each folder, in
+file after another. If the targets are in more than one folder and the
+operator allows sub-agents, start one sub-agent for each folder, in
 parallel, with at most 5 running at once (start the next as one finishes).
 Brief each sub-agent with:
 
-- the path of this SKILL.md and the list of its folder's files;
+- the path of this reference and the list of its folder's files;
 - the instruction to follow steps 2 and 3, the Template and the Rules for
   those files only;
 - the rule that it may create or change only the behavior files of those
@@ -158,7 +150,8 @@ Brief each sub-agent with:
   only.
 
 When all have finished, merge their reports into the one report of step 4.
-Do the stale-file check of step 4 yourself, once, for the whole run.
+Do the stale-file check of step 4 yourself, once, for the whole run. If
+sub-agents are not allowed, do every folder yourself, one after another.
 
 The only files you may create or change are the behavior files under
 `behavior/`. Write no tests and edit no code.
@@ -186,10 +179,10 @@ Use this template for every section:
   says `none`.
 - `tests` names the tests that cover the row, for example
   `test_derive_plain_name_alex`; a defect row names its strict `xfail` test
-  and the issue, for example `test_derive_odd_name_x (xfail #12)`. The skill
-  writes no test and invents no name: a new row gets an empty cell (the
-  guard `tests/infrastructure/test_behavior_files.py` shows it as a missing
-  test), and a re-run keeps what a person wrote there.
+  and the issue, for example `test_derive_odd_name_x (xfail #12)`. This
+  procedure writes no test and invents no name: a new row gets an empty cell
+  (a project guard may report it as a missing test), and a re-run keeps what
+  a person wrote there.
 - `case` is a snake_case phrase for the condition. The test name is
   `test_<callable>_<condition>_<expected>`.
 - `given` records the constructor arguments and the starting state.
@@ -220,7 +213,7 @@ Use this template for every section:
 - Start each note with happy, boundary, edge, or error.
 - `Source:` may list several sources. For anything taken only from the
   implementation give `file:line`. A requirement may be a requirement number
-  in `specs/NNN-*/spec.md` or the constitution.
+  from the project's specification or governing document.
 - Write `NEEDS REVIEW: <what was inferred>` only at the end of the `note`
   cell, never in another cell. Docstring and comment text is a source; a
   value found nowhere but the code is inferred.

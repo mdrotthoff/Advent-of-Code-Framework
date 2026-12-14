@@ -14,7 +14,14 @@ if TYPE_CHECKING:
     from types import ModuleType
 
 REPOSITORY = Path(__file__).resolve().parents[2]
-SKILL = REPOSITORY / ".claude" / "skills" / "extract-python-behavior" / "SKILL.md"
+SKILL = (
+    REPOSITORY
+    / ".claude"
+    / "skills"
+    / "pytest"
+    / "references"
+    / "behavior-extraction.md"
+)
 MODULE = "src/aoc_framework/users/naming.py"
 FILE = "behavior/src/aoc_framework/users/naming.md"
 PACKAGE_INIT = "src/aoc_framework/users/__init__.py"
