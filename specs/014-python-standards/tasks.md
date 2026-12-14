@@ -192,10 +192,10 @@ No blocking prerequisite: every story starts from the tree and the documents of 
 
 ### Branch 014-010-class-layout
 
-- [ ] T069 [US2] Create the branch (`class-layout`); plan; record the collected count. {010}
-- [ ] T070 [US2] Add guard G-2 as `tests/infrastructure/test_class_layout.py` with the member classifier added to `tests/infrastructure/source_scanner.py` (tests in `test_source_scanner.py`) and shared with the reorder script (`contracts/guards.md`): production code only; a class with only fields or a docstring is not flagged; a test class is not scanned; confirm with the owner first the single definition of "custom method" in `contracts/guards.md` G-2 (CHK008); see it fail; mutation proof. (FR-006, SC-002) {010}
-- [ ] T071 [US2] Write the one-off reorder script in git-ignored `local/` using the same classifier; run it over the classes the guard selects (the count recorded by T009); review the diff. (FR-006) {010}
-- [ ] T072 [US2] Re-run behavior extraction for the changed modules and review any change of a documented table; `ast.dump` comparison (order-insensitive for class members); gate on all versions; present and commit `refactor: order the members of production classes under section comments`. (FR-006, FR-019) {010}
+- [x] T069 [US2] Create the branch (`class-layout`); plan; record the collected count. {010}
+- [x] T070 [US2] Add guard G-2 as `tests/infrastructure/test_class_layout.py` with the member classifier added to `tests/infrastructure/source_scanner.py` (tests in `test_source_scanner.py`) and shared with the reorder script (`contracts/guards.md`): production code only; a class with only fields or a docstring is not flagged; a test class is not scanned; confirm with the owner first the single definition of "custom method" in `contracts/guards.md` G-2 (CHK008); see it fail; mutation proof. (FR-006, SC-002) {010}
+- [x] T071 [US2] Write the one-off reorder script in git-ignored `local/` using the same classifier; run it over the classes the guard selects (the count recorded by T009); review the diff. (FR-006) {010}
+- [x] T072 [US2] Re-run behavior extraction for the changed modules and review any change of a documented table; `ast.dump` comparison (order-insensitive for class members); gate on all versions; present and commit `refactor: order the members of production classes under section comments`. (FR-006, FR-019) {010}
 - [ ] T073 [US2] (owner) Run `/gl-mr` for M10; merge; `/gl-sync`.
 
 ### Branch 014-011-logging
