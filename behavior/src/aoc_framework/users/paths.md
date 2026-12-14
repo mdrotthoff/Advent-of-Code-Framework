@@ -62,7 +62,7 @@ Source: `src/aoc_framework/users/paths.py:120-220`.
 
 Returns the runtime data folder; nothing is created.
 
-Source: docstring of `resolve_data_dir`, `src/aoc_framework/users/paths.py:223-254`.
+Source: docstring of `resolve_data_dir`, `src/aoc_framework/users/paths.py:223-255`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -80,7 +80,7 @@ Source: docstring of `resolve_data_dir`, `src/aoc_framework/users/paths.py:223-2
 
 Point the imported aocd modules at the folder, changing only what differs; the token memo is reset only when a constant changed. `_point_aocd_at` also sets both environment variables and attaches the redaction filter.
 
-Source: `src/aoc_framework/users/paths.py:257-289`.
+Source: `src/aoc_framework/users/paths.py:258-290`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -96,7 +96,7 @@ Source: `src/aoc_framework/users/paths.py:257-289`.
 
 Create the folder owner-only (or tighten an existing one) and verify it is a real directory owned by the user.
 
-Source: `src/aoc_framework/users/paths.py:292-326`; `ensure_private_dir`, `ensure_private_tree` are dependencies (see `behavior/src/aoc_framework/private_files.md`, written with B019).
+Source: `src/aoc_framework/users/paths.py:293-327`; `ensure_private_dir`, `ensure_private_tree` are dependencies (see `behavior/src/aoc_framework/private_files.md`, written with B019).
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -110,7 +110,7 @@ Source: `src/aoc_framework/users/paths.py:292-326`; `ensure_private_dir`, `ensur
 
 Chooses the data folder, records an explicit one and redirects aocd to it.
 
-Source: docstring of `configure_aocd`, `src/aoc_framework/users/paths.py:329-376`; `_same_folder` is folded in.
+Source: docstring of `configure_aocd`, `src/aoc_framework/users/paths.py:330-377`; `_same_folder` is folded in.
 
 | case | given | expected | effects | tests | note |
 | ---- | ----- | -------- | ------- | ----- | ---- |

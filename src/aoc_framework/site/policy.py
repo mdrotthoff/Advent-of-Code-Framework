@@ -51,7 +51,8 @@ class _Client:
 
 def _current_settings() -> SiteSettings:
     """Return the settings in force (read from the files on the first call)."""
-    from aoc_framework.site.settings import current_settings  # noqa: PLC0415
+    # Imported here: this module imports no site module at import time (R-08).
+    from aoc_framework.site.settings import current_settings  # noqa: PLC0415  # R-08
 
     return current_settings()
 
@@ -65,12 +66,19 @@ class IdentifiedHeaders(dict[str, str]):
         entries: Mapping[str, str],
         refresh: Callable[[dict[str, str]], None],
     ) -> None:
-        """Copy ``entries``; ``refresh`` brings the ``User-Agent`` up to date."""
+        """Copy ``entries``; ``refresh`` brings the ``User-Agent`` up to date.
+
+        Args:
+            entries: The headers to start from.
+            refresh: Called with this mapping to make its ``User-Agent`` current.
+        """
         super().__init__(entries)
         self.refresh = refresh
 
     # Dunder methods
-    def __or__(self, other: dict[str, str]) -> dict[str, str]:  # type: ignore[override]
+    def __or__(  # type: ignore[override]  # narrower than dict's: a dict only
+        self, other: dict[str, str]
+    ) -> dict[str, str]:
         """Merge for one request, with the identification first made current."""
         self.refresh(self)
         return dict(self) | other
@@ -104,7 +112,8 @@ def install(
     the_gate = gate or RequestGate(gap_provider=lambda: source().request_gap)
 
     def refresh(headers: dict[str, str]) -> None:
-        from aoc_framework.site.identity import user_agent  # noqa: PLC0415
+        # Imported here: this module imports no site module at import time (R-08).
+        from aoc_framework.site.identity import user_agent  # noqa: PLC0415  # R-08
 
         agent = user_agent(contact_email=source().contact_email)
         if headers.get(USER_AGENT) != agent:

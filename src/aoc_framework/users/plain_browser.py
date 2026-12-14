@@ -179,7 +179,21 @@ class PlainFirefoxSession:
         monotonic: Callable[[], float],
         start_failure_seconds: float,
     ) -> None:
-        """Remember how to start Firefox; nothing is started yet."""
+        """Remember how to start Firefox; nothing is started yet.
+
+        Args:
+            firefox: The Firefox program.
+            parent: The folder for the temporary profile, or ``None`` for the system
+                temporary folder.
+            grace_seconds: How long to wait for the owner to close the window.
+            terminate_wait_seconds: How long Firefox gets to close after the request
+                to close it, before the owner is asked to close the window.
+            popen: Starts the process.
+            sleep: Waits while the window closes.
+            monotonic: The clock used to tell a failed start from a closed window.
+            start_failure_seconds: An exit sooner than this after the start counts as
+                a failure to start Firefox.
+        """
         self._monotonic = monotonic
         self._start_failure_seconds = start_failure_seconds
         self._started = 0.0

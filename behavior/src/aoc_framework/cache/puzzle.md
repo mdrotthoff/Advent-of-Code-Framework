@@ -98,7 +98,7 @@ Source: docstring of `input_data`, `src/aoc_framework/cache/puzzle.py:186-309`.
 
 Submits an answer and returns a typed result without printing anything. Order: refuse a non-answer, a bad part or a part-two repeat of part one; refuse a puzzle that has not opened; decide from the local memory when it can (no request); post through the gate; classify the reply; record judged replies; save a correct answer; on the last day, after a correct part one, finish the second star when exactly one is missing. No browser is opened and neither the answer nor the token is logged.
 
-Source: docstring of `submit_answer`, `src/aoc_framework/cache/puzzle.py:483-277`; the private `_recorded_answer`, `_post_answer`, `_record_judgement`, `_wait_limit`, `_judge` and `_with_last_day_stars` are part of this behavior.
+Source: docstring of `submit_answer`, `src/aoc_framework/cache/puzzle.py:486-277`; the private `_recorded_answer`, `_post_answer`, `_record_judgement`, `_wait_limit`, `_judge` and `_with_last_day_stars` are part of this behavior.
 
 | case | given | params | expected | effects | tests | note |
 | ---- | ----- | ------ | -------- | ------- | ----- | ---- |
@@ -149,7 +149,7 @@ Source: docstring of `submit_answer`, `src/aoc_framework/cache/puzzle.py:483-277
 
 Returns the puzzle page without ever reading another account's files: the order is this account's part-two page, its part-one page (both sanitised), then the shared initial page; the site is asked only when none exists. `force_precheck` is accepted and ignored. The private staging file is never read.
 
-Source: docstring of `_get_prose` and `_first_page`, `src/aoc_framework/cache/puzzle.py:434-573`.
+Source: docstring of `_get_prose` and `_first_page`, `src/aoc_framework/cache/puzzle.py:434-576`.
 
 | case | given | params | expected | effects | tests | note |
 | ---- | ----- | ------ | -------- | ------- | ----- | ---- |
@@ -167,7 +167,7 @@ Source: docstring of `_get_prose` and `_first_page`, `src/aoc_framework/cache/pu
 
 Fetches the page as aocd does, then cleans the staged initial page, shares it (only if no shared copy exists) and deletes the staging file; a page that cannot be cleaned publishes nothing and leaves the staging file; a solved page is not staged, so nothing is published for it. A leftover staging file of a crash is removed first.
 
-Source: docstrings of `_publish_initial_page` and `_request_puzzle_page`, `src/aoc_framework/cache/puzzle.py:575-361`.
+Source: docstrings of `_publish_initial_page` and `_request_puzzle_page`, `src/aoc_framework/cache/puzzle.py:578-361`.
 
 | case | given | expected | effects | tests | note |
 | ---- | ----- | -------- | ------- | ----- | ---- |
