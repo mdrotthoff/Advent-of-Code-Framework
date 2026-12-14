@@ -1,5 +1,7 @@
 """Integration test: a reader never sees a partial file while writers replace it."""
 
+from __future__ import annotations
+
 import threading
 from typing import TYPE_CHECKING
 

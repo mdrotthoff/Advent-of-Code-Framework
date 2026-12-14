@@ -1,5 +1,7 @@
 """Unit tests: what ``repair_settings`` does for each starting state of the file."""
 
+from __future__ import annotations
+
 import json
 import math
 from typing import TYPE_CHECKING

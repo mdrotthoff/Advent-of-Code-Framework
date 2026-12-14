@@ -5,8 +5,8 @@ import logging
 import os
 import stat
 import sys
+from collections.abc import Callable
 from pathlib import Path
-lazy from collections.abc import Callable
 
 import aocd.cookies
 import aocd.models

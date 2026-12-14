@@ -6,6 +6,8 @@ The repository, the fake Claude folder, the notes and the fake ``HOME`` (with a 
 Token-like text is built at run time.
 """
 
+from __future__ import annotations
+
 import os
 import runpy
 import stat

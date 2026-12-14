@@ -6,7 +6,7 @@ import tempfile
 from pathlib import Path
 
 import pytest
-lazy from tests.support.plain_browser import CookieDb
+from tests.support.plain_browser import CookieDb
 
 from aoc_framework.users.plain_browser import read_session_cookie
 

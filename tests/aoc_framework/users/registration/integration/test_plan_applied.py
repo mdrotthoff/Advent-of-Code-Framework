@@ -1,7 +1,8 @@
 """Integration test: each registration result applied to a real combined file."""
 
+from __future__ import annotations
+
 from typing import TYPE_CHECKING
-lazy from collections.abc import Mapping
 
 import pytest
 
@@ -12,7 +13,7 @@ from aoc_framework.users.models import AccountDetails
 from aoc_framework.users.registration import Outcome
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
+    from collections.abc import Callable, Mapping
     from pathlib import Path
 
 TOKEN = "made-up-token-new-0123456789"

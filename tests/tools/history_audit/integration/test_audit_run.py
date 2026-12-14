@@ -4,21 +4,24 @@ Each repository plants its cases at run time (tokens are built from pieces and t
 private terms are made up). The audit runs with a hostile git configuration in ``HOME``.
 """
 
+from __future__ import annotations
+
 import re
 import runpy
 import subprocess
 import sys
 from typing import TYPE_CHECKING
-lazy from contextlib import AbstractContextManager
-lazy from pathlib import Path
 
 import pytest
-lazy from tests.support.tools_history import Repo
 
 from tools import history_audit as audit
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterator
+    from contextlib import AbstractContextManager
+    from pathlib import Path
+
+    from tests.support.tools_history import Repo
 
 COOKIE = "session=" + "ab" * 10
 GITLAB = "gl" + "pat-" + "x" * 12

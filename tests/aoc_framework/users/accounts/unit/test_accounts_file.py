@@ -1,5 +1,7 @@
 """Unit tests for the combined account file: reading and validation (feature 004)."""
 
+from __future__ import annotations
+
 import json
 import logging
 from typing import TYPE_CHECKING, cast

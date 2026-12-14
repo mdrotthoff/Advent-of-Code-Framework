@@ -1,9 +1,10 @@
 """Integration tests: real files, concurrent first reads, and the other users code."""
 
+from __future__ import annotations
+
 import json
 import threading
 from typing import TYPE_CHECKING
-lazy from collections.abc import Callable
 
 import pytest
 
@@ -16,6 +17,7 @@ from aoc_framework.site.settings import (
 from aoc_framework.users.store import LockSettings
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
     from pathlib import Path
 
 

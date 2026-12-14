@@ -1,5 +1,7 @@
 """Integration tests: no default or ambient user exists (FR-002, SC-003)."""
 
+from __future__ import annotations
+
 from typing import TYPE_CHECKING, cast
 
 import pytest

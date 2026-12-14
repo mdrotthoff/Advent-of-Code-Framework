@@ -8,8 +8,8 @@ import os
 import stat
 import sys
 import time
-lazy from collections.abc import Callable
-lazy from pathlib import Path
+from collections.abc import Callable
+from pathlib import Path
 
 import pytest
 

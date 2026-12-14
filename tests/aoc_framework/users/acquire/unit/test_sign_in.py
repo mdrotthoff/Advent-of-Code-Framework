@@ -1,14 +1,13 @@
 """Unit tests for ``sign_in``: an account is created only after verification."""
 
+from __future__ import annotations
+
 import logging
 from typing import TYPE_CHECKING
-lazy from collections.abc import Mapping
-lazy from pathlib import Path
 
 import pytest
-lazy from tests.support.sign_in_kit import SignInKit
 
-from aoc_framework.users.accounts import AccountsFile
+from aoc_framework.users.accounts import AccountsFile, Entry
 from aoc_framework.users.acquire import refresh_token
 from aoc_framework.users.errors import (
     AccountNotRecordedError,
@@ -21,10 +20,12 @@ from aoc_framework.users.errors import (
     VerificationUnavailableError,
 )
 from aoc_framework.users.registration import Outcome
-lazy from aoc_framework.users.accounts import Entry
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
+    from collections.abc import Callable, Mapping
+    from pathlib import Path
+
+    from tests.support.sign_in_kit import SignInKit
 
 NEW_TOKEN = "n3wn3wn3wn3wn3wn"
 OLD_TOKEN = "0ld0ld0ld0ld0ld0"

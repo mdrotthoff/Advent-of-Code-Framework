@@ -1,16 +1,17 @@
 """Self-tests of the site test fixtures: fake clock, fake sleeper, state, writers."""
 
+from __future__ import annotations
+
 import json
 import stat
 from typing import TYPE_CHECKING, cast
-lazy from collections.abc import Callable
-lazy from contextlib import AbstractContextManager
 
 import pytest
 from aocd.utils import http
 
 if TYPE_CHECKING:
-    from collections.abc import MutableMapping
+    from collections.abc import Callable, MutableMapping
+    from contextlib import AbstractContextManager
     from pathlib import Path
 
     from tests.support.clocks import FakeClock, FakeSleeper

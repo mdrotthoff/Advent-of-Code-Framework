@@ -1,7 +1,8 @@
 """Integration tests: aocd itself reads the cleaned pages (FR-004, FR-021)."""
 
+from __future__ import annotations
+
 from typing import TYPE_CHECKING
-lazy from collections.abc import Callable
 
 import pytest
 from aocd.examples import Example
@@ -11,6 +12,8 @@ from aocd.utils import http
 from aoc_framework.cache.pages import clean_initial_page, sanitise_solved_page
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
     from tests.support.fake_site import FakeAccount, FakeAdvent, PageBuilders
 
 YEAR = 2016

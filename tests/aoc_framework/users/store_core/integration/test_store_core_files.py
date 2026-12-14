@@ -1,5 +1,7 @@
 """Integration test: a JsonStore subclass with a wrapped document round-trips."""
 
+from __future__ import annotations
+
 import json
 from typing import TYPE_CHECKING
 

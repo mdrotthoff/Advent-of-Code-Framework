@@ -1,5 +1,7 @@
 """Unit tests for ``AccountStore.set_wait_limit`` (FR-012, FR-025)."""
 
+from __future__ import annotations
+
 import json
 from typing import TYPE_CHECKING
 

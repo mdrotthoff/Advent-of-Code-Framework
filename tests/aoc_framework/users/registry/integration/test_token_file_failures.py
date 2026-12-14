@@ -1,12 +1,13 @@
 """Integration tests: damaged files and held locks stop every operation (FR-006)."""
 
+from __future__ import annotations
+
 import subprocess
 import sys
 from pathlib import Path
 from typing import TYPE_CHECKING
 
 import pytest
-lazy from tests.support.fake_owner import OwnerFake
 
 from aoc_framework.users import registry
 from aoc_framework.users.errors import DamagedTokenFileError, LockTimeoutError
@@ -22,6 +23,8 @@ from aoc_framework.users.store import LockSettings
 
 if TYPE_CHECKING:
     from collections.abc import Callable
+
+    from tests.support.fake_owner import OwnerFake
 
     from aoc_framework.users.models import OwnerLookup
 

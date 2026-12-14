@@ -1,9 +1,10 @@
 """Integration tests: a too-soon reply, the fake site and the settings (SC-006)."""
 
+from __future__ import annotations
+
 import json
 import logging
 from typing import TYPE_CHECKING
-lazy from collections.abc import Callable
 
 import pytest
 
@@ -11,13 +12,15 @@ from aoc_framework.site.errors import SubmissionTooSoonError
 from aoc_framework.site.settings import set_wait_limit
 from aoc_framework.site.submission import SubmitKind
 from aoc_framework.users.store import TokenStore
-lazy from aoc_framework.cache import CachedPuzzle
-lazy from aoc_framework.users.models import AocUser
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
     from pathlib import Path
 
     from tests.support.fake_site import FakeAccount, FakeAdvent, ReplyBuilders
+
+    from aoc_framework.cache import CachedPuzzle
+    from aoc_framework.users.models import AocUser
 
 YEAR = 2016
 DAY = 6

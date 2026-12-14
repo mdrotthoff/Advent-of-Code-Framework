@@ -1,16 +1,19 @@
 """Tests of the shared fixtures for the combined account file (feature 004, T003)."""
 
+from __future__ import annotations
+
 import json
 import stat
 from typing import TYPE_CHECKING
-lazy from collections.abc import Callable
 
 import pytest
-lazy from tests.support.data_folder import LegacyFiles
-lazy from tests.support.users_cli import FakePrompt
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
     from pathlib import Path
+
+    from tests.support.data_folder import LegacyFiles
+    from tests.support.users_cli import FakePrompt
 
 
 @pytest.mark.unit

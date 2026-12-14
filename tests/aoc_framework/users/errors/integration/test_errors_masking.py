@@ -4,8 +4,8 @@ import logging
 
 import pytest
 
+from aoc_framework.users.errors import UserError
 from aoc_framework.users.redaction import TOKEN_FILTER, attach_to_aocd_loggers
-lazy from aoc_framework.users.errors import UserError
 
 
 def raise_error(error: Exception) -> None:

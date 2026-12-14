@@ -1,16 +1,19 @@
 """Integration tests: token entry with real files, meeting ``sign_in`` (feature 004)."""
 
+from __future__ import annotations
+
 from typing import TYPE_CHECKING
-lazy from collections.abc import Callable
 
 import pytest
-lazy from tests.support.entry_kit import EntryKit
 
 from aoc_framework.users.acquire import sign_in
 from aoc_framework.users.errors import DuplicateTokenError
 from aoc_framework.users.registration import Outcome
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
+    from tests.support.entry_kit import EntryKit
     from tests.support.users_cli import FakeDriverFactory, FakeSleep
 
 FIRST = "t0k3n0ne0123456789"

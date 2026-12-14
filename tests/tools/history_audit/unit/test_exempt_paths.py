@@ -1,7 +1,7 @@
 """Unit tests: which data file paths may hold the private terms."""
 
 import argparse
-lazy from pathlib import Path
+from pathlib import Path
 
 import pytest
 

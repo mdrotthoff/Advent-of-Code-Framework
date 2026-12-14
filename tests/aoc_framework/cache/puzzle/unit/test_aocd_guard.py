@@ -1,5 +1,7 @@
 """Guard tests: an aocd upgrade that reopens a cross-account path fails here (R-03)."""
 
+from __future__ import annotations
+
 import ast
 import importlib.metadata
 import inspect
@@ -11,7 +13,6 @@ import aocd
 import pytest
 from aocd import examples as aocd_examples
 from aocd.models import Puzzle
-lazy from pytest_mock import MockerFixture
 
 from aoc_framework.cache.puzzle import CachedPuzzle
 from aoc_framework.private_files import PrivatePath
@@ -19,6 +20,7 @@ from aoc_framework.private_files import PrivatePath
 if TYPE_CHECKING:
     from collections.abc import Callable
 
+    from pytest_mock import MockerFixture
     from tests.support.fake_site import FakeAccount, FakeAdvent, PageBuilders
 
 VERIFIED_VERSION = "2.2.1"

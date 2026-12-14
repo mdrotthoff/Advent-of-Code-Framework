@@ -1,5 +1,7 @@
 """Unit tests for the readers of feature 001's two files (feature 004)."""
 
+from __future__ import annotations
+
 import json
 import logging
 from typing import TYPE_CHECKING

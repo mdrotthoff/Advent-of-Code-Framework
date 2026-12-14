@@ -1,14 +1,13 @@
 """Integration tests: the first account pays, the others reuse (SC-003 to SC-005)."""
 
+from __future__ import annotations
+
 import json
 import threading
 from typing import TYPE_CHECKING
-lazy from collections.abc import Callable
-lazy from unittest.mock import Mock
 
 import pytest
 from aocd_example_parser import reference
-lazy from pytest_mock import MockerFixture
 
 from aoc_framework.cache.examples import (
     SharedExamples,
@@ -16,13 +15,17 @@ from aoc_framework.cache.examples import (
     write_shared_examples,
 )
 from aoc_framework.users._aocd import Example
-lazy from aoc_framework.cache import CachedPuzzle
-lazy from aoc_framework.users.models import AocUser
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
     from pathlib import Path
+    from unittest.mock import Mock
 
+    from pytest_mock import MockerFixture
     from tests.support.fake_site import FakeAccount, FakeAdvent, PageBuilders
+
+    from aoc_framework.cache import CachedPuzzle
+    from aoc_framework.users.models import AocUser
 
 YEAR = 2016
 DAY = 6

@@ -1,5 +1,7 @@
 """Unit tests for the lock retry and the string checks of an account record."""
 
+from __future__ import annotations
+
 import fcntl
 import os
 from typing import TYPE_CHECKING

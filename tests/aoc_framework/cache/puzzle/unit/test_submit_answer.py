@@ -1,5 +1,7 @@
 """Unit tests for ``CachedPuzzle.submit_answer`` with ``http.post`` mocked."""
 
+from __future__ import annotations
+
 import datetime as dt
 import json
 import logging
@@ -7,14 +9,10 @@ import stat
 import webbrowser
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
-lazy from collections.abc import Callable
-lazy from unittest.mock import MagicMock
 
 import pytest
 import urllib3
 from aocd.models import Puzzle
-lazy from pytest_mock import MockerFixture
-lazy from time_machine import TimeMachineFixture
 
 from aoc_framework.site.errors import (
     PuzzleNotUnlockedError,
@@ -23,12 +21,17 @@ from aoc_framework.site.errors import (
 )
 from aoc_framework.site.submission import SubmitKind
 from aoc_framework.users._aocd import DeadTokenError, http
-lazy from aoc_framework.cache import CachedPuzzle
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
     from pathlib import Path
+    from unittest.mock import MagicMock
 
+    from pytest_mock import MockerFixture
     from tests.support.fake_site import FakeAccount, ReplyBuilders, SiteReply
+    from time_machine import TimeMachineFixture
+
+    from aoc_framework.cache import CachedPuzzle
 
 YEAR = 2016
 DAY = 6

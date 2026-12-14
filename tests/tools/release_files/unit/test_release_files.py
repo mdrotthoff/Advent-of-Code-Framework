@@ -7,7 +7,7 @@ downloaded and no command is run.
 import hashlib
 import io
 import zipfile
-lazy from collections.abc import Callable
+from collections.abc import Callable
 
 import pytest
 

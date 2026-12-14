@@ -1,10 +1,11 @@
 """Unit tests for the assisted-login flow with a fake browser (FR-011, FR-013..016)."""
 
+from __future__ import annotations
+
 import logging
 from typing import TYPE_CHECKING
 
 import pytest
-lazy from tests.support.fake_owner import OwnerFake
 
 from aoc_framework.users.acquire import LOGIN_URL, refresh_token
 from aoc_framework.users.errors import (
@@ -19,6 +20,7 @@ from aoc_framework.users.store import AccountStore, TokenStore
 if TYPE_CHECKING:
     from pathlib import Path
 
+    from tests.support.fake_owner import OwnerFake
     from tests.support.users_cli import FakeDriverFactory, FakeSleep
 
     from aoc_framework.users.models import AccountDetails

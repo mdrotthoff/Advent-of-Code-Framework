@@ -5,6 +5,8 @@ The definitions live in ``tests/support``; this conftest registers them. The aut
 process-wide state, so tests are safe under pytest-xdist and in random order.
 """
 
+from __future__ import annotations
+
 import importlib.util
 import os
 import sys

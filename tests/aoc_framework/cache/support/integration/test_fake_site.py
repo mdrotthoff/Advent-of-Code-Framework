@@ -1,5 +1,7 @@
 """Integration tests for the fake Advent of Code site, through aocd's real client."""
 
+from __future__ import annotations
+
 import time
 from typing import TYPE_CHECKING
 

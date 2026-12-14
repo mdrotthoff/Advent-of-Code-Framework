@@ -1,5 +1,7 @@
 """Unit tests for the thread safety of the redaction filter (behavior file review)."""
 
+from __future__ import annotations
+
 import logging
 import threading
 from typing import TYPE_CHECKING, Self

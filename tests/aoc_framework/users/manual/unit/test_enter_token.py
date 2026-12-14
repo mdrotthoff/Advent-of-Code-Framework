@@ -1,13 +1,12 @@
 """Unit tests for ``enter_token``: verified before anything is stored (feature 004)."""
 
+from __future__ import annotations
+
 import inspect
 import logging
 from typing import TYPE_CHECKING
-lazy from collections.abc import Mapping
-lazy from pathlib import Path
 
 import pytest
-lazy from tests.support.entry_kit import EntryKit
 
 from aoc_framework.users import enter_token
 from aoc_framework.users.errors import (
@@ -22,7 +21,10 @@ from aoc_framework.users.errors import (
 from aoc_framework.users.registration import Outcome
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
+    from collections.abc import Callable, Mapping
+    from pathlib import Path
+
+    from tests.support.entry_kit import EntryKit
 
 TOKEN = "n3wn3wn3wn3wn3wn"
 OTHER = "0th3r0th3r0th3r"

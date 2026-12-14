@@ -1,5 +1,7 @@
 """Integration tests: two users, one loopback server, separate data (FR-001, SC-001)."""
 
+from __future__ import annotations
+
 from typing import TYPE_CHECKING
 
 import pytest

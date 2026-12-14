@@ -1,8 +1,9 @@
 """Unit tests for the account book: one atomic write per operation (feature 004)."""
 
+from __future__ import annotations
+
 import logging
 from typing import TYPE_CHECKING
-lazy from collections.abc import Callable
 
 import pytest
 
@@ -20,7 +21,7 @@ from aoc_framework.users.models import AccountDetails
 from aoc_framework.users.redaction import TOKEN_FILTER
 
 if TYPE_CHECKING:
-    from collections.abc import Mapping
+    from collections.abc import Callable, Mapping
     from pathlib import Path
 
     from aoc_framework.users.accounts import Entry

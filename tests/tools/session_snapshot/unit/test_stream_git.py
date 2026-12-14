@@ -7,7 +7,7 @@ deterministic and no real repository is needed. The only waits are bounded loops
 import os
 import stat
 import time
-lazy from pathlib import Path
+from pathlib import Path
 
 import pytest
 

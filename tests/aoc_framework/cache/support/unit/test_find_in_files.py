@@ -1,5 +1,7 @@
 """Unit tests for the helpers that scan cache files for forbidden text."""
 
+from __future__ import annotations
+
 from typing import TYPE_CHECKING
 
 import pytest

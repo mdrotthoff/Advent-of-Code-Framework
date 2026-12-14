@@ -1,10 +1,11 @@
 """Unit tests for the user model: puzzles, cache folder, secrecy (FR-002, FR-003)."""
 
+from __future__ import annotations
+
 import inspect
 from typing import TYPE_CHECKING
 
 import pytest
-lazy from tests.support.fake_owner import OwnerFake
 
 from aoc_framework.cache.puzzle import CachedPuzzle
 from aoc_framework.users._aocd import Puzzle
@@ -18,6 +19,8 @@ from aoc_framework.users.store import AccountStore
 
 if TYPE_CHECKING:
     from pathlib import Path
+
+    from tests.support.fake_owner import OwnerFake
 
 TOKEN = "0123456789abcdef"
 OWNER = "github.octocat.123456"

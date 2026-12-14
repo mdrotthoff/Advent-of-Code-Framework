@@ -1,10 +1,10 @@
 """Unit tests for the account rule applied to a refreshed token (FR-015, SC-004)."""
 
+from __future__ import annotations
+
 from typing import TYPE_CHECKING
-lazy from collections.abc import Callable
 
 import pytest
-lazy from tests.support.fake_owner import OwnerFake
 
 from aoc_framework.users.acquire import refresh_token
 from aoc_framework.users.errors import (
@@ -17,12 +17,15 @@ from aoc_framework.users.errors import (
 )
 from aoc_framework.users.registry import add_user
 from aoc_framework.users.store import AccountRecord, AccountStore, TokenStore
-lazy from aoc_framework.users.models import AccountDetails
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
     from pathlib import Path
 
+    from tests.support.fake_owner import OwnerFake
     from tests.support.users_cli import FakeDriverFactory, FakeSleep
+
+    from aoc_framework.users.models import AccountDetails
 
 OLD_TOKEN = "0ld0ld0ld0ld0ld0"
 NEW_TOKEN = "n3wn3wn3wn3wn3wn"

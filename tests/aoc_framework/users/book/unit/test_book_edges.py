@@ -1,5 +1,7 @@
 """Unit tests for the edges of the account book: names, damage and masking."""
 
+from __future__ import annotations
+
 import logging
 from typing import TYPE_CHECKING, cast
 

@@ -1,10 +1,11 @@
 """The token and account stores are views over the one combined file (feature 004)."""
 
+from __future__ import annotations
+
 import json
 from typing import TYPE_CHECKING
 
 import pytest
-lazy from tests.support.data_folder import LegacyFiles
 
 from aoc_framework.users.errors import (
     AccountAlreadyRegisteredError,
@@ -18,6 +19,8 @@ from aoc_framework.users.store import AccountStore, TokenStore
 
 if TYPE_CHECKING:
     from pathlib import Path
+
+    from tests.support.data_folder import LegacyFiles
 
 FIRST = "made-up-token-one-0123456789"
 SECOND = "made-up-token-two-0123456789"

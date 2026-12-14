@@ -1,14 +1,16 @@
 """Integration tests of the fake site's submission replies, requests and statistics."""
 
+from __future__ import annotations
+
 from typing import TYPE_CHECKING
 
 import pytest
 from aocd.models import Puzzle, User
 from aocd.utils import http
-lazy from urllib3 import BaseHTTPResponse
 
 if TYPE_CHECKING:
     from tests.support.fake_site import FakeAccount, FakeAdvent, ReplyBuilders
+    from urllib3 import BaseHTTPResponse
 
 YEAR = 2016
 DAY = 6

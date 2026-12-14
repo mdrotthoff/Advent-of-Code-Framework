@@ -1,11 +1,12 @@
 """Unit tests: the dry run, the report text and the names of the backups."""
 
+from __future__ import annotations
+
 import datetime as dt
 import logging
 from typing import TYPE_CHECKING
 
 import pytest
-lazy from time_machine import TimeMachineFixture
 
 from aoc_framework.site import repair, settings
 from aoc_framework.site.repair import RepairReport, repair_settings
@@ -14,6 +15,8 @@ from aoc_framework.users.store import LOCK_FILENAME, LockSettings, exclusive_loc
 
 if TYPE_CHECKING:
     from pathlib import Path
+
+    from time_machine import TimeMachineFixture
 
 NOW = dt.datetime(2026, 11, 28, 12, 34, 56, tzinfo=dt.UTC)
 STAMP = "20261128T123456Z"

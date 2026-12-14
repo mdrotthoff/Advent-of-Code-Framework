@@ -1,5 +1,7 @@
 """Unit tests for the derived local names (feature 004, FR-002 to FR-006)."""
 
+from __future__ import annotations
+
 from typing import TYPE_CHECKING
 
 import pytest

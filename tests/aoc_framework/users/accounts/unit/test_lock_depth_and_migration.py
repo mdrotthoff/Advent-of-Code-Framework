@@ -1,5 +1,7 @@
 """Unit tests for the lock depth and the late migration of the combined file."""
 
+from __future__ import annotations
+
 import json
 from typing import TYPE_CHECKING
 

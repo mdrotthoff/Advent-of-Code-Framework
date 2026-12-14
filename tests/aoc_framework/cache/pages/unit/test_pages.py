@@ -1,5 +1,7 @@
 """Unit tests for page cleaning: nothing account-specific survives (FR-004, FR-021)."""
 
+from __future__ import annotations
+
 import html
 from typing import TYPE_CHECKING
 

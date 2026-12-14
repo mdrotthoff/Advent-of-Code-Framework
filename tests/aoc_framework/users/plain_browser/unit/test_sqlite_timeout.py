@@ -1,13 +1,15 @@
 """Unit tests for the time the cookie database may make a reader wait."""
 
+from __future__ import annotations
+
 from typing import TYPE_CHECKING
-lazy import sqlite3
 
 import pytest
 
 from aoc_framework.users import plain_browser
 
 if TYPE_CHECKING:
+    import sqlite3
     from pathlib import Path
 
 

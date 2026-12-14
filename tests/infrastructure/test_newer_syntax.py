@@ -1,12 +1,12 @@
 """Unit tests: guard G-0, the code runs on Python 3.13 (feature 014).
 
 The contract is ``specs/014-python-standards/contracts/guards.md``. The guard scans
-``src/aoc_framework`` and ``tools`` (the test trees join it in features 014-005 and
-014-006) for three things: no ``lazy`` import, no ``except A, B:`` without
-parentheses, and ``from __future__ import annotations`` in every module whose
-annotations need it. Each rule is proved by planting a violation in a temporary copy
-of the tree, never in the working tree. The banned forms are built by concatenation,
-so this file never uses one.
+``src/aoc_framework``, ``tools``, ``tests/aoc_framework`` and ``tests/tools`` (the rest
+of ``tests`` joins it in feature 014-006) for three things: no ``lazy`` import, no
+``except A, B:`` without parentheses, and ``from __future__ import annotations`` in
+every module whose annotations need it. Each rule is proved by planting a violation in
+a temporary copy of the tree, never in the working tree. The banned forms are built by
+concatenation, so this file never uses one.
 """
 
 from __future__ import annotations
@@ -20,7 +20,7 @@ if TYPE_CHECKING:
     from pathlib import Path
     from types import ModuleType
 
-SCANNED = ("src/aoc_framework", "tools")
+SCANNED = ("src/aoc_framework", "tools", "tests/aoc_framework", "tests/tools")
 LAZY = "la" + "zy"
 PLANTED = {
     "lazy": f"{LAZY} import os\n",

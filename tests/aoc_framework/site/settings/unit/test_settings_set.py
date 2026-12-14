@@ -1,5 +1,7 @@
 """Unit tests for the settings operations and the reload (FR-023, FR-025)."""
 
+from __future__ import annotations
+
 import json
 import math
 import stat

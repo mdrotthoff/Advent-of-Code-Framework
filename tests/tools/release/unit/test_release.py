@@ -5,7 +5,7 @@ literal, so this file never matches itself.
 """
 
 import datetime as dt
-lazy from pathlib import Path
+from pathlib import Path
 
 import pytest
 import time_machine

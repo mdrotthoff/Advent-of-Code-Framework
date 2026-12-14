@@ -1,5 +1,7 @@
 """Unit tests for the token store (FR-004, FR-005, FR-007, FR-008, FR-009)."""
 
+from __future__ import annotations
+
 import json
 import logging
 from functools import partial

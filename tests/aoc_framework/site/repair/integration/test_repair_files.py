@@ -1,5 +1,7 @@
 """Integration tests: modes, the lock, atomic writes, reloads and the folder choice."""
 
+from __future__ import annotations
+
 import json
 import stat
 import threading

@@ -1,8 +1,8 @@
 """Unit tests: nothing but an explicit call repairs the settings (FR-010)."""
 
 import ast
+from collections.abc import Callable
 from pathlib import Path
-lazy from collections.abc import Callable
 
 import pytest
 

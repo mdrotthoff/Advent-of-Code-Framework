@@ -9,11 +9,11 @@ import runpy
 import stat
 import subprocess
 import tomllib
-lazy from pathlib import Path
+from pathlib import Path
 
 import pytest
-lazy from tests.support.tools_release import Project
-lazy from tests.support.tools_snapshot import Kit
+from tests.support.tools_release import Project
+from tests.support.tools_snapshot import Kit
 
 from tools import release
 

@@ -6,6 +6,8 @@ The other tests keep the rules of the public API: no implicit default user, the
 errors are exported, and the functions that create unverified entries stay internal.
 """
 
+from __future__ import annotations
+
 import inspect
 from typing import TYPE_CHECKING
 

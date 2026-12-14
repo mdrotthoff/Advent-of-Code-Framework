@@ -1,5 +1,7 @@
 """Unit tests for the locked account-recording rule (FR-015, FR-020)."""
 
+from __future__ import annotations
+
 import json
 from typing import TYPE_CHECKING
 

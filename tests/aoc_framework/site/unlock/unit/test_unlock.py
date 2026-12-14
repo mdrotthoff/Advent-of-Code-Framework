@@ -5,7 +5,7 @@ import datetime as dt
 import pytest
 from hypothesis import given
 from hypothesis import strategies as st
-lazy from time_machine import TimeMachineFixture
+from time_machine import TimeMachineFixture
 
 from aoc_framework.cache.errors import InvalidPuzzleDateError
 from aoc_framework.site.errors import PuzzleNotUnlockedError

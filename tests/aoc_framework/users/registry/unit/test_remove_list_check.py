@@ -1,10 +1,11 @@
 """Unit tests for removing, listing, and checking users (FR-008, FR-015, FR-020)."""
 
+from __future__ import annotations
+
 import json
 from typing import TYPE_CHECKING
 
 import pytest
-lazy from tests.support.fake_owner import OwnerFake
 
 from aoc_framework.users.errors import (
     AccountAlreadyRegisteredError,
@@ -25,6 +26,8 @@ from aoc_framework.users.store import AccountRecord, AccountStore, TokenStore
 
 if TYPE_CHECKING:
     from pathlib import Path
+
+    from tests.support.fake_owner import OwnerFake
 
 TOKEN = "0123456789abcdef"
 OTHER_TOKEN = "fedcba9876543210"

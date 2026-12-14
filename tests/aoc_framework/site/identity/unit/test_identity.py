@@ -1,6 +1,6 @@
 """Unit tests for the request identification (FR-001, FR-002, FR-012, FR-013)."""
 
-lazy from pathlib import Path
+from pathlib import Path
 
 import pytest
 from hypothesis import given

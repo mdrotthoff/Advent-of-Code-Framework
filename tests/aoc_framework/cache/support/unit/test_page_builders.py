@@ -1,7 +1,8 @@
 """Unit tests for the made-up Advent of Code pages used by the cache tests."""
 
+from __future__ import annotations
+
 from typing import TYPE_CHECKING
-lazy from collections.abc import Callable
 
 import pytest
 from aocd.examples import Example, Page
@@ -9,6 +10,8 @@ from aocd.exceptions import ExampleParserError
 from aocd_example_parser import reference
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
     from tests.support.fake_site import FakeAccount, PageBuilders
 
 YEAR = 2016  # a puzzle without special example locators in the parser

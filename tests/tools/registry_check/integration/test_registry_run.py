@@ -6,8 +6,8 @@ token is made up and built at run time, and every output is scanned for it.
 
 import socket
 import time
-lazy from collections.abc import Callable
-lazy from pathlib import Path
+from collections.abc import Callable
+from pathlib import Path
 
 import pytest
 from pytest_httpserver import HTTPServer

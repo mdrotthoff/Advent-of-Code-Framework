@@ -15,10 +15,10 @@ exceptions, for example ``aoc_framework/users/paths/unit/test_paths.py``).
 
 import ast
 import sys
+from collections.abc import Iterator
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Protocol
-lazy from collections.abc import Iterator
 
 HINT = "see tests/aoc_framework/package/allowlists.py"
 TEST_ROOTS = ("aoc_framework", "bdd", "support")

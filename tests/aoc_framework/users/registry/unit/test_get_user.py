@@ -1,10 +1,11 @@
 """Unit tests for naming a user and the dead-token guard (FR-002, FR-004, FR-010)."""
 
+from __future__ import annotations
+
 from typing import TYPE_CHECKING, cast
 
 import pytest
 from aocd.exceptions import DeadTokenError
-lazy from tests.support.fake_owner import OwnerFake
 
 from aoc_framework.users.errors import (
     ExpiredTokenError,
@@ -17,6 +18,8 @@ from aoc_framework.users.registry import add_user, get_user, guard_dead_token
 
 if TYPE_CHECKING:
     from pathlib import Path
+
+    from tests.support.fake_owner import OwnerFake
 
 TOKEN = "0123456789abcdef"
 OTHER_TOKEN = "fedcba9876543210"

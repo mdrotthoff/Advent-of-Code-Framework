@@ -5,10 +5,11 @@ reaches the wire: the identification (FR-001, SC-001) and the spacing (FR-003, S
 Time is fake throughout: nothing here sleeps.
 """
 
+from __future__ import annotations
+
 import itertools
 import threading
 from typing import TYPE_CHECKING
-lazy from collections.abc import Callable
 
 import pytest
 from aocd.models import User
@@ -20,6 +21,7 @@ from aoc_framework.site.settings import set_contact_email, set_request_gap
 from aoc_framework.users._aocd import aocd_get_owner
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
     from pathlib import Path
 
     from tests.support.clocks import FakeClock, FakeSleeper

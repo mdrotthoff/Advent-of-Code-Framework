@@ -1,5 +1,7 @@
 """Unit tests for the default lock of the old-file readers (behavior file review)."""
 
+from __future__ import annotations
+
 from typing import TYPE_CHECKING
 
 import pytest

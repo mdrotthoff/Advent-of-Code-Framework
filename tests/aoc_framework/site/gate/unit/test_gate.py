@@ -1,5 +1,7 @@
 """Unit tests for the request gate (FR-003, FR-004, SC-002): no real waiting."""
 
+from __future__ import annotations
+
 import threading
 from typing import TYPE_CHECKING
 

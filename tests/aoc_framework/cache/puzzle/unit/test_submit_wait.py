@@ -1,25 +1,28 @@
 """Unit tests for waiting out a too-soon reply (FR-011, FR-012); no real waiting."""
 
+from __future__ import annotations
+
 import json
 import logging
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
-lazy from collections.abc import Callable
-lazy from unittest.mock import MagicMock
 
 import pytest
-lazy from pytest_mock import MockerFixture
-lazy from tests.support.clocks import FakeSleeper
 
 from aoc_framework.site.errors import SubmissionTooSoonError
 from aoc_framework.site.submission import SubmitKind
 from aoc_framework.users._aocd import http
-lazy from aoc_framework.cache import CachedPuzzle
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
     from pathlib import Path
+    from unittest.mock import MagicMock
 
+    from pytest_mock import MockerFixture
+    from tests.support.clocks import FakeSleeper
     from tests.support.fake_site import FakeAccount, ReplyBuilders, SiteReply
+
+    from aoc_framework.cache import CachedPuzzle
 
 YEAR = 2016
 DAY = 6

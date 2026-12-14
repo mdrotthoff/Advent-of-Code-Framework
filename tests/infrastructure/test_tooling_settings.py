@@ -147,15 +147,19 @@ def test_the_ruff_target_is_the_oldest_supported_version(
 def test_the_test_trees_are_excluded_from_ruff_only_for_now(
     repository_root: Path,
 ) -> None:
-    """Show that the whole ``tests`` tree is excluded from ruff, even by name.
+    """Show that only the three unrewritten test trees are excluded from ruff.
 
-    This is interim (features 014-004 to 014-006): the tests still use the newer
-    syntax and give errors at ``py313``. The explicit run of the gate lints the new
-    guard files with ``--no-force-exclude``.
+    This is interim (feature 014-006): ``tests/bdd``, ``tests/support`` and
+    ``tests/infrastructure`` still use the newer syntax and give errors at ``py313``;
+    ``tests/aoc_framework`` and ``tests/tools`` are linted again. The explicit run of
+    the gate lints the new guard files with ``--no-force-exclude``.
     """
     # Act
     ruff = project(root=repository_root)["tool"]["ruff"]
 
     # Assert
-    assert "tests" in ruff["extend-exclude"]
+    excluded = set(ruff["extend-exclude"])
+    assert {"tests/bdd", "tests/support", "tests/infrastructure"} <= excluded
+    assert "tests" not in excluded
+    assert not {"tests/aoc_framework", "tests/tools"} & excluded
     assert ruff["force-exclude"] is True

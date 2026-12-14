@@ -1,9 +1,10 @@
 """Unit tests for the edges of the browser helpers (behavior file review)."""
 
+from __future__ import annotations
+
 from typing import TYPE_CHECKING
 
 import pytest
-lazy from tests.support.file_maker import FileMaker
 
 from aoc_framework.users import browser
 from aoc_framework.users.browser import (
@@ -14,6 +15,8 @@ from aoc_framework.users.browser import (
 
 if TYPE_CHECKING:
     from pathlib import Path
+
+    from tests.support.file_maker import FileMaker
 
 
 @pytest.mark.unit

@@ -1,12 +1,12 @@
 """Unit tests for the migration of the two old files into the combined file."""
 
+from __future__ import annotations
+
 import json
 import logging
 from typing import TYPE_CHECKING, cast
-lazy from collections.abc import Callable
 
 import pytest
-lazy from tests.support.data_folder import LegacyFiles
 
 from aoc_framework.private_files import write_private_atomic
 from aoc_framework.users.accounts import AccountsFile, build_entries
@@ -14,7 +14,10 @@ from aoc_framework.users.errors import DamagedTokenFileError
 from aoc_framework.users.store_core import AccountRecord, LockSettings
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
     from pathlib import Path
+
+    from tests.support.data_folder import LegacyFiles
 
 FIRST = "made-up-token-one-0123456789"
 SECOND = "made-up-token-two-0123456789"
