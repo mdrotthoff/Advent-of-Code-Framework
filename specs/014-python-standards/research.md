@@ -82,12 +82,14 @@ Decisions behind [plan.md](plan.md). Each has a decision, a reason and the alter
 - **Decision**: `logger = logging.getLogger(__name__)` in each module that logs (7 `log = logging.getLogger(__name__)` lines today, plus `redaction.py:127`, which attaches a filter to aocd's loggers through a `getLogger` of another name; the owner decides in 014-011 how L-1 and L-2 treat it); `logging.getLogger("aoc_framework").addHandler(logging.NullHandler())` in `aoc_framework/__init__.py`; L-1 forbids `addHandler`, `setLevel`, `basicConfig`, `disable` and `FileHandler`/`StreamHandler` use in library code; L-2 requires the name `logger` from `getLogger(__name__)`; L-3 forbids a token argument or a token-named variable in a log call (and an f-string that formats one).
 - **Reason**: a library never configures output; the application decides. Tokens never appear in logs (Principle IV).
 - **Proof**: each guard fails on a planted violation; the NullHandler test asserts no "no handlers" warning and no output when nothing is configured (spec scenario 5).
+- **Result (014-011)**: the guards are in `tests/infrastructure/test_library_logging.py` (the scanner is in the guard module, no script shares it). The 7 `log` names became `logger` (renamed by token, so strings and comments were untouched); `aoc_framework/__init__.py` adds `logging.getLogger("aoc_framework").addHandler(logging.NullHandler())`, tested in a fresh interpreter (`tests/aoc_framework/_about/integration/test_package_logging_silent.py`): no output on either stream. Owner decisions: `users/redaction.py` is the one allow-listed module of L-2 (and L-1 does not forbid `addFilter`); L-3 treats a call to `mask_token` or `mask_text` as safe. `behavior/src/aoc_framework/__init__.md` gets the row of the NullHandler.
 - **Rejected**: handlers in the library "for convenience"; `warnings` instead of logging for runtime events (documented in `LOGGING.md` as the rule of when each is used).
 
 ## R-10: The 11 WARNING calls
 
 - **Decision**: reviewed with the owner in 014-011, one question per call whose level might change; the levels and the reasons are recorded in one place, the section "WARNING levels" of `audit-baseline.md` (filled in 014-011); `LOGGING.md` states the rules and refers to that record; a changed level gets a test first.
 - **Reason**: the spec defers the levels to the branch that touches the code (clarify, deferred list).
+- **Result (014-011)**: all 11 calls keep WARNING; the owner decided `cache/puzzle.py:342` and `:362` one by one (both kept), the record is the section "WARNING levels" of `audit-baseline.md`.
 - **Rejected**: deciding levels from a distance now.
 
 ## R-11: Skills delivered together, one restart

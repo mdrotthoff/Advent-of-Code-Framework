@@ -95,21 +95,21 @@ Corrected after the owner's approval: the plan's Scale/Scope (tests: 132 `TYPE_C
 
 ## WARNING calls (11) and their levels
 
-Starting point for the review in branch 014-011 (T077). The levels and reasons are recorded in this section when that branch runs.
+Reviewed with the owner in branch 014-011 (T077); the lines are those after that branch. The owner decided the two calls that might have changed one by one; the other nine fall back to a default or ignore unusable user data, which an application should be able to see. No level changed, so no level test was added.
 
 | Call | Level decided | Reason |
 |---|---|---|
-| `src/aoc_framework/cache/examples.py:92` | (open) | |
-| `src/aoc_framework/cache/puzzle.py:400` | (open) | |
-| `src/aoc_framework/cache/puzzle.py:538` | (open) | |
-| `src/aoc_framework/site/settings.py:132` | (open) | |
-| `src/aoc_framework/site/settings.py:148` | (open) | |
-| `src/aoc_framework/site/settings.py:163` | (open) | |
-| `src/aoc_framework/site/settings.py:185` | (open) | |
-| `src/aoc_framework/site/settings.py:198` | (open) | |
-| `src/aoc_framework/site/settings.py:216` | (open) | |
-| `src/aoc_framework/site/settings.py:226` | (open) | |
-| `src/aoc_framework/users/accounts.py:220` | (open) | |
+| `src/aoc_framework/cache/examples.py:98` | WARNING | A shared example file is damaged and ignored. |
+| `src/aoc_framework/cache/puzzle.py:342` | WARNING (owner) | A damaged cache file is deleted so that aocd fetches it again: unexpected, and the program removes a file. |
+| `src/aoc_framework/cache/puzzle.py:362` | WARNING (owner) | The example finder failed and the caller silently gets no examples; a broken parser is worth seeing. |
+| `src/aoc_framework/site/settings.py:138` | WARNING | An unusable `request_gap` or similar number setting; the default is used. |
+| `src/aoc_framework/site/settings.py:154` | WARNING | An unusable `contact_email`; the default is used. |
+| `src/aoc_framework/site/settings.py:169` | WARNING | `config.json` is damaged; the defaults are used. |
+| `src/aoc_framework/site/settings.py:191` | WARNING | `config.json` is unreadable; the defaults are used. |
+| `src/aoc_framework/site/settings.py:206` | WARNING | `config.json` could not be created; the defaults are used. |
+| `src/aoc_framework/site/settings.py:224` | WARNING | The account file is damaged; the defaults are used. |
+| `src/aoc_framework/site/settings.py:236` | WARNING | An account's `wait_limit` is unusable; the default is used. |
+| `src/aoc_framework/users/accounts.py:285` | WARNING | The single accounts file could not be created from the old files; the old files are used as they are. |
 
 ## Lists behind the counts
 

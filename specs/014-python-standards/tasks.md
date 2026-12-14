@@ -200,11 +200,11 @@ No blocking prerequisite: every story starts from the tree and the documents of 
 
 ### Branch 014-011-logging
 
-- [ ] T074 [US2] Create the branch (`logging`); plan; record the collected count. {011}
-- [ ] T075 [US2] Add guards L-1, L-2 and L-3 in `tests/infrastructure/test_library_logging.py` per `contracts/guards.md` (reusing `source_scanner.py` for tree reading; a log-call scanner goes there only if a script shares it, otherwise in the guard module), settling the definition of "formats a token" (CHK009) and the treatment of `redaction.py` in L-1 and L-2 (exempt by a short allow-list in the guard, or restructure; covered in `LOGGING.md`, T091) with the owner first; L-3 also scans `tools`; add a test that importing `aoc_framework` with nothing configured emits no output and no "no handlers" warning; see them fail; mutation proofs. (FR-009, FR-010, SC-002) {011}
-- [ ] T076 [US2] Rename `log` to `logger` in the 7 `log = logging.getLogger(__name__)` lines of `src/aoc_framework` (`redaction.py:127` is handled as decided in T075); add the `NullHandler` to the `aoc_framework` logger in `src/aoc_framework/__init__.py`. (FR-009) {011}
-- [ ] T077 [US2] Review the 11 WARNING calls with the owner, one question per call whose level might change; record each level and reason in the section "WARNING levels" of `audit-baseline.md` (the one home of the record); a changed level gets a test first. (FR-011) {011}
-- [ ] T078 [US2] Re-run behavior extraction for the changed modules and `__init__`; gate on all versions; present and commit `feat: library logging etiquette (logger names, NullHandler) and its guards`. (FR-009, FR-010, FR-011) {011}
+- [x] T074 [US2] Create the branch (`logging`); plan; record the collected count. {011}
+- [x] T075 [US2] Add guards L-1, L-2 and L-3 in `tests/infrastructure/test_library_logging.py` per `contracts/guards.md` (reusing `source_scanner.py` for tree reading; a log-call scanner goes there only if a script shares it, otherwise in the guard module), settling the definition of "formats a token" (CHK009) and the treatment of `redaction.py` in L-1 and L-2 (exempt by a short allow-list in the guard, or restructure; covered in `LOGGING.md`, T091) with the owner first; L-3 also scans `tools`; add a test that importing `aoc_framework` with nothing configured emits no output and no "no handlers" warning; see them fail; mutation proofs. (FR-009, FR-010, SC-002) {011}
+- [x] T076 [US2] Rename `log` to `logger` in the 7 `log = logging.getLogger(__name__)` lines of `src/aoc_framework` (`redaction.py:127` is handled as decided in T075); add the `NullHandler` to the `aoc_framework` logger in `src/aoc_framework/__init__.py`. (FR-009) {011}
+- [x] T077 [US2] Review the 11 WARNING calls with the owner, one question per call whose level might change; record each level and reason in the section "WARNING levels" of `audit-baseline.md` (the one home of the record); a changed level gets a test first. (FR-011) {011}
+- [x] T078 [US2] Re-run behavior extraction for the changed modules and `__init__`; gate on all versions; present and commit `feat: library logging etiquette (logger names, NullHandler) and its guards`. (FR-009, FR-010, FR-011) {011}
 - [ ] T079 [US2] (owner) Run `/gl-mr` for M11; merge; `/gl-sync`.
 
 ## Phase 7: User Story 5, existing code meets the standards (P2)

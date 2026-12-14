@@ -44,6 +44,9 @@ TEST_EXCEPTIONS: dict[str, str] = {
     "aoc_framework/_about/integration/test_about_fresh_process.py": (
         "starts a fresh interpreter to read the version and the name"
     ),
+    "aoc_framework/_about/integration/test_package_logging_silent.py": (
+        "starts a fresh interpreter to show that importing the package logs nothing"
+    ),
     "aoc_framework/cache/errors/integration/test_errors_across_processes.py": (
         "raises an error in a child process and rebuilds it in the parent"
     ),

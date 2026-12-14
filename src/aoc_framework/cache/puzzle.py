@@ -94,7 +94,7 @@ if TYPE_CHECKING:
     from pathlib import Path
 
 
-log = logging.getLogger(__name__)
+logger = logging.getLogger(__name__)
 
 # Tests replace this to use a fake sleeper instead of really waiting for the lock.
 LOCK_SETTINGS = LockSettings()
@@ -286,7 +286,7 @@ class CachedPuzzle(Puzzle):
             part_one_known=part_one is not None,
             sleeper=sleep or time.sleep,
         )
-        log.info(
+        logger.info(
             "submitted %d/%02d part %s: %s",
             self.year,
             self.day,
@@ -339,7 +339,7 @@ class CachedPuzzle(Puzzle):
         for attribute in PRIVATE_FILE_ATTRIBUTES:
             path: Path = getattr(self, attribute)
             if path.is_file() and _is_damaged(path=path):
-                log.warning("removing the damaged cache file %s", path.name)
+                logger.warning("removing the damaged cache file %s", path.name)
                 path.unlink()
 
     def _extract_examples(self, parser_name: str) -> list[Example]:
@@ -359,7 +359,7 @@ class CachedPuzzle(Puzzle):
         except PuzzleNotUnlockedError:
             raise
         except Exception as error:  # noqa: BLE001  # a parser may fail in any way
-            log.warning(
+            logger.warning(
                 "unable to find example data for %d/%02d (%s)",
                 self.year,
                 self.day,
@@ -384,7 +384,7 @@ class CachedPuzzle(Puzzle):
             (self._paths.shared_initial_page, None),
         ):
             if path.is_file():
-                log.debug("_get_prose cache hit %s", path.name)
+                logger.debug("_get_prose cache hit %s", path.name)
                 text = path.read_text(encoding="utf-8")
                 return (
                     text if convert is None else convert(html=text, year=year, day=day)
@@ -446,7 +446,7 @@ class CachedPuzzle(Puzzle):
         """
         page = self._first_page()
         if page is None:
-            log.debug("_get_prose cache miss year=%d day=%02d", self.year, self.day)
+            logger.debug("_get_prose cache miss year=%d day=%02d", self.year, self.day)
             self._request_puzzle_page()
             page = self._first_page()
         if page is None:
@@ -477,7 +477,7 @@ class CachedPuzzle(Puzzle):
             pause = plan_wait(wait=wait, waited=waited, limit=limit)
             if pause is None:
                 raise SubmissionTooSoonError(remaining=float(wait), limit=limit)
-            log.info(
+            logger.info(
                 "waiting %g seconds before submitting %d/%02d part %s again",
                 pause,
                 self.year,

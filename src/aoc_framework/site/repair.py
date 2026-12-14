@@ -31,7 +31,7 @@ from aoc_framework.site.identity import is_valid_contact
 from aoc_framework.users import paths
 from aoc_framework.users.store import LOCK_FILENAME, exclusive_lock
 
-log = logging.getLogger(__name__)
+logger = logging.getLogger(__name__)
 
 CONFIG_FILENAME = settings.CONFIG_FILENAME
 BACKUP_INFIX = ".damaged-"
@@ -239,7 +239,7 @@ def repair_settings(dry_run: bool = False) -> RepairReport:
             write_private_atomic(path=path, text=plan.text)
     report = _report(plan=plan, backup_name=name, dry_run=False)
     if report.changed:
-        log.info(
+        logger.info(
             "repaired %s: %s",
             CONFIG_FILENAME,
             ", ".join(f"{action.kind} {action.subject}" for action in report.actions),

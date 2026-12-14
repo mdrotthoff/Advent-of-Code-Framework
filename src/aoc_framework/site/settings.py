@@ -49,7 +49,7 @@ if TYPE_CHECKING:
     from collections.abc import Callable, Mapping
     from pathlib import Path
 
-log = logging.getLogger(__name__)
+logger = logging.getLogger(__name__)
 
 CONFIG_FILENAME = paths.CONFIG_FILENAME
 DEFAULT_REQUEST_GAP = 2.0
@@ -135,7 +135,7 @@ def _pick_number(data: dict[str, object], key: str, default: float) -> float:
     value = data[key]
     if is_valid_seconds(value=value):
         return float(cast("float", value))
-    log.warning(
+    logger.warning(
         "ignoring the unusable value of %s in %s; using the default",
         key,
         CONFIG_FILENAME,
@@ -151,7 +151,7 @@ def _pick_contact(data: dict[str, object]) -> str:
     value = data[key]
     if isinstance(value, str) and is_valid_contact(address=value):
         return value
-    log.warning(
+    logger.warning(
         "ignoring the unusable value of %s in %s; using the default",
         key,
         CONFIG_FILENAME,
@@ -166,7 +166,7 @@ def _parse_config(raw: str) -> SiteSettings:
     except json.JSONDecodeError:
         data = None
     if not isinstance(data, dict):
-        log.warning(
+        logger.warning(
             "the settings file %s is damaged; using the defaults", CONFIG_FILENAME
         )
         return DEFAULTS
@@ -188,7 +188,9 @@ def _load_config(path: Path) -> object:
     except FileNotFoundError:
         return _MISSING
     except (OSError, UnicodeDecodeError):
-        log.warning("the settings file %s is unreadable; using the defaults", path.name)
+        logger.warning(
+            "the settings file %s is unreadable; using the defaults", path.name
+        )
         return DEFAULTS
     return _parse_config(raw=raw)
 
@@ -201,7 +203,7 @@ def _create_defaults(directory: Path) -> None:
             if not path.exists():  # another program may have created it just now
                 write_private_atomic(path=path, text=defaults_text())
     except (OSError, LockTimeoutError):
-        log.warning("could not create %s; using the defaults", CONFIG_FILENAME)
+        logger.warning("could not create %s; using the defaults", CONFIG_FILENAME)
 
 
 def _read_config(directory: Path) -> SiteSettings:
@@ -219,7 +221,9 @@ def _read_account_limits(directory: Path) -> dict[str, float]:
     try:
         records = AccountStore(directory=directory).read()
     except DamagedTokenFileError:
-        log.warning("the account file %s is damaged; using the defaults", ACCOUNTS_FILE)
+        logger.warning(
+            "the account file %s is damaged; using the defaults", ACCOUNTS_FILE
+        )
         return {}
     limits: dict[str, float] = {}
     for name, record in records.items():
@@ -229,7 +233,7 @@ def _read_account_limits(directory: Path) -> dict[str, float]:
         if is_valid_seconds(value=value):
             limits[name] = float(cast("float", value))
         else:
-            log.warning(
+            logger.warning(
                 "ignoring the unusable wait_limit of account %r in %s; "
                 "using the default",
                 name,
