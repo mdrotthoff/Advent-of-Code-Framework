@@ -1,5 +1,7 @@
 """Unit tests for the optional per-account ``wait_limit`` field (FR-012)."""
 
+from __future__ import annotations
+
 import json
 from typing import TYPE_CHECKING
 

@@ -1,5 +1,7 @@
 """Unit tests for the locked, atomic JSON file store (FR-005, FR-006, SC-007)."""
 
+from __future__ import annotations
+
 import json
 import os
 import stat

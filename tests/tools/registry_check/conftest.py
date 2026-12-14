@@ -7,8 +7,8 @@ Tokens are built at run time from pieces, never written as literals.
 
 import os
 import subprocess
-lazy from collections.abc import Callable
-lazy from pathlib import Path
+from collections.abc import Callable
+from pathlib import Path
 
 import pytest
 

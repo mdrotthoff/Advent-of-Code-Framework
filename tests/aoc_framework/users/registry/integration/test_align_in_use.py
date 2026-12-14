@@ -1,5 +1,7 @@
 """Integration tests: aligning names on real files, locks and threads (feature 004)."""
 
+from __future__ import annotations
+
 import contextlib
 import stat
 import threading

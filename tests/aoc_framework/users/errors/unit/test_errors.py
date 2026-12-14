@@ -6,7 +6,7 @@ import pickle
 import pytest
 
 from aoc_framework.users import errors
-lazy from aoc_framework.users.errors import UserError
+from aoc_framework.users.errors import UserError
 
 
 @pytest.mark.unit

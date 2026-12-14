@@ -1,7 +1,8 @@
 """Unit tests for the listing fields and for ``align_user_name`` (feature 004)."""
 
+from __future__ import annotations
+
 from typing import TYPE_CHECKING
-lazy from collections.abc import Mapping
 
 import pytest
 
@@ -17,7 +18,7 @@ from aoc_framework.users.registration import AlignResult
 from aoc_framework.users.registry import align_user_name, list_users
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
+    from collections.abc import Callable, Mapping
     from pathlib import Path
 
     from aoc_framework.users.accounts import Entry

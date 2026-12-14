@@ -1,22 +1,26 @@
 """Unit tests: ``CachedPuzzle`` paths, validation and damaged files (FR-001, FR-015)."""
 
+from __future__ import annotations
+
 import logging
 import os
 import stat
 from typing import TYPE_CHECKING
 
 import pytest
-lazy from tests.support.fake_site import FakeAccount
 
 from aoc_framework.cache.errors import CacheDirectoryError, InvalidPuzzleDateError
 from aoc_framework.cache.layout import CacheLayout
 from aoc_framework.private_files import PrivatePath
 from aoc_framework.users._aocd import Puzzle
-lazy from aoc_framework.cache import CachedPuzzle
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterator
     from pathlib import Path
+
+    from tests.support.fake_site import FakeAccount
+
+    from aoc_framework.cache import CachedPuzzle
 
 DIR_MODE = 0o700
 PRIVATE_NAMES = (

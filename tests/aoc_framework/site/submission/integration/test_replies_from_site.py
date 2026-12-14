@@ -1,8 +1,9 @@
 """Integration tests: replies as the fake site really sends them, and a real memory."""
 
+from __future__ import annotations
+
 import json
 from typing import TYPE_CHECKING
-lazy from collections.abc import Callable
 
 import pytest
 from aocd.utils import http
@@ -15,15 +16,18 @@ from aoc_framework.site.submission import (
     parse_wait,
 )
 from aoc_framework.users._aocd import get_soup
-lazy from aoc_framework.users.models import AocUser
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
     from tests.support.fake_site import (
         FakeAccount,
         FakeAdvent,
         ReplyBuilders,
         SiteReply,
     )
+
+    from aoc_framework.users.models import AocUser
 
 YEAR = 2016
 DAY = 6

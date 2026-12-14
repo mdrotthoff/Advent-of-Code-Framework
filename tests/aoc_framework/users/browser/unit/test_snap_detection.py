@@ -1,14 +1,17 @@
 """Unit tests for spotting a snap program and a launcher script."""
 
+from __future__ import annotations
+
 from typing import TYPE_CHECKING
 
 import pytest
-lazy from tests.support.file_maker import FileMaker
 
 from aoc_framework.users.browser import is_launcher_script, is_snap_executable
 
 if TYPE_CHECKING:
     from pathlib import Path
+
+    from tests.support.file_maker import FileMaker
 
 
 @pytest.mark.unit

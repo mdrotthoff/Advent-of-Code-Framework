@@ -1,23 +1,26 @@
 """Unit tests: ``_get_prose`` and ``_get_examples`` stay inside the account (FR-008)."""
 
+from __future__ import annotations
+
 import logging
 from pathlib import Path
 from typing import TYPE_CHECKING
 
 import pytest
 from aocd.exceptions import AocdError
-lazy from pytest_mock import MockerFixture
 
 from aoc_framework.cache.errors import PageNotRecognisedError
 from aoc_framework.cache.pages import clean_initial_page, sanitise_solved_page
 from aoc_framework.users._aocd import Example
-lazy from aoc_framework.cache import CachedPuzzle
 
 if TYPE_CHECKING:
     from collections.abc import Callable
     from unittest.mock import MagicMock, Mock
 
+    from pytest_mock import MockerFixture
     from tests.support.fake_site import FakeAccount, PageBuilders
+
+    from aoc_framework.cache import CachedPuzzle
 
 YEAR = 2016  # a puzzle read with the example parser's default locators
 DAY = 6

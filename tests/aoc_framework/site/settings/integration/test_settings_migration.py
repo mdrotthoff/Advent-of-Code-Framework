@@ -1,16 +1,19 @@
 """The settings reader migrates the old files on its first read (feature 004)."""
 
+from __future__ import annotations
+
 import json
 import logging
 from typing import TYPE_CHECKING
 
 import pytest
-lazy from tests.support.data_folder import LegacyFiles
 
 from aoc_framework.site.settings import DEFAULT_WAIT_LIMIT, wait_limit_for
 
 if TYPE_CHECKING:
     from pathlib import Path
+
+    from tests.support.data_folder import LegacyFiles
 
 SECRET = "made-up-token-0123456789abcdef"
 RECORD = {"provider": "github", "account_name": "casey", "account_id": "1111111"}

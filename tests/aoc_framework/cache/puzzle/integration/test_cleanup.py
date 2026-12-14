@@ -1,5 +1,7 @@
 """Integration tests: nothing expires; users and their data are removed cleanly."""
 
+from __future__ import annotations
+
 from typing import TYPE_CHECKING
 
 import pytest
@@ -7,12 +9,13 @@ import time_machine
 from aocd.models import User
 
 from aoc_framework.users.registry import add_user, get_user, remove_user
-lazy from aoc_framework.users.models import AocUser
 
 if TYPE_CHECKING:
     from pathlib import Path
 
     from tests.support.fake_site import FakeAccount, FakeAdvent
+
+    from aoc_framework.users.models import AocUser
 
 YEAR = 2016
 DAY = 6

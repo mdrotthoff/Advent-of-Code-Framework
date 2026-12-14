@@ -1,12 +1,12 @@
 """Unit tests: explicit refresh of the shared page and the examples (FR-010)."""
 
+from __future__ import annotations
+
 import json
 from typing import TYPE_CHECKING
-lazy from collections.abc import Callable
 
 import pytest
 from aocd.exceptions import AocdError
-lazy from pytest_mock import MockerFixture
 
 from aoc_framework.cache.errors import (
     InitialPageUnavailableError,
@@ -14,13 +14,16 @@ from aoc_framework.cache.errors import (
 )
 from aoc_framework.cache.pages import clean_initial_page
 from aoc_framework.users._aocd import Example, Puzzle
-lazy from aoc_framework.cache import CachedPuzzle
-lazy from aoc_framework.users.models import AocUser
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
     from pathlib import Path
 
+    from pytest_mock import MockerFixture
     from tests.support.fake_site import FakeAccount, FakeAdvent, PageBuilders
+
+    from aoc_framework.cache import CachedPuzzle
+    from aoc_framework.users.models import AocUser
 
 YEAR = 2016
 DAY = 6

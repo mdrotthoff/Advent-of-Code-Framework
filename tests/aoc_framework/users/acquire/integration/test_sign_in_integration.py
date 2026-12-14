@@ -1,16 +1,19 @@
 """Integration tests: ``sign_in`` with real files, a fake browser and a fake site."""
 
+from __future__ import annotations
+
 from typing import TYPE_CHECKING
-lazy from pathlib import Path
 
 import pytest
-lazy from tests.support.sign_in_kit import SignInKit
 
 from aoc_framework.users.acquire import refresh_token
 from aoc_framework.users.registration import Outcome
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping
+    from pathlib import Path
+
+    from tests.support.sign_in_kit import SignInKit
 
 TOKENS = ["t0k3n0ne0123456789", "t0k3ntw00123456789", "t0k3nthr33123456789"]
 

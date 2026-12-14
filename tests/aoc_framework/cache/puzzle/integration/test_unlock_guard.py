@@ -1,21 +1,24 @@
 """Integration tests: a puzzle that has not opened is never requested (FR-005)."""
 
+from __future__ import annotations
+
 import datetime as dt
 from typing import TYPE_CHECKING
 
 import pytest
 from aocd.exceptions import PuzzleLockedError
-lazy from time_machine import TimeMachineFixture
 
 from aoc_framework.site.errors import PuzzleNotUnlockedError
-lazy from aoc_framework.cache import CachedPuzzle
-lazy from aoc_framework.users.models import AocUser
 
 if TYPE_CHECKING:
     from collections.abc import Callable
     from pathlib import Path
 
     from tests.support.fake_site import FakeAccount, FakeAdvent
+    from time_machine import TimeMachineFixture
+
+    from aoc_framework.cache import CachedPuzzle
+    from aoc_framework.users.models import AocUser
 
 YEAR = 2025
 DAY = 3

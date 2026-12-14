@@ -1,9 +1,10 @@
 """Integration tests: a real child process stands in for Firefox (no network)."""
 
+from __future__ import annotations
+
 import sys
 import time
 from typing import TYPE_CHECKING
-lazy from collections.abc import Mapping
 
 import pytest
 
@@ -11,6 +12,7 @@ from aoc_framework.users.acquire import BrowserGoneError
 from aoc_framework.users.plain_browser import PlainFirefoxSession, plain_firefox_factory
 
 if TYPE_CHECKING:
+    from collections.abc import Mapping
     from pathlib import Path
 
 SESSION = "5e55105e55105e55"  # made-up value

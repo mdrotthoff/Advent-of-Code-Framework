@@ -1,6 +1,6 @@
 """Unit tests: ``private_path`` builds a ``PrivatePath`` with the argument named."""
 
-lazy from pathlib import Path
+from pathlib import Path
 
 import pytest
 

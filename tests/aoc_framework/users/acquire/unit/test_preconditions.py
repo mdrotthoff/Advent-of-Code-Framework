@@ -1,10 +1,10 @@
 """Unit tests for the refresh preconditions: terminal, display, known user (FR-012)."""
 
+from __future__ import annotations
+
 from typing import TYPE_CHECKING
-lazy from collections.abc import Callable
 
 import pytest
-lazy from tests.support.fake_owner import OwnerFake
 
 from aoc_framework.users.acquire import refresh_token
 from aoc_framework.users.errors import (
@@ -17,8 +17,10 @@ from aoc_framework.users.registry import add_user
 from aoc_framework.users.store import TokenStore
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
     from pathlib import Path
 
+    from tests.support.fake_owner import OwnerFake
     from tests.support.users_cli import FakeDriverFactory, FakeSleep
 
 OLD_TOKEN = "0ld0ld0ld0ld0ld0"

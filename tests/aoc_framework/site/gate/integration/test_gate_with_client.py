@@ -1,5 +1,7 @@
 """Integration tests: the gate installed on the real aocd client spaces requests."""
 
+from __future__ import annotations
+
 import itertools
 from typing import TYPE_CHECKING
 

@@ -4,7 +4,7 @@ The messages of a refusal name the entry number and the problem, never the text 
 private term; the terms used here are made up.
 """
 
-lazy from pathlib import Path
+from pathlib import Path
 
 import pytest
 

@@ -1,5 +1,7 @@
 """Unit tests for the cache error taxonomy (FR-016, FR-017, FR-018)."""
 
+from __future__ import annotations
+
 import pickle
 from typing import TYPE_CHECKING
 

@@ -20,9 +20,9 @@ import re
 import shutil
 import textwrap
 import typing
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
-lazy from collections.abc import Callable, Mapping
-lazy from pathlib import Path
+from pathlib import Path
 
 SELF_NAMES = ("self", "cls")
 
@@ -47,7 +47,7 @@ def parameter_names(*, target: Callable[..., object]) -> tuple[str, ...] | None:
     """Return the ordered names of the named parameters, or ``None`` if unreadable."""
     try:
         signature = signature_of(target=target)
-    except ValueError, TypeError:
+    except (ValueError, TypeError):
         return None
     return tuple(
         parameter.name

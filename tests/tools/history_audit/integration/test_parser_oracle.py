@@ -7,6 +7,8 @@ equals the sum of ``git log --numstat``, so an unexpected diff shape cannot
 silently drop paths or lines.
 """
 
+from __future__ import annotations
+
 from typing import TYPE_CHECKING, Protocol
 
 import pytest

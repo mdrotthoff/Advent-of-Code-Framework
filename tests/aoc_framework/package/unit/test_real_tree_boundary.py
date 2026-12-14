@@ -6,8 +6,8 @@ they should. Each test also checks that enough files were scanned, so a wrong sc
 can never make it pass vacuously.
 """
 
-lazy from pathlib import Path
-lazy from types import ModuleType
+from pathlib import Path
+from types import ModuleType
 
 import pytest
 

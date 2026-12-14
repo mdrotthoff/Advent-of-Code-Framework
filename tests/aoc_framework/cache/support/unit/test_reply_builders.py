@@ -1,11 +1,11 @@
 """Self-tests of the fake site's scripted submission replies (feature 003)."""
 
 import re
-lazy from collections.abc import Callable
-lazy from typing import Literal
+from collections.abc import Callable
+from typing import Literal
 
 import pytest
-lazy from tests.support.fake_site import ReplyBuilders
+from tests.support.fake_site import ReplyBuilders
 
 RIGHT = "That's the right answer!"
 WRONG = "That's not the right answer"

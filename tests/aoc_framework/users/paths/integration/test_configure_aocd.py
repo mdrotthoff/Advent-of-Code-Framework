@@ -1,5 +1,7 @@
 """Integration tests (the spike): the real aocd follows ``configure_aocd`` (FR-017)."""
 
+from __future__ import annotations
+
 import json
 from typing import TYPE_CHECKING
 

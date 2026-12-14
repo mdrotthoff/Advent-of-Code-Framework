@@ -7,11 +7,12 @@ through an alias, the documented form, so the call-site guard stays green. The b
 the prompt, the owner lookup and the clock are the fakes of the users tests.
 """
 
+from __future__ import annotations
+
 from types import SimpleNamespace
 from typing import TYPE_CHECKING, Any
 
 import pytest
-lazy from tests.support.fake_owner import OwnerFake
 
 from aoc_framework.users import (
     AccountDetails,
@@ -41,6 +42,7 @@ if TYPE_CHECKING:
     from pathlib import Path
     from types import ModuleType
 
+    from tests.support.fake_owner import OwnerFake
     from tests.support.users_cli import FakeDriverFactory, FakeSleep
 
 PACKAGE = "users"

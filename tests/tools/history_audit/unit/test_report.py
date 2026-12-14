@@ -3,7 +3,7 @@
 Private terms and tokens are made up or built at run time.
 """
 
-lazy from pathlib import Path
+from pathlib import Path
 
 import pytest
 

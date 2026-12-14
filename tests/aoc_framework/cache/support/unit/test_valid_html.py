@@ -1,6 +1,6 @@
 """Unit tests for the strict HTML well-formedness check used on cached pages."""
 
-lazy from collections.abc import Callable
+from collections.abc import Callable
 
 import pytest
 

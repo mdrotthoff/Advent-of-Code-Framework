@@ -6,6 +6,8 @@ folder, and the two results must be equal (FR-002, SC-001). The positional call 
 through an alias, the documented form, so the call-site guard stays green.
 """
 
+from __future__ import annotations
+
 from types import SimpleNamespace
 from typing import TYPE_CHECKING, Any
 

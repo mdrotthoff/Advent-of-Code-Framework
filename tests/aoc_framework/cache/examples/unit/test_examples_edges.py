@@ -1,5 +1,7 @@
 """Unit tests: edges of the shared example store (unreadable file, pure merging)."""
 
+from __future__ import annotations
+
 import copy
 from typing import TYPE_CHECKING
 

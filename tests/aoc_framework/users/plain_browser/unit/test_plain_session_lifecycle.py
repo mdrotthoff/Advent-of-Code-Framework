@@ -1,19 +1,22 @@
 """Unit tests: starting, reading, and cleaning up the plain Firefox window."""
 
+from __future__ import annotations
+
 import stat
 import subprocess
 from pathlib import Path
 from typing import TYPE_CHECKING
-lazy from collections.abc import Callable
 
 import pytest
-lazy from tests.support.file_maker import FileMaker
 
 from aoc_framework.users.acquire import BrowserGoneError
 from aoc_framework.users.errors import BrowserStartError
 from aoc_framework.users.plain_browser import PlainFirefoxSession, plain_firefox_factory
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
+    from tests.support.file_maker import FileMaker
     from tests.support.plain_browser import CookieDb, FakeClock, FakePopen
 
 SESSION = "5e55105e55105e55"  # made-up value

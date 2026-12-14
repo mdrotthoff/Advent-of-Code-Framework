@@ -1,5 +1,7 @@
 """Unit tests for the site error taxonomy (FR-021)."""
 
+from __future__ import annotations
+
 import pickle
 from datetime import timedelta
 from typing import TYPE_CHECKING

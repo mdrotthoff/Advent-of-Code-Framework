@@ -1,14 +1,14 @@
 """Integration tests: ``submit_answer`` against the fake site (FR-007 to FR-017)."""
 
+from __future__ import annotations
+
 import itertools
 import json
 import logging
 import threading
 from typing import TYPE_CHECKING
-lazy from collections.abc import Callable
 
 import pytest
-lazy from tests.support.clocks import FakeClock
 
 from aoc_framework.cache import CachedPuzzle
 from aoc_framework.cache import puzzle as puzzle_module
@@ -18,8 +18,10 @@ from aoc_framework.users._aocd import DeadTokenError
 from aoc_framework.users.store import LockSettings
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
     from pathlib import Path
 
+    from tests.support.clocks import FakeClock
     from tests.support.fake_site import FakeAccount, FakeAdvent, ReplyBuilders
 
 YEAR = 2016

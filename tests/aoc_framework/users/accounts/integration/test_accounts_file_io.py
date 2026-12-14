@@ -1,5 +1,7 @@
 """Integration tests for the combined account file on real files (feature 004)."""
 
+from __future__ import annotations
+
 import json
 import os
 import stat

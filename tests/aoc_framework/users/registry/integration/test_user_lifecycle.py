@@ -5,7 +5,7 @@ import stat
 from pathlib import Path
 
 import pytest
-lazy from tests.support.fake_owner import OwnerFake
+from tests.support.fake_owner import OwnerFake
 
 from aoc_framework.users.errors import DuplicateTokenError
 from aoc_framework.users.registry import (

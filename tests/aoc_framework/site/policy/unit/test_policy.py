@@ -4,11 +4,12 @@ The client here is a plain stand-in with the two attributes the policy touches, 
 tests need no aocd and no network.
 """
 
+from __future__ import annotations
+
 import re
 from dataclasses import replace
 from types import SimpleNamespace
 from typing import TYPE_CHECKING
-lazy from collections.abc import Callable
 
 import pytest
 
@@ -24,6 +25,7 @@ from aoc_framework.site.settings import (
 )
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
     from pathlib import Path
 
     from tests.support.clocks import FakeClock, FakeSleeper

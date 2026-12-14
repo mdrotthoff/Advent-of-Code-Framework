@@ -1,14 +1,17 @@
 """Unit tests: the Firefox command line and where the throwaway profile lives."""
 
+from __future__ import annotations
+
 from typing import TYPE_CHECKING
 
 import pytest
-lazy from tests.support.file_maker import FileMaker
 
 from aoc_framework.users.plain_browser import build_command, choose_profile_parent
 
 if TYPE_CHECKING:
     from pathlib import Path
+
+    from tests.support.file_maker import FileMaker
 
 AUTOMATION_FLAGS = (
     "--marionette",

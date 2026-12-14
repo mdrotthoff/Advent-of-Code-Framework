@@ -1,15 +1,18 @@
 """Unit tests: ``enter_token`` names itself in its terminal error (FR-011)."""
 
+from __future__ import annotations
+
 from typing import TYPE_CHECKING
 
 import pytest
-lazy from tests.support.entry_kit import EntryKit
 
 from aoc_framework.users.errors import NotInteractiveError
 from aoc_framework.users.registration import Outcome
 
 if TYPE_CHECKING:
     from collections.abc import Callable
+
+    from tests.support.entry_kit import EntryKit
 
 TOKEN = "n3wn3wn3wn3wn3wn"
 OCTOCAT = "github.octocat.111"

@@ -1,11 +1,11 @@
 """Integration tests: each error of the contract comes from its real code path."""
 
+from __future__ import annotations
+
 import datetime as dt
 from typing import TYPE_CHECKING
-lazy from collections.abc import Callable
 
 import pytest
-lazy from time_machine import TimeMachineFixture
 
 from aoc_framework import _about
 from aoc_framework.site.errors import (
@@ -18,12 +18,15 @@ from aoc_framework.site.errors import (
 )
 from aoc_framework.site.identity import ProjectIdentityError, user_agent
 from aoc_framework.site.settings import set_request_gap
-lazy from aoc_framework.cache import CachedPuzzle
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
     from pathlib import Path
 
     from tests.support.fake_site import FakeAccount, FakeAdvent, ReplyBuilders
+    from time_machine import TimeMachineFixture
+
+    from aoc_framework.cache import CachedPuzzle
 
 YEAR = 2016
 DAY = 6

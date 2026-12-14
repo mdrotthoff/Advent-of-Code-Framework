@@ -1,8 +1,9 @@
 """Unit tests for the pure registration decision (feature 004, FR-005 to FR-011)."""
 
+from __future__ import annotations
+
 import copy
 from typing import TYPE_CHECKING, cast
-lazy from collections.abc import Callable
 
 import pytest
 from hypothesis import given, settings
@@ -25,6 +26,8 @@ from aoc_framework.users.registration import (
 )
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
     from aoc_framework.users.accounts import Entry
 
 TOKEN = "made-up-token-new-0123456789"

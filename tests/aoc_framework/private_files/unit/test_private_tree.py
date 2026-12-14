@@ -1,5 +1,7 @@
 """Unit tests for ``ensure_private_tree``: every level owner-only (FR-015)."""
 
+from __future__ import annotations
+
 import stat
 from typing import TYPE_CHECKING
 

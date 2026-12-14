@@ -1,20 +1,23 @@
 """Integration tests for the migration on real files (feature 004, FR-026)."""
 
+from __future__ import annotations
+
 import logging
 import os
 import stat
 import threading
 from typing import TYPE_CHECKING
-lazy from collections.abc import Callable
 
 import pytest
-lazy from tests.support.data_folder import LegacyFiles
 
 from aoc_framework.users.accounts import AccountsFile
 from aoc_framework.users.store_core import LockSettings
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
     from pathlib import Path
+
+    from tests.support.data_folder import LegacyFiles
 
 FIRST = "made-up-token-one-0123456789"
 SECOND = "made-up-token-two-0123456789"

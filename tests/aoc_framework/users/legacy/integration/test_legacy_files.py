@@ -1,14 +1,17 @@
 """Integration test: both old files read from a real data folder (feature 004)."""
 
+from __future__ import annotations
+
 from typing import TYPE_CHECKING
 
 import pytest
-lazy from tests.support.data_folder import LegacyFiles
 
 from aoc_framework.users.legacy import LegacyAccounts, LegacyTokens
 
 if TYPE_CHECKING:
     from pathlib import Path
+
+    from tests.support.data_folder import LegacyFiles
 
 
 @pytest.mark.integration

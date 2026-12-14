@@ -86,15 +86,17 @@ src = ["src", "tests", "tools"]
 namespace-packages = ["tools"]
 # The skills are portable copies (the code samples in their Markdown stay as written,
 # because Ruff formats the code blocks of Markdown files), so they are not reformatted.
-# Interim (features 014-004 to 014-006): the test trees still use the newer syntax and
-# give errors at the target below, so Ruff skips them (also when the pre-commit hook
-# passes their names) until each tree is rewritten; the explicit run of the gate lints
+# Interim (feature 014-006): the three test trees below still use the newer syntax and
+# give errors at the target, so Ruff skips them (also when the pre-commit hook passes
+# their names) until they are rewritten; the explicit run of the gate lints
 # the new guard files with `--no-force-exclude`.
 extend-exclude = [
     ".claude/skills/code-review-skill",
     ".claude/skills/pytest",
     ".claude/skills/python",
-    "tests",
+    "tests/bdd",
+    "tests/support",
+    "tests/infrastructure",
 ]
 force-exclude = true
 # The oldest supported version: at py314 and py315 the formatter strips the parentheses

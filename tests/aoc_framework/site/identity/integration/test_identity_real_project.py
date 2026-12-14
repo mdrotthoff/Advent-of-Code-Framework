@@ -1,5 +1,7 @@
 """Integration tests: the identification of the real project reaches the wire."""
 
+from __future__ import annotations
+
 import tomllib
 from pathlib import Path
 from typing import TYPE_CHECKING

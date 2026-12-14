@@ -1,5 +1,7 @@
 """Integration tests: derived names work in the real stores (feature 004)."""
 
+from __future__ import annotations
+
 from typing import TYPE_CHECKING
 
 import pytest

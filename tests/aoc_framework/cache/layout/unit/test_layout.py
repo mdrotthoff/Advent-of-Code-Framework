@@ -1,5 +1,7 @@
 """Unit tests for the cache layout: names, scopes, and validation (FR-001, FR-017)."""
 
+from __future__ import annotations
+
 import dataclasses
 from pathlib import Path
 from typing import TYPE_CHECKING, cast

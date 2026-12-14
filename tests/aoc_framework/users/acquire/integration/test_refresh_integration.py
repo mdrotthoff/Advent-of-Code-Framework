@@ -1,10 +1,11 @@
 """Integration tests: refresh with real stores and a loopback account page (FR-011)."""
 
+from __future__ import annotations
+
 import stat
 from typing import TYPE_CHECKING
 
 import pytest
-lazy from tests.support.fake_owner import LoopbackAdvent
 
 from aoc_framework.users.acquire import refresh_token
 from aoc_framework.users.registry import add_user, get_user
@@ -13,6 +14,7 @@ from aoc_framework.users.store import AccountStore, TokenStore
 if TYPE_CHECKING:
     from pathlib import Path
 
+    from tests.support.fake_owner import LoopbackAdvent
     from tests.support.users_cli import FakeDriverFactory, FakeSleep
 
 OLD_TOKEN = "0ld0ld0ld0ld0ld0"

@@ -1,11 +1,12 @@
 """Unit tests for reading, resolving and creating the settings (FR-004, FR-024)."""
 
+from __future__ import annotations
+
 import json
 import logging
 import math
 import stat
 from typing import TYPE_CHECKING
-lazy from collections.abc import Callable
 
 import pytest
 from hypothesis import given
@@ -24,6 +25,7 @@ from aoc_framework.site.settings import (
 )
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
     from pathlib import Path
 
 DEFAULTS = SiteSettings(

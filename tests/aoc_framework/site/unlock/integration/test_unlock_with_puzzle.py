@@ -1,15 +1,15 @@
 """Integration tests: the unlock guard on a real ``CachedPuzzle`` around its opening."""
 
 import datetime as dt
-lazy from collections.abc import Callable
+from collections.abc import Callable
 
 import pytest
-lazy from tests.support.fake_site import FakeAccount
-lazy from time_machine import TimeMachineFixture
+from tests.support.fake_site import FakeAccount
+from time_machine import TimeMachineFixture
 
 from aoc_framework.site.errors import PuzzleNotUnlockedError
 from aoc_framework.site.unlock import require_unlocked, time_until_unlock
-lazy from aoc_framework.users.models import AocUser
+from aoc_framework.users.models import AocUser
 
 YEAR = 2025
 DAY = 3

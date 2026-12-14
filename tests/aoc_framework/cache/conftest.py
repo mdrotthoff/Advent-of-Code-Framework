@@ -4,6 +4,8 @@ The made-up accounts, pages, and the fake Advent of Code live in
 ``tests/aoc_framework/conftest.py`` because the site tests use them too.
 """
 
+from __future__ import annotations
+
 from typing import TYPE_CHECKING
 
 import pytest

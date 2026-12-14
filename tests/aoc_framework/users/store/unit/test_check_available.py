@@ -1,5 +1,7 @@
 """Unit tests for checking a token is free before it is used (FR-009)."""
 
+from __future__ import annotations
+
 from typing import TYPE_CHECKING
 
 import pytest

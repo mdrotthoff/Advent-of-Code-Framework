@@ -8,12 +8,12 @@ git repositories. Every output is checked for the absence of credentials.
 import hashlib
 import json
 import shlex
+from collections.abc import Callable
+from pathlib import Path
 from typing import Protocol
-lazy from collections.abc import Callable
-lazy from pathlib import Path
 
 import pytest
-lazy from pytest_httpserver import HTTPServer
+from pytest_httpserver import HTTPServer
 
 from tools import release_files as rf
 

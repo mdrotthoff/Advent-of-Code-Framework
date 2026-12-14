@@ -1,22 +1,26 @@
 """Unit tests: publishing the cleaned initial page to the shared folder (FR-004)."""
 
+from __future__ import annotations
+
 from pathlib import Path
 from typing import TYPE_CHECKING
-lazy from collections.abc import Callable
-lazy from unittest.mock import MagicMock
 
 import pytest
-lazy from pytest_mock import MockerFixture
 
 from aoc_framework.cache.errors import PageNotRecognisedError
 from aoc_framework.cache.pages import clean_initial_page
 from aoc_framework.private_files import PrivatePath
 from aoc_framework.users._aocd import Puzzle
-lazy from aoc_framework.cache import CachedPuzzle
-lazy from aoc_framework.users.models import AocUser
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+    from unittest.mock import MagicMock
+
+    from pytest_mock import MockerFixture
     from tests.support.fake_site import FakeAccount, FakeAdvent, PageBuilders
+
+    from aoc_framework.cache import CachedPuzzle
+    from aoc_framework.users.models import AocUser
 
 YEAR = 2016
 DAY = 6

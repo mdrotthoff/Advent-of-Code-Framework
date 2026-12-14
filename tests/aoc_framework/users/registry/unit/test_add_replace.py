@@ -1,10 +1,11 @@
 """Unit tests for adding users and replacing tokens (FR-004, FR-008, FR-009)."""
 
+from __future__ import annotations
+
 import json
 from typing import TYPE_CHECKING
 
 import pytest
-lazy from tests.support.fake_owner import OwnerFake
 
 from aoc_framework.users import registry
 from aoc_framework.users.errors import (
@@ -25,6 +26,8 @@ from aoc_framework.users.store import (
 
 if TYPE_CHECKING:
     from pathlib import Path
+
+    from tests.support.fake_owner import OwnerFake
 
 TOKEN = "0123456789abcdef"
 OTHER_TOKEN = "fedcba9876543210"

@@ -1,13 +1,13 @@
 """Self-tests of the suite-wide quiet policy and the ``real_policy`` fixture."""
 
 import time
-lazy from pathlib import Path
+from pathlib import Path
 
 import pytest
 from aocd.utils import http
-lazy from pytest_httpserver import HTTPServer
-lazy from tests.support.clocks import FakeSleeper
-lazy from tests.support.fake_owner import LoopbackAdvent
+from pytest_httpserver import HTTPServer
+from tests.support.clocks import FakeSleeper
+from tests.support.fake_owner import LoopbackAdvent
 
 from aoc_framework.site.identity import DEFAULT_CONTACT_EMAIL, user_agent
 

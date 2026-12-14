@@ -1,10 +1,11 @@
 """Unit tests: ``sign_in`` and ``refresh_token`` name themselves in their errors."""
 
+from __future__ import annotations
+
 import os
 from typing import TYPE_CHECKING
 
 import pytest
-lazy from tests.support.sign_in_kit import SignInKit
 
 from aoc_framework.users.acquire import refresh_token
 from aoc_framework.users.errors import NoDisplayError, NotInteractiveError
@@ -12,6 +13,8 @@ from aoc_framework.users.registry import add_user
 
 if TYPE_CHECKING:
     from collections.abc import Callable
+
+    from tests.support.sign_in_kit import SignInKit
 
 OLD_TOKEN = "0ld0ld0ld0ld0ld0"
 OPERATIONS = ["sign_in", "refresh_token"]

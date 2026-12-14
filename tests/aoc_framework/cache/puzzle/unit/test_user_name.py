@@ -1,5 +1,7 @@
 """Unit tests: the local name a ``CachedPuzzle`` was built with."""
 
+from __future__ import annotations
+
 from typing import TYPE_CHECKING
 
 import pytest

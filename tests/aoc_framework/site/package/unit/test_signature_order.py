@@ -4,6 +4,8 @@ Every exported function, constructor and public method has its ordered parameter
 names pinned by a table (FR-002); changing an order is a deliberate edit of it.
 """
 
+from __future__ import annotations
+
 import inspect
 from typing import TYPE_CHECKING
 

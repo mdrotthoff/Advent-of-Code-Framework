@@ -5,6 +5,8 @@ constructor and public method, so ``help()``, an editor or a documentation tool 
 meets an undefined name (FR-006, SC-003).
 """
 
+from __future__ import annotations
+
 from typing import TYPE_CHECKING
 
 import pytest

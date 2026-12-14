@@ -1,5 +1,7 @@
 """Integration tests: the account book on real files, locks and threads."""
 
+from __future__ import annotations
+
 import os
 import stat
 import threading
