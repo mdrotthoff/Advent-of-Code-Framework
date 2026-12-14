@@ -1,7 +1,7 @@
 """Unit tests: the constitution carries the amendments of features 012 and 013.
 
 They read the tracked ``.specify/memory/constitution.md``. The version is checked as
-"at least 4.0.1" so that the next amendment does not break the test. Feature 012 changed
+"at least 4.1.0" so that the next amendment does not break the test. Feature 012 changed
 the publishing bullet; feature 013 (version 4.0.0) moved the testing rules to the root
 ``PYTEST.md`` and added a transitional clause, which its close-out (version 4.0.1)
 deleted. Phrases that must not appear are built by
@@ -13,7 +13,7 @@ import re
 import pytest
 
 CONSTITUTION = ".specify/memory/constitution.md"
-MINIMUM_VERSION = (4, 0, 1)
+MINIMUM_VERSION = (4, 1, 0)
 RATIFIED = "**Ratified**: 2026-11-07"
 BULLET = (
     "The distribution is built explicitly, locally or by the manual CI job of this "
@@ -37,17 +37,23 @@ OLD_TEXTS = (
 SYNC_REPORT = "Sync Impact " + "Report"
 # The transitional clause of 4.0.0, built from pieces; the close-out deleted it.
 TRANSITIONAL = "Transitional " + "clause"
+# The removed solutions and helpers (feature 014, version 4.1.0), built from pieces.
+REMOVED_PHRASES = (
+    "`src/" + "aoc`",
+    "`src/" + "utils`",
+    "`aoc` " + "\u2013",
+    "`utils` " + "\u2013",
+)
 HOST_PART = "rotthoff"
 BULLET_COUNT = 5
 PRINCIPLES = ("I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX")
 # Phrases that the amendment of feature 013 puts into three principles (backticks as in
 # the text).
 REQUIRED_PHRASES = {
-    "I": ("tests/aoc_framework", "tests/bdd", "tests/support"),
+    "I": ("tests/aoc_framework", "tests/bdd", "tests/support", "exactly one package"),
     "VI": ("Arrange/Act/Assert",),
     "VIII": (
         "PYTEST.md",
-        "`src/aoc` and `src/utils`",
         "test_<callable>_<condition>_<expected>",
         "`src/aoc_framework` and `tools/`",
         "`infrastructure`",
@@ -98,7 +104,7 @@ def problems(*, text: str) -> list[str]:
     found = []
     version = version_of(text=text)
     if version is None or version < MINIMUM_VERSION:
-        found.append("the version is below 4.0.1")
+        found.append("the version is below 4.1.0")
     if RATIFIED not in text:
         found.append("the ratification date changed")
     items = bullets(text=section(text=text, heading="Additional Constraints"))
@@ -109,6 +115,11 @@ def problems(*, text: str) -> list[str]:
     joined = " ".join(text.split())
     if any(old in joined for old in OLD_TEXTS):
         found.append("the old publishing sentence is still there")
+    found += [
+        f"the removed folder text {old!r} is still there"
+        for old in REMOVED_PHRASES
+        if old in text
+    ]
     if TRANSITIONAL in text:
         found.append("the transitional clause is still there")
     if SYNC_REPORT in text:
@@ -132,7 +143,7 @@ def phrases(*, name: str) -> str:
     return " ".join(REQUIRED_PHRASES.get(name, ()))
 
 
-def good_text(*, version: str = "4.0.1", bullet: str = BULLET) -> str:
+def good_text(*, version: str = "4.1.0", bullet: str = BULLET) -> str:
     """Return a made-up constitution that satisfies every assertion."""
     principles = "\n".join(
         f"### {name}. Principle {name}\nText. {phrases(name=name)}\n"
@@ -169,14 +180,14 @@ def test_a_good_text_has_no_problem() -> None:
 def test_a_later_version_is_accepted() -> None:
     """Show that a later version is accepted."""
     # Act / Assert
-    assert problems(text=good_text(version="4.0.2")) == []
+    assert problems(text=good_text(version="4.1.1")) == []
 
 
 @pytest.mark.infrastructure
 def test_the_version_before_the_amendment_is_reported() -> None:
     """Show that the version before the amendment is reported."""
     # Act / Assert
-    assert problems(text=good_text(version="4.0.0")) == ["the version is below 4.0.1"]
+    assert problems(text=good_text(version="4.0.1")) == ["the version is below 4.1.0"]
 
 
 @pytest.mark.infrastructure
@@ -186,7 +197,7 @@ def test_a_missing_version_line_is_reported() -> None:
     text = good_text().replace("**Version**", "**Release**")
 
     # Act / Assert
-    assert "the version is below 4.0.1" in problems(text=text)
+    assert "the version is below 4.1.0" in problems(text=text)
 
 
 @pytest.mark.infrastructure
@@ -350,3 +361,15 @@ def test_principle_returns_one_principle_or_nothing() -> None:
     # Assert
     assert first == "### I. One\nfirst\n"
     assert missing == ""
+
+
+@pytest.mark.infrastructure
+def test_text_that_still_names_the_removed_folders_is_reported() -> None:
+    """Show that text that still names the removed folders is reported."""
+    # Arrange
+    text = good_text() + "Shared logic goes in " + REMOVED_PHRASES[1] + "."
+
+    # Act / Assert
+    assert problems(text=text) == [
+        f"the removed folder text {REMOVED_PHRASES[1]!r} is still there"
+    ]
