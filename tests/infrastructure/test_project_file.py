@@ -180,6 +180,16 @@ def test_the_build_folder_is_ignored_by_git(repository_root: Path) -> None:
     assert "/dist/" in lines
 
 
+@pytest.mark.infrastructure
+def test_the_interpreter_folder_is_ignored_by_git(repository_root: Path) -> None:
+    """Show that the folder of the installed interpreters is ignored by git."""
+    # Arrange
+    lines = (repository_root / ".gitignore").read_text(encoding="utf-8").splitlines()
+
+    # Act / Assert
+    assert "/python/" in lines
+
+
 FRAMEWORK_IGNORED_RULES = ["PLR0917", "FBT001", "FBT002"]
 FRAMEWORK_GLOB = '"src/aoc_framework/**"'
 GLOBAL_IGNORES = ["D203", "D213", "COM812", "ISC001", "CPY001"]

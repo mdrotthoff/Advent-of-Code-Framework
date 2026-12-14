@@ -14,6 +14,9 @@ htmlcov/
 /coverage/
 /dist/
 
+# Interpreters installed by uv for the version checks (never commit)
+/python/
+
 # Advent of Code runtime data: tokens, cached pages, puzzle inputs (never commit)
 /aoc-data/
 
