@@ -5,6 +5,7 @@ from collections.abc import Callable
 from typing import Literal
 
 import pytest
+
 from tests.support.fake_site import ReplyBuilders
 
 RIGHT = "That's the right answer!"

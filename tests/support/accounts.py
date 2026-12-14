@@ -13,9 +13,8 @@ if TYPE_CHECKING:
     from collections.abc import Callable
     from pathlib import Path
 
-    from tests.support.fake_site import FakeAccount, FakeAdvent
-
     from aoc_framework.users._aocd import Puzzle
+    from tests.support.fake_site import FakeAccount, FakeAdvent
 
 
 __all__ = ["make_user", "open_puzzle"]

@@ -5,11 +5,11 @@ from pathlib import Path
 from typing import Any
 
 from pytest_bdd import given, parsers, then, when
+
+from aoc_framework.users.registry import add_user, get_user
 from tests.support.fake_owner import (
     OwnerFake,
 )
-
-from aoc_framework.users.registry import add_user, get_user
 
 
 @given("an empty workspace")

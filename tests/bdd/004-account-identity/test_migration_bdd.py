@@ -7,12 +7,12 @@ from typing import Any
 
 import pytest
 from pytest_bdd import given, parsers, scenarios, then, when
-from tests.support.data_folder import (
-    LegacyFiles,  # pytest-bdd reads annotations at run time
-)
 
 from aoc_framework.users.accounts import AccountsFile
 from aoc_framework.users.store_core import LockSettings, exclusive_lock
+from tests.support.data_folder import (
+    LegacyFiles,  # pytest-bdd reads annotations at run time
+)
 
 pytestmark = pytest.mark.bdd
 

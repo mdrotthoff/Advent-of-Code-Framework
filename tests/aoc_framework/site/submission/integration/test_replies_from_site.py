@@ -20,14 +20,13 @@ from aoc_framework.users._aocd import get_soup
 if TYPE_CHECKING:
     from collections.abc import Callable
 
+    from aoc_framework.users.models import AocUser
     from tests.support.fake_site import (
         FakeAccount,
         FakeAdvent,
         ReplyBuilders,
         SiteReply,
     )
-
-    from aoc_framework.users.models import AocUser
 
 YEAR = 2016
 DAY = 6

@@ -4,12 +4,12 @@ import datetime as dt
 from collections.abc import Callable
 
 import pytest
-from tests.support.fake_site import FakeAccount
 from time_machine import TimeMachineFixture
 
 from aoc_framework.site.errors import PuzzleNotUnlockedError
 from aoc_framework.site.unlock import require_unlocked, time_until_unlock
 from aoc_framework.users.models import AocUser
+from tests.support.fake_site import FakeAccount
 
 YEAR = 2025
 DAY = 3

@@ -6,11 +6,11 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+
+from aoc_framework.users.models import AocUser
 from tests.support.fake_site import (
     FakeAccount,
 )
-
-from aoc_framework.users.models import AocUser
 
 __all__ = ["browser", "listing", "people", "results", "sleeps", "users"]
 

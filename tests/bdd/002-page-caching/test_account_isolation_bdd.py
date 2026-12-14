@@ -12,13 +12,13 @@ from aocd.exceptions import AocdError
 from aocd.models import Puzzle
 from pytest_bdd import given, parsers, scenarios, then, when
 from pytest_mock import MockerFixture  # pytest-bdd reads annotations at run time
-from tests.support.fake_site import (  # pytest-bdd reads annotations at run time
-    FakeAccount,
-    FakeAdvent,
-)
 
 from aoc_framework.users.models import (
     AocUser,  # pytest-bdd reads annotations at run time
+)
+from tests.support.fake_site import (  # pytest-bdd reads annotations at run time
+    FakeAccount,
+    FakeAdvent,
 )
 
 pytestmark = pytest.mark.bdd

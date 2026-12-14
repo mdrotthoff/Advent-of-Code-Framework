@@ -6,11 +6,6 @@ from typing import Any
 import pytest
 from aocd.utils import http
 from pytest_bdd import parsers, scenarios, then, when
-from tests.support.clocks import FakeSleeper  # pytest-bdd reads annotations at run time
-from tests.support.fake_site import (  # pytest-bdd reads annotations at run time
-    FakeAccount,
-    FakeAdvent,
-)
 
 from aoc_framework.site import policy
 from aoc_framework.site.identity import user_agent
@@ -18,6 +13,11 @@ from aoc_framework.site.settings import (
     reload_settings,
     set_contact_email,
     set_request_gap,
+)
+from tests.support.clocks import FakeSleeper  # pytest-bdd reads annotations at run time
+from tests.support.fake_site import (  # pytest-bdd reads annotations at run time
+    FakeAccount,
+    FakeAdvent,
 )
 
 pytestmark = pytest.mark.bdd

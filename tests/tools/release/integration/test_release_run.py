@@ -12,9 +12,9 @@ import tomllib
 from pathlib import Path
 
 import pytest
+
 from tests.support.tools_release import Project
 from tests.support.tools_snapshot import Kit
-
 from tools import release
 
 COOKIE = "session=" + "ab" * 10

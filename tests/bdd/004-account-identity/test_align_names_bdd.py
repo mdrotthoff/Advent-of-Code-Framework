@@ -10,9 +10,6 @@ from typing import Any
 
 import pytest
 from pytest_bdd import given, parsers, scenarios, then, when
-from tests.support.fake_owner import (
-    OwnerFake,  # pytest-bdd reads annotations at run time
-)
 
 from aoc_framework.users import UserSummary, registry
 from aoc_framework.users.registry import (
@@ -22,6 +19,9 @@ from aoc_framework.users.registry import (
     remove_user,
 )
 from aoc_framework.users.store_core import LockSettings, exclusive_lock
+from tests.support.fake_owner import (
+    OwnerFake,  # pytest-bdd reads annotations at run time
+)
 
 pytestmark = pytest.mark.bdd
 

@@ -6,10 +6,10 @@ from pathlib import Path
 import pytest
 from aocd.utils import http
 from pytest_httpserver import HTTPServer
-from tests.support.clocks import FakeSleeper
-from tests.support.fake_owner import LoopbackAdvent
 
 from aoc_framework.site.identity import DEFAULT_CONTACT_EMAIL, user_agent
+from tests.support.clocks import FakeSleeper
+from tests.support.fake_owner import LoopbackAdvent
 
 REQUESTS = 8
 

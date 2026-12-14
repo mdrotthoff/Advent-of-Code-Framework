@@ -6,16 +6,16 @@ from typing import Any
 
 import pytest
 from pytest_bdd import parsers, scenarios, then, when
-from tests.support.fake_site import (  # pytest-bdd reads annotations at run time
-    FakeAccount,
-    FakeAdvent,
-)
 
 from aoc_framework.cache.errors import InvalidPuzzleDateError
 from aoc_framework.site.errors import PuzzleNotUnlockedError, format_remaining
 from aoc_framework.site.unlock import opening_moment
 from aoc_framework.users.models import (
     AocUser,  # pytest-bdd reads annotations at run time
+)
+from tests.support.fake_site import (  # pytest-bdd reads annotations at run time
+    FakeAccount,
+    FakeAdvent,
 )
 
 pytestmark = pytest.mark.bdd

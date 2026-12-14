@@ -4,6 +4,7 @@ from typing import Any
 
 import pytest
 from pytest_bdd import parsers, scenarios, then
+
 from tests.support.fake_site import (  # pytest-bdd reads annotations at run time
     FakeAccount,
     FakeAdvent,

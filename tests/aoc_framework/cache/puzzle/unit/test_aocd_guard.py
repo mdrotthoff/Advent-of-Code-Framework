@@ -21,6 +21,7 @@ if TYPE_CHECKING:
     from collections.abc import Callable
 
     from pytest_mock import MockerFixture
+
     from tests.support.fake_site import FakeAccount, FakeAdvent, PageBuilders
 
 VERIFIED_VERSION = "2.2.1"

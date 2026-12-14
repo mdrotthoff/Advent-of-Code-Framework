@@ -6,6 +6,9 @@ from typing import Any
 
 import pytest
 from pytest_bdd import given, parsers, scenarios, then, when
+
+from aoc_framework.users.acquire import refresh_token
+from aoc_framework.users.store import AccountStore, TokenStore
 from tests.support.fake_owner import (
     OwnerFake,  # pytest-bdd reads annotations at run time
 )
@@ -13,9 +16,6 @@ from tests.support.users_cli import (  # pytest-bdd reads annotations at run tim
     FakeDriverFactory,
     FakeSleep,
 )
-
-from aoc_framework.users.acquire import refresh_token
-from aoc_framework.users.store import AccountStore, TokenStore
 
 pytestmark = pytest.mark.bdd
 

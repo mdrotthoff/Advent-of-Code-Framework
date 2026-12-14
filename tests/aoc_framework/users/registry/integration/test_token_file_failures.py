@@ -24,9 +24,8 @@ from aoc_framework.users.store import LockSettings
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-    from tests.support.fake_owner import OwnerFake
-
     from aoc_framework.users.models import OwnerLookup
+    from tests.support.fake_owner import OwnerFake
 
 REPO_ROOT = Path(__file__).resolve().parents[5]
 TOKEN = "dddd4444dddd4444"

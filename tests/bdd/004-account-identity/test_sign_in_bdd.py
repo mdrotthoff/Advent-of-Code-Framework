@@ -9,6 +9,10 @@ from typing import Any
 
 import pytest
 from pytest_bdd import given, parsers, scenarios, then, when
+
+from aoc_framework.users.acquire import sign_in
+from aoc_framework.users.registration import Registration
+from aoc_framework.users.registry import check_token
 from tests.support.fake_owner import (
     OwnerFake,  # pytest-bdd reads annotations at run time
 )
@@ -16,10 +20,6 @@ from tests.support.users_cli import (  # pytest-bdd reads annotations at run tim
     FakeDriverFactory,
     FakeSleep,
 )
-
-from aoc_framework.users.acquire import sign_in
-from aoc_framework.users.registration import Registration
-from aoc_framework.users.registry import check_token
 
 pytestmark = pytest.mark.bdd
 

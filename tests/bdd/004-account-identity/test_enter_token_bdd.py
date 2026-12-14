@@ -10,15 +10,15 @@ from typing import Any
 
 import pytest
 from pytest_bdd import given, parsers, scenarios, then, when
+
+from aoc_framework.users.manual import enter_token
+from aoc_framework.users.registration import Registration
 from tests.support.fake_owner import (
     OwnerFake,  # pytest-bdd reads annotations at run time
 )
 from tests.support.users_cli import (
     FakePrompt,  # pytest-bdd reads annotations at run time
 )
-
-from aoc_framework.users.manual import enter_token
-from aoc_framework.users.registration import Registration
 
 pytestmark = pytest.mark.bdd
 

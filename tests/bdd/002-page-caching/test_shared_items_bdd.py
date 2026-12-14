@@ -8,14 +8,14 @@ from unittest.mock import Mock  # pytest-bdd reads annotations at run time
 import pytest
 from pytest_bdd import given, parsers, scenarios, then, when
 from pytest_mock import MockerFixture  # pytest-bdd reads annotations at run time
+
+from aoc_framework.users._aocd import Example
+from aoc_framework.users.registry import add_user, get_user
 from tests.support.fake_site import (  # pytest-bdd reads annotations at run time
     FakeAccount,
     FakeAdvent,
     PageBuilders,
 )
-
-from aoc_framework.users._aocd import Example
-from aoc_framework.users.registry import add_user, get_user
 
 pytestmark = pytest.mark.bdd
 

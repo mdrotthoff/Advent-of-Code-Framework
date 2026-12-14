@@ -18,9 +18,9 @@ if TYPE_CHECKING:
     from unittest.mock import MagicMock, Mock
 
     from pytest_mock import MockerFixture
-    from tests.support.fake_site import FakeAccount, PageBuilders
 
     from aoc_framework.cache import CachedPuzzle
+    from tests.support.fake_site import FakeAccount, PageBuilders
 
 YEAR = 2016  # a puzzle read with the example parser's default locators
 DAY = 6

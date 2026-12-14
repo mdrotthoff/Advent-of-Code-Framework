@@ -1,11 +1,11 @@
 """Unit tests for turning owner-lookup results and failures into our errors."""
 
 import pytest
-from tests.support.fake_owner import OwnerFake
 from urllib3.exceptions import ProtocolError
 
 from aoc_framework.users.errors import ExpiredTokenError, VerificationUnavailableError
 from aoc_framework.users.models import AccountDetails, verify_token
+from tests.support.fake_owner import OwnerFake
 
 TOKEN = "0123456789abcdef"
 

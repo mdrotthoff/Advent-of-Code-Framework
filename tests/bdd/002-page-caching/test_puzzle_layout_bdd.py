@@ -6,10 +6,6 @@ from pathlib import Path  # pytest-bdd reads annotations at run time
 
 import pytest
 from pytest_bdd import given, parsers, scenarios, then, when
-from tests.support.fake_site import (  # pytest-bdd reads annotations at run time
-    FakeAccount,
-    FakeAdvent,
-)
 
 from aoc_framework.cache.errors import InvalidPuzzleDateError
 from aoc_framework.cache.puzzle import CachedPuzzle
@@ -17,6 +13,10 @@ from aoc_framework.users.models import (
     AocUser,  # pytest-bdd reads annotations at run time
 )
 from aoc_framework.users.registry import check_token, get_user, replace_token
+from tests.support.fake_site import (  # pytest-bdd reads annotations at run time
+    FakeAccount,
+    FakeAdvent,
+)
 
 pytestmark = pytest.mark.bdd
 

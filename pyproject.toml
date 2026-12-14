@@ -108,6 +108,12 @@ ignore = [
     "CPY001", # personal workspace: no copyright header required
 ]
 
+[tool.ruff.lint.isort]
+# Ruff finds `aoc_framework` and `tools` by their folders but not `tests` (no package
+# file), so without this it sorts `tests.support` among the third-party packages; the
+# import sections of guard G-1 put all three under "Local application".
+known-first-party = ["aoc_framework", "tools", "tests"]
+
 [tool.ruff.lint.pydocstyle]
 convention = "google"
 

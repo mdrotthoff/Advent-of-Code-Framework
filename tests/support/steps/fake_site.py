@@ -3,13 +3,13 @@
 from pathlib import Path
 
 from pytest_bdd import given, parsers
+
+from aoc_framework.users.models import AocUser
+from aoc_framework.users.registry import add_user, get_user
 from tests.support.fake_site import (
     FakeAccount,
     FakeAdvent,
 )
-
-from aoc_framework.users.models import AocUser
-from aoc_framework.users.registry import add_user, get_user
 
 
 @given(parsers.parse("the fake site knows {first} and {second}"))

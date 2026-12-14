@@ -7,15 +7,15 @@ from pathlib import Path  # pytest-bdd reads annotations at run time
 import pytest
 import time_machine
 from pytest_bdd import given, parsers, scenarios, then, when
-from tests.support.fake_site import (  # pytest-bdd reads annotations at run time
-    FakeAccount,
-    FakeAdvent,
-)
 
 from aoc_framework.users.models import (
     AocUser,  # pytest-bdd reads annotations at run time
 )
 from aoc_framework.users.registry import remove_user
+from tests.support.fake_site import (  # pytest-bdd reads annotations at run time
+    FakeAccount,
+    FakeAdvent,
+)
 
 pytestmark = pytest.mark.bdd
 

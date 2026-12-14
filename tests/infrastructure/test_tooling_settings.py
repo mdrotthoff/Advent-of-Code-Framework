@@ -185,3 +185,20 @@ def test_pyrefly_defaults_to_the_development_version(repository_root: Path) -> N
 
     # Assert
     assert pyrefly["python-version"] == development.strip() == "3.15"
+
+
+@pytest.mark.infrastructure
+def test_ruff_sorts_the_tests_package_as_local_application(
+    repository_root: Path,
+) -> None:
+    """Show that ruff's import sorting counts ``tests`` as part of this repository.
+
+    Without it ``from tests.support import ...`` is sorted among the third-party
+    packages, which contradicts the import sections of guard G-1: the local
+    application section holds ``aoc_framework``, ``tools`` and ``tests``.
+    """
+    # Act
+    isort = project(root=repository_root)["tool"]["ruff"]["lint"]["isort"]
+
+    # Assert
+    assert set(isort["known-first-party"]) == {"aoc_framework", "tools", "tests"}

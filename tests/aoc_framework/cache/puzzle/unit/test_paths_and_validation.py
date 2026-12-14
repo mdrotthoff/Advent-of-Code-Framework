@@ -18,9 +18,8 @@ if TYPE_CHECKING:
     from collections.abc import Callable, Iterator
     from pathlib import Path
 
-    from tests.support.fake_site import FakeAccount
-
     from aoc_framework.cache import CachedPuzzle
+    from tests.support.fake_site import FakeAccount
 
 DIR_MODE = 0o700
 PRIVATE_NAMES = (

@@ -14,11 +14,11 @@ if TYPE_CHECKING:
     from collections.abc import Callable
     from pathlib import Path
 
-    from tests.support.fake_site import FakeAccount, FakeAdvent
     from time_machine import TimeMachineFixture
 
     from aoc_framework.cache import CachedPuzzle
     from aoc_framework.users.models import AocUser
+    from tests.support.fake_site import FakeAccount, FakeAdvent
 
 YEAR = 2025
 DAY = 3

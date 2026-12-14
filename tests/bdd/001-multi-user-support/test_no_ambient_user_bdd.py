@@ -5,12 +5,12 @@ from typing import Any
 
 import pytest
 from pytest_bdd import given, parsers, scenarios, then, when
-from tests.support.fake_owner import (
-    OwnerFake,  # pytest-bdd reads annotations at run time
-)
 
 from aoc_framework.users import _aocd
 from aoc_framework.users.registry import get_user
+from tests.support.fake_owner import (
+    OwnerFake,  # pytest-bdd reads annotations at run time
+)
 
 pytestmark = pytest.mark.bdd
 

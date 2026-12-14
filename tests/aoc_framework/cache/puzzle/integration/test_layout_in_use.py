@@ -16,9 +16,8 @@ from aoc_framework.users.registry import add_user, check_token, get_user, replac
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-    from tests.support.fake_site import FakeAccount, FakeAdvent, PageBuilders
-
     from aoc_framework.users.models import AocUser
+    from tests.support.fake_site import FakeAccount, FakeAdvent, PageBuilders
 
 FILE_MODE = 0o600
 MAX_FILES_PER_FOLDER = 150

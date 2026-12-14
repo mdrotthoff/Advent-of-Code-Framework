@@ -10,15 +10,15 @@ from typing import Any
 
 import pytest
 from pytest_bdd import given, parsers, then, when
+
+from aoc_framework.site.settings import clear_wait_limit, set_wait_limit
+from aoc_framework.users.models import AocUser
 from tests.support.fake_site import (
     FakeAccount,
     FakeAdvent,
     ReplyBuilders,
     SiteReply,
 )
-
-from aoc_framework.site.settings import clear_wait_limit, set_wait_limit
-from aoc_framework.users.models import AocUser
 
 TOO_SOON = re.compile(r"too soon (\d+)s")
 

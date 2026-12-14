@@ -19,10 +19,10 @@ if TYPE_CHECKING:
     from unittest.mock import MagicMock
 
     from pytest_mock import MockerFixture
-    from tests.support.clocks import FakeSleeper
-    from tests.support.fake_site import FakeAccount, ReplyBuilders, SiteReply
 
     from aoc_framework.cache import CachedPuzzle
+    from tests.support.clocks import FakeSleeper
+    from tests.support.fake_site import FakeAccount, ReplyBuilders, SiteReply
 
 YEAR = 2016
 DAY = 6

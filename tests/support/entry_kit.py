@@ -13,10 +13,9 @@ if TYPE_CHECKING:
     from collections.abc import Callable
     from pathlib import Path
 
+    from aoc_framework.users.registration import Registration
     from tests.support.fake_owner import OwnerFake
     from tests.support.users_cli import FakePrompt
-
-    from aoc_framework.users.registration import Registration
 
 __all__ = ["entry"]
 

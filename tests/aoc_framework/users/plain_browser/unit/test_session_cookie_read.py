@@ -6,9 +6,9 @@ import tempfile
 from pathlib import Path
 
 import pytest
-from tests.support.plain_browser import CookieDb
 
 from aoc_framework.users.plain_browser import read_session_cookie
+from tests.support.plain_browser import CookieDb
 
 SESSION = "5e55105e55105e55"  # made-up value
 OTHER = "0th3r0th3r0th3r0"  # made-up value of a cookie that must stay unread

@@ -9,9 +9,8 @@ import pytest
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-    from tests.support.fake_site import FakeAccount
-
     from aoc_framework.cache import CachedPuzzle
+    from tests.support.fake_site import FakeAccount
 
 
 @pytest.mark.unit

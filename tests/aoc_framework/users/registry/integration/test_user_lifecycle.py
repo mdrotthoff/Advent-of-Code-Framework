@@ -5,7 +5,6 @@ import stat
 from pathlib import Path
 
 import pytest
-from tests.support.fake_owner import OwnerFake
 
 from aoc_framework.users.errors import DuplicateTokenError
 from aoc_framework.users.registry import (
@@ -16,6 +15,7 @@ from aoc_framework.users.registry import (
     remove_user,
     replace_token,
 )
+from tests.support.fake_owner import OwnerFake
 
 ALEX_TOKEN = "aaaa1111aaaa1111"
 ALEX_NEW_TOKEN = "a2a2a2a2a2a2a2a2"

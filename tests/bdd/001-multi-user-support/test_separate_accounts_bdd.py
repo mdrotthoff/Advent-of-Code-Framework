@@ -4,13 +4,13 @@ from pathlib import Path  # pytest-bdd reads annotations at run time
 
 import pytest
 from pytest_bdd import given, parsers, scenarios, then, when
+
+from aoc_framework.users._aocd import Puzzle  # pytest-bdd reads annotations at run time
+from aoc_framework.users.registry import get_user
 from tests.support.fake_owner import (  # pytest-bdd reads annotations at run time
     LoopbackAdvent,
     OwnerFake,
 )
-
-from aoc_framework.users._aocd import Puzzle  # pytest-bdd reads annotations at run time
-from aoc_framework.users.registry import get_user
 
 pytestmark = pytest.mark.bdd
 
