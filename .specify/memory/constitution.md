@@ -5,23 +5,19 @@
 ### I. Installable Framework, Workspace Solutions
 The repository has one project file, which describes the distribution
 `advent-of-code-framework`. Only the `aoc_framework` package is built into it; it is an
-installable package that is also usable from a copy of its source. The solutions and helpers stay
-in the repository, are not built into the package, and the project has no CLI. Source code MUST
-live under `src/` in exactly three packages:
+installable package that is also usable from a copy of its source. The project has no CLI. Puzzle
+solutions and their helpers do not live here; they are kept in their own repository and use the
+published package. Source code MUST live under `src/` in exactly one package:
 
-- `aoc` – puzzle solutions (`yYYYY/day_NN.py`, each exposing `part1` and `part2`) and common
-  solution code (repository only).
 - `aoc_framework` – local enhancements to aocd (the installable package). It is self-contained:
   it imports only the Python standard library, itself, and the third-party libraries declared as
-  dependencies of the distribution (`advent-of-code-data`, `aocd-example-parser`, `urllib3`), and
-  never `aoc` or `utils`; its only run-time reads outside its own tree are the project file
-  (looked for only to find a checkout's data folder), the data folder, and the browser probe (the
-  Firefox and snap locations that the sign-in looks for, in two listed modules); automated guard
-  tests enforce this, and its tests under `tests/aoc_framework`, `tests/bdd` and `tests/support` follow the same boundary.
-- `utils` – shared helper modules used to solve puzzles (repository only).
+  dependencies of the distribution (`advent-of-code-data`, `aocd-example-parser`, `urllib3`); its
+  only run-time reads outside its own tree are the project file (looked for only to find a
+  checkout's data folder), the data folder, and the browser probe (the Firefox and snap locations
+  that the sign-in looks for, in two listed modules); automated guard tests enforce this, and its
+  tests under `tests/aoc_framework`, `tests/bdd` and `tests/support` follow the same boundary.
 
-Solutions and helpers MAY import `aoc_framework`; the framework MUST NOT import them. Repository
-tooling is not a package: scripts live in `tools/` at the project root, are not built into the
+Repository tooling is not a package: scripts live in `tools/` at the project root, are not built into the
 distribution, and are never imported by the framework. Tests live in
 `tests/` and follow the layout of the testing standard (`PYTEST.md`, Principle VIII). The tests
 of the framework (`tests/aoc_framework`), the BDD scenarios (`tests/bdd`) and the shared test
@@ -69,10 +65,8 @@ and by `ruff format` through pre-commit.
   other libraries follow their own conventions.
 - Repository tools in `tools/` are held to the same standards (typed, documented, tested, keyword
   calls) and import only the standard library unless a dependency is approved below.
-- Code MUST follow DRY. Shared logic goes in `src/utils` (puzzle helpers) or `src/aoc_framework`
-  (site and aocd support) and is never copy-pasted across days or modules. Repeated logic is
-  extracted on its second use. Helpers the framework needs live in `src/aoc_framework`, never in
-  `src/utils`.
+- Code MUST follow DRY. Shared logic goes in `src/aoc_framework` (site and aocd support) and is never
+  copy-pasted across modules. Repeated logic is extracted on its second use.
 
 ### VII. Protected Main, Branch-and-MR Workflow, Branches Retained
 `main` is protected. All changes MUST reach it through merge (pull) requests; nobody commits or
@@ -98,8 +92,7 @@ every test:
 
 - Tests exist for `src/aoc_framework` and `tools/`; every non-empty module has unit and
   integration tests in `unit/` and `integration/` subfolders of a per-module folder under
-  `tests/aoc_framework` or `tests/tools`. `src/aoc` and `src/utils` are examples, not part of the
-  framework: they have no tests and no coverage requirement. Every test carries exactly one kind
+  `tests/aoc_framework` or `tests/tools`. Every test carries exactly one kind
   mark (`unit`, `integration`, `bdd`, `infrastructure`) matching its place; `slow`, `debug` and
   `flaky` stack on top. Markers are registered and `--strict-markers` is on.
 - BDD: `src/aoc_framework` modules MUST also have BDD tests (pytest-bdd, Gherkin `.feature` files,
@@ -182,4 +175,4 @@ contradict it.
   principle or materially expanding guidance, PATCH for clarifications and wording.
 - **Compliance**: every merge request reviewer verifies compliance with this constitution.
 
-**Version**: 4.0.1 | **Ratified**: 2026-11-07 | **Last Amended**: 2026-12-13
+**Version**: 4.1.0 | **Ratified**: 2026-11-07 | **Last Amended**: 2026-12-13
