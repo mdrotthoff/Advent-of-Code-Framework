@@ -2,8 +2,11 @@
 
 import contextlib
 import os
-from collections.abc import Callable, Mapping  # noqa: TC003  # pytest-bdd reads annotations at run time
-from pathlib import Path  # noqa: TC003  # pytest-bdd reads annotations at run time
+from collections.abc import (  # pytest-bdd reads annotations at run time
+    Callable,
+    Mapping,
+)
+from pathlib import Path  # pytest-bdd reads annotations at run time
 from typing import Any
 
 import pytest

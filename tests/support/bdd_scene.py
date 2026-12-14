@@ -1,5 +1,7 @@
 """What the steps of one BDD scenario share (used by every folder of tests/bdd)."""
 
+from __future__ import annotations
+
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 

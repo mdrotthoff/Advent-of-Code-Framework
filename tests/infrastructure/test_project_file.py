@@ -7,7 +7,7 @@ that is built, the typing marker and the ignored build folder.
 
 import re
 import tomllib
-lazy from pathlib import Path
+from pathlib import Path
 
 import pytest
 

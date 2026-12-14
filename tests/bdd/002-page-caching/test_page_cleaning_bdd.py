@@ -1,13 +1,17 @@
 """BDD: shared pages hold the puzzle text only and are valid HTML (US3, FR-021)."""
 
-from collections.abc import Callable  # noqa: TC003  # pytest-bdd reads annotations at run time
-from pathlib import Path  # noqa: TC003  # pytest-bdd reads annotations at run time
+from collections.abc import Callable  # pytest-bdd reads annotations at run time
+from pathlib import Path  # pytest-bdd reads annotations at run time
 from typing import Any
 
 import pytest
 from pytest_bdd import given, parsers, scenarios, then, when
-from pytest_mock import MockerFixture  # noqa: TC002  # pytest-bdd reads annotations at run time
-from tests.support.fake_site import FakeAccount, FakeAdvent, PageBuilders  # noqa: TC002  # pytest-bdd reads annotations at run time
+from pytest_mock import MockerFixture  # pytest-bdd reads annotations at run time
+from tests.support.fake_site import (  # pytest-bdd reads annotations at run time
+    FakeAccount,
+    FakeAdvent,
+    PageBuilders,
+)
 
 from aoc_framework.cache.errors import PageNotRecognisedError
 from aoc_framework.users._aocd import Puzzle

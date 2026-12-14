@@ -1,5 +1,7 @@
 """A fake Advent of Code site served from memory, with its page and reply builders."""
 
+from __future__ import annotations
+
 import re
 import time
 import webbrowser

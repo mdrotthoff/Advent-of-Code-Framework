@@ -7,6 +7,8 @@ defined in one place, a conftest registers one definition per step text, star im
 carry ``# noqa: F403``, and the autouse isolation fixtures are all registered.
 """
 
+from __future__ import annotations
+
 from pathlib import Path
 from typing import TYPE_CHECKING
 

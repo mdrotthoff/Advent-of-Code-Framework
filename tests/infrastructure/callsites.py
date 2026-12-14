@@ -19,9 +19,9 @@ module: ``tests/infrastructure/conftest.py`` loads it by path.
 """
 
 import ast
+from collections.abc import Collection, Iterator
 from dataclasses import dataclass
-lazy from collections.abc import Collection, Iterator
-lazy from pathlib import Path
+from pathlib import Path
 
 SCANNED = ("src", "tests", "tools")
 FRAMEWORK = ("src", "aoc_framework")

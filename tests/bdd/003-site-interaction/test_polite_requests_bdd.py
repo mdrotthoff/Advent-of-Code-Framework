@@ -3,15 +3,24 @@
 import itertools
 import threading
 import time
-from collections.abc import Callable, Generator  # noqa: TC003  # pytest-bdd reads annotations at run time
-from pathlib import Path  # noqa: TC003  # pytest-bdd reads annotations at run time
+from collections.abc import (  # pytest-bdd reads annotations at run time
+    Callable,
+    Generator,
+)
+from pathlib import Path  # pytest-bdd reads annotations at run time
 from typing import Any
 
 import pytest
 from aocd.utils import http
 from pytest_bdd import given, parsers, scenarios, then, when
-from tests.support.clocks import FakeClock, FakeSleeper  # noqa: TC002  # pytest-bdd reads annotations at run time
-from tests.support.fake_site import FakeAccount, FakeAdvent  # noqa: TC002  # pytest-bdd reads annotations at run time
+from tests.support.clocks import (  # pytest-bdd reads annotations at run time
+    FakeClock,
+    FakeSleeper,
+)
+from tests.support.fake_site import (  # pytest-bdd reads annotations at run time
+    FakeAccount,
+    FakeAdvent,
+)
 
 from aoc_framework.site import policy
 from aoc_framework.site.gate import RequestGate

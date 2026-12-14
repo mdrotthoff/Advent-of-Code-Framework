@@ -6,6 +6,8 @@ name that the framework defines) is a documented name heuristic with a short lis
 excluded names, kept in ``excluded_names.py``.
 """
 
+from __future__ import annotations
+
 from typing import TYPE_CHECKING
 
 import pytest

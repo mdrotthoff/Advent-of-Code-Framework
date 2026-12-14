@@ -1,12 +1,12 @@
 """Unit tests: guard G-0, the code runs on Python 3.13 (feature 014).
 
 The contract is ``specs/014-python-standards/contracts/guards.md``. The guard scans
-``src/aoc_framework``, ``tools``, ``tests/aoc_framework`` and ``tests/tools`` (the rest
-of ``tests`` joins it in feature 014-006) for three things: no ``lazy`` import, no
-``except A, B:`` without parentheses, and ``from __future__ import annotations`` in
-every module whose annotations need it. Each rule is proved by planting a violation in
-a temporary copy of the tree, never in the working tree. The banned forms are built by
-concatenation, so this file never uses one.
+``src/aoc_framework``, ``tools`` and the whole of ``tests`` for three things: no
+``lazy`` import, no ``except A, B:`` without parentheses, and
+``from __future__ import annotations`` in every module whose annotations need it.
+Each rule is proved by planting a violation in a temporary copy of the tree, never in
+the working tree. The banned forms are built by concatenation, so this file never uses
+one.
 """
 
 from __future__ import annotations
@@ -20,7 +20,7 @@ if TYPE_CHECKING:
     from pathlib import Path
     from types import ModuleType
 
-SCANNED = ("src/aoc_framework", "tools", "tests/aoc_framework", "tests/tools")
+SCANNED = ("src/aoc_framework", "tools", "tests")
 LAZY = "la" + "zy"
 PLANTED = {
     "lazy": f"{LAZY} import os\n",
@@ -47,14 +47,15 @@ def problems(
     for file in files:
         source = file.read_text(encoding="utf-8")
         name = file.relative_to(root).as_posix()
-        found += [
-            f"{name}:{line}: {EXPECTED_MESSAGE['lazy']}"
-            for line in scanner.lazy_import_lines(source=source)
-        ]
-        found += [
-            f"{name}:{line}: {EXPECTED_MESSAGE['except']}"
-            for line in scanner.bare_except_lines(source=source)
-        ]
+        lazy_lines = scanner.lazy_import_lines(source=source)
+        found += [f"{name}:{line}: {EXPECTED_MESSAGE['lazy']}" for line in lazy_lines]
+        # On 3.13 and 3.14 a `lazy` import is a syntax error that stops the parse, so
+        # the except check (which parses) would repeat it as a second, wrong finding.
+        if not lazy_lines:
+            found += [
+                f"{name}:{line}: {EXPECTED_MESSAGE['except']}"
+                for line in scanner.bare_except_lines(source=source)
+            ]
         if scanner.needs_future_import(source=source) and not scanner.has_future_import(
             source=source
         ):

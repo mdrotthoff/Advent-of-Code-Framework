@@ -1,6 +1,6 @@
 """BDD: derived local names (US1, FR-002 to FR-006)."""
 
-from collections.abc import Callable  # noqa: TC003  # pytest-bdd reads annotations at run time
+from collections.abc import Callable  # pytest-bdd reads annotations at run time
 from typing import Any
 
 import pytest

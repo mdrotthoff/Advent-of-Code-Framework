@@ -1,5 +1,7 @@
 """Autouse fixtures that keep each test independent of process-wide state."""
 
+from __future__ import annotations
+
 import contextlib
 import logging
 import os

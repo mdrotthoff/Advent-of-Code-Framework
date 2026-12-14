@@ -1,18 +1,24 @@
 """BDD: every error states its cause and its fix, and hides secrets (FR-021)."""
 
 import datetime as dt
-from pathlib import Path  # noqa: TC003  # pytest-bdd reads annotations at run time
+from pathlib import Path  # pytest-bdd reads annotations at run time
 from typing import Any
 
 import pytest
 from pytest_bdd import parsers, scenarios, then, when
-from tests.support.fake_site import FakeAccount, FakeAdvent, ReplyBuilders  # noqa: TC002  # pytest-bdd reads annotations at run time
-from time_machine import TimeMachineFixture  # noqa: TC002  # pytest-bdd reads annotations at run time
+from tests.support.fake_site import (  # pytest-bdd reads annotations at run time
+    FakeAccount,
+    FakeAdvent,
+    ReplyBuilders,
+)
+from time_machine import TimeMachineFixture  # pytest-bdd reads annotations at run time
 
 from aoc_framework import _about
 from aoc_framework.site.identity import user_agent
 from aoc_framework.site.settings import set_request_gap
-from aoc_framework.users.models import AocUser  # noqa: TC001  # pytest-bdd reads annotations at run time
+from aoc_framework.users.models import (
+    AocUser,  # pytest-bdd reads annotations at run time
+)
 
 pytestmark = pytest.mark.bdd
 

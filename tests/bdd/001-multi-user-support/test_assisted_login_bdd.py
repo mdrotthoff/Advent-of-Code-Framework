@@ -1,13 +1,18 @@
 """BDD: assisted login with a fake browser (US3-1, US3-3..US3-8, FR-010..FR-016)."""
 
-from collections.abc import Callable  # noqa: TC003  # pytest-bdd reads annotations at run time
-from pathlib import Path  # noqa: TC003  # pytest-bdd reads annotations at run time
+from collections.abc import Callable  # pytest-bdd reads annotations at run time
+from pathlib import Path  # pytest-bdd reads annotations at run time
 from typing import Any
 
 import pytest
 from pytest_bdd import given, parsers, scenarios, then, when
-from tests.support.fake_owner import OwnerFake  # noqa: TC002  # pytest-bdd reads annotations at run time
-from tests.support.users_cli import FakeDriverFactory, FakeSleep  # noqa: TC002  # pytest-bdd reads annotations at run time
+from tests.support.fake_owner import (
+    OwnerFake,  # pytest-bdd reads annotations at run time
+)
+from tests.support.users_cli import (  # pytest-bdd reads annotations at run time
+    FakeDriverFactory,
+    FakeSleep,
+)
 
 from aoc_framework.users.acquire import refresh_token
 from aoc_framework.users.store import AccountStore, TokenStore

@@ -12,7 +12,7 @@ import shlex
 import shutil
 import subprocess
 import tomllib
-lazy from pathlib import Path
+from pathlib import Path
 
 import pytest
 

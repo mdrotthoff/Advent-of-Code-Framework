@@ -1,12 +1,15 @@
 """BDD: two users keep separate data and tokens (US1-1, US1-2, FR-001, FR-003)."""
 
-from pathlib import Path  # noqa: TC003  # pytest-bdd reads annotations at run time
+from pathlib import Path  # pytest-bdd reads annotations at run time
 
 import pytest
 from pytest_bdd import given, parsers, scenarios, then, when
-from tests.support.fake_owner import LoopbackAdvent, OwnerFake  # noqa: TC002  # pytest-bdd reads annotations at run time
+from tests.support.fake_owner import (  # pytest-bdd reads annotations at run time
+    LoopbackAdvent,
+    OwnerFake,
+)
 
-from aoc_framework.users._aocd import Puzzle  # noqa: TC001  # pytest-bdd reads annotations at run time
+from aoc_framework.users._aocd import Puzzle  # pytest-bdd reads annotations at run time
 from aoc_framework.users.registry import get_user
 
 pytestmark = pytest.mark.bdd

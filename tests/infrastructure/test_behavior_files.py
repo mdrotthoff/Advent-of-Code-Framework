@@ -5,6 +5,8 @@ the whole guard on the real repository, which is strict (no list excuses a modul
 and check that the skill that writes the files describes the Tests column.
 """
 
+from __future__ import annotations
+
 from pathlib import Path
 from typing import TYPE_CHECKING
 

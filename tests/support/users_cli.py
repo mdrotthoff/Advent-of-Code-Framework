@@ -1,5 +1,7 @@
 """Fakes for the interactive sign-in: terminal, driver, sleep and prompt."""
 
+from __future__ import annotations
+
 import sys
 from typing import TYPE_CHECKING, Any
 

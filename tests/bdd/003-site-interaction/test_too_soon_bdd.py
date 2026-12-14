@@ -7,7 +7,9 @@ from pytest_bdd import parsers, scenarios, then, when
 
 from aoc_framework.site.errors import InvalidSettingError
 from aoc_framework.site.settings import set_wait_limit, wait_limit_for
-from aoc_framework.users.models import AocUser  # noqa: TC001  # pytest-bdd reads annotations at run time
+from aoc_framework.users.models import (
+    AocUser,  # pytest-bdd reads annotations at run time
+)
 
 pytestmark = pytest.mark.bdd
 

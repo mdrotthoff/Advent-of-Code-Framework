@@ -1,5 +1,7 @@
 """A fake account-owner lookup and a loopback Advent of Code server."""
 
+from __future__ import annotations
+
 import re
 from typing import TYPE_CHECKING
 

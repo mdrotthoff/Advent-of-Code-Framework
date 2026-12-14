@@ -1,14 +1,22 @@
 """BDD: sign in with an ordinary Firefox window (US3-9..US3-11, FR-011, FR-021)."""
 
-from collections.abc import Callable  # noqa: TC003  # pytest-bdd reads annotations at run time
+from collections.abc import Callable  # pytest-bdd reads annotations at run time
 from pathlib import Path
 from typing import Any
 
 import pytest
 from pytest_bdd import given, parsers, scenarios, then, when
-from tests.support.fake_owner import OwnerFake  # noqa: TC002  # pytest-bdd reads annotations at run time
-from tests.support.plain_browser import CookieDb, FakeClock, FakePopen  # noqa: TC002  # pytest-bdd reads annotations at run time
-from tests.support.users_cli import FakeSleep  # noqa: TC002  # pytest-bdd reads annotations at run time
+from tests.support.fake_owner import (
+    OwnerFake,  # pytest-bdd reads annotations at run time
+)
+from tests.support.plain_browser import (  # pytest-bdd reads annotations at run time
+    CookieDb,
+    FakeClock,
+    FakePopen,
+)
+from tests.support.users_cli import (
+    FakeSleep,  # pytest-bdd reads annotations at run time
+)
 
 from aoc_framework.users.acquire import refresh_token
 from aoc_framework.users.plain_browser import PlainFirefoxSession, plain_firefox_factory

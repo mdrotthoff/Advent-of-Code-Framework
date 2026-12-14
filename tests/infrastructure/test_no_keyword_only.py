@@ -6,6 +6,8 @@ arguments by position. The source scan reads ``src/aoc_framework`` with ``ast`` 
 honours ``REPOSITORY_ROOT``); the run-time check inspects the exported names.
 """
 
+from __future__ import annotations
+
 import ast
 import importlib
 import inspect
@@ -169,7 +171,7 @@ def test_no_exported_function_method_or_constructor_has_a_keyword_only_parameter
     for name, item in public_callables():
         try:
             signature = inspect.signature(item)  # type: ignore[arg-type]
-        except ValueError, TypeError:
+        except (ValueError, TypeError):
             continue  # a class whose constructor has no Python signature
         checked += 1
         offenders += [

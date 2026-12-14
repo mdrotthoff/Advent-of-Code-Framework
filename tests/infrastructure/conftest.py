@@ -15,7 +15,7 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
-lazy from types import ModuleType
+from types import ModuleType
 
 import pytest
 
