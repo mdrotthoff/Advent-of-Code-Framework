@@ -4,7 +4,7 @@ Checks the project's package registry before a version is published. It is run b
 
 ## `TIMEOUT`, `MAX_PAGES`, `PER_PAGE`, `ALTERNATIVE_TOKEN` `(constant)`
 
-Source: `tools/registry_check.py:39-42`.
+Source: `tools/registry_check.py:46-49`.
 
 | case | expected | tests | note |
 | ---- | -------- | ----- | ---- |
@@ -17,7 +17,7 @@ Source: `tools/registry_check.py:39-42`.
 
 The registry cannot be checked; its text is the reason and never a secret.
 
-Source: `tools/registry_check.py:45-46`.
+Source: `tools/registry_check.py:52-53`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -27,7 +27,7 @@ Source: `tools/registry_check.py:45-46`.
 
 Where to ask, with which credential, and what the tip check compares: `api_url`, `project_id`, `header`, `token`, and optional `repository_url`, `commit`, `branch`. A frozen value.
 
-Source: docstring of `Settings`, `tools/registry_check.py:49-59`.
+Source: docstring of `Settings`, `tools/registry_check.py:56-66`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -37,7 +37,7 @@ Source: docstring of `Settings`, `tools/registry_check.py:49-59`.
 
 Returns a package name in its PEP 503 normalised form (runs of `-`, `_` and `.` become one `-`, lower case).
 
-Source: `tools/registry_check.py:62-64`.
+Source: `tools/registry_check.py:69-71`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -47,7 +47,7 @@ Source: `tools/registry_check.py:62-64`.
 
 Returns the name and version of the package in the project file.
 
-Source: docstring of `read_package`, `tools/registry_check.py:67-82`.
+Source: docstring of `read_package`, `tools/registry_check.py:74-89`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -60,7 +60,7 @@ Source: docstring of `read_package`, `tools/registry_check.py:67-82`.
 
 True when an entry has this package's normalised name and exact version; every entry is compared because the API filter may match loosely; the entry's status is not looked at.
 
-Source: docstring of `is_listed`, `tools/registry_check.py:85-106`.
+Source: docstring of `is_listed`, `tools/registry_check.py:92-113`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -72,7 +72,7 @@ Source: docstring of `is_listed`, `tools/registry_check.py:85-106`.
 
 Returns the value of a required variable, or raises `CheckError` naming only the variable.
 
-Source: `tools/registry_check.py:109-115`.
+Source: `tools/registry_check.py:116-122`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -83,7 +83,7 @@ Source: `tools/registry_check.py:109-115`.
 
 Combines the options and the environment into the settings of one run: an option overrides its variable (`CI_API_V4_URL`, `CI_PROJECT_ID`); a set `REGISTRY_CHECK_TOKEN` wins and is sent as `PRIVATE-TOKEN`, otherwise the variable named by `--token-env` (default `CI_JOB_TOKEN`) is sent as `JOB-TOKEN`; with `--require-tip` the repository address, commit and default branch variables are required too. A trailing `/` of the API address is dropped.
 
-Source: docstring of `build_settings`, `tools/registry_check.py:118-153`.
+Source: docstring of `build_settings`, `tools/registry_check.py:125-160`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -98,7 +98,7 @@ Source: docstring of `build_settings`, `tools/registry_check.py:118-153`.
 
 `open_page` makes one GET of the package list and returns the response (a 2xx answer only); redirects are never followed, so the credential is never sent to another address. `fetch_packages` returns every listed entry, following the next-page header up to `MAX_PAGES`; any status but 200 (`HTTP <code>`), a network error (the class name), a body that is not a JSON list, or too many pages raises `CheckError`.
 
-Source: docstrings of both functions, `tools/registry_check.py:156-213`.
+Source: docstrings of both functions, `tools/registry_check.py:163-220`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -114,7 +114,7 @@ Source: docstrings of both functions, `tools/registry_check.py:156-213`.
 
 True when the commit is the tip of the default branch of the remote. The remote address is passed to git only; git's standard error is discarded; empty or failed output counts as unreadable.
 
-Source: docstring of `is_tip`, `tools/registry_check.py:216-241`.
+Source: docstring of `is_tip`, `tools/registry_check.py:223-248`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -130,7 +130,7 @@ Source: docstring of `is_tip`, `tools/registry_check.py:216-241`.
 
 Options: `--probe`, `--require-tip`, `--api-url`, `--project-id`, `--token-env` (default `CI_JOB_TOKEN`), `--pyproject` (default `pyproject.toml`). A bad argument exits with status 2.
 
-Source: `tools/registry_check.py:244-262`.
+Source: `tools/registry_check.py:251-269`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -141,7 +141,7 @@ Source: `tools/registry_check.py:244-262`.
 
 `probe` lists the registry only and reports how many packages it could list (status 0), or why the list is not usable (status 1). `verify` refuses (status 1) a version the registry already lists and allows (status 0) any other. `run` first checks the tip when `--require-tip` is set (status 1 and no registry request when the commit is not the tip), then probes or verifies.
 
-Source: docstrings of the three functions, `tools/registry_check.py:265-307`.
+Source: docstrings of the three functions, `tools/registry_check.py:272-314`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -155,7 +155,7 @@ Source: docstrings of the three functions, `tools/registry_check.py:265-307`.
 
 Runs the check and returns the exit status (0, 1 or 2): a bad argument gives its status, a `CheckError` gives one line "cannot check the registry (reason); nothing was uploaded" and status 1. The environment defaults to the process environment. Run as a script it exits with that status.
 
-Source: docstring of `main`, `tools/registry_check.py:310-334`.
+Source: docstring of `main`, `tools/registry_check.py:317-341`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |

@@ -4,7 +4,7 @@ The error classes own their messages: each message states the user (when known),
 
 ## `MAX_SHOWN`, `SHOWN_FOLDER_LIMIT` `(constant)`
 
-Source: `src/aoc_framework/users/errors.py:19`, `src/aoc_framework/users/errors.py:425`.
+Source: `src/aoc_framework/users/errors.py:23`, `src/aoc_framework/users/errors.py:429`.
 
 | case | expected | tests | note |
 | ---- | -------- | ----- | ---- |
@@ -15,7 +15,7 @@ Source: `src/aoc_framework/users/errors.py:19`, `src/aoc_framework/users/errors.
 
 The eight reasons a data folder is refused, in the order they are checked, each with its fix sentence. No text contains a tilde.
 
-Source: `src/aoc_framework/users/errors.py:391-424`.
+Source: `src/aoc_framework/users/errors.py:395-428`.
 
 | case | expected | tests | note |
 | ---- | -------- | ----- | ---- |
@@ -26,7 +26,7 @@ Source: `src/aoc_framework/users/errors.py:391-424`.
 
 Cuts text to 24 characters followed by `...`.
 
-Source: docstring of `shorten`, `src/aoc_framework/users/errors.py:22-33`.
+Source: docstring of `shorten`, `src/aoc_framework/users/errors.py:26-37`.
 
 | case | text | expected | tests | note |
 | ---- | ---- | -------- | ----- | ---- |
@@ -37,7 +37,7 @@ Source: docstring of `shorten`, `src/aoc_framework/users/errors.py:22-33`.
 
 The step that signs in again: `sign_in() or enter_token()` without a name, `refresh_token(name='<name>')` with one. `_rebuild` recreates an error from its keyword arguments when unpickling.
 
-Source: `src/aoc_framework/users/errors.py:36-53`.
+Source: `src/aoc_framework/users/errors.py:40-57`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -49,7 +49,7 @@ Source: `src/aoc_framework/users/errors.py:36-53`.
 
 The base class: `__init__(message, details)`, `details` (a copy) and `__reduce__`.
 
-Source: docstrings of `UserError`, `src/aoc_framework/users/errors.py:56-82`.
+Source: docstrings of `UserError`, `src/aoc_framework/users/errors.py:60-86`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -63,7 +63,7 @@ Source: docstrings of `UserError`, `src/aoc_framework/users/errors.py:56-82`.
 
 ## Error classes (each message is the whole behavior of its class)
 
-Source: `src/aoc_framework/users/errors.py:85-533`.
+Source: `src/aoc_framework/users/errors.py:89-537`.
 
 | case | given | expected message | tests | note |
 | ---- | ----- | ---------------- | ----- | ---- |
@@ -96,7 +96,7 @@ Source: `src/aoc_framework/users/errors.py:85-533`.
 
 A refused folder: the message names the source, the folder as given (cut at 200 characters, control characters escaped) and the reason, then the fix of the matching rejection reason.
 
-Source: `src/aoc_framework/users/errors.py:427-466`.
+Source: `src/aoc_framework/users/errors.py:431-470`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |

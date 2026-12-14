@@ -4,7 +4,7 @@ The package exports its public names lazily (PEP 562): each is imported from its
 
 ## module level
 
-Source: `src/aoc_framework/site/__init__.py:1-133`.
+Source: `src/aoc_framework/site/__init__.py:1-140`.
 
 | case | given | expected | effects | tests | note |
 | ---- | ----- | -------- | ------- | ----- | ---- |

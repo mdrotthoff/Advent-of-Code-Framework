@@ -4,7 +4,7 @@ Owner-only folders and all-or-nothing file writes, shared by the user store and 
 
 ## Constants `(constant)`
 
-Source: `src/aoc_framework/private_files.py:25-29`.
+Source: `src/aoc_framework/private_files.py:32-36`.
 
 | case | expected | tests | note |
 | ---- | -------- | ----- | ---- |
@@ -16,7 +16,7 @@ Source: `src/aoc_framework/private_files.py:25-29`.
 
 Creates a folder owner-only, or tightens it if it is looser; missing parents are created.
 
-Source: docstring of `ensure_private_dir`, `src/aoc_framework/private_files.py:32-43`.
+Source: docstring of `ensure_private_dir`, `src/aoc_framework/private_files.py:39-50`.
 
 | case | given | expected | effects | tests | note |
 | ---- | ----- | -------- | ------- | ----- | ---- |
@@ -27,7 +27,7 @@ Source: docstring of `ensure_private_dir`, `src/aoc_framework/private_files.py:3
 
 Makes every folder from just below `root` down to `path` owner-only; `root` is not changed.
 
-Source: docstring of `ensure_private_tree`, `src/aoc_framework/private_files.py:46-66`.
+Source: docstring of `ensure_private_tree`, `src/aoc_framework/private_files.py:53-73`.
 
 | case | given | expected | effects | tests | note |
 | ---- | ----- | -------- | ------- | ----- | ---- |
@@ -40,7 +40,7 @@ Source: docstring of `ensure_private_tree`, `src/aoc_framework/private_files.py:
 
 Flushes a directory entry to disk so a rename survives a crash.
 
-Source: docstring of `fsync_directory`, `src/aoc_framework/private_files.py:69-79`.
+Source: docstring of `fsync_directory`, `src/aoc_framework/private_files.py:76-86`.
 
 | case | given | expected | effects | tests | note |
 | ---- | ----- | -------- | ------- | ----- | ---- |
@@ -51,7 +51,7 @@ Source: docstring of `fsync_directory`, `src/aoc_framework/private_files.py:69-7
 
 Replaces a file all-or-nothing with owner-only permissions; the folder is created or tightened and synced after the rename.
 
-Source: docstring of `write_private_atomic`, `src/aoc_framework/private_files.py:82-122`.
+Source: docstring of `write_private_atomic`, `src/aoc_framework/private_files.py:89-129`.
 
 | case | given | expected | effects | tests | note |
 | ---- | ----- | -------- | ------- | ----- | ---- |
@@ -69,7 +69,7 @@ Source: docstring of `write_private_atomic`, `src/aoc_framework/private_files.py
 
 A `Path` whose `write_text` is `write_private_atomic`; derived paths stay `PrivatePath`.
 
-Source: docstring of `PrivatePath`, `src/aoc_framework/private_files.py:125-156`.
+Source: docstring of `PrivatePath`, `src/aoc_framework/private_files.py:132-163`.
 
 | case | given | expected | effects | tests | note |
 | ---- | ----- | -------- | ------- | ----- | ---- |
@@ -84,7 +84,7 @@ Source: docstring of `PrivatePath`, `src/aoc_framework/private_files.py:125-156`
 
 Returns a `PrivatePath` for the same location (a subclass of `Path` cannot take keyword arguments, so this is the keyword entry).
 
-Source: docstring of `private_path`, `src/aoc_framework/private_files.py:159-172`.
+Source: docstring of `private_path`, `src/aoc_framework/private_files.py:166-179`.
 
 | case | given | expected | effects | tests | note |
 | ---- | ----- | -------- | ------- | ----- | ---- |

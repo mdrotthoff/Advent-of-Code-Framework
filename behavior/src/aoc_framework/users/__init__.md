@@ -4,7 +4,7 @@
 
 Re-exports the public API of the users package: every function takes the user's name explicitly, there is no default or ambient user, and tokens are never shown. The module has no behavior of its own beyond the names it exports; each name is documented once, in the module that defines it.
 
-Source: module docstring; `src/aoc_framework/users/__init__.py:1-93`.
+Source: module docstring; `src/aoc_framework/users/__init__.py:1-100`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |

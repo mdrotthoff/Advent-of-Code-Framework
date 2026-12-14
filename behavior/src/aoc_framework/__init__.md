@@ -4,7 +4,7 @@
 
 The package exposes its version, taken from the identity module.
 
-Source: `src/aoc_framework/__init__.py:1-6`. The identity itself is documented in `behavior/src/aoc_framework/_about.md`.
+Source: `src/aoc_framework/__init__.py:1-13`. The identity itself is documented in `behavior/src/aoc_framework/_about.md`.
 
 | case | given | expected | effects | tests | note |
 | ---- | ----- | -------- | ------- | ----- | ---- |

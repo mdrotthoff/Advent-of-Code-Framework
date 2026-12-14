@@ -4,7 +4,7 @@
 
 Describes the old token file `tokens.json` in the private data folder; nothing is read or written yet.
 
-Source: docstring of `LegacyTokens.__init__`, `src/aoc_framework/users/legacy.py:36-45`.
+Source: docstring of `LegacyTokens.__init__`, `src/aoc_framework/users/legacy.py:40-49`.
 
 | case | directory | lock | expected | tests | note |
 | ---- | --------- | ---- | -------- | ----- | ---- |
@@ -15,7 +15,7 @@ Source: docstring of `LegacyTokens.__init__`, `src/aoc_framework/users/legacy.py
 
 Private; called by the inherited `JsonStore.read` with the decoded object. Checks that names are valid and tokens are strings, and registers every non-empty token with the log redaction filter.
 
-Source: docstring of `LegacyTokens._validate`; `src/aoc_framework/users/legacy.py:47-56`. The file errors before this point (unreadable, empty, not JSON, not an object) belong to `behavior/src/aoc_framework/users/store_core.md`.
+Source: docstring of `LegacyTokens._validate`; `src/aoc_framework/users/legacy.py:51-60`. The file errors before this point (unreadable, empty, not JSON, not an object) belong to `behavior/src/aoc_framework/users/store_core.md`.
 
 | case | raw | expected | effects | tests | note |
 | ---- | --- | -------- | ------- | ----- | ---- |
@@ -29,7 +29,7 @@ Source: docstring of `LegacyTokens._validate`; `src/aoc_framework/users/legacy.p
 
 Describes the old account file `users.json` in the private data folder; nothing is read or written yet.
 
-Source: docstring of `LegacyAccounts.__init__`, `src/aoc_framework/users/legacy.py:64-73`.
+Source: docstring of `LegacyAccounts.__init__`, `src/aoc_framework/users/legacy.py:68-77`.
 
 | case | directory | lock | expected | tests | note |
 | ---- | --------- | ---- | -------- | ----- | ---- |

@@ -4,7 +4,7 @@
 
 The providers a local name can be derived for: the known providers without `unknown`.
 
-Source: `src/aoc_framework/users/naming.py:19`.
+Source: `src/aoc_framework/users/naming.py:23`.
 
 | case | expected | tests | note |
 | ---- | -------- | ----- | ---- |

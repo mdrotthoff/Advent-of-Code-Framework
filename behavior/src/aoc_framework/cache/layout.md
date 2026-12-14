@@ -4,7 +4,7 @@ Pure functions and values: nothing here reads, creates or resolves a path. The e
 
 ## Constants `(constant)`
 
-Source: `src/aoc_framework/cache/layout.py:19-23`.
+Source: `src/aoc_framework/cache/layout.py:23-27`.
 
 | case | expected | tests | note |
 | ---- | -------- | ----- | ---- |
@@ -16,7 +16,7 @@ Source: `src/aoc_framework/cache/layout.py:19-23`.
 
 Checks a puzzle's year and day, the year first.
 
-Source: docstring of `validate_puzzle_date`, `src/aoc_framework/cache/layout.py:26-52`.
+Source: docstring of `validate_puzzle_date`, `src/aoc_framework/cache/layout.py:30-56`.
 
 | case | year | day | expected | tests | note |
 | ---- | ---- | --- | -------- | ----- | ---- |
@@ -30,7 +30,7 @@ Source: docstring of `validate_puzzle_date`, `src/aoc_framework/cache/layout.py:
 
 Where the shared cleaned initial page (`<root>/prose/<year>/<year>_<DD>_prose.0.html`) and the shared example data (`<root>/examples/<year>/<year>_<DD>_examples.json`) are kept. The private `_stem` (`<year>_<DD>`) is folded in.
 
-Source: docstrings of both functions, `src/aoc_framework/cache/layout.py:55-91`.
+Source: docstrings of both functions, `src/aoc_framework/cache/layout.py:59-95`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -42,7 +42,7 @@ Source: docstrings of both functions, `src/aoc_framework/cache/layout.py:55-91`.
 
 A frozen record of the ten paths the cache uses for one puzzle of one account: `year_dir`, `input`, `answer_a`, `answer_b`, `submit_result`, `solved_page_1`, `solved_page_2`, `initial_page_staging`, `shared_initial_page`, `shared_examples`.
 
-Source: docstring of `PuzzlePaths`, `src/aoc_framework/cache/layout.py:94-121`.
+Source: docstring of `PuzzlePaths`, `src/aoc_framework/cache/layout.py:98-125`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -53,7 +53,7 @@ Source: docstring of `PuzzlePaths`, `src/aoc_framework/cache/layout.py:94-121`.
 
 The cache layout of one account under one data folder; the account id is checked when the object is built.
 
-Source: docstring of `CacheLayout`, `src/aoc_framework/cache/layout.py:124-151`.
+Source: docstring of `CacheLayout`, `src/aoc_framework/cache/layout.py:128-155`.
 
 | case | account_id | expected | tests | note |
 | ---- | ---------- | -------- | ----- | ---- |
