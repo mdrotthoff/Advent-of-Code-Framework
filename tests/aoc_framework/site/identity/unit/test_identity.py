@@ -1,11 +1,14 @@
 """Unit tests for the request identification (FR-001, FR-002, FR-012, FR-013)."""
 
+# Standard libraries
 from pathlib import Path
 
+# Third-party packages
 import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
+# Local application
 from aoc_framework import _about
 from aoc_framework.site import identity
 from aoc_framework.site.errors import InvalidSettingError, ProjectIdentityError

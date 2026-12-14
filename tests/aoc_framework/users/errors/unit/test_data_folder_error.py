@@ -1,9 +1,12 @@
 """Unit tests for the data-folder errors (FR-018, FR-019; contracts/errors.md)."""
 
+# Standard libraries
 import pickle
 
+# Third-party packages
 import pytest
 
+# Local application
 from aoc_framework.users.errors import (
     REJECTION_REASONS,
     DataFolderNotFoundError,

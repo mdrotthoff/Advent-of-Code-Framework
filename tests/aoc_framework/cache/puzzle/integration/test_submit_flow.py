@@ -2,14 +2,17 @@
 
 from __future__ import annotations
 
+# Standard libraries
 import itertools
 import json
 import logging
 import threading
 from typing import TYPE_CHECKING
 
+# Third-party packages
 import pytest
 
+# Local application
 from aoc_framework.cache import CachedPuzzle
 from aoc_framework.cache import puzzle as puzzle_module
 from aoc_framework.site.errors import SubmissionRequestError, SubmissionTooSoonError

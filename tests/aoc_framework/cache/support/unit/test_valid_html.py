@@ -1,8 +1,13 @@
 """Unit tests for the strict HTML well-formedness check used on cached pages."""
 
+# Standard libraries
 from collections.abc import Callable
 
+# Third-party packages
 import pytest
+
+# Local application
+# None
 
 GOOD = (
     "<!DOCTYPE html><html lang='en-us'><head><meta charset='utf-8'/>"

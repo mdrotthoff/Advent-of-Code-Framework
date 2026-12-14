@@ -2,13 +2,16 @@
 
 from __future__ import annotations
 
+# Standard libraries
 import json
 import threading
 from typing import TYPE_CHECKING
 
+# Third-party packages
 import pytest
 from aocd_example_parser import reference
 
+# Local application
 from aoc_framework.cache.examples import (
     SharedExamples,
     read_shared_examples,

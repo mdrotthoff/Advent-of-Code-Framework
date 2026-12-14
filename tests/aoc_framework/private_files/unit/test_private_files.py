@@ -1,11 +1,14 @@
 """Unit tests for owner-only folders and all-or-nothing file writes (FR-015)."""
 
+# Standard libraries
 import os
 import stat
 from pathlib import Path
 
+# Third-party packages
 import pytest
 
+# Local application
 from aoc_framework import private_files
 from aoc_framework.private_files import (
     PRIVATE_DIR_MODE,

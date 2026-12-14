@@ -4,13 +4,16 @@ They parse made-up index pages, change logs, wheels and release answers; nothing
 downloaded and no command is run.
 """
 
+# Standard libraries
 import hashlib
 import io
 import zipfile
 from collections.abc import Callable
 
+# Third-party packages
 import pytest
 
+# Local application
 from tools import release_files as rf
 
 NAME = "advent-of-code-framework"

@@ -1,11 +1,14 @@
 """Integration tests: the user lifecycle on real files, with no leaks (SC-002/006)."""
 
+# Standard libraries
 import logging
 import stat
 from pathlib import Path
 
+# Third-party packages
 import pytest
 
+# Local application
 from aoc_framework.users.errors import DuplicateTokenError
 from aoc_framework.users.registry import (
     add_user,

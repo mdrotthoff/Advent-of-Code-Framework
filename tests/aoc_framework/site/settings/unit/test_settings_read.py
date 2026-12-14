@@ -2,16 +2,19 @@
 
 from __future__ import annotations
 
+# Standard libraries
 import json
 import logging
 import math
 import stat
 from typing import TYPE_CHECKING
 
+# Third-party packages
 import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
+# Local application
 from aoc_framework.site.identity import DEFAULT_CONTACT_EMAIL
 from aoc_framework.site.settings import (
     CONFIG_FILENAME,

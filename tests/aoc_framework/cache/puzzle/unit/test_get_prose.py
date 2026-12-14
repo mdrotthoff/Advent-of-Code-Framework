@@ -2,13 +2,16 @@
 
 from __future__ import annotations
 
+# Standard libraries
 import logging
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+# Third-party packages
 import pytest
 from aocd.exceptions import AocdError
 
+# Local application
 from aoc_framework.cache.errors import PageNotRecognisedError
 from aoc_framework.cache.pages import clean_initial_page, sanitise_solved_page
 from aoc_framework.users._aocd import Example

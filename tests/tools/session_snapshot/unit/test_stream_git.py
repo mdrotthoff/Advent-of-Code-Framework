@@ -4,13 +4,16 @@ A fake ``git`` script on a patched ``PATH`` stands in for git, so the output is
 deterministic and no real repository is needed. The only waits are bounded loops.
 """
 
+# Standard libraries
 import os
 import stat
 import time
 from pathlib import Path
 
+# Third-party packages
 import pytest
 
+# Local application
 from tools import session_snapshot as snap
 
 BOUND = 10.0  # seconds: a hard upper limit for every wait in this file

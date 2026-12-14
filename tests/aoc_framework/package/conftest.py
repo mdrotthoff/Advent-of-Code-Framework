@@ -6,6 +6,7 @@ loaded here by path instead (and ``tests/infrastructure`` loads the same two fil
 the same way).
 """
 
+# Standard libraries
 import importlib.util
 import os
 import sys
@@ -14,7 +15,11 @@ from pathlib import Path
 from types import ModuleType, SimpleNamespace
 from typing import Any
 
+# Third-party packages
 import pytest
+
+# Local application
+# None
 
 PACKAGE_DIR = Path(__file__).resolve().parent
 REPOSITORY = PACKAGE_DIR.parents[2]

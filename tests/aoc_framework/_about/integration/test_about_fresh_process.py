@@ -1,12 +1,15 @@
 """Integration tests: a fresh interpreter reports the package name and version."""
 
+# Standard libraries
 import os
 import subprocess
 import sys
 from pathlib import Path
 
+# Third-party packages
 import pytest
 
+# Local application
 from aoc_framework import _about
 
 SOURCE = Path(__file__).resolve().parents[4] / "src"

@@ -2,13 +2,16 @@
 
 from __future__ import annotations
 
+# Standard libraries
 import json
 import os
 import stat
 from typing import TYPE_CHECKING
 
+# Third-party packages
 import pytest
 
+# Local application
 from aoc_framework.users.errors import DamagedTokenFileError, LockTimeoutError
 from aoc_framework.users.store_core import JsonStore, LockSettings, exclusive_lock
 

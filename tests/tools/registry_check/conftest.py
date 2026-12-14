@@ -5,12 +5,17 @@ real job's environment cannot change a test; each test passes its values explici
 Tokens are built at run time from pieces, never written as literals.
 """
 
+# Standard libraries
 import os
 import subprocess
 from collections.abc import Callable
 from pathlib import Path
 
+# Third-party packages
 import pytest
+
+# Local application
+# None
 
 NAME = "advent-of-code-framework"
 VERSION = "0.3.0"

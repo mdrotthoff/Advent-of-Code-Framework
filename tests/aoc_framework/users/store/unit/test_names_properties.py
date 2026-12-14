@@ -1,12 +1,15 @@
 """Property tests for user names and the store (FR-004)."""
 
+# Standard libraries
 import tempfile
 from pathlib import Path
 
+# Third-party packages
 import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
+# Local application
 from aoc_framework.users.errors import InvalidUserNameError
 from aoc_framework.users.store import NAME_PATTERN, TokenStore
 

@@ -4,12 +4,15 @@ Every string that matches a scan pattern is built at run time, never written as 
 literal, so this file never matches itself.
 """
 
+# Standard libraries
 import datetime as dt
 from pathlib import Path
 
+# Third-party packages
 import pytest
 import time_machine
 
+# Local application
 from tools import release
 
 COOKIE = "session=" + "ab" * 10

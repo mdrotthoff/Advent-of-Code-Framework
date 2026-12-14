@@ -1,5 +1,6 @@
 """Integration tests: the data-folder errors cross a process boundary intact."""
 
+# Standard libraries
 import base64
 import os
 import pickle
@@ -7,8 +8,10 @@ import subprocess
 import sys
 from pathlib import Path
 
+# Third-party packages
 import pytest
 
+# Local application
 from aoc_framework.users.errors import (
     DataFolderNotFoundError,
     DataFolderRejectedError,

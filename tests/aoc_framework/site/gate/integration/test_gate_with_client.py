@@ -2,11 +2,16 @@
 
 from __future__ import annotations
 
+# Standard libraries
 import itertools
 from typing import TYPE_CHECKING
 
+# Third-party packages
 import pytest
 from aocd.utils import http
+
+# Local application
+# None
 
 if TYPE_CHECKING:
     from tests.support.clocks import FakeClock, FakeSleeper

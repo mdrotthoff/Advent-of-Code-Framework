@@ -6,13 +6,16 @@ tests need no aocd and no network.
 
 from __future__ import annotations
 
+# Standard libraries
 import re
 from dataclasses import replace
 from types import SimpleNamespace
 from typing import TYPE_CHECKING
 
+# Third-party packages
 import pytest
 
+# Local application
 from aoc_framework.site import policy
 from aoc_framework.site.errors import InvalidSettingError, ProjectIdentityError
 from aoc_framework.site.gate import RequestGate

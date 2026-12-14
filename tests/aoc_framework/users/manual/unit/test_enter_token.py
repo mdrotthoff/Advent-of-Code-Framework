@@ -2,12 +2,15 @@
 
 from __future__ import annotations
 
+# Standard libraries
 import inspect
 import logging
 from typing import TYPE_CHECKING
 
+# Third-party packages
 import pytest
 
+# Local application
 from aoc_framework.users import enter_token
 from aoc_framework.users.errors import (
     AccountNotRecordedError,

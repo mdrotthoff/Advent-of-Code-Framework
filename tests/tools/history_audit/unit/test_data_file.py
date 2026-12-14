@@ -4,10 +4,13 @@ The messages of a refusal name the entry number and the problem, never the text 
 private term; the terms used here are made up.
 """
 
+# Standard libraries
 from pathlib import Path
 
+# Third-party packages
 import pytest
 
+# Local application
 from tools import history_audit as audit
 
 TERM = "acme-secret-host"

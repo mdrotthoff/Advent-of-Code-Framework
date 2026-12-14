@@ -2,12 +2,15 @@
 
 from __future__ import annotations
 
+# Standard libraries
 import json
 import math
 from typing import TYPE_CHECKING
 
+# Third-party packages
 import pytest
 
+# Local application
 from aoc_framework.site.identity import DEFAULT_CONTACT_EMAIL
 from aoc_framework.site.repair import RepairAction, RepairReport, repair_settings
 

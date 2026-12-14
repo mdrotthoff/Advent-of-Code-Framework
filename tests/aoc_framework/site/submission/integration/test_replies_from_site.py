@@ -2,12 +2,15 @@
 
 from __future__ import annotations
 
+# Standard libraries
 import json
 from typing import TYPE_CHECKING
 
+# Third-party packages
 import pytest
 from aocd.utils import http
 
+# Local application
 from aoc_framework.site.submission import (
     TOO_SOON,
     SubmitKind,

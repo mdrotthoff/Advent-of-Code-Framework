@@ -1,9 +1,12 @@
 """Unit tests: ``private_path`` builds a ``PrivatePath`` with the argument named."""
 
+# Standard libraries
 from pathlib import Path
 
+# Third-party packages
 import pytest
 
+# Local application
 from aoc_framework.private_files import PrivatePath, private_path
 
 

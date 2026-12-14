@@ -2,13 +2,16 @@
 
 from __future__ import annotations
 
+# Standard libraries
 import contextlib
 import stat
 import threading
 from typing import TYPE_CHECKING
 
+# Third-party packages
 import pytest
 
+# Local application
 from aoc_framework.users import registry
 from aoc_framework.users.errors import LockTimeoutError
 from aoc_framework.users.registry import align_user_name, list_users

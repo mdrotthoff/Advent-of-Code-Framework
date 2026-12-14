@@ -2,13 +2,16 @@
 
 from __future__ import annotations
 
+# Standard libraries
 import json
 import stat
 import threading
 from typing import TYPE_CHECKING
 
+# Third-party packages
 import pytest
 
+# Local application
 from aoc_framework.site import repair, settings
 from aoc_framework.site.errors import SettingsFileDamagedError
 from aoc_framework.site.repair import repair_settings

@@ -2,13 +2,16 @@
 
 from __future__ import annotations
 
+# Standard libraries
 import json
 import logging
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
+# Third-party packages
 import pytest
 
+# Local application
 from aoc_framework.site.errors import SubmissionTooSoonError
 from aoc_framework.site.submission import SubmitKind
 from aoc_framework.users._aocd import http

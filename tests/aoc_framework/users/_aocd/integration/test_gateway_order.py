@@ -1,12 +1,17 @@
 """Integration tests: importing the gateway configures aocd before aocd loads."""
 
+# Standard libraries
 import os
 import shutil
 import subprocess
 import sys
 from pathlib import Path
 
+# Third-party packages
 import pytest
+
+# Local application
+# None
 
 REPO_ROOT = Path(__file__).resolve().parents[5]
 SCRIPT = """

@@ -1,7 +1,12 @@
 """Unit tests: the names exported by ``aoc_framework.cache``."""
 
+# Standard libraries
+# None
+
+# Third-party packages
 import pytest
 
+# Local application
 from aoc_framework import cache
 
 EXPECTED = [

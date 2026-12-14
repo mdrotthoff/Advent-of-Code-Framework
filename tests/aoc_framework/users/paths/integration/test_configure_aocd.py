@@ -2,14 +2,17 @@
 
 from __future__ import annotations
 
+# Standard libraries
 import json
 from typing import TYPE_CHECKING
 
+# Third-party packages
 import aocd.cookies
 import aocd.runner
 import pytest
 from aocd.models import Puzzle, User
 
+# Local application
 from aoc_framework.users.paths import configure_aocd, data_dir
 
 if TYPE_CHECKING:

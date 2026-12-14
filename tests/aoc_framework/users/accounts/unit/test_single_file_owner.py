@@ -5,10 +5,15 @@ docstrings, so a name built by concatenation would not be seen (the runtime test
 the registry remain the main safety net).
 """
 
+# Standard libraries
 import ast
 from pathlib import Path
 
+# Third-party packages
 import pytest
+
+# Local application
+# None
 
 SRC = Path(__file__).resolve().parents[5] / "src" / "aoc_framework"
 FILE_NAMES = {"accounts.json", "tokens.json", "users.json"}

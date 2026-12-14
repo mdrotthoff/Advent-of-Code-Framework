@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+# Standard libraries
 import datetime as dt
 import json
 import logging
@@ -10,10 +11,12 @@ import webbrowser
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
+# Third-party packages
 import pytest
 import urllib3
 from aocd.models import Puzzle
 
+# Local application
 from aoc_framework.site.errors import (
     PuzzleNotUnlockedError,
     SubmissionRejectedError,

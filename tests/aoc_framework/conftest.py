@@ -7,13 +7,16 @@ process-wide state, so tests are safe under pytest-xdist and in random order.
 
 from __future__ import annotations
 
+# Standard libraries
 import importlib.util
 import os
 import sys
 from typing import TYPE_CHECKING
 
+# Third-party packages
 import pytest
 
+# Local application
 from tests.support.accounts import *  # noqa: F403
 from tests.support.clocks import *  # noqa: F403
 from tests.support.data_folder import *  # noqa: F403

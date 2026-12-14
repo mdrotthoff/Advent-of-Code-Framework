@@ -3,11 +3,16 @@
 The stale-entry check of the allow-lists is tested here too (it covers every category).
 """
 
+# Standard libraries
 from collections.abc import Callable
 from pathlib import Path
 from types import ModuleType, SimpleNamespace
 
+# Third-party packages
 import pytest
+
+# Local application
+# None
 
 TreeMaker = Callable[..., Path]
 AllowMaker = Callable[..., SimpleNamespace]

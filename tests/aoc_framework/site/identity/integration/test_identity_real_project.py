@@ -2,13 +2,16 @@
 
 from __future__ import annotations
 
+# Standard libraries
 import tomllib
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+# Third-party packages
 import pytest
 from aocd.utils import http
 
+# Local application
 from aoc_framework import _about
 from aoc_framework.site.identity import (
     DEFAULT_CONTACT_EMAIL,

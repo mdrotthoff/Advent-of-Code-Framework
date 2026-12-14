@@ -1,9 +1,14 @@
 """Unit tests: plain-browser tests never touch the real temp and home folders."""
 
+# Standard libraries
 import tempfile
 from pathlib import Path
 
+# Third-party packages
 import pytest
+
+# Local application
+# None
 
 REAL_HOME = Path.home()
 REAL_TEMP = Path(tempfile.gettempdir())

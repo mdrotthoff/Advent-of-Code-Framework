@@ -4,10 +4,13 @@ The streams are made up here byte by byte. A record starts with a line ``NUL C <
 the message ends at the first NUL (``NUL M``), then the diff follows.
 """
 
+# Standard libraries
 import io
 
+# Third-party packages
 import pytest
 
+# Local application
 from tools import history_audit as audit
 
 NUL = b"\x00"

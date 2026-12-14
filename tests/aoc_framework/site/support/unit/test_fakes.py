@@ -2,12 +2,17 @@
 
 from __future__ import annotations
 
+# Standard libraries
 import json
 import stat
 from typing import TYPE_CHECKING, cast
 
+# Third-party packages
 import pytest
 from aocd.utils import http
+
+# Local application
+# None
 
 if TYPE_CHECKING:
     from collections.abc import Callable, MutableMapping

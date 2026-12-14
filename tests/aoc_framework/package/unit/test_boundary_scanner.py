@@ -3,12 +3,17 @@
 Every case plants a violation into a temporary tree, so the real tree is never needed.
 """
 
+# Standard libraries
 from collections.abc import Callable
 from pathlib import Path
 from types import ModuleType, SimpleNamespace
 from typing import Any
 
+# Third-party packages
 import pytest
+
+# Local application
+# None
 
 TreeMaker = Callable[..., Path]
 AllowMaker = Callable[..., SimpleNamespace]

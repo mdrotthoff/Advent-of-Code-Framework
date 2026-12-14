@@ -1,10 +1,13 @@
 """Integration test: the layout holds on a real folder (FR-001 to FR-003)."""
 
+# Standard libraries
 import dataclasses
 from pathlib import Path
 
+# Third-party packages
 import pytest
 
+# Local application
 from aoc_framework.cache.layout import CacheLayout
 from aoc_framework.private_files import ensure_private_dir, write_private_atomic
 

@@ -2,11 +2,14 @@
 
 from __future__ import annotations
 
+# Standard libraries
 import inspect
 from typing import TYPE_CHECKING
 
+# Third-party packages
 import pytest
 
+# Local application
 from aoc_framework.cache.puzzle import CachedPuzzle
 from aoc_framework.users._aocd import Puzzle
 from aoc_framework.users.errors import (

@@ -2,11 +2,14 @@
 
 from __future__ import annotations
 
+# Standard libraries
 import logging
 from typing import TYPE_CHECKING
 
+# Third-party packages
 import pytest
 
+# Local application
 from aoc_framework.users.acquire import LOGIN_URL, refresh_token
 from aoc_framework.users.errors import (
     AccountMismatchError,

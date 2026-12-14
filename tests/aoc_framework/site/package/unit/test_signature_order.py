@@ -6,10 +6,15 @@ names pinned by a table (FR-002); changing an order is a deliberate edit of it.
 
 from __future__ import annotations
 
+# Standard libraries
 import inspect
 from typing import TYPE_CHECKING
 
+# Third-party packages
 import pytest
+
+# Local application
+# None
 
 if TYPE_CHECKING:
     from types import ModuleType

@@ -1,9 +1,14 @@
 """Unit tests: no browser-automation library is used or declared (v1.4.0)."""
 
+# Standard libraries
 import tomllib
 from pathlib import Path
 
+# Third-party packages
 import pytest
+
+# Local application
+# None
 
 ROOT = Path(__file__).resolve().parents[5]
 FORBIDDEN = "selenium"

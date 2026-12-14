@@ -2,12 +2,15 @@
 
 from __future__ import annotations
 
+# Standard libraries
 import datetime as dt
 from typing import TYPE_CHECKING
 
+# Third-party packages
 import pytest
 from aocd.exceptions import PuzzleLockedError
 
+# Local application
 from aoc_framework.site.errors import PuzzleNotUnlockedError
 
 if TYPE_CHECKING:

@@ -1,11 +1,14 @@
 """Integration tests: the unlock guard on a real ``CachedPuzzle`` around its opening."""
 
+# Standard libraries
 import datetime as dt
 from collections.abc import Callable
 
+# Third-party packages
 import pytest
 from time_machine import TimeMachineFixture
 
+# Local application
 from aoc_framework.site.errors import PuzzleNotUnlockedError
 from aoc_framework.site.unlock import require_unlocked, time_until_unlock
 from aoc_framework.users.models import AocUser

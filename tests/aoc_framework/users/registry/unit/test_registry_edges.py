@@ -1,9 +1,12 @@
 """Unit tests for the edges of the registry: the summary and a missing data folder."""
 
+# Standard libraries
 import dataclasses
 
+# Third-party packages
 import pytest
 
+# Local application
 from aoc_framework.users import paths, registry
 from aoc_framework.users.errors import DataFolderNotFoundError
 from aoc_framework.users.registry import UserSummary

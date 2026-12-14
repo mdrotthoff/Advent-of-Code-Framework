@@ -13,12 +13,19 @@ scanned ``src/aoc_framework`` folder (source entries) or to ``tests/`` (test
 exceptions, for example ``aoc_framework/users/paths/unit/test_paths.py``).
 """
 
+# Standard libraries
 import ast
 import sys
 from collections.abc import Iterator
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Protocol
+
+# Third-party packages
+# None
+
+# Local application
+# None
 
 HINT = "see tests/aoc_framework/package/allowlists.py"
 TEST_ROOTS = ("aoc_framework", "bdd", "support")

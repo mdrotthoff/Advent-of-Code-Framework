@@ -2,14 +2,17 @@
 
 from __future__ import annotations
 
+# Standard libraries
 import json
 import stat
 from pathlib import Path
 from typing import TYPE_CHECKING
 from unittest.mock import patch
 
+# Third-party packages
 import pytest
 
+# Local application
 from aoc_framework.cache.puzzle import CachedPuzzle
 from aoc_framework.users.registry import add_user, check_token, get_user, replace_token
 

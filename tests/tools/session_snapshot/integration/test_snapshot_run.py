@@ -8,6 +8,7 @@ Token-like text is built at run time.
 
 from __future__ import annotations
 
+# Standard libraries
 import os
 import runpy
 import stat
@@ -16,8 +17,10 @@ import sys
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+# Third-party packages
 import pytest
 
+# Local application
 from tools import session_snapshot as snap
 
 if TYPE_CHECKING:

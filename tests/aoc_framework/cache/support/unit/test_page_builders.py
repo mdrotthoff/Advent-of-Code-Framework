@@ -2,12 +2,17 @@
 
 from __future__ import annotations
 
+# Standard libraries
 from typing import TYPE_CHECKING
 
+# Third-party packages
 import pytest
 from aocd.examples import Example, Page
 from aocd.exceptions import ExampleParserError
 from aocd_example_parser import reference
+
+# Local application
+# None
 
 if TYPE_CHECKING:
     from collections.abc import Callable

@@ -1,11 +1,14 @@
 """Unit tests for parsing and describing recorded accounts (FR-020)."""
 
+# Standard libraries
 import dataclasses
 
+# Third-party packages
 import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
+# Local application
 from aoc_framework.users.models import AccountDetails
 from aoc_framework.users.store import ACCOUNT_ID_PATTERN, PROVIDERS
 

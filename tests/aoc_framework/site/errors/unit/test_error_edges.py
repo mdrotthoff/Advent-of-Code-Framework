@@ -1,9 +1,12 @@
 """Unit tests: edges of the site error texts (negative time, no reply)."""
 
+# Standard libraries
 from datetime import timedelta
 
+# Third-party packages
 import pytest
 
+# Local application
 from aoc_framework.site.errors import SubmissionRequestError, format_remaining
 
 

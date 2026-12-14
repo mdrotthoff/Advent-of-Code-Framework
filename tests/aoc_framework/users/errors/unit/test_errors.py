@@ -1,10 +1,13 @@
 """Unit tests for the error taxonomy (FR-004, FR-007, FR-010)."""
 
+# Standard libraries
 import inspect
 import pickle
 
+# Third-party packages
 import pytest
 
+# Local application
 from aoc_framework.users import errors
 from aoc_framework.users.errors import UserError
 

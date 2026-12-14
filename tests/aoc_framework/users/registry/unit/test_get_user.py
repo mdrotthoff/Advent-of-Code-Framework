@@ -2,11 +2,14 @@
 
 from __future__ import annotations
 
+# Standard libraries
 from typing import TYPE_CHECKING, cast
 
+# Third-party packages
 import pytest
 from aocd.exceptions import DeadTokenError
 
+# Local application
 from aoc_framework.users.errors import (
     ExpiredTokenError,
     InvalidUserNameError,

@@ -2,13 +2,16 @@
 
 from __future__ import annotations
 
+# Standard libraries
 from typing import TYPE_CHECKING
 
+# Third-party packages
 import pytest
 from aocd.examples import Example
 from aocd.models import Puzzle, User
 from aocd.utils import http
 
+# Local application
 from aoc_framework.cache.pages import clean_initial_page, sanitise_solved_page
 
 if TYPE_CHECKING:

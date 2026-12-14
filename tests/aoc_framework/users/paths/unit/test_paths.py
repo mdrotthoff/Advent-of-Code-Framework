@@ -1,5 +1,6 @@
 """Unit tests for choosing the data folder and pointing aocd at it (FR-018, FR-019)."""
 
+# Standard libraries
 import json
 import logging
 import os
@@ -8,11 +9,13 @@ import sys
 from collections.abc import Callable
 from pathlib import Path
 
+# Third-party packages
 import aocd.cookies
 import aocd.models
 import aocd.runner
 import pytest
 
+# Local application
 from aoc_framework.users import paths
 from aoc_framework.users.errors import (
     REJECTION_REASONS,

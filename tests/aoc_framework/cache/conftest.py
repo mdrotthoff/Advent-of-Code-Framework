@@ -6,10 +6,13 @@ The made-up accounts, pages, and the fake Advent of Code live in
 
 from __future__ import annotations
 
+# Standard libraries
 from typing import TYPE_CHECKING
 
+# Third-party packages
 import pytest
 
+# Local application
 from aoc_framework.cache.layout import CacheLayout
 from aoc_framework.cache.puzzle import CachedPuzzle
 from aoc_framework.users._aocd import User

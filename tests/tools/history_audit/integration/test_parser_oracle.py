@@ -9,12 +9,15 @@ silently drop paths or lines.
 
 from __future__ import annotations
 
+# Standard libraries
 from typing import TYPE_CHECKING, Protocol
 
+# Third-party packages
 import pytest
 from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
 
+# Local application
 from tools import history_audit as audit
 
 if TYPE_CHECKING:

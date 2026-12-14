@@ -1,12 +1,17 @@
 """Guard tests: an aocd upgrade that changes how requests are built fails here."""
 
+# Standard libraries
 import importlib.metadata
 
+# Third-party packages
 import aocd.models
 import aocd.utils
 import pytest
 from aocd import models, utils
 from aocd.utils import HttpClient, http
+
+# Local application
+# None
 
 VERIFIED_VERSION = "2.2.1"
 URL = "https://adventofcode.com/2016/day/6"

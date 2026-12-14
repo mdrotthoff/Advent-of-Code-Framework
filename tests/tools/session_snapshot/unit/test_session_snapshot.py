@@ -4,14 +4,17 @@ Every string that matches a scan pattern is built at run time (concatenation or
 repetition), never written as a literal, so this file never matches itself.
 """
 
+# Standard libraries
 import datetime as dt
 import os
 import stat
 import subprocess
 from pathlib import Path
 
+# Third-party packages
 import pytest
 
+# Local application
 from tools import session_snapshot as snap
 
 HEX64 = "0123456789abcdef" * 4

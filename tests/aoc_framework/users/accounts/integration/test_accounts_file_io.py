@@ -2,14 +2,17 @@
 
 from __future__ import annotations
 
+# Standard libraries
 import json
 import os
 import stat
 import threading
 from typing import TYPE_CHECKING
 
+# Third-party packages
 import pytest
 
+# Local application
 from aoc_framework.users.accounts import AccountsFile
 from aoc_framework.users.errors import LockTimeoutError
 from aoc_framework.users.store_core import LockSettings

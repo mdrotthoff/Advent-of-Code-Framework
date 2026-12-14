@@ -4,14 +4,17 @@ Each answer of the decision table is served by a loopback ``pytest-httpserver``;
 token is made up and built at run time, and every output is scanned for it.
 """
 
+# Standard libraries
 import socket
 import time
 from collections.abc import Callable
 from pathlib import Path
 
+# Third-party packages
 import pytest
 from pytest_httpserver import HTTPServer
 
+# Local application
 from tools import registry_check as check
 
 NAME = "advent-of-code-framework"

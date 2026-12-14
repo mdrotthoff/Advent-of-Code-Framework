@@ -2,11 +2,14 @@
 
 from __future__ import annotations
 
+# Standard libraries
 import stat
 from typing import TYPE_CHECKING
 
+# Third-party packages
 import pytest
 
+# Local application
 from aoc_framework.users.acquire import refresh_token
 from aoc_framework.users.registry import add_user, get_user
 from aoc_framework.users.store import AccountStore, TokenStore

@@ -5,14 +5,17 @@ edits, a lock file made offline by ``uv``, and one commit. Nothing touches the r
 repository. Token-like text is built at run time.
 """
 
+# Standard libraries
 import runpy
 import stat
 import subprocess
 import tomllib
 from pathlib import Path
 
+# Third-party packages
 import pytest
 
+# Local application
 from tests.support.tools_release import Project
 from tests.support.tools_snapshot import Kit
 from tools import release

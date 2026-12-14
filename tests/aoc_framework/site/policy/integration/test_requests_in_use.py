@@ -7,14 +7,17 @@ Time is fake throughout: nothing here sleeps.
 
 from __future__ import annotations
 
+# Standard libraries
 import itertools
 import threading
 from typing import TYPE_CHECKING
 
+# Third-party packages
 import pytest
 from aocd.models import User
 from aocd.utils import http
 
+# Local application
 from aoc_framework.site.gate import RequestGate
 from aoc_framework.site.identity import DEFAULT_CONTACT_EMAIL, user_agent
 from aoc_framework.site.settings import set_contact_email, set_request_gap

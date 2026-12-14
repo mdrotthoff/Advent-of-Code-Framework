@@ -1,12 +1,15 @@
 """Unit tests: only the Advent of Code session cookie is ever read (FR-014, FR-021)."""
 
+# Standard libraries
 import sqlite3
 import stat
 import tempfile
 from pathlib import Path
 
+# Third-party packages
 import pytest
 
+# Local application
 from aoc_framework.users.plain_browser import read_session_cookie
 from tests.support.plain_browser import CookieDb
 

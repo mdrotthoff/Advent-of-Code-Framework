@@ -9,11 +9,14 @@ the prompt, the owner lookup and the clock are the fakes of the users tests.
 
 from __future__ import annotations
 
+# Standard libraries
 from types import SimpleNamespace
 from typing import TYPE_CHECKING, Any
 
+# Third-party packages
 import pytest
 
+# Local application
 from aoc_framework.users import (
     AccountDetails,
     AlignResult,

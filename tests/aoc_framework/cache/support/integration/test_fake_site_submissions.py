@@ -2,11 +2,16 @@
 
 from __future__ import annotations
 
+# Standard libraries
 from typing import TYPE_CHECKING
 
+# Third-party packages
 import pytest
 from aocd.models import Puzzle, User
 from aocd.utils import http
+
+# Local application
+# None
 
 if TYPE_CHECKING:
     from urllib3 import BaseHTTPResponse

@@ -1,15 +1,18 @@
 """Unit tests for the shared example store: format, merging, rebuilding (FR-005)."""
 
+# Standard libraries
 import json
 import logging
 import stat
 from pathlib import Path
 from unittest.mock import patch
 
+# Third-party packages
 import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
+# Local application
 from aoc_framework.cache.examples import (
     Entry,
     SharedExamples,

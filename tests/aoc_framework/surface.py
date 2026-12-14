@@ -12,6 +12,7 @@ in the default format: every annotation of the public API resolves at run time
 (feature 006, FR-006), so a regression shows.
 """
 
+# Standard libraries
 import dataclasses
 import enum
 import importlib
@@ -23,6 +24,12 @@ import typing
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from pathlib import Path
+
+# Third-party packages
+# None
+
+# Local application
+# None
 
 SELF_NAMES = ("self", "cls")
 

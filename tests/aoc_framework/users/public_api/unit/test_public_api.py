@@ -8,16 +8,19 @@ errors are exported, and the functions that create unverified entries stay inter
 
 from __future__ import annotations
 
+# Standard libraries
 import inspect
 from typing import TYPE_CHECKING
 
+# Third-party packages
 import pytest
+
+# Local application
+from aoc_framework import users
+from aoc_framework.users import errors
 
 if TYPE_CHECKING:
     from types import ModuleType
-
-from aoc_framework import users
-from aoc_framework.users import errors
 
 PACKAGE = "users"
 MINIMUM_ENTRIES = 40
