@@ -21,6 +21,7 @@ EXPECTED_KEYS = [
     "test",
     "publish",
     "registry_probe",
+    "image_pull_check",
 ]
 CONDITION = (
     '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_PIPELINE_SOURCE != "schedule"'
@@ -128,8 +129,10 @@ def test_no_script_line_prints_or_overwrites_anything(
 
 
 @pytest.mark.infrastructure
-def test_only_the_publish_jobs_are_manual(ci_text: str, ci_reader: ModuleType) -> None:
-    """Show that only the publish jobs are manual."""
+def test_only_the_publish_and_image_check_jobs_are_manual(
+    ci_text: str, ci_reader: ModuleType
+) -> None:
+    """Show that only the publish and image check jobs are manual."""
     # Act
     manual = [
         key
@@ -139,7 +142,7 @@ def test_only_the_publish_jobs_are_manual(ci_text: str, ci_reader: ModuleType) -
     ]
 
     # Assert
-    assert manual == ["publish", "registry_probe"]
+    assert manual == ["publish", "registry_probe", "image_pull_check"]
 
 
 @pytest.mark.infrastructure

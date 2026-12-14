@@ -70,3 +70,21 @@ registry_probe:
       allow_failure: true
   script:
     - python -m tools.registry_check --probe
+
+# Temporary: proves that the runner can pull the images of the version matrix (feature 014);
+# branch 014-007 replaces it with the matrix of lint and test and removes it.
+image_pull_check:
+  stage: lint
+  needs: []
+  image: python:$PYTHON_VERSION-bookworm
+  parallel:
+    matrix:
+      - PYTHON_VERSION: ["3.13", "3.14"]
+  before_script: []
+  cache: []
+  rules:
+    - if: '$CI_COMMIT_BRANCH'
+      when: manual
+      allow_failure: true
+  script:
+    - python --version
