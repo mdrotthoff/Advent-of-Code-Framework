@@ -65,30 +65,14 @@ class TokenRedactionFilter(logging.Filter):
     token occurs in it.
     """
 
+    # Initialization
     def __init__(self) -> None:
         """Create a filter with no registered tokens."""
         super().__init__()
         self._tokens: set[str] = set()
         self._lock = threading.Lock()
 
-    def register(self, token: str) -> None:
-        """Start masking ``token`` in every record this filter sees.
-
-        Args:
-            token: The token to hide.
-        """
-        with self._lock:
-            self._tokens.add(token)
-
-    def unregister(self, token: str) -> None:
-        """Stop masking ``token``.
-
-        Args:
-            token: The token to stop hiding; unknown tokens are ignored.
-        """
-        with self._lock:
-            self._tokens.discard(token)
-
+    # Public methods
     def clear(self) -> None:
         """Stop masking every token."""
         with self._lock:
@@ -113,6 +97,24 @@ class TokenRedactionFilter(logging.Filter):
             record.msg = masked
             record.args = ()
         return True
+
+    def register(self, token: str) -> None:
+        """Start masking ``token`` in every record this filter sees.
+
+        Args:
+            token: The token to hide.
+        """
+        with self._lock:
+            self._tokens.add(token)
+
+    def unregister(self, token: str) -> None:
+        """Stop masking ``token``.
+
+        Args:
+            token: The token to stop hiding; unknown tokens are ignored.
+        """
+        with self._lock:
+            self._tokens.discard(token)
 
 
 TOKEN_FILTER = TokenRedactionFilter()

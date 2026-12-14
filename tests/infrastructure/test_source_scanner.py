@@ -8,6 +8,7 @@ never uses a banned form.
 from __future__ import annotations
 
 # Standard libraries
+import ast
 from typing import TYPE_CHECKING
 
 # Third-party packages
@@ -396,3 +397,383 @@ def test_a_late_import_is_accepted_only_with_the_file_marker(
     assert found == []
     assert source_scanner.allows_late_imports(source=marked) is True
     assert source_scanner.allows_late_imports(source=SECTIONED) is False
+
+
+GOOD_CLASS = '''class Sample:
+    """Doc."""
+
+    LIMIT = 1
+
+    # Initialization
+    def __init__(self) -> None:
+        """Init."""
+
+    # Public methods
+    def alpha(self) -> None:
+        """Alpha."""
+
+    def beta(self) -> None:
+        """Beta."""
+
+    # Properties
+    @property
+    def size(self) -> int:
+        """Size."""
+        return 1
+
+    # Private methods
+    def _hidden(self) -> None:
+        """Hidden."""
+
+    # Dunder methods
+    def __repr__(self) -> str:
+        """Repr."""
+        return "Sample"
+'''
+
+
+def layout_problems(*, scanner: ModuleType, source: str) -> list[str]:
+    """Return the class-layout messages of ``source`` without their line numbers."""
+    return [message for _, message in scanner.class_layout_problems(source=source)]
+
+
+@pytest.mark.infrastructure
+@pytest.mark.parametrize(
+    ("definition", "group"),
+    [
+        ("def __init__(self): pass", 0),
+        ("def __new__(cls): pass", 0),
+        ("def __post_init__(self): pass", 0),
+        ("def run(self): pass", 1),
+        ("async def fetch(self): pass", 1),
+        ("@classmethod\ndef make(cls): pass", 1),
+        ("@staticmethod\ndef util(): pass", 1),
+        ("@property\ndef size(self): pass", 2),
+        ("@functools.cached_property\ndef size(self): pass", 2),
+        ("@size.setter\ndef size(self, value): pass", 2),
+        ("@property\ndef _size(self): pass", 2),
+        ("def _hidden(self): pass", 3),
+        ("@staticmethod\ndef _helper(): pass", 3),
+        ("def __mangled(self): pass", 3),
+        ("def __repr__(self): pass", 4),
+        ("def __init_subclass__(cls): pass", 4),
+    ],
+)
+def test_member_group_places_each_method_in_one_of_the_five_groups(
+    source_scanner: ModuleType, definition: str, group: int
+) -> None:
+    """Show that a method lands in one of the five groups."""
+    # Arrange
+    node = ast.parse(definition).body[0]
+
+    # Act
+    found = source_scanner.member_group(node=node)
+
+    # Assert
+    assert found == group
+
+
+@pytest.mark.infrastructure
+def test_the_class_section_labels_are_the_five_agreed_texts(
+    source_scanner: ModuleType,
+) -> None:
+    """Show that the five section comments are the agreed texts, in order."""
+    # Act
+    labels = source_scanner.CLASS_SECTIONS
+
+    # Assert
+    assert labels == (
+        "# Initialization",
+        "# Public methods",
+        "# Properties",
+        "# Private methods",
+        "# Dunder methods",
+    )
+
+
+@pytest.mark.infrastructure
+def test_class_members_include_decorators_and_the_comment_block_above(
+    source_scanner: ModuleType,
+) -> None:
+    """Show that a member's segment starts at its decorator or its own comment block."""
+    # Arrange
+    source = (
+        "class A:\n"  # 1
+        "    # why this one\n"  # 2
+        "    # is special\n"  # 3
+        "    @property\n"  # 4
+        "    def size(self) -> int:\n"  # 5
+        "        return 1\n"  # 6
+        "\n"  # 7
+        "    def run(self) -> None:\n"  # 8
+        "        pass\n"  # 9
+    )
+    node = ast.parse(source).body[0]
+
+    # Act
+    members = source_scanner.class_members(node=node, lines=source.splitlines())
+
+    # Assert
+    assert [(m.name, m.group, m.start, m.end) for m in members] == [
+        ("size", 2, 2, 6),
+        ("run", 1, 8, 9),
+    ]
+
+
+@pytest.mark.infrastructure
+def test_a_class_in_the_agreed_layout_has_no_problem(
+    source_scanner: ModuleType,
+) -> None:
+    """Show that a class with its sections in order and alphabetized passes."""
+    # Act
+    found = layout_problems(scanner=source_scanner, source=GOOD_CLASS)
+
+    # Assert
+    assert found == []
+
+
+@pytest.mark.infrastructure
+@pytest.mark.parametrize(
+    ("source", "expected"),
+    [
+        ('class A:\n    """Doc."""\n', []),
+        ("class A:\n    x: int = 1\n    y: str = ''\n", []),
+        ("x = 1\n\n\ndef f() -> None:\n    pass\n", []),
+        (
+            "class A:\n    def f(self) -> None:\n        class B:\n            y = 1\n",
+            ["A"],
+        ),
+        (
+            "class A:\n    class B:\n        def g(self) -> None:\n            pass\n",
+            ["B"],
+        ),
+    ],
+)
+def test_only_a_class_with_a_method_is_selected(
+    source_scanner: ModuleType, source: str, expected: list[str]
+) -> None:
+    """Show that a class with only fields or a docstring is skipped."""
+    # Act
+    selected = source_scanner.layout_classes(tree=ast.parse(source))
+
+    # Assert
+    assert [node.name for node in selected] == expected
+
+
+@pytest.mark.infrastructure
+def test_an_exception_class_with_one_init_needs_the_initialization_section(
+    source_scanner: ModuleType,
+) -> None:
+    """Show that a custom method of an exception class is ordered like any other."""
+    # Arrange
+    bare = "class E(Exception):\n    def __init__(self) -> None:\n        pass\n"
+    marked = bare.replace("    def", "    # Initialization\n    def")
+
+    # Act
+    without = layout_problems(scanner=source_scanner, source=bare)
+    with_label = layout_problems(scanner=source_scanner, source=marked)
+
+    # Assert
+    assert [m for m in without if "missing section comment" in m] == [
+        "class E: missing section comment '# Initialization' before '__init__'"
+    ]
+    assert with_label == []
+
+
+@pytest.mark.infrastructure
+def test_a_missing_section_comment_is_reported_with_class_and_member(
+    source_scanner: ModuleType,
+) -> None:
+    """Show that a missing section comment names the class and its first member."""
+    # Arrange
+    source = GOOD_CLASS.replace("    # Public methods\n", "")
+
+    # Act
+    found = layout_problems(scanner=source_scanner, source=source)
+
+    # Assert
+    assert found == [
+        "class Sample: missing section comment '# Public methods' before 'alpha'"
+    ]
+
+
+@pytest.mark.infrastructure
+def test_a_section_comment_for_an_empty_group_is_reported(
+    source_scanner: ModuleType,
+) -> None:
+    """Show that a header without members under it is reported."""
+    # Arrange
+    source = GOOD_CLASS.replace(
+        "    # Dunder methods\n    def __repr__(self) -> str:\n"
+        '        """Repr."""\n        return "Sample"\n',
+        "    # Dunder methods\n",
+    )
+
+    # Act
+    found = layout_problems(scanner=source_scanner, source=source)
+
+    # Assert
+    assert found == ["class Sample: unexpected section comment '# Dunder methods'"]
+
+
+@pytest.mark.infrastructure
+def test_a_method_in_a_later_group_before_an_earlier_one_is_out_of_order(
+    source_scanner: ModuleType,
+) -> None:
+    """Show that a private method before a public one is reported by name."""
+    # Arrange
+    source = (
+        "class A:\n"
+        "    # Private methods\n"
+        "    def _b(self) -> None:\n        pass\n\n"
+        "    # Public methods\n"
+        "    def a(self) -> None:\n        pass\n"
+    )
+
+    # Act
+    found = layout_problems(scanner=source_scanner, source=source)
+
+    # Assert
+    assert found == ["class A: 'a' is out of order, it comes after '_b'"]
+
+
+@pytest.mark.infrastructure
+def test_methods_of_one_group_must_be_alphabetized(
+    source_scanner: ModuleType,
+) -> None:
+    """Show that two public methods in the wrong alphabetical order are reported."""
+    # Arrange
+    source = GOOD_CLASS.replace("def alpha", "def zeta")
+
+    # Act
+    found = layout_problems(scanner=source_scanner, source=source)
+
+    # Assert
+    assert found == ["class Sample: 'beta' is out of order, it comes after 'zeta'"]
+
+
+@pytest.mark.infrastructure
+def test_a_getter_and_its_setter_stay_together_in_one_section(
+    source_scanner: ModuleType,
+) -> None:
+    """Show that property pairs of one name do not break the alphabetical order."""
+    # Arrange
+    source = (
+        "class A:\n"
+        "    # Properties\n"
+        "    @property\n    def size(self) -> int:\n        return 1\n\n"
+        "    @size.setter\n    def size(self, value: int) -> None:\n        pass\n"
+    )
+
+    # Act
+    found = layout_problems(scanner=source_scanner, source=source)
+
+    # Assert
+    assert found == []
+
+
+@pytest.mark.infrastructure
+def test_a_field_after_the_first_method_is_reported(
+    source_scanner: ModuleType,
+) -> None:
+    """Show that a field below a method breaks the fields-first rule."""
+    # Arrange
+    source = GOOD_CLASS + "\n    late: int = 1\n"
+
+    # Act
+    found = layout_problems(scanner=source_scanner, source=source)
+
+    # Assert
+    assert found == ["class Sample: statement after the first method"]
+
+
+@pytest.mark.infrastructure
+def test_fields_slots_and_nested_classes_come_before_the_first_section(
+    source_scanner: ModuleType,
+) -> None:
+    """Show that slots, fields and a nested class before the sections pass."""
+    # Arrange
+    source = (
+        "class A:\n"
+        '    """Doc."""\n\n'
+        '    __slots__ = ("x",)\n'
+        "    LIMIT = 1\n\n"
+        "    class Inner:\n        y = 1\n\n"
+        "    # Public methods\n"
+        "    def run(self) -> None:\n        pass\n"
+    )
+
+    # Act
+    found = layout_problems(scanner=source_scanner, source=source)
+
+    # Assert
+    assert found == []
+
+
+@pytest.mark.infrastructure
+def test_a_member_comment_block_travels_below_the_section_comment(
+    source_scanner: ModuleType,
+) -> None:
+    """Show that a comment about a method may stand between the label and the def."""
+    # Arrange
+    source = (
+        "class A:\n"
+        "    # Public methods\n"
+        "    # Why this runs first.\n"
+        "    def run(self) -> None:\n        pass\n"
+    )
+
+    # Act
+    found = layout_problems(scanner=source_scanner, source=source)
+
+    # Assert
+    assert found == []
+
+
+@pytest.mark.infrastructure
+def test_a_nested_class_with_methods_is_checked_on_its_own(
+    source_scanner: ModuleType,
+) -> None:
+    """Show that the labels of a nested class are not read as the outer class's."""
+    # Arrange
+    source = (
+        "class Outer:\n"
+        "    class Inner:\n"
+        "        # Public methods\n"
+        "        def run(self) -> None:\n            pass\n\n"
+        "    # Public methods\n"
+        "    def go(self) -> None:\n        pass\n"
+    )
+
+    # Act
+    found = layout_problems(scanner=source_scanner, source=source)
+
+    # Assert
+    assert found == []
+
+
+@pytest.mark.infrastructure
+def test_a_section_comment_with_the_wrong_indentation_is_not_a_label(
+    source_scanner: ModuleType,
+) -> None:
+    """Show that a header must stand at the class-body indentation."""
+    # Arrange
+    source = "class A:\n# Public methods\n    def run(self) -> None:\n        pass\n"
+
+    # Act
+    found = layout_problems(scanner=source_scanner, source=source)
+
+    # Assert
+    assert found == ["class A: missing section comment '# Public methods' before 'run'"]
+
+
+@pytest.mark.infrastructure
+def test_a_module_that_does_not_parse_is_reported(
+    source_scanner: ModuleType,
+) -> None:
+    """Show that a syntax error is a problem, not a crash."""
+    # Act
+    found = source_scanner.class_layout_problems(source="class A(:\n")
+
+    # Assert
+    assert [message for _, message in found] == ["does not parse"]

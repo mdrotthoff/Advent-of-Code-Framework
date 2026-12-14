@@ -4,11 +4,11 @@ Standard library only. The guard tests of this folder load it by path (the suite
 ``importlib`` mode, so siblings cannot be imported). It finds the files of a tree and
 answers the questions of guard G-0 (the code runs on Python 3.13): where a ``lazy``
 import stands, where an ``except`` clause lists several exceptions without parentheses,
-and whether a module needs ``from __future__ import annotations``. The import-section
-and class-member helpers of guards G-1 and G-2 are added to this module by their
-branches, so the rules have one definition. Guard G-1 (the three import sections) is
-here too: :func:`section_layout` is the one definition of "section" that the guard and
-the one-off insert script share.
+and whether a module needs ``from __future__ import annotations``. Guard G-1 (the three
+import sections) is here too: :func:`section_layout` is the one definition of "section"
+that the guard and the one-off insert script share. Guard G-2 (the layout of a class) is
+the same: :func:`member_group` and :func:`class_members` are the one definition of the
+five groups and of a member's lines that the guard and the one-off reorder script share.
 
 The module uses none of the forms it looks for, so it also runs on 3.13.
 """
@@ -18,6 +18,7 @@ from __future__ import annotations
 # Standard libraries
 import ast
 import io
+import itertools
 import sys
 import tokenize
 from typing import TYPE_CHECKING, NamedTuple
@@ -44,6 +45,20 @@ EMPTY_MARKER = "# None"
 LATE_IMPORT_MARKER = "# ruff: noqa: E402"
 # The top-level packages of this repository: the "local application" group.
 LOCAL_PACKAGES = frozenset({"aoc_framework", "tools", "tests"})
+
+# The five groups of the members of a class, in order, each opened by its comment.
+CLASS_SECTIONS = (
+    "# Initialization",
+    "# Public methods",
+    "# Properties",
+    "# Private methods",
+    "# Dunder methods",
+)
+INIT_METHODS = frozenset({"__init__", "__new__", "__post_init__"})
+# The decorators that make a method a property (a getter and its setter stay together).
+PROPERTY_DECORATORS = frozenset(
+    {"property", "cached_property", "getter", "setter", "deleter"}
+)
 
 # Tokens that may stand in front of the first token of a statement.
 LINE_STARTS = frozenset(
@@ -225,6 +240,21 @@ class SectionLayout(NamedTuple):
     has_imports: bool
 
 
+class ClassMember(NamedTuple):
+    """One method of a class: its name, group (0 to 4), lines and indentation.
+
+    ``start`` is the first line of the member's own text: its decorators and the
+    comment block directly above them (no blank line between). ``end`` is its last
+    line and ``column`` the indentation of its ``def``.
+    """
+
+    name: str
+    group: int
+    start: int
+    end: int
+    column: int
+
+
 def import_group(*, node: ast.Import | ast.ImportFrom) -> tuple[int, str]:
     """Return the group (0 standard, 1 third-party, 2 local) and name of an import."""
     if isinstance(node, ast.ImportFrom):
@@ -348,6 +378,184 @@ def _marker_problems(
                 )
             )
     return problems
+
+
+def layout_classes(*, tree: ast.Module) -> list[ast.ClassDef]:
+    """Return the classes of ``tree`` that define at least one method, by line."""
+    return sorted(
+        (
+            node
+            for node in ast.walk(tree)
+            if isinstance(node, ast.ClassDef)
+            and any(_is_method(node=member) for member in node.body)
+        ),
+        key=lambda node: node.lineno,
+    )
+
+
+def member_group(*, node: ast.FunctionDef | ast.AsyncFunctionDef) -> int:
+    """Return the group of a method: 0 init, 1 public, 2 property, 3 private, 4 dunder.
+
+    A property (any decorator of :data:`PROPERTY_DECORATORS`) is in group 2 whatever
+    its name; class and static methods are placed by their names like any method.
+    """
+    if any(
+        _decorator_name(node=decorator) in PROPERTY_DECORATORS
+        for decorator in node.decorator_list
+    ):
+        return 2
+    name = node.name
+    if name in INIT_METHODS:
+        return 0
+    if name.startswith("__") and name.endswith("__"):
+        return 4
+    return 3 if name.startswith("_") else 1
+
+
+def class_members(*, node: ast.ClassDef, lines: list[str]) -> list[ClassMember]:
+    """Return the methods of ``node`` in source order with their lines."""
+    members: list[ClassMember] = []
+    for member in node.body:
+        if not isinstance(member, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            continue
+        start = min([member.lineno, *(item.lineno for item in member.decorator_list)])
+        # The comment block directly above a member belongs to it, not to the group.
+        while start > 1 and _is_own_comment(line=lines[start - 2]):
+            start -= 1
+        members.append(
+            ClassMember(
+                member.name,
+                member_group(node=member),
+                start,
+                member.end_lineno or member.lineno,
+                member.col_offset,
+            )
+        )
+    return members
+
+
+def class_layout_problems(*, source: str) -> list[tuple[int, str]]:
+    """Return ``(line, message)`` for every way ``source`` breaks guard G-2."""
+    try:
+        tree = ast.parse(source)
+    except SyntaxError as error:
+        return [(error.lineno or 1, "does not parse")]
+    lines = source.splitlines()
+    problems: list[tuple[int, str]] = []
+    for node in layout_classes(tree=tree):
+        members = class_members(node=node, lines=lines)
+        problems += _late_statements(node=node)
+        problems += _order_problems(node=node, members=members)
+        problems += _label_problems(node=node, members=members, lines=lines)
+    return sorted(problems)
+
+
+def _late_statements(*, node: ast.ClassDef) -> list[tuple[int, str]]:
+    """Return the fields, nested classes and statements that follow the first method."""
+    first = next(
+        index for index, member in enumerate(node.body) if _is_method(node=member)
+    )
+    return [
+        (member.lineno, f"class {node.name}: statement after the first method")
+        for member in node.body[first:]
+        if not _is_method(node=member)
+    ]
+
+
+def _order_problems(
+    *, node: ast.ClassDef, members: list[ClassMember]
+) -> list[tuple[int, str]]:
+    """Return the first method that stands before an earlier group or name."""
+    for before, after in itertools.pairwise(members):
+        if (after.group, after.name) < (before.group, before.name):
+            return [
+                (
+                    after.start,
+                    (
+                        f"class {node.name}: {after.name!r} is out of order, "
+                        f"it comes after {before.name!r}"
+                    ),
+                )
+            ]
+    return []
+
+
+def _label_problems(
+    *, node: ast.ClassDef, members: list[ClassMember], lines: list[str]
+) -> list[tuple[int, str]]:
+    """Return the missing section comments and the ones that head no group."""
+    problems: list[tuple[int, str]] = []
+    expected: set[int] = set()
+    for group, label in enumerate(CLASS_SECTIONS):
+        first = next((member for member in members if member.group == group), None)
+        if first is None:
+            continue
+        expected.add(first.start - 1)
+        if lines[first.start - 2] != " " * first.column + label:
+            problems.append(
+                (
+                    first.start,
+                    (
+                        f"class {node.name}: missing section comment {label!r} "
+                        f"before {first.name!r}"
+                    ),
+                )
+            )
+    skipped = {
+        number
+        for member in node.body
+        if isinstance(member, ast.ClassDef)
+        for number in range(member.lineno, (member.end_lineno or member.lineno) + 1)
+    }
+    indent = " " * node.body[0].col_offset
+    problems.extend(
+        (
+            number,
+            (
+                f"class {node.name}: unexpected section comment "
+                f"{lines[number - 1].strip()!r}"
+            ),
+        )
+        for number in _class_lines(node=node, lines=lines, indent=indent)
+        if number not in expected
+        and number not in skipped
+        and lines[number - 1].strip() in CLASS_SECTIONS
+    )
+    return problems
+
+
+def _class_lines(*, node: ast.ClassDef, lines: list[str], indent: str) -> range:
+    """Return the lines of a class and the comment lines trailing its last member."""
+    end = node.end_lineno or node.lineno
+    last = end
+    index = end
+    while index < len(lines) and (
+        not lines[index].strip() or lines[index].startswith(indent + "#")
+    ):
+        index += 1
+        if lines[index - 1].strip():
+            last = index
+    return range(node.lineno, last + 1)
+
+
+def _is_method(*, node: ast.stmt) -> bool:
+    """Tell whether ``node`` is a ``def`` or ``async def`` statement."""
+    return isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
+
+
+def _is_own_comment(*, line: str) -> bool:
+    """Tell whether ``line`` is a comment that is not a section comment."""
+    text = line.strip()
+    return text.startswith("#") and text not in CLASS_SECTIONS
+
+
+def _decorator_name(*, node: ast.expr) -> str:
+    """Return the last name of a decorator: ``property``, ``setter`` and so on."""
+    if isinstance(node, ast.Call):
+        return _decorator_name(node=node.func)
+    if isinstance(node, ast.Attribute):
+        return node.attr
+    return node.id if isinstance(node, ast.Name) else ""
 
 
 def _is_docstring(*, node: ast.stmt) -> bool:

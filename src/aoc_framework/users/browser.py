@@ -30,6 +30,7 @@ type Which = Callable[[str], str | None]
 class BrowserGoneError(Exception):
     """Raised by a driver session when its browser window is no longer there."""
 
+    # Initialization
     def __init__(self, message: str) -> None:
         """Keep the message; the parameter is named so that callers can name it.
 

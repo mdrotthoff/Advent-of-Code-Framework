@@ -167,6 +167,7 @@ class PlainFirefoxSession:
     it stays open, and removes the profile.
     """
 
+    # Initialization
     def __init__(  # noqa: PLR0913  # every collaborator is injectable for tests
         self,
         firefox: str,
@@ -191,6 +192,7 @@ class PlainFirefoxSession:
         self._profile: Path | None = None
         self._process: subprocess.Popen[bytes] | None = None
 
+    # Public methods
     def get(self, url: str) -> None:
         """Create the temporary profile and open ``url`` in a plain Firefox window.
 
@@ -243,24 +245,6 @@ class PlainFirefoxSession:
             raise BrowserGoneError(message=message)
         return None
 
-    def _start_failure_detail(
-        self, process: subprocess.Popen[bytes], profile: Path
-    ) -> str:
-        """Describe an immediate exit: its status and Firefox's last message."""
-        detail = f"Firefox exited right after starting (status {process.poll()})"
-        last = self._last_log_line(profile=profile)
-        return f"{detail}: {summarize_start_failure(text=last)}" if last else detail
-
-    @staticmethod
-    def _last_log_line(profile: Path) -> str:
-        """Return the last non-empty line Firefox wrote to its start log."""
-        try:
-            text = (profile / START_LOG).read_text(errors="replace")
-        except OSError:
-            return ""
-        lines = [line for line in text.splitlines() if line.strip()]
-        return lines[-1] if lines else ""
-
     def quit(self) -> None:
         """Close the window, then delete the temporary profile.
 
@@ -295,12 +279,16 @@ class PlainFirefoxSession:
             log.debug("could not delete the temporary profile")
             self._report_kept(profile=profile, reason="it could not be deleted")
 
-    def _wait_for_exit(self, process: subprocess.Popen[bytes], seconds: float) -> None:
-        """Wait up to ``seconds`` for Firefox to exit (counted, not timed)."""
-        waited = 0.0
-        while process.poll() is None and waited < seconds:
-            self._sleep(CLOSE_POLL_SECONDS)
-            waited += CLOSE_POLL_SECONDS
+    # Private methods
+    @staticmethod
+    def _last_log_line(profile: Path) -> str:
+        """Return the last non-empty line Firefox wrote to its start log."""
+        try:
+            text = (profile / START_LOG).read_text(errors="replace")
+        except OSError:
+            return ""
+        lines = [line for line in text.splitlines() if line.strip()]
+        return lines[-1] if lines else ""
 
     @staticmethod
     def _report_kept(profile: Path, reason: str) -> None:
@@ -310,6 +298,21 @@ class PlainFirefoxSession:
             "signed-in session and is readable by you only; delete it when Firefox "
             f"is closed: {profile}\n"
         )
+
+    def _start_failure_detail(
+        self, process: subprocess.Popen[bytes], profile: Path
+    ) -> str:
+        """Describe an immediate exit: its status and Firefox's last message."""
+        detail = f"Firefox exited right after starting (status {process.poll()})"
+        last = self._last_log_line(profile=profile)
+        return f"{detail}: {summarize_start_failure(text=last)}" if last else detail
+
+    def _wait_for_exit(self, process: subprocess.Popen[bytes], seconds: float) -> None:
+        """Wait up to ``seconds`` for Firefox to exit (counted, not timed)."""
+        waited = 0.0
+        while process.poll() is None and waited < seconds:
+            self._sleep(CLOSE_POLL_SECONDS)
+            waited += CLOSE_POLL_SECONDS
 
 
 def plain_firefox_factory(  # noqa: PLR0913  # every collaborator is injectable for tests

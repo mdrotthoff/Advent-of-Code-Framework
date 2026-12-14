@@ -58,7 +58,7 @@ Source: docstring of `exclusive_lock`, `src/aoc_framework/users/store_core.py:10
 
 Describes the store; nothing is created or read yet.
 
-Source: docstring of `JsonStore.__init__`, `src/aoc_framework/users/store_core.py:146-159`.
+Source: docstring of `JsonStore.__init__`, `src/aoc_framework/users/store_core.py:147-243`.
 
 | case | directory | lock | expected | tests | note |
 | ---- | --------- | ---- | -------- | ----- | ---- |
@@ -69,7 +69,7 @@ Source: docstring of `JsonStore.__init__`, `src/aoc_framework/users/store_core.p
 
 The file the store reads and writes: the folder and the file name.
 
-Source: docstring of `JsonStore.path`, `src/aoc_framework/users/store_core.py:161-164`.
+Source: docstring of `JsonStore.path`, `src/aoc_framework/users/store_core.py:214-217`.
 
 | case | expected | tests | note |
 | ---- | -------- | ----- | ---- |
@@ -79,7 +79,7 @@ Source: docstring of `JsonStore.path`, `src/aoc_framework/users/store_core.py:16
 
 Shows where the store lives, never what it contains.
 
-Source: docstring of `JsonStore.__repr__`, `src/aoc_framework/users/store_core.py:166-168`.
+Source: docstring of `JsonStore.__repr__`, `src/aoc_framework/users/store_core.py:227-229`.
 
 | case | expected | tests | note |
 | ---- | -------- | ----- | ---- |
@@ -89,7 +89,7 @@ Source: docstring of `JsonStore.__repr__`, `src/aoc_framework/users/store_core.p
 
 Private; the hook a subclass overrides. The default returns the decoded object unchanged.
 
-Source: docstring of `JsonStore._validate`, `src/aoc_framework/users/store_core.py:174-186`.
+Source: docstring of `JsonStore._validate`, `src/aoc_framework/users/store_core.py:235-174`.
 
 | case | raw | expected | tests | note |
 | ---- | --- | -------- | ----- | ---- |
@@ -99,7 +99,7 @@ Source: docstring of `JsonStore._validate`, `src/aoc_framework/users/store_core.
 
 Reads the file; a missing file reads as empty and a damaged file is reported by path and left untouched.
 
-Source: docstring of `JsonStore.read`, `src/aoc_framework/users/store_core.py:188-212`. `_damaged` is folded in (it builds `DamagedTokenFileError` for the file path; message: see `errors.md`).
+Source: docstring of `JsonStore.read`, `src/aoc_framework/users/store_core.py:176-225`. `_damaged` is folded in (it builds `DamagedTokenFileError` for the file path; message: see `errors.md`).
 
 | case | given | expected | effects | tests | note |
 | ---- | ----- | -------- | ------- | ----- | ---- |
@@ -115,7 +115,7 @@ Source: docstring of `JsonStore.read`, `src/aoc_framework/users/store_core.py:18
 
 Private; what is written for `data`. The default is `data` itself; a subclass overrides it to wrap the entries.
 
-Source: docstring of `JsonStore._document`, `src/aoc_framework/users/store_core.py:214-220`.
+Source: docstring of `JsonStore._document`, `src/aoc_framework/users/store_core.py:194-200`.
 
 | case | data | expected | tests | note |
 | ---- | ---- | -------- | ----- | ---- |
@@ -126,7 +126,7 @@ Source: docstring of `JsonStore._document`, `src/aoc_framework/users/store_core.
 
 Replaces the file atomically with the new contents; the folder is created or tightened to owner-only.
 
-Source: docstring of `JsonStore.write`, `src/aoc_framework/users/store_core.py:222-237`; `ensure_private_dir` and `write_private_atomic` of `private_files.py` are dependencies whose errors propagate.
+Source: docstring of `JsonStore.write`, `src/aoc_framework/users/store_core.py:202-164`; `ensure_private_dir` and `write_private_atomic` of `private_files.py` are dependencies whose errors propagate.
 
 | case | data | expected | effects | tests | note |
 | ---- | ---- | -------- | ------- | ----- | ---- |
@@ -138,7 +138,7 @@ Source: docstring of `JsonStore.write`, `src/aoc_framework/users/store_core.py:2
 
 Holds the shared exclusive lock `.tokens.lock` in the store's folder for a read-modify-write.
 
-Source: docstring of `JsonStore.locked`, `src/aoc_framework/users/store_core.py:239-251`; delegates to `exclusive_lock`.
+Source: docstring of `JsonStore.locked`, `src/aoc_framework/users/store_core.py:166-256`; delegates to `exclusive_lock`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -149,7 +149,7 @@ Source: docstring of `JsonStore.locked`, `src/aoc_framework/users/store_core.py:
 
 Returns a short description of an account, never a token: the provider, a slash and the account name.
 
-Source: docstring of `describe_record`, `src/aoc_framework/users/store_core.py:263-273`.
+Source: docstring of `describe_record`, `src/aoc_framework/users/store_core.py:268-278`.
 
 | case | record | expected | tests | note |
 | ---- | ------ | -------- | ----- | ---- |
@@ -159,7 +159,7 @@ Source: docstring of `describe_record`, `src/aoc_framework/users/store_core.py:2
 
 Returns the record as an `AccountRecord`, or `None` when it is invalid; a `wait_limit` is kept without being checked.
 
-Source: docstring of `check_record`, `src/aoc_framework/users/store_core.py:276-291`.
+Source: docstring of `check_record`, `src/aoc_framework/users/store_core.py:281-296`.
 
 | case | record | expected | tests | note |
 | ---- | ------ | -------- | ----- | ---- |

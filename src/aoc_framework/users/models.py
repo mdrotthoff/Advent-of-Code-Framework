@@ -58,6 +58,27 @@ class AccountDetails:
     account_name: str
     account_id: str
 
+    # Public methods
+    def describe(self) -> str:
+        """Return a short description such as ``github/octocat`` (never a token)."""
+        return describe_record(record=self.to_record())
+
+    @classmethod
+    def from_record(cls, record: AccountRecord) -> Self:
+        """Build details from a stored record.
+
+        Args:
+            record: A validated account record.
+
+        Returns:
+            The equivalent details.
+        """
+        return cls(
+            provider=record["provider"],
+            account_name=record["account_name"],
+            account_id=record["account_id"],
+        )
+
     @classmethod
     def parse(cls, owner: str) -> Self:
         """Parse aocd's ``"<provider>.<account name>.<account id>"`` owner string.
@@ -89,22 +110,6 @@ class AccountDetails:
             account_id = UNDETERMINED_ID
         return cls(provider=provider, account_name=name, account_id=account_id)
 
-    @classmethod
-    def from_record(cls, record: AccountRecord) -> Self:
-        """Build details from a stored record.
-
-        Args:
-            record: A validated account record.
-
-        Returns:
-            The equivalent details.
-        """
-        return cls(
-            provider=record["provider"],
-            account_name=record["account_name"],
-            account_id=record["account_id"],
-        )
-
     def to_record(self) -> AccountRecord:
         """Return the record form that the account store keeps."""
         return {
@@ -113,14 +118,11 @@ class AccountDetails:
             "account_id": self.account_id,
         }
 
+    # Properties
     @property
     def is_determinable(self) -> bool:
         """Whether a real account id is known (so a data folder can be named)."""
         return self.account_id != UNDETERMINED_ID
-
-    def describe(self) -> str:
-        """Return a short description such as ``github/octocat`` (never a token)."""
-        return describe_record(record=self.to_record())
 
 
 def verify_token(name: str | None, token: str, owner_of: OwnerLookup) -> AccountDetails:
@@ -170,6 +172,7 @@ class AocUser:
 
     __slots__ = ("_accounts", "_owner_of", "_token", "name")
 
+    # Initialization
     def __init__(
         self,
         name: str,
@@ -190,44 +193,10 @@ class AocUser:
         self._accounts = accounts
         self._owner_of = owner_of
 
-    def __repr__(self) -> str:
-        """Show only the name, never the token."""
-        return f"AocUser(name={self.name!r})"
-
-    @property
-    def account(self) -> AccountDetails | None:
-        """The recorded account details, or ``None`` before the first verification."""
-        record = self._accounts.get(name=self.name)
-        return None if record is None else AccountDetails.from_record(record=record)
-
-    @property
-    def data_dir(self) -> Path:
-        """The folder holding this user's cached puzzle data.
-
-        Raises:
-            AccountNotRecordedError: If the account has not been recorded yet.
-        """
-        account = self.account
-        if account is None:
-            raise AccountNotRecordedError(name=self.name)
-        return self._accounts.directory / account.account_id
-
+    # Public methods
     def expired_error(self) -> ExpiredTokenError:
         """Build the error for this user's expired token (the token is masked)."""
         return ExpiredTokenError(name=self.name, token=self._token)
-
-    def _ensure_account(self) -> AccountDetails:
-        """Return the recorded account, verifying and recording it on first use."""
-        recorded = self.account
-        if recorded is not None:
-            return recorded
-        details = verify_token(
-            name=self.name, token=self._token, owner_of=self._owner_of
-        )
-        if not details.is_determinable:
-            raise AccountNotRecordedError(name=self.name)
-        self._accounts.record_verified(name=self.name, record=details.to_record())
-        return details
 
     def puzzle(self, year: int, day: int) -> Puzzle:
         """Build a puzzle for exactly this user, cached by account and year.
@@ -263,3 +232,41 @@ class AocUser:
             ),
             name=self.name,
         )
+
+    # Properties
+    @property
+    def account(self) -> AccountDetails | None:
+        """The recorded account details, or ``None`` before the first verification."""
+        record = self._accounts.get(name=self.name)
+        return None if record is None else AccountDetails.from_record(record=record)
+
+    @property
+    def data_dir(self) -> Path:
+        """The folder holding this user's cached puzzle data.
+
+        Raises:
+            AccountNotRecordedError: If the account has not been recorded yet.
+        """
+        account = self.account
+        if account is None:
+            raise AccountNotRecordedError(name=self.name)
+        return self._accounts.directory / account.account_id
+
+    # Private methods
+    def _ensure_account(self) -> AccountDetails:
+        """Return the recorded account, verifying and recording it on first use."""
+        recorded = self.account
+        if recorded is not None:
+            return recorded
+        details = verify_token(
+            name=self.name, token=self._token, owner_of=self._owner_of
+        )
+        if not details.is_determinable:
+            raise AccountNotRecordedError(name=self.name)
+        self._accounts.record_verified(name=self.name, record=details.to_record())
+        return details
+
+    # Dunder methods
+    def __repr__(self) -> str:
+        """Show only the name, never the token."""
+        return f"AocUser(name={self.name!r})"

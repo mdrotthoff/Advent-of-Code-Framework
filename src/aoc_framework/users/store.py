@@ -91,6 +91,7 @@ ACCOUNT_KEYS = ("provider", "account_name", "account_id", "wait_limit")
 class _AccountsView:
     """What the two views share: the combined file and the shared lock."""
 
+    # Initialization
     def __init__(self, directory: Path, lock: LockSettings | None = None) -> None:
         """Describe the view; nothing is read or created yet.
 
@@ -100,10 +101,12 @@ class _AccountsView:
         """
         self._file = AccountsFile(directory=directory, lock=lock)
 
-    def __repr__(self) -> str:
-        """Show where the view lives, never what it contains."""
-        return f"{type(self).__name__}(path={str(self.path)!r})"
+    # Public methods
+    def locked(self) -> contextlib.AbstractContextManager[None]:
+        """Hold the shared exclusive lock for a read-modify-write."""
+        return self._file.locked()
 
+    # Properties
     @property
     def directory(self) -> Path:
         """The private data folder."""
@@ -114,9 +117,10 @@ class _AccountsView:
         """The combined file this view reads and writes."""
         return self._file.path
 
-    def locked(self) -> contextlib.AbstractContextManager[None]:
-        """Hold the shared exclusive lock for a read-modify-write."""
-        return self._file.locked()
+    # Dunder methods
+    def __repr__(self) -> str:
+        """Show where the view lives, never what it contains."""
+        return f"{type(self).__name__}(path={str(self.path)!r})"
 
 
 def _without_account(entry: Entry) -> dict[str, object]:
@@ -131,31 +135,7 @@ class TokenStore(_AccountsView):
     store reads or writes is registered with the log redaction filter.
     """
 
-    def read(self) -> dict[str, str]:
-        """Return every name with its token (empty when it has none)."""
-        return {name: entry["token"] for name, entry in self._file.read().items()}
-
-    def names(self) -> list[str]:
-        """Return the registered user names, sorted."""
-        return sorted(self.read())
-
-    def token_for(self, name: str) -> str:
-        """Return a user's token.
-
-        Args:
-            name: The user name.
-
-        Returns:
-            The stored token, which is empty when the user has none yet.
-
-        Raises:
-            UnknownUserError: If the user is not registered.
-        """
-        tokens = self.read()
-        if name not in tokens:
-            raise UnknownUserError(name=name, known=sorted(tokens))
-        return tokens[name]
-
+    # Public methods
     def add(self, name: str, token: str = "") -> None:
         """Register a new user, optionally with a token.
 
@@ -177,6 +157,42 @@ class TokenStore(_AccountsView):
                 raise UserExistsError(name=name)
             require_unused_token(entries=entries, name=name, token=token)
             entries[name] = {"token": token}
+            self._file.write(entries)
+
+    def check_available(self, name: str, token: str) -> None:
+        """Check that no other user holds ``token``, without changing anything.
+
+        Args:
+            name: The user the token is meant for.
+            token: The token to check; an empty token is always available.
+
+        Raises:
+            DuplicateTokenError: If the token belongs to another user.
+        """
+        require_unused_token(entries=self._file.read(), name=name, token=token)
+
+    def names(self) -> list[str]:
+        """Return the registered user names, sorted."""
+        return sorted(self.read())
+
+    def read(self) -> dict[str, str]:
+        """Return every name with its token (empty when it has none)."""
+        return {name: entry["token"] for name, entry in self._file.read().items()}
+
+    def remove(self, name: str) -> None:
+        """Unregister a user: its token, its account and its settings go together.
+
+        Args:
+            name: The user name.
+
+        Raises:
+            UnknownUserError: If the user is not registered.
+        """
+        with self.locked():
+            entries = self._file.read()
+            if name not in entries:
+                raise UnknownUserError(name=name, known=sorted(entries))
+            del entries[name]
             self._file.write(entries)
 
     def replace(self, name: str, token: str) -> None:
@@ -205,33 +221,22 @@ class TokenStore(_AccountsView):
             entries[name] = cast("Entry", {**entries[name], "token": token})
             self._file.write(entries)
 
-    def check_available(self, name: str, token: str) -> None:
-        """Check that no other user holds ``token``, without changing anything.
-
-        Args:
-            name: The user the token is meant for.
-            token: The token to check; an empty token is always available.
-
-        Raises:
-            DuplicateTokenError: If the token belongs to another user.
-        """
-        require_unused_token(entries=self._file.read(), name=name, token=token)
-
-    def remove(self, name: str) -> None:
-        """Unregister a user: its token, its account and its settings go together.
+    def token_for(self, name: str) -> str:
+        """Return a user's token.
 
         Args:
             name: The user name.
 
+        Returns:
+            The stored token, which is empty when the user has none yet.
+
         Raises:
             UnknownUserError: If the user is not registered.
         """
-        with self.locked():
-            entries = self._file.read()
-            if name not in entries:
-                raise UnknownUserError(name=name, known=sorted(entries))
-            del entries[name]
-            self._file.write(entries)
+        tokens = self.read()
+        if name not in tokens:
+            raise UnknownUserError(name=name, known=sorted(tokens))
+        return tokens[name]
 
 
 def _keeping_settings(new: AccountRecord, old: AccountRecord | None) -> AccountRecord:
@@ -259,19 +264,7 @@ class AccountStore(_AccountsView):
     own settings such as ``wait_limit``.
     """
 
-    def read(self) -> dict[str, AccountRecord]:
-        """Return the recorded account of every entry that has one."""
-        records: dict[str, AccountRecord] = {}
-        for name, entry in self._file.read().items():
-            record = account_of(entry=entry)
-            if record is not None:
-                records[name] = record
-        return records
-
-    def names(self) -> list[str]:
-        """Return the names that have a recorded account, sorted."""
-        return sorted(self.read())
-
+    # Public methods
     def get(self, name: str) -> AccountRecord | None:
         """Return a user's recorded account.
 
@@ -283,61 +276,32 @@ class AccountStore(_AccountsView):
         """
         return self.read().get(name)
 
-    def set(self, name: str, record: AccountRecord) -> None:
-        """Record (or replace) a user's account details.
-
-        An entry that does not exist yet is created without a token.
+    def name_for_account(self, account_id: str) -> str | None:
+        """Find which user holds an account.
 
         Args:
-            name: The user name.
-            record: The account details to store.
+            account_id: The Advent of Code account id.
 
-        Raises:
-            InvalidUserNameError: If the name is not allowed (nothing is touched).
-            ValueError: If ``record`` is not a well-formed account record.
-            AccountAlreadyRegisteredError: If another user already holds the account.
+        Returns:
+            The user name whose recorded account has this id, or ``None``.
         """
-        validate_name(name=name)
-        checked = check_record(record=record)
-        if checked is None:
-            message = f"invalid account record for {name!r}"
-            raise ValueError(message)
-        with self.locked():
-            entries = self._file.read()
-            require_free_account(
-                entries=entries, name=name, account_id=checked["account_id"]
-            )
-            entry = entries.get(name)
-            kept = _keeping_settings(
-                new=checked, old=None if entry is None else account_of(entry=entry)
-            )
-            entries[name] = _with_account(entry=entry, record=kept)
-            self._file.write(entries)
+        for name, record in sorted(self.read().items()):
+            if record["account_id"] == account_id:
+                return name
+        return None
 
-    def set_wait_limit(self, name: str, seconds: float | None) -> None:
-        """Set, replace, or clear (``None``) one account's own wait limit.
+    def names(self) -> list[str]:
+        """Return the names that have a recorded account, sorted."""
+        return sorted(self.read())
 
-        Every other field of the entry and every other account stays as it is. The
-        check and the write run under one lock.
-
-        Args:
-            name: The user name.
-            seconds: The wait limit in seconds, or ``None`` to remove the field.
-
-        Raises:
-            AccountNotRecordedError: If the user has no recorded account.
-            DamagedTokenFileError: If the file is damaged (it is left untouched).
-        """
-        with self.locked():
-            entries = self._file.read()
-            entry = entries.get(name)
-            if entry is None or not is_verified(entry=entry):
-                raise AccountNotRecordedError(name=name)
-            kept = {key: value for key, value in entry.items() if key != "wait_limit"}
-            if seconds is not None:
-                kept["wait_limit"] = seconds
-            entries[name] = cast("Entry", kept)
-            self._file.write(entries)
+    def read(self) -> dict[str, AccountRecord]:
+        """Return the recorded account of every entry that has one."""
+        records: dict[str, AccountRecord] = {}
+        for name, entry in self._file.read().items():
+            record = account_of(entry=entry)
+            if record is not None:
+                records[name] = record
+        return records
 
     def record_verified(
         self,
@@ -407,16 +371,58 @@ class AccountStore(_AccountsView):
             entries[name] = cast("Entry", _without_account(entry=entry))
             self._file.write(entries)
 
-    def name_for_account(self, account_id: str) -> str | None:
-        """Find which user holds an account.
+    def set(self, name: str, record: AccountRecord) -> None:
+        """Record (or replace) a user's account details.
+
+        An entry that does not exist yet is created without a token.
 
         Args:
-            account_id: The Advent of Code account id.
+            name: The user name.
+            record: The account details to store.
 
-        Returns:
-            The user name whose recorded account has this id, or ``None``.
+        Raises:
+            InvalidUserNameError: If the name is not allowed (nothing is touched).
+            ValueError: If ``record`` is not a well-formed account record.
+            AccountAlreadyRegisteredError: If another user already holds the account.
         """
-        for name, record in sorted(self.read().items()):
-            if record["account_id"] == account_id:
-                return name
-        return None
+        validate_name(name=name)
+        checked = check_record(record=record)
+        if checked is None:
+            message = f"invalid account record for {name!r}"
+            raise ValueError(message)
+        with self.locked():
+            entries = self._file.read()
+            require_free_account(
+                entries=entries, name=name, account_id=checked["account_id"]
+            )
+            entry = entries.get(name)
+            kept = _keeping_settings(
+                new=checked, old=None if entry is None else account_of(entry=entry)
+            )
+            entries[name] = _with_account(entry=entry, record=kept)
+            self._file.write(entries)
+
+    def set_wait_limit(self, name: str, seconds: float | None) -> None:
+        """Set, replace, or clear (``None``) one account's own wait limit.
+
+        Every other field of the entry and every other account stays as it is. The
+        check and the write run under one lock.
+
+        Args:
+            name: The user name.
+            seconds: The wait limit in seconds, or ``None`` to remove the field.
+
+        Raises:
+            AccountNotRecordedError: If the user has no recorded account.
+            DamagedTokenFileError: If the file is damaged (it is left untouched).
+        """
+        with self.locked():
+            entries = self._file.read()
+            entry = entries.get(name)
+            if entry is None or not is_verified(entry=entry):
+                raise AccountNotRecordedError(name=name)
+            kept = {key: value for key, value in entry.items() if key != "wait_limit"}
+            if seconds is not None:
+                kept["wait_limit"] = seconds
+            entries[name] = cast("Entry", kept)
+            self._file.write(entries)

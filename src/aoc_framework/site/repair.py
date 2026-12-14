@@ -68,6 +68,7 @@ class RepairReport:
     dry_run: bool
     actions: tuple[RepairAction, ...]
 
+    # Properties
     @property
     def changed(self) -> bool:
         """Tell whether the settings file was (or, in a dry run, would be) changed."""

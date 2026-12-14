@@ -136,6 +136,7 @@ class JsonStore[ValueT]:
     methods in subclasses wrap their read-modify-write in :meth:`locked`.
     """
 
+    # Initialization
     def __init__(
         self, directory: Path, filename: str, lock: LockSettings | None = None
     ) -> None:
@@ -150,32 +151,19 @@ class JsonStore[ValueT]:
         self.filename = filename
         self._lock = lock if lock is not None else LockSettings()
 
-    @property
-    def path(self) -> Path:
-        """The file this store reads and writes."""
-        return self.directory / self.filename
+    # Public methods
+    @contextlib.contextmanager
+    def locked(self) -> Generator[None]:
+        """Hold the shared exclusive lock for a read-modify-write.
 
-    def __repr__(self) -> str:
-        """Show where the store lives, never what it contains."""
-        return f"{type(self).__name__}(path={str(self.path)!r})"
-
-    def _damaged(self) -> DamagedTokenFileError:
-        """Build the error for an unusable file."""
-        return DamagedTokenFileError(path=str(self.path))
-
-    def _validate(self, raw: dict[str, object]) -> dict[str, ValueT]:
-        """Check the decoded object and return it with its proper value type.
-
-        Args:
-            raw: The decoded JSON object.
-
-        Returns:
-            The validated contents.
+        Yields:
+            Nothing; the lock is released when the block exits.
 
         Raises:
-            DamagedTokenFileError: If the contents are not acceptable.
+            LockTimeoutError: If the lock could not be taken in time.
         """
-        return cast("dict[str, ValueT]", raw)
+        with exclusive_lock(path=self.directory / LOCK_FILENAME, settings=self._lock):
+            yield
 
     def read(self) -> dict[str, ValueT]:
         """Read the file.
@@ -203,14 +191,6 @@ class JsonStore[ValueT]:
             raise self._damaged()
         return self._validate(raw=raw)
 
-    def _document(self, data: Mapping[str, ValueT]) -> object:
-        """Return what is written to the file for ``data`` (``data`` itself by default).
-
-        A subclass whose file wraps the entries (for example in a format number)
-        overrides this, so the atomic write below is not repeated.
-        """
-        return data
-
     def write(self, data: Mapping[str, ValueT]) -> None:
         """Replace the file atomically with ``data``.
 
@@ -225,18 +205,43 @@ class JsonStore[ValueT]:
         text = json.dumps(self._document(data=data), indent=2, sort_keys=True) + "\n"
         write_private_atomic(path=self.path, text=text)
 
-    @contextlib.contextmanager
-    def locked(self) -> Generator[None]:
-        """Hold the shared exclusive lock for a read-modify-write.
+    # Properties
+    @property
+    def path(self) -> Path:
+        """The file this store reads and writes."""
+        return self.directory / self.filename
 
-        Yields:
-            Nothing; the lock is released when the block exits.
+    # Private methods
+    def _damaged(self) -> DamagedTokenFileError:
+        """Build the error for an unusable file."""
+        return DamagedTokenFileError(path=str(self.path))
+
+    def _document(self, data: Mapping[str, ValueT]) -> object:
+        """Return what is written to the file for ``data`` (``data`` itself by default).
+
+        A subclass whose file wraps the entries (for example in a format number)
+        overrides this, so the atomic write below is not repeated.
+        """
+        return data
+
+    def _validate(self, raw: dict[str, object]) -> dict[str, ValueT]:
+        """Check the decoded object and return it with its proper value type.
+
+        Args:
+            raw: The decoded JSON object.
+
+        Returns:
+            The validated contents.
 
         Raises:
-            LockTimeoutError: If the lock could not be taken in time.
+            DamagedTokenFileError: If the contents are not acceptable.
         """
-        with exclusive_lock(path=self.directory / LOCK_FILENAME, settings=self._lock):
-            yield
+        return cast("dict[str, ValueT]", raw)
+
+    # Dunder methods
+    def __repr__(self) -> str:
+        """Show where the store lives, never what it contains."""
+        return f"{type(self).__name__}(path={str(self.path)!r})"
 
 
 class AccountRecord(TypedDict):

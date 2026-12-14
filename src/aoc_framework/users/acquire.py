@@ -55,6 +55,7 @@ log = logging.getLogger(__name__)
 class DriverSession(Protocol):
     """The few browser operations the login flow needs."""
 
+    # Public methods
     def get(self, url: str) -> None:
         """Open ``url`` in the browser."""
 

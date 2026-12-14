@@ -58,6 +58,7 @@ class SiteError(UserError):
 class InvalidSettingError(SiteError):
     """A setting was given a value that is not acceptable."""
 
+    # Initialization
     def __init__(self, setting: str, value: object) -> None:
         """Name the setting, show the value shortened, and state the rule.
 
@@ -79,6 +80,7 @@ class InvalidSettingError(SiteError):
 class SettingsFileDamagedError(SiteError):
     """A settings file is damaged and cannot be changed safely."""
 
+    # Initialization
     def __init__(self, path: str) -> None:
         """Name the file and say it was left alone.
 
@@ -98,6 +100,7 @@ class SettingsFileDamagedError(SiteError):
 class PuzzleNotUnlockedError(SiteError):
     """A puzzle that has not opened yet was requested."""
 
+    # Initialization
     def __init__(self, year: int, day: int, remaining: timedelta) -> None:
         """Name the puzzle and the time left until it opens.
 
@@ -120,6 +123,7 @@ class PuzzleNotUnlockedError(SiteError):
 class SubmissionTooSoonError(SiteError):
     """The site asks for a wait that does not fit in the wait limit."""
 
+    # Initialization
     def __init__(self, remaining: float, limit: float) -> None:
         """Say how long the site asks to wait and what the limit allows.
 
@@ -141,6 +145,7 @@ class SubmissionTooSoonError(SiteError):
 class SubmissionRejectedError(SiteError):
     """A value was refused before anything was sent to the site."""
 
+    # Initialization
     def __init__(self, reason: str) -> None:
         """State why the value was refused.
 
@@ -157,6 +162,7 @@ class SubmissionRejectedError(SiteError):
 class SubmissionRequestError(SiteError):
     """A submission failed before the site could judge the answer."""
 
+    # Initialization
     def __init__(self, status: int | None, reason: str = "") -> None:
         """Say what went wrong and that nothing was recorded.
 
@@ -181,6 +187,7 @@ class SubmissionRequestError(SiteError):
 class ProjectIdentityError(SiteError):
     """The package name or version cannot be used in the identification."""
 
+    # Initialization
     def __init__(self, source: str, reason: str) -> None:
         """Name the place the value came from and the problem.
 

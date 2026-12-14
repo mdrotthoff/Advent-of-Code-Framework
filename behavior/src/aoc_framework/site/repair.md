@@ -40,7 +40,7 @@ Source: docstring of `RepairReport`, `src/aoc_framework/site/repair.py:54-69`.
 
 A missing file is created with the defaults; a whole file that is damaged (empty, not UTF-8, not JSON, not an object) is kept as a new backup next to it and replaced by the defaults; in an object a missing key is added and an unusable value is replaced by its default (without a backup). Valid values and unknown keys are kept. Backups are never overwritten or deleted. With `dry_run` only the reading is done: no lock, no folder, no lock file, no backup, no write, no reload. The helpers `_plan`, `_decode`, `_read`, `_backup_names`, `_free_backup_name`, `_write_backup` and `_report` belong to this behavior.
 
-Source: docstring of `repair_settings`, `src/aoc_framework/site/repair.py:191-247`.
+Source: docstring of `repair_settings`, `src/aoc_framework/site/repair.py:192-248`.
 
 | case | given | params | expected | effects | tests | note |
 | ---- | ----- | ------ | -------- | ------- | ----- | ---- |

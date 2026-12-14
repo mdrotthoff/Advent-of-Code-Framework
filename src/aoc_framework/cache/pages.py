@@ -32,12 +32,13 @@ if TYPE_CHECKING:
 class ParagraphLike(Protocol):
     """What the cleanup needs from a paragraph (a ``bs4.Tag`` satisfies it)."""
 
-    def get_text(self) -> str:
-        """Return the visible text of the paragraph."""
-        ...
-
+    # Public methods
     def decompose(self) -> None:
         """Remove the paragraph from its page."""
+        ...
+
+    def get_text(self) -> str:
+        """Return the visible text of the paragraph."""
         ...
 
 
@@ -48,6 +49,7 @@ class ArticleLike(Protocol):
     declared dependency) out of the framework's own imports.
     """
 
+    # Public methods
     def find_all(self, name: str) -> Iterable[ParagraphLike]:
         """Return the descendants with the given tag name."""
         ...

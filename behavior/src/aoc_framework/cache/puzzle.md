@@ -18,7 +18,7 @@ Source: `src/aoc_framework/cache/puzzle.py:90-107`.
 
 Validates the date, creates the account and year folders owner-only (an existing looser one is tightened, the data folder is left as it is), and points aocd's path attributes at the layout as private paths. Files in the old flat layout are never read, moved or deleted.
 
-Source: docstring of `CachedPuzzle.__init__`, `src/aoc_framework/cache/puzzle.py:121-166`.
+Source: docstring of `CachedPuzzle.__init__`, `src/aoc_framework/cache/puzzle.py:121-167`.
 
 | case | given | params | expected | effects | tests | note |
 | ---- | ----- | ------ | -------- | ------- | ----- | ---- |
@@ -64,7 +64,7 @@ Source: `src/aoc_framework/cache/puzzle.py:1-14`.
 
 The user's local name, or `None` when the puzzle was built without one.
 
-Source: `src/aoc_framework/cache/puzzle.py:168-171`.
+Source: `src/aoc_framework/cache/puzzle.py:169-172`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -75,7 +75,7 @@ Source: `src/aoc_framework/cache/puzzle.py:168-171`.
 
 Delegate to `site.unlock` with this puzzle's year and day.
 
-Source: `src/aoc_framework/cache/puzzle.py:173-188`.
+Source: `src/aoc_framework/cache/puzzle.py:174-301`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -85,7 +85,7 @@ Source: `src/aoc_framework/cache/puzzle.py:173-188`.
 
 The input from the cache or, if absent, from the site; the site is asked only once the puzzle has opened, and a cached input is returned whatever the clock says.
 
-Source: docstring of `input_data`, `src/aoc_framework/cache/puzzle.py:197-212`.
+Source: docstring of `input_data`, `src/aoc_framework/cache/puzzle.py:186-309`.
 
 | case | given | expected | effects | tests | note |
 | ---- | ----- | -------- | ------- | ----- | ---- |
@@ -98,7 +98,7 @@ Source: docstring of `input_data`, `src/aoc_framework/cache/puzzle.py:197-212`.
 
 Submits an answer and returns a typed result without printing anything. Order: refuse a non-answer, a bad part or a part-two repeat of part one; refuse a puzzle that has not opened; decide from the local memory when it can (no request); post through the gate; classify the reply; record judged replies; save a correct answer; on the last day, after a correct part one, finish the second star when exactly one is missing. No browser is opened and neither the answer nor the token is logged.
 
-Source: docstring of `submit_answer`, `src/aoc_framework/cache/puzzle.py:310-377`; the private `_recorded_answer`, `_post_answer`, `_record_judgement`, `_wait_limit`, `_judge` and `_with_last_day_stars` are part of this behavior.
+Source: docstring of `submit_answer`, `src/aoc_framework/cache/puzzle.py:483-277`; the private `_recorded_answer`, `_post_answer`, `_record_judgement`, `_wait_limit`, `_judge` and `_with_last_day_stars` are part of this behavior.
 
 | case | given | params | expected | effects | tests | note |
 | ---- | ----- | ------ | -------- | ------- | ----- | ---- |
@@ -149,7 +149,7 @@ Source: docstring of `submit_answer`, `src/aoc_framework/cache/puzzle.py:310-377
 
 Returns the puzzle page without ever reading another account's files: the order is this account's part-two page, its part-one page (both sanitised), then the shared initial page; the site is asked only when none exists. `force_precheck` is accepted and ignored. The private staging file is never read.
 
-Source: docstring of `_get_prose` and `_first_page`, `src/aoc_framework/cache/puzzle.py:441-495`.
+Source: docstring of `_get_prose` and `_first_page`, `src/aoc_framework/cache/puzzle.py:434-573`.
 
 | case | given | params | expected | effects | tests | note |
 | ---- | ----- | ------ | -------- | ------- | ----- | ---- |
@@ -167,7 +167,7 @@ Source: docstring of `_get_prose` and `_first_page`, `src/aoc_framework/cache/pu
 
 Fetches the page as aocd does, then cleans the staged initial page, shares it (only if no shared copy exists) and deletes the staging file; a page that cannot be cleaned publishes nothing and leaves the staging file; a solved page is not staged, so nothing is published for it. A leftover staging file of a crash is removed first.
 
-Source: docstrings of `_publish_initial_page` and `_request_puzzle_page`, `src/aoc_framework/cache/puzzle.py:497-546`.
+Source: docstrings of `_publish_initial_page` and `_request_puzzle_page`, `src/aoc_framework/cache/puzzle.py:575-361`.
 
 | case | given | expected | effects | tests | note |
 | ---- | ----- | -------- | ------- | ----- | ---- |
@@ -184,7 +184,7 @@ Source: docstrings of `_publish_initial_page` and `_request_puzzle_page`, `src/a
 
 Fetches the initial page again and replaces the shared copy only after the new one was fetched and cleaned.
 
-Source: docstring of `refresh_initial_page`, `src/aoc_framework/cache/puzzle.py:548-565`.
+Source: docstring of `refresh_initial_page`, `src/aoc_framework/cache/puzzle.py:363-404`.
 
 | case | given | expected | effects | tests | note |
 | ---- | ----- | -------- | ------- | ----- | ---- |
@@ -198,7 +198,7 @@ Source: docstring of `refresh_initial_page`, `src/aoc_framework/cache/puzzle.py:
 
 Returns the shared example data, extracting only the parts not stored yet (see `cache/examples.md` for the sharing rules). Extraction runs the parser on the sanitised page with no real input; a failure gives an empty list and a warning naming only the kind of error, except that a puzzle that has not opened raises.
 
-Source: docstrings of `_extract_examples` and `_get_examples`, `src/aoc_framework/cache/puzzle.py:558-615`.
+Source: docstrings of `_extract_examples` and `_get_examples`, `src/aoc_framework/cache/puzzle.py:397-217`.
 
 | case | given | params | expected | effects | tests | note |
 | ---- | ----- | ------ | -------- | ------- | ----- | ---- |

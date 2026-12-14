@@ -37,6 +37,7 @@ class LegacyTokens(JsonStore[str]):
     reader reads is registered with the log redaction filter.
     """
 
+    # Initialization
     def __init__(self, directory: Path, lock: LockSettings | None = None) -> None:
         """Describe the token file.
 
@@ -46,6 +47,7 @@ class LegacyTokens(JsonStore[str]):
         """
         super().__init__(directory=directory, filename=TOKENS_FILENAME, lock=lock)
 
+    # Private methods
     def _validate(self, raw: dict[str, object]) -> dict[str, str]:
         """Require valid names mapped to string tokens, and mask those tokens."""
         tokens: dict[str, str] = {}
@@ -61,6 +63,7 @@ class LegacyTokens(JsonStore[str]):
 class LegacyAccounts(JsonStore[AccountRecord]):
     """User names mapped to recorded account details, in the old ``users.json``."""
 
+    # Initialization
     def __init__(self, directory: Path, lock: LockSettings | None = None) -> None:
         """Describe the account file.
 
@@ -70,6 +73,7 @@ class LegacyAccounts(JsonStore[AccountRecord]):
         """
         super().__init__(directory=directory, filename=ACCOUNTS_FILENAME, lock=lock)
 
+    # Private methods
     def _validate(self, raw: dict[str, object]) -> dict[str, AccountRecord]:
         """Require valid names mapped to well-formed account records."""
         records: dict[str, AccountRecord] = {}

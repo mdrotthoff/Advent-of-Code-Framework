@@ -30,6 +30,7 @@ def _real_sleep(seconds: float) -> None:
 class RequestGate:
     """Spaces calls at least ``gap`` seconds apart, across threads."""
 
+    # Initialization
     def __init__(
         self,
         gap_provider: Callable[[], float],
@@ -49,6 +50,7 @@ class RequestGate:
         self._lock = threading.Lock()
         self._next_allowed = -math.inf
 
+    # Public methods
     def wait(self) -> None:
         """Block until a request may be sent; the first call never waits."""
         gap = self._gap_provider()

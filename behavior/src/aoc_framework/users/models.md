@@ -14,7 +14,7 @@ Source: `src/aoc_framework/users/models.py:39-42`.
 
 Parses aocd's `"<provider>.<account name>.<account id>"` owner string: the provider is everything before the first dot, the id everything after the last dot; whatever cannot be stored safely becomes `unknown` or `0`.
 
-Source: docstring of `AccountDetails.parse`, `src/aoc_framework/users/models.py:65-92`.
+Source: docstring of `AccountDetails.parse`, `src/aoc_framework/users/models.py:86-66`.
 
 | case | owner | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -38,7 +38,7 @@ Source: docstring of `AccountDetails.parse`, `src/aoc_framework/users/models.py:
 
 Builds details from a validated stored record.
 
-Source: docstring of `AccountDetails.from_record`, `src/aoc_framework/users/models.py:94-107`.
+Source: docstring of `AccountDetails.from_record`, `src/aoc_framework/users/models.py:68-81`.
 
 | case | record | expected | tests | note |
 | ---- | ------ | -------- | ----- | ---- |
@@ -48,7 +48,7 @@ Source: docstring of `AccountDetails.from_record`, `src/aoc_framework/users/mode
 
 Returns the record form the account store keeps.
 
-Source: docstring of `AccountDetails.to_record`, `src/aoc_framework/users/models.py:109-115`.
+Source: docstring of `AccountDetails.to_record`, `src/aoc_framework/users/models.py:114-120`.
 
 | case | details | expected | tests | note |
 | ---- | ------- | -------- | ----- | ---- |
@@ -58,7 +58,7 @@ Source: docstring of `AccountDetails.to_record`, `src/aoc_framework/users/models
 
 Whether a real account id is known, so a data folder can be named.
 
-Source: docstring of `AccountDetails.is_determinable`, `src/aoc_framework/users/models.py:117-120`.
+Source: docstring of `AccountDetails.is_determinable`, `src/aoc_framework/users/models.py:123-126`.
 
 | case | details parsed from | expected | tests | note |
 | ---- | ------------------- | -------- | ----- | ---- |
@@ -72,7 +72,7 @@ Source: docstring of `AccountDetails.is_determinable`, `src/aoc_framework/users/
 
 Returns a short description such as `github/octocat`; never a token.
 
-Source: docstring of `AccountDetails.describe`, `src/aoc_framework/users/models.py:122-124`; `describe_record` of the store module is a dependency.
+Source: docstring of `AccountDetails.describe`, `src/aoc_framework/users/models.py:63-65`; `describe_record` of the store module is a dependency.
 
 | case | details | expected | tests | note |
 | ---- | ------- | -------- | ----- | ---- |
@@ -92,7 +92,7 @@ Source: `@dataclass(frozen=True)`, `src/aoc_framework/users/models.py:45`.
 
 Asks Advent of Code who a token belongs to and turns its failures into the package's errors.
 
-Source: docstring of `verify_token`, `src/aoc_framework/users/models.py:127-151`. The error messages belong to `behavior/src/aoc_framework/users/errors.md`.
+Source: docstring of `verify_token`, `src/aoc_framework/users/models.py:129-153`. The error messages belong to `behavior/src/aoc_framework/users/errors.md`.
 
 | case | name | owner_of | expected | effects | tests | note |
 | ---- | ---- | -------- | -------- | ------- | ----- | ---- |
@@ -106,7 +106,7 @@ Source: docstring of `verify_token`, `src/aoc_framework/users/models.py:127-151`
 
 Creates the user; the token is held privately.
 
-Source: docstring of `AocUser.__init__`, `src/aoc_framework/users/models.py:175-193`.
+Source: docstring of `AocUser.__init__`, `src/aoc_framework/users/models.py:178-270`.
 
 | case | name | expected | effects | tests | note |
 | ---- | ---- | -------- | ------- | ----- | ---- |
@@ -116,7 +116,7 @@ Source: docstring of `AocUser.__init__`, `src/aoc_framework/users/models.py:175-
 
 Shows only the name, never the token.
 
-Source: docstring of `AocUser.__repr__`, FR-007; `src/aoc_framework/users/models.py:195-197`.
+Source: docstring of `AocUser.__repr__`, FR-007; `src/aoc_framework/users/models.py:272-237`.
 
 | case | expected | tests | note |
 | ---- | -------- | ----- | ---- |
@@ -126,7 +126,7 @@ Source: docstring of `AocUser.__repr__`, FR-007; `src/aoc_framework/users/models
 
 The recorded account details, or `None` before the first verification.
 
-Source: docstring of `AocUser.account`, `src/aoc_framework/users/models.py:199-203`.
+Source: docstring of `AocUser.account`, `src/aoc_framework/users/models.py:239-243`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -137,7 +137,7 @@ Source: docstring of `AocUser.account`, `src/aoc_framework/users/models.py:199-2
 
 The folder that holds this user's cached puzzle data: the data folder and the account id.
 
-Source: docstring of `AocUser.data_dir`, `src/aoc_framework/users/models.py:205-216`.
+Source: docstring of `AocUser.data_dir`, `src/aoc_framework/users/models.py:245-198`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -149,7 +149,7 @@ Source: docstring of `AocUser.data_dir`, `src/aoc_framework/users/models.py:205-
 
 Builds the error for this user's expired token; the token is masked.
 
-Source: docstring of `AocUser.expired_error`, `src/aoc_framework/users/models.py:218-220`.
+Source: docstring of `AocUser.expired_error`, `src/aoc_framework/users/models.py:255-257`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -159,7 +159,7 @@ Source: docstring of `AocUser.expired_error`, `src/aoc_framework/users/models.py
 
 Builds a puzzle for exactly this user, cached by account and year; the first call verifies the token and records the account, later calls use the record.
 
-Source: docstring of `AocUser.puzzle`, `src/aoc_framework/users/models.py:235-265`; the private `_ensure_account` and `_prime_user_memo` are folded into the rows; `verify_token` is a dependency (above) and its errors propagate.
+Source: docstring of `AocUser.puzzle`, `src/aoc_framework/users/models.py:204-234`; the private `_ensure_account` and `_prime_user_memo` are folded into the rows; `verify_token` is a dependency (above) and its errors propagate.
 
 | case | given | expected | effects | tests | note |
 | ---- | ----- | -------- | ------- | ----- | ---- |
