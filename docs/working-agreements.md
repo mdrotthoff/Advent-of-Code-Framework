@@ -105,6 +105,8 @@ Later pushes, after each merge and `/gl-sync`, with the preconditions repeated: 
 
 Exception for feature 013 (the testing standard): its 24 merge requests change documents, tests and configuration only and make no release, so `main` is mirrored once, at its close-out, after the owner's full-history audit exits 0 (the owner also runs that audit once after the BDD move as a checkpoint). Work that is not part of feature 013, such as a release or a fix, is mirrored by its own approved push as above.
 
+Exception for feature 014 (Python standards, skills and cleanup): its merge requests are mostly documents, tests, configuration and code cleanup, so `main` is not mirrored after each merge. `main` is mirrored once, at its close-out (T101), after the owner's full-history audit exits 0 and the release 0.6.0 steps are ready. A fix or release outside feature 014 is branched from the last release tag, mirrored by its own approved push as above, and then merged back into `main`.
+
 Never: `--force`, `--force-with-lease`, a refspec that begins with `+`, an empty source (which deletes), `--delete`, `--mirror`, `--prune`, `--all`, `--follow-tags` with unaudited tags, or a push to `origin` from this procedure. A refusal (non-fast-forward, protection, missing permission) is reported and the push is planned again; nothing is forced.
 
 After a push: `git ls-remote github refs/heads/main` equals `git rev-parse origin/main`, every tag that `git ls-remote --tags github` lists also exists on `origin`, and after the first push every tag of `origin` is on `github`. The result is recorded from your report.
