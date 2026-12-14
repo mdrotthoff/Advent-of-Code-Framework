@@ -84,10 +84,12 @@ exclude_also = ["if TYPE_CHECKING:"]
 [tool.ruff]
 src = ["src", "tests", "tools"]
 namespace-packages = ["tools"]
-# Third-party skills are kept as published, so they are not linted or reformatted.
+# The skills are portable copies (the code samples in their Markdown stay as written,
+# because Ruff formats the code blocks of Markdown files), so they are not reformatted.
 extend-exclude = [
     ".claude/skills/code-review-skill",
     ".claude/skills/pytest",
+    ".claude/skills/python",
 ]
 target-version = "py315"
 line-length = 88

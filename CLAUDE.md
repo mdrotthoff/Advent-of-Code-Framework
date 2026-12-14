@@ -31,6 +31,10 @@ Project skills in `.claude/skills/`, all user-invoked only (`disable-model-invoc
 
 GitLab settings (changed in the UI by the project owner, never by Claude): `main` push access is "No one" (done, verified). "Pipelines must succeed" is enabled (set by the owner on 2026-11-15; a runner works and pipelines run on every push), so a merge needs a green pipeline. The project token still cannot list runners (403); check Settings > CI/CD > Runners in the UI.
 
+## Assistant skills and plugins
+- `python` and `pytest` (in `.claude/skills/`): project-agnostic skills the assistant uses when Python code or tests are written, edited or reviewed; please use them for that work. The project's own rules (this file, `PYTEST.md`, the constitution) take precedence over them. `/pytest extract-behavior <path>` writes the behavior files under `behavior/` (`PYTEST.md` section 8).
+- Plugins (`enabledPlugins` in `.claude/settings.json`): enabled are `modern-python` (its `uv` PATH shim), `pr-review-toolkit` and `skill-creator`. The others (`ecc`, `gitlab`, `git-pr-workflows`, `feature-dev`, `unit-testing`, `developer-essentials`, `comprehensive-review`, `tui-master`, `python-development`) are set to `false`, not deleted, because this project does not use them and they load hundreds of skills and agents. To use one again, set its entry to `true` and restart once.
+
 ## Layout
 - `src/aoc/` – puzzle solutions (`yYYYY/day_NN.py`, each with `part1(*, data)` / `part2(*, data)`) and common solution code. The root `.gitignore` ignores the whole `src/aoc/` folder, so a new solution file needs `git add -f` (tracked ones stay tracked).
 - `src/aoc_framework/` – local enhancements to aocd (`users`, `cache`, `site`); the installable package (distribution `advent-of-code-framework`, one project file, `uv build`). It never imports `aoc` or `utils`, and its only outside reads are the project file, the data folder and the browser probe; guard tests (`tests/aoc_framework/package`, one allow-list file) enforce this. Extend aocd here; never modify the upstream package.

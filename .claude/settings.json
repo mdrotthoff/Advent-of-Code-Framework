@@ -1,15 +1,16 @@
 {
   "enabledPlugins": {
-    "python-development@claude-code-workflows": true,
-    "developer-essentials@claude-code-workflows": true,
-    "unit-testing@claude-code-workflows": true,
-    "comprehensive-review@claude-code-workflows": true,
-    "git-pr-workflows@claude-code-workflows": true,
+    "ecc@ecc": false,
+    "gitlab@anthropic-plugin-directory": false,
+    "git-pr-workflows@claude-code-workflows": false,
+    "feature-dev@anthropic-plugin-directory": false,
+    "unit-testing@claude-code-workflows": false,
+    "developer-essentials@claude-code-workflows": false,
+    "comprehensive-review@claude-code-workflows": false,
+    "tui-master@claude-plugin-marketplace": false,
+    "python-development@claude-code-workflows": false,
     "modern-python@trailofbits": true,
-    "ecc@ecc": true,
-    "feature-dev@anthropic-plugin-directory": true,
     "pr-review-toolkit@anthropic-plugin-directory": true,
-    "skill-creator@anthropic-plugin-directory": true,
-    "gitlab@anthropic-plugin-directory": true
+    "skill-creator@anthropic-plugin-directory": true
   }
 }

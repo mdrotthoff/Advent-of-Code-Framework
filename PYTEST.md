@@ -301,7 +301,9 @@ def details(*, provider: str, name: str, account_id: str = "123456") -> AccountD
 ## 7. BDD scenarios
 
 A scenario describes an observable behavior from a spec in the domain's words. It does not
-test internals.
+test internals. The `pytest` skill's [`bdd.md`](.claude/skills/pytest/references/bdd.md)
+holds the general writing guidance (Gherkin style, step design); this section takes
+precedence where they differ.
 
 Requirements (adopted from `PYTEST.md`):
 
@@ -424,9 +426,10 @@ else is observable, the tests that cover it, and a note.
 - **Scope:** `src/aoc_framework` (32 modules) and `tools/` (5 modules); plus the non-empty
   package `__init__.py` files if the skill covers them (4 today). **Out of scope:**
   `src/aoc` and `src/utils` (examples, to be removed) and empty `__init__.py` files.
-- **Who writes it:** the project skill
-  [`extract-python-behavior`](.claude/skills/extract-python-behavior/SKILL.md),
-  tracked in git and reviewed like code. It writes only under `behavior/` and never
+- **Who writes it:** the `pytest` skill, invoked as `/pytest extract-behavior <path>`
+  ([`behavior-extraction.md`](.claude/skills/pytest/references/behavior-extraction.md)),
+  tracked in git and reviewed like code; the skill is project-agnostic, so this document
+  takes precedence where they differ. It writes only under `behavior/` and never
   deletes a file.
 - **The rule:** when work changes a module, run the skill on it after the code is complete,
   then complete the tests; review the diff of its behavior file.
