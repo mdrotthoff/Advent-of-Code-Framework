@@ -2,8 +2,7 @@
 
 > **Status: in force** since constitution 4.0.0 (feature 013); every rule below is
 > enforced by a guard, with no list of exceptions. This file
-> changes only by an approved merge request. `src/aoc` and `src/utils` are **excluded**
-> from everything below: they are examples, not part of the framework.
+> changes only by an approved merge request.
 
 ## Contents
 
@@ -54,7 +53,6 @@ tests/
 ├── support/               fixtures, doubles and steps shared by more than one tree
 ├── infrastructure/        flat guard tests of the repository (project file, versions, lock file,
 │                          build contents, marker rules, ...); mark `infrastructure`
-├── aoc/  utils/           NOT part of this standard (examples, to be removed)
 ```
 
 - **Unit and integration tests** keep one folder per source module with `unit/` and
@@ -66,7 +64,6 @@ tests/
   `test_<what-it-guards>.py`. They test the repository itself, not a module.
 - The mark, not the folder, says what a test is; the root `tests/conftest.py` fails any
   test whose mark and place disagree.
-- `src/aoc` and `src/utils` have no tests and no coverage requirement.
 
 ## 3. Naming
 
@@ -425,7 +422,7 @@ else is observable, the tests that cover it, and a note.
 
 - **Scope:** `src/aoc_framework` (32 modules) and `tools/` (5 modules); plus the non-empty
   package `__init__.py` files if the skill covers them (4 today). **Out of scope:**
-  `src/aoc` and `src/utils` (examples, to be removed) and empty `__init__.py` files.
+  empty `__init__.py` files.
 - **Who writes it:** the `pytest` skill, invoked as `/pytest extract-behavior <path>`
   ([`behavior-extraction.md`](.claude/skills/pytest/references/behavior-extraction.md)),
   tracked in git and reviewed like code; the skill is project-agnostic, so this document
@@ -470,7 +467,7 @@ conftest that needs it and listed in `__all__`. Never copy a fixture (DRY).
 ## 11. Coverage
 
 - 90% branch coverage over `src/aoc_framework` and `tools/`, enforced in pytest and
-  pre-commit. `src/aoc` and `src/utils` are excluded from the measurement.
+  pre-commit.
 - Every kind of test counts, BDD included. Reports go to `coverage/` (git-ignored).
 - A line left out of coverage needs a comment that says why.
 
