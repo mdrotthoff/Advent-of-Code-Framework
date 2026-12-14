@@ -110,7 +110,7 @@ def test_the_wheel_metadata_names_the_package_licence_and_dependencies(
     assert metadata["Version"] == _about.VERSION
     assert metadata["License-Expression"] == "MIT"
     assert "LICENSE" in (metadata.get_all("License-File") or [])
-    assert metadata["Requires-Python"] == ">=3.15"
+    assert metadata["Requires-Python"] == ">=3.13"
     required = {Requirement(text) for text in metadata.get_all("Requires-Dist") or []}
     assert required == {Requirement(text) for text in EXPECTED_DEPENDENCIES}
 
