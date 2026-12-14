@@ -19,29 +19,58 @@ default:
     paths:
       - .uv-cache
 
+# One job per supported Python version (constitution Principle II): each selects its
+# interpreter with UV_PYTHON, checks it first, and uses the image of that version. Ruff
+# runs once, on the development version, at the checked-in target (`py313`); Pyrefly runs
+# on every version.
 lint:
   stage: lint
+  image: python:$PYTHON_VERSION-bookworm
+  parallel:
+    matrix:
+      - PYTHON_VERSION: ["3.13"]
+        COVERAGE_DIR: ["py313"]
+      - PYTHON_VERSION: ["3.14"]
+        COVERAGE_DIR: ["py314"]
+      - PYTHON_VERSION: ["3.15"]
+        COVERAGE_DIR: ["py315"]
+  variables:
+    UV_PYTHON: $PYTHON_VERSION
   script:
+    - python -c "import sys; assert '%d.%d' % sys.version_info[:2] == '$PYTHON_VERSION'"
     - uv sync --locked
-    - uvx ruff@0.17.6 check .
-    - uvx ruff@0.17.6 format --check .
-    - uvx pyrefly@1.5.2 check --python-interpreter-path .venv/bin/python
+    - if [ "$PYTHON_VERSION" = "3.15" ]; then uvx ruff@0.17.6 check . && uvx ruff@0.17.6 format --check .; fi
+    - uvx pyrefly@1.5.2 check --python-version $PYTHON_VERSION --python-interpreter-path .venv/bin/python
 
+# Each version writes its data file and reports to its own folder, so runs never
+# overwrite each other; a repeated --cov-report replaces the ones of the default options.
 test:
   stage: test
+  image: python:$PYTHON_VERSION-bookworm
+  parallel:
+    matrix:
+      - PYTHON_VERSION: ["3.13"]
+        COVERAGE_DIR: ["py313"]
+      - PYTHON_VERSION: ["3.14"]
+        COVERAGE_DIR: ["py314"]
+      - PYTHON_VERSION: ["3.15"]
+        COVERAGE_DIR: ["py315"]
+  variables:
+    UV_PYTHON: $PYTHON_VERSION
   script:
+    - python -c "import sys; assert '%d.%d' % sys.version_info[:2] == '$PYTHON_VERSION'"
     - uv sync --locked
-    - uv run pytest
+    - COVERAGE_FILE=coverage/$COVERAGE_DIR/.coverage uv run pytest --cov-report=term-missing --cov-report=html:coverage/$COVERAGE_DIR/html --cov-report=xml:coverage/$COVERAGE_DIR/coverage.xml
   coverage: '/Total coverage: (\d+\.\d+)%/'
   artifacts:
     when: always
     expire_in: 1 week
     paths:
-      - coverage/html/
+      - coverage/$COVERAGE_DIR/html/
     reports:
       coverage_report:
         coverage_format: cobertura
-        path: coverage/coverage.xml
+        path: coverage/$COVERAGE_DIR/coverage.xml
 
 # Manual and for the default branch only; never started by itself, never blocks a merge.
 # The credential is GitLab's job token, set on the `uv publish` line only (see
@@ -70,21 +99,3 @@ registry_probe:
       allow_failure: true
   script:
     - python -m tools.registry_check --probe
-
-# Temporary: proves that the runner can pull the images of the version matrix (feature 014);
-# branch 014-007 replaces it with the matrix of lint and test and removes it.
-image_pull_check:
-  stage: lint
-  needs: []
-  image: python:$PYTHON_VERSION-bookworm
-  parallel:
-    matrix:
-      - PYTHON_VERSION: ["3.13", "3.14"]
-  before_script: []
-  cache: []
-  rules:
-    - if: '$CI_COMMIT_BRANCH'
-      when: manual
-      allow_failure: true
-  script:
-    - python --version

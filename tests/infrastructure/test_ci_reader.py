@@ -26,6 +26,18 @@ job_one:
 job_two:
   stage: publish
 """
+MATRIX_SAMPLE = """\
+job_three:
+  stage: test
+  parallel:
+    matrix:
+      - VERSION: ["1.0"]
+        FOLDER: [one]
+      - VERSION: ["2.0", "2.1"]
+        FOLDER: ["two"]
+  script:
+    - run
+"""
 
 
 @pytest.mark.infrastructure
@@ -130,3 +142,29 @@ def test_comments_and_unrelated_assignments_are_ignored(ci_reader: ModuleType) -
 
     # Act / Assert
     assert ci_reader.credential_problems(text=text) == []
+
+
+@pytest.mark.infrastructure
+def test_a_matrix_is_read_as_one_map_per_entry(ci_reader: ModuleType) -> None:
+    """Show that a matrix is read as one map per entry, with lists of values."""
+    # Arrange
+    lines = ci_reader.block(text=MATRIX_SAMPLE, key="job_three")
+
+    # Act
+    entries = ci_reader.matrix_entries(lines=lines)
+
+    # Assert
+    assert entries == [
+        {"VERSION": ["1.0"], "FOLDER": ["one"]},
+        {"VERSION": ["2.0", "2.1"], "FOLDER": ["two"]},
+    ]
+
+
+@pytest.mark.infrastructure
+def test_a_block_without_a_matrix_has_no_entries(ci_reader: ModuleType) -> None:
+    """Show that a block without a matrix gives no entries."""
+    # Act / Assert
+    assert (
+        ci_reader.matrix_entries(lines=ci_reader.block(text=SAMPLE, key="job_one"))
+        == []
+    )

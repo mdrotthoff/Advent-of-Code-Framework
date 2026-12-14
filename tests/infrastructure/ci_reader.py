@@ -80,6 +80,35 @@ def list_items(*, lines: list[str], name: str) -> list[str]:
     return []
 
 
+def matrix_entries(*, lines: list[str]) -> list[dict[str, list[str]]]:
+    """Return the entries of ``parallel: matrix:`` as ``{variable: [values]}`` maps.
+
+    An entry starts with a ``- KEY: [..]`` line, and further ``KEY: [..]`` lines at
+    the deeper indent belong to it. Only inline lists are understood, which is the
+    one shape this file uses; a block without ``matrix:`` gives an empty list.
+    """
+    start = next((i for i, line in enumerate(lines) if line.strip() == "matrix:"), None)
+    if start is None:
+        return []
+    base = len(lines[start]) - len(lines[start].lstrip())
+    entries: list[dict[str, list[str]]] = []
+    for line in lines[start + 1 :]:
+        stripped = line.strip()
+        if not stripped:
+            continue
+        if len(line) - len(line.lstrip()) <= base:
+            break
+        if stripped.startswith("- "):
+            entries.append({})
+            stripped = stripped[2:]
+        key, _, rest = stripped.partition(":")
+        values = rest.strip().strip("[]")
+        entries[-1][key.strip()] = [
+            unquote(value=item) for item in values.split(",") if item.strip()
+        ]
+    return entries
+
+
 def credential_problems(*, text: str) -> list[str]:
     """Return every credential-like assignment whose value is not an allowed one.
 

@@ -21,7 +21,6 @@ EXPECTED_KEYS = [
     "test",
     "publish",
     "registry_probe",
-    "image_pull_check",
 ]
 CONDITION = (
     '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_PIPELINE_SOURCE != "schedule"'
@@ -129,10 +128,8 @@ def test_no_script_line_prints_or_overwrites_anything(
 
 
 @pytest.mark.infrastructure
-def test_only_the_publish_and_image_check_jobs_are_manual(
-    ci_text: str, ci_reader: ModuleType
-) -> None:
-    """Show that only the publish and image check jobs are manual."""
+def test_only_the_publish_jobs_are_manual(ci_text: str, ci_reader: ModuleType) -> None:
+    """Show that only the two publish jobs are manual."""
     # Act
     manual = [
         key
@@ -142,7 +139,7 @@ def test_only_the_publish_and_image_check_jobs_are_manual(
     ]
 
     # Assert
-    assert manual == ["publish", "registry_probe", "image_pull_check"]
+    assert manual == ["publish", "registry_probe"]
 
 
 @pytest.mark.infrastructure
@@ -177,3 +174,116 @@ def test_the_file_holds_no_token_like_text(ci_text: str) -> None:
     """Show that the file holds no token like text."""
     # Act / Assert
     assert session_snapshot.scan_text(ci_text) == []
+
+
+MATRIX_JOBS = ("lint", "test")
+VERSIONS = [("3.13", "py313"), ("3.14", "py314"), ("3.15", "py315")]
+SELECT_VERSION = "$PYTHON_VERSION"
+IMAGE = "python:$PYTHON_VERSION-bookworm"
+
+
+@pytest.mark.infrastructure
+@pytest.mark.parametrize("job", MATRIX_JOBS)
+def test_lint_and_test_run_once_per_supported_version(
+    ci_text: str, ci_reader: ModuleType, job: str
+) -> None:
+    """Show that lint and test run once per version, each with its coverage folder."""
+    # Arrange
+    lines = ci_reader.block(text=ci_text, key=job)
+
+    # Act
+    entries = ci_reader.matrix_entries(lines=lines)
+
+    # Assert
+    assert entries == [
+        {"PYTHON_VERSION": [version], "COVERAGE_DIR": [folder]}
+        for version, folder in VERSIONS
+    ]
+    assert ci_reader.scalar(lines=lines, name="image") == IMAGE
+
+
+@pytest.mark.infrastructure
+def test_the_default_image_stays_the_development_version(
+    ci_text: str, ci_reader: ModuleType
+) -> None:
+    """Show that the default image (publish and the probe) is the 3.15 image."""
+    # Act
+    text = "\n".join(ci_text.splitlines()[:6])
+
+    # Assert
+    assert "image: python:3.15-bookworm" in text
+    for job in ("publish", "registry_probe"):
+        lines = ci_reader.block(text=ci_text, key=job)
+        assert ci_reader.scalar(lines=lines, name="image") is None
+        assert ci_reader.matrix_entries(lines=lines) == []
+
+
+@pytest.mark.infrastructure
+@pytest.mark.parametrize("job", MATRIX_JOBS)
+def test_every_matrix_job_selects_and_asserts_its_interpreter(
+    ci_text: str, ci_reader: ModuleType, job: str
+) -> None:
+    """Show that a matrix job selects its interpreter and checks it first."""
+    # Arrange
+    lines = ci_reader.block(text=ci_text, key=job)
+    script = ci_reader.list_items(lines=lines, name="script")
+
+    # Act / Assert
+    assert ci_reader.scalar(lines=lines, name="UV_PYTHON") == SELECT_VERSION
+    assert "sys.version_info" in script[0]
+    assert SELECT_VERSION in script[0]
+
+
+@pytest.mark.infrastructure
+def test_ruff_runs_once_and_pyrefly_on_every_version(
+    ci_text: str, ci_reader: ModuleType
+) -> None:
+    """Show that ruff runs on one version only and pyrefly names its version."""
+    # Arrange
+    script = ci_reader.list_items(
+        lines=ci_reader.block(text=ci_text, key="lint"), name="script"
+    )
+    ruff = [line for line in script if "ruff@" in line]
+    pyrefly = [line for line in script if "pyrefly@" in line]
+
+    # Act / Assert
+    assert len(ruff) == 1
+    assert 'if [ "$PYTHON_VERSION" = "3.15" ]' in ruff[0]
+    assert "check ." in ruff[0]
+    assert "format --check ." in ruff[0]
+    assert len(pyrefly) == 1
+    assert "--python-version $PYTHON_VERSION" in pyrefly[0]
+
+
+@pytest.mark.infrastructure
+def test_each_test_job_writes_its_own_coverage_folder(
+    ci_text: str, ci_reader: ModuleType
+) -> None:
+    """Show that a test job moves the data file and both reports into its folder."""
+    # Arrange
+    lines = ci_reader.block(text=ci_text, key="test")
+    pytest_line = next(
+        line
+        for line in ci_reader.list_items(lines=lines, name="script")
+        if "pytest" in line
+    )
+
+    # Act / Assert
+    assert "COVERAGE_FILE=coverage/$COVERAGE_DIR/.coverage" in pytest_line
+    assert "--cov-report=term-missing" in pytest_line
+    assert "--cov-report=html:coverage/$COVERAGE_DIR/html" in pytest_line
+    assert "--cov-report=xml:coverage/$COVERAGE_DIR/coverage.xml" in pytest_line
+    assert ci_reader.list_items(lines=lines, name="paths") == [
+        "coverage/$COVERAGE_DIR/html/"
+    ]
+    assert (
+        ci_reader.scalar(lines=lines, name="path")
+        == "coverage/$COVERAGE_DIR/coverage.xml"
+    )
+
+
+@pytest.mark.infrastructure
+def test_the_temporary_image_check_job_is_gone(ci_text: str) -> None:
+    """Show that the temporary image check job is removed by the matrix."""
+    # Act / Assert
+    assert "image_pull_check" not in ci_text
