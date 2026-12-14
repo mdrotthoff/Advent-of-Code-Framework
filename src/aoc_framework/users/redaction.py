@@ -8,9 +8,16 @@ provides the logging filter that masks tokens in records emitted by the upstream
 
 from __future__ import annotations
 
+# Standard libraries
 import logging
 import threading
 from typing import TYPE_CHECKING
+
+# Third-party packages
+# None
+
+# Local application
+# None
 
 if TYPE_CHECKING:
     from collections.abc import Iterable

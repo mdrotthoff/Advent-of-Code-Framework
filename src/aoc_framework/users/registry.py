@@ -10,6 +10,7 @@ them. Only :func:`check_token` and a user's first puzzle contact the site (FR-01
 
 from __future__ import annotations
 
+# Standard libraries
 import contextlib
 import shutil
 from collections.abc import (
@@ -18,6 +19,9 @@ from collections.abc import (
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
+# Third-party packages
+# None
+# Local application
 from aoc_framework.users import paths
 from aoc_framework.users._aocd import DeadTokenError, aocd_get_owner
 from aoc_framework.users.accounts import account_of

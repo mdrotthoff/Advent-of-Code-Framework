@@ -7,8 +7,12 @@ request is made (FR-006). The site's own reply stays authoritative: this module 
 tries to correct an owner's clock.
 """
 
+# Standard libraries
 import datetime as dt
 
+# Third-party packages
+# None
+# Local application
 from aoc_framework.site.errors import PuzzleNotUnlockedError
 from aoc_framework.users._aocd import AOC_TZ
 

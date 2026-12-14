@@ -22,6 +22,7 @@ Exit status: 0 allowed, 1 refused or not checkable (one line names the reason),
 2 a bad argument.
 """
 
+# Standard libraries
 import argparse
 import json
 import os
@@ -35,6 +36,12 @@ import urllib.request
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
+
+# Third-party packages
+# None
+
+# Local application
+# None
 
 TIMEOUT = 20.0
 MAX_PAGES = 20

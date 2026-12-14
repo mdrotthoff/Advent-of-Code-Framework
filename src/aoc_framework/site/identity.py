@@ -8,8 +8,12 @@ program-level setting whose rule is decided here, in one place, so it can never 
 anything unsafe into a header.
 """
 
+# Standard libraries
 import re
 
+# Third-party packages
+# None
+# Local application
 from aoc_framework import _about
 from aoc_framework.site.errors import InvalidSettingError, ProjectIdentityError
 

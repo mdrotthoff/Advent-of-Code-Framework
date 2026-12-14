@@ -13,6 +13,7 @@ value into two other modules, so redirecting it means setting the environment
 variables *and* patching every module that already holds a copy.
 """
 
+# Standard libraries
 import contextlib
 import json
 import os
@@ -21,6 +22,9 @@ import sys
 import tomllib
 from pathlib import Path
 
+# Third-party packages
+# None
+# Local application
 from aoc_framework import _about
 from aoc_framework.private_files import ensure_private_dir, ensure_private_tree
 from aoc_framework.users.accounts import FILENAME as ACCOUNTS_FILE

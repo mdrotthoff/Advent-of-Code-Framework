@@ -14,6 +14,7 @@ primes aocd's token memo so no owner lookup request is made.
 
 from __future__ import annotations
 
+# Standard libraries
 import datetime as dt
 import logging
 import time
@@ -25,8 +26,10 @@ from datetime import timedelta
 from functools import cached_property
 from typing import TYPE_CHECKING
 
+# Third-party packages
 import urllib3
 
+# Local application
 from aoc_framework.cache.errors import CacheDirectoryError, InitialPageUnavailableError
 from aoc_framework.cache.examples import (
     PARTS,

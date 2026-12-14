@@ -29,6 +29,7 @@ Exit status: 0 on success, 1 on a refusal or a failure (one line names the probl
 2 on a bad argument.
 """
 
+# Standard libraries
 import argparse
 import datetime as dt
 import re
@@ -40,6 +41,9 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
+# Third-party packages
+# None
+# Local application
 from tools import session_snapshot
 
 ABOUT = Path("src") / "aoc_framework" / "_about.py"

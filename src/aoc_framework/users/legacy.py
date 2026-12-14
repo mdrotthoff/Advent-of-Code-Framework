@@ -9,8 +9,12 @@ repairs or deletes a file.
 
 from __future__ import annotations
 
+# Standard libraries
 from typing import TYPE_CHECKING
 
+# Third-party packages
+# None
+# Local application
 from aoc_framework.users.redaction import TOKEN_FILTER
 from aoc_framework.users.store_core import (
     ACCOUNTS_FILENAME,

@@ -7,8 +7,12 @@ fix, quote no page text, and never show a token: an account id (which a caller c
 mix up with a token) is shortened before it is shown.
 """
 
+# Standard libraries
 from pathlib import Path
 
+# Third-party packages
+# None
+# Local application
 from aoc_framework.users.errors import UserError, shorten
 
 YEAR_RULE = "a year is an integer of 2015 or later (a bool is not accepted)"

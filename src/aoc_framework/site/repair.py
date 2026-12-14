@@ -7,6 +7,7 @@ a new backup of a whole file that was damaged, and reports key and file names, n
 value. A dry run only reads: it takes no lock and creates nothing.
 """
 
+# Standard libraries
 import json
 import logging
 import os
@@ -16,6 +17,9 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import cast
 
+# Third-party packages
+# None
+# Local application
 from aoc_framework.private_files import (
     PRIVATE_FILE_MODE,
     ensure_private_dir,

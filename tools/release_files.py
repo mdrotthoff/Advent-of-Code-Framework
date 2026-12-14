@@ -28,6 +28,7 @@ Exit status: 0 on success, 1 on a refusal or a mismatch (one line names each pro
 2 on a bad argument.
 """
 
+# Standard libraries
 import argparse
 import email
 import hashlib
@@ -46,6 +47,12 @@ from dataclasses import dataclass
 from html.parser import HTMLParser
 from io import BytesIO
 from pathlib import Path
+
+# Third-party packages
+# None
+
+# Local application
+# None
 
 TIMEOUT = 30.0
 GITHUB_HOST = "github.com"

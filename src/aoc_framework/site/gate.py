@@ -9,10 +9,17 @@ of the setting applies to the next request.
 Like ``policy``, this module imports only the standard library (research R-08).
 """
 
+# Standard libraries
 import math
 import threading
 import time
 from collections.abc import Callable
+
+# Third-party packages
+# None
+
+# Local application
+# None
 
 
 def _real_sleep(seconds: float) -> None:

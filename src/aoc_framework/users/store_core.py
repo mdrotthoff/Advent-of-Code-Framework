@@ -8,6 +8,7 @@ them without importing each other. ``store.py`` re-exports every public name bel
 
 from __future__ import annotations
 
+# Standard libraries
 import contextlib
 import fcntl
 import json
@@ -17,6 +18,9 @@ import time
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, NotRequired, TypedDict, cast
 
+# Third-party packages
+# None
+# Local application
 from aoc_framework.private_files import (
     PRIVATE_FILE_MODE,
     ensure_private_dir,

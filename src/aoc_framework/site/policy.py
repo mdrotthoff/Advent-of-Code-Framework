@@ -19,8 +19,12 @@ imported inside the functions that need them.
 
 from __future__ import annotations
 
+# Standard libraries
 from typing import TYPE_CHECKING, cast
 
+# Third-party packages
+# None
+# Local application
 from aoc_framework.site.gate import RequestGate
 
 if TYPE_CHECKING:

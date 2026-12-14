@@ -12,6 +12,13 @@ The upstream ``default_user`` is deliberately not exported: it falls back to the
 ambient user (FR-002, FR-018).
 """
 
+# Standard libraries
+# None
+
+# Third-party packages
+# None
+
+# Local application
 from aoc_framework.site.policy import install as install_request_policy
 from aoc_framework.users.paths import _configure_if_chosen
 from aoc_framework.users.redaction import attach_to_aocd_loggers

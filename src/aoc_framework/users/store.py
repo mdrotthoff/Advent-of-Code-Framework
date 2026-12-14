@@ -15,8 +15,12 @@ so existing imports from this module keep working.
 
 from __future__ import annotations
 
+# Standard libraries
 from typing import TYPE_CHECKING, cast
 
+# Third-party packages
+# None
+# Local application
 from aoc_framework.users.accounts import (
     AccountsFile,
     Entry,

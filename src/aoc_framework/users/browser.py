@@ -8,8 +8,15 @@ a browser session raises when its window is gone. They use no browser library, s
 can be tested with plain files.
 """
 
+# Standard libraries
 from collections.abc import Callable
 from pathlib import Path
+
+# Third-party packages
+# None
+
+# Local application
+# None
 
 SNAP_ROOT = Path("/snap")
 SNAPD = Path("/usr/lib/snapd/snapd")  # where /snap/bin/<program> links resolve to

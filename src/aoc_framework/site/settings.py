@@ -17,6 +17,7 @@ entry, and apply the change in the running program at once.
 
 from __future__ import annotations
 
+# Standard libraries
 import json
 import logging
 import math
@@ -24,6 +25,9 @@ import threading
 from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING, cast
 
+# Third-party packages
+# None
+# Local application
 from aoc_framework.private_files import ensure_private_dir, write_private_atomic
 from aoc_framework.site.errors import InvalidSettingError, SettingsFileDamagedError
 from aoc_framework.site.identity import DEFAULT_CONTACT_EMAIL, is_valid_contact
