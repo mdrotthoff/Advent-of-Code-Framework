@@ -25,9 +25,11 @@ support (`tests/support`) follow the same boundary as the framework; the guard t
 three trees.
 
 ### II. Pinned Toolchain
-Python 3.15 is managed with uv. Ruff (lint and format) is the primary checker and MUST run with
-all rules enabled by default (`select = ["ALL"]`) and a minimal, justified ignore list. Pyrefly is
-the secondary type checker and pytest is the test runner. Ruff, Pyrefly, pre-commit, and `specify`
+Python 3.13, 3.14 and 3.15 are supported; 3.15 is the development default and is
+managed with uv, and the other two are installed with uv for the version checks. Ruff
+(lint and format) is the primary checker and MUST run with all rules enabled by default
+(`select = ["ALL"]`) and a minimal, justified ignore list. Pyrefly is the secondary type
+checker and pytest is the test runner. Ruff, Pyrefly, pre-commit, and `specify`
 are used from the global install and MUST NOT be added as project dependencies. All checks MUST
 pass before a commit.
 
@@ -132,9 +134,10 @@ step.
 
 ## Additional Constraints
 
-- Dependency additions MUST be justified and MUST support Python 3.15. If a dependency does not,
-  report it rather than lowering the Python version.
-- The Ruff target is `py315`; fall back to `py314` only if `py315` is unsupported.
+- Dependency additions MUST be justified and MUST support Python 3.13, 3.14 and 3.15. If a
+  dependency does not, report it rather than lowering the supported window.
+- The Ruff target is `py313`, the oldest supported version, so that the formatter keeps the
+  parenthesized `except (A, B):` form that every supported version parses.
 - Approved test plugins: pytest-cov (coverage), pytest-xdist (parallel runs), pytest-asyncio
   (async tests in strict mode; pytest-aio is intentionally not used to avoid overlap),
   pytest-bdd (Gherkin tests for the framework), pytest-socket (network blocking), pytest-mock
@@ -175,4 +178,4 @@ contradict it.
   principle or materially expanding guidance, PATCH for clarifications and wording.
 - **Compliance**: every merge request reviewer verifies compliance with this constitution.
 
-**Version**: 4.1.0 | **Ratified**: 2026-11-07 | **Last Amended**: 2026-12-13
+**Version**: 4.2.0 | **Ratified**: 2026-11-07 | **Last Amended**: 2026-12-13

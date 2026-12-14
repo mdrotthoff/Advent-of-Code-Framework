@@ -1,7 +1,7 @@
 """Unit tests: the constitution carries the amendments of features 012 and 013.
 
 They read the tracked ``.specify/memory/constitution.md``. The version is checked as
-"at least 4.1.0" so that the next amendment does not break the test. Feature 012 changed
+"at least 4.2.0" so that the next amendment does not break the test. Feature 012 changed
 the publishing bullet; feature 013 (version 4.0.0) moved the testing rules to the root
 ``PYTEST.md`` and added a transitional clause, which its close-out (version 4.0.1)
 deleted. Phrases that must not appear are built by
@@ -13,7 +13,7 @@ import re
 import pytest
 
 CONSTITUTION = ".specify/memory/constitution.md"
-MINIMUM_VERSION = (4, 1, 0)
+MINIMUM_VERSION = (4, 2, 0)
 RATIFIED = "**Ratified**: 2026-11-07"
 BULLET = (
     "The distribution is built explicitly, locally or by the manual CI job of this "
@@ -44,6 +44,13 @@ REMOVED_PHRASES = (
     "`aoc` " + "\u2013",
     "`utils` " + "\u2013",
 )
+# The supported versions (feature 014, version 4.2.0): two bullets of Additional
+# Constraints, and the old Ruff target, built from pieces.
+ADDITIONAL_PHRASES = (
+    "MUST support Python 3.13, 3.14 and 3.15",
+    "The Ruff target is `py313`",
+)
+OLD_TARGET = "`py3" + "15`"
 HOST_PART = "rotthoff"
 BULLET_COUNT = 5
 PRINCIPLES = ("I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX")
@@ -51,6 +58,7 @@ PRINCIPLES = ("I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX")
 # the text).
 REQUIRED_PHRASES = {
     "I": ("tests/aoc_framework", "tests/bdd", "tests/support", "exactly one package"),
+    "II": ("Python 3.13, 3.14 and 3.15", "development default"),
     "VI": ("Arrange/Act/Assert",),
     "VIII": (
         "PYTEST.md",
@@ -104,12 +112,19 @@ def problems(*, text: str) -> list[str]:
     found = []
     version = version_of(text=text)
     if version is None or version < MINIMUM_VERSION:
-        found.append("the version is below 4.1.0")
+        found.append("the version is below 4.2.0")
     if RATIFIED not in text:
         found.append("the ratification date changed")
     items = bullets(text=section(text=text, heading="Additional Constraints"))
     if len(items) != BULLET_COUNT:
         found.append(f"Additional Constraints has {len(items)} bullets, not 5")
+    found += [
+        f"Additional Constraints lacks {phrase!r}"
+        for phrase in ADDITIONAL_PHRASES
+        if not any(phrase in item for item in items)
+    ]
+    if OLD_TARGET in text:
+        found.append("the old Ruff target is still there")
     if BULLET not in items:
         found.append("the amended publishing bullet is missing or differs")
     joined = " ".join(text.split())
@@ -143,7 +158,7 @@ def phrases(*, name: str) -> str:
     return " ".join(REQUIRED_PHRASES.get(name, ()))
 
 
-def good_text(*, version: str = "4.1.0", bullet: str = BULLET) -> str:
+def good_text(*, version: str = "4.2.0", bullet: str = BULLET) -> str:
     """Return a made-up constitution that satisfies every assertion."""
     principles = "\n".join(
         f"### {name}. Principle {name}\nText. {phrases(name=name)}\n"
@@ -151,8 +166,9 @@ def good_text(*, version: str = "4.1.0", bullet: str = BULLET) -> str:
     )
     wrapped = bullet.replace("manual CI job of", "manual CI job of\n  ", 1)
     others = "\n".join(
-        f"- Other bullet {number}." for number in range(BULLET_COUNT - 1)
+        f"- Other bullet {number}." for number in range(BULLET_COUNT - 2)
     )
+    others += "\n- " + " ".join(ADDITIONAL_PHRASES) + "."
     return (
         f"## Core Principles\n\n{principles}\n## Additional Constraints\n\n{others}\n"
         f"- {wrapped}\n\n## Development Workflow\n\n- Text.\n\n"
@@ -180,14 +196,14 @@ def test_a_good_text_has_no_problem() -> None:
 def test_a_later_version_is_accepted() -> None:
     """Show that a later version is accepted."""
     # Act / Assert
-    assert problems(text=good_text(version="4.1.1")) == []
+    assert problems(text=good_text(version="4.2.1")) == []
 
 
 @pytest.mark.infrastructure
 def test_the_version_before_the_amendment_is_reported() -> None:
     """Show that the version before the amendment is reported."""
     # Act / Assert
-    assert problems(text=good_text(version="4.0.1")) == ["the version is below 4.1.0"]
+    assert problems(text=good_text(version="4.1.0")) == ["the version is below 4.2.0"]
 
 
 @pytest.mark.infrastructure
@@ -197,7 +213,7 @@ def test_a_missing_version_line_is_reported() -> None:
     text = good_text().replace("**Version**", "**Release**")
 
     # Act / Assert
-    assert "the version is below 4.1.0" in problems(text=text)
+    assert "the version is below 4.2.0" in problems(text=text)
 
 
 @pytest.mark.infrastructure
@@ -373,3 +389,26 @@ def test_text_that_still_names_the_removed_folders_is_reported() -> None:
     assert problems(text=text) == [
         f"the removed folder text {REMOVED_PHRASES[1]!r} is still there"
     ]
+
+
+@pytest.mark.infrastructure
+def test_the_old_ruff_target_is_reported() -> None:
+    """Show that the old Ruff target is reported."""
+    # Arrange
+    text = good_text() + f"The Ruff target is {OLD_TARGET}."
+
+    # Act / Assert
+    assert problems(text=text) == ["the old Ruff target is still there"]
+
+
+@pytest.mark.infrastructure
+def test_a_missing_supported_versions_bullet_is_reported() -> None:
+    """Show that a missing supported versions bullet is reported."""
+    # Arrange
+    text = good_text().replace(ADDITIONAL_PHRASES[0], "MUST support Python")
+
+    # Act
+    found = problems(text=text)
+
+    # Assert
+    assert found == [f"Additional Constraints lacks {ADDITIONAL_PHRASES[0]!r}"]
