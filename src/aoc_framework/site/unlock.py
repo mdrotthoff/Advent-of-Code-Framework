@@ -22,7 +22,7 @@ NO_TIME = dt.timedelta(0)
 def _checked_date(year: object, day: object) -> tuple[int, int]:
     """Validate the date the same way the cache layout does (the year first)."""
     # Imported here: ``aoc_framework.cache`` imports this module (research R-08).
-    from aoc_framework.cache.layout import validate_puzzle_date  # noqa: PLC0415
+    from aoc_framework.cache.layout import validate_puzzle_date  # noqa: PLC0415  # R-08
 
     return validate_puzzle_date(year=year, day=day)
 

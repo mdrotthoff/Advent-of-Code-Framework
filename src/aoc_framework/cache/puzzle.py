@@ -426,7 +426,10 @@ class CachedPuzzle(Puzzle):
             write_shared_examples(root=self._layout.root, path=path, data=merged)
         return to_examples(data=merged)
 
-    def _get_prose(self, force_precheck: bool = False) -> str:  # noqa: ARG002
+    def _get_prose(
+        self,
+        force_precheck: bool = False,  # noqa: ARG002  # aocd's signature, ignored
+    ) -> str:
         """Return the puzzle prose without ever reading another account's files.
 
         aocd's version searches every account's folder for solved pages and, with

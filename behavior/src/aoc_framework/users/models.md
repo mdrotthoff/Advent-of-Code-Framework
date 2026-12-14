@@ -106,7 +106,7 @@ Source: docstring of `verify_token`, `src/aoc_framework/users/models.py:129-153`
 
 Creates the user; the token is held privately.
 
-Source: docstring of `AocUser.__init__`, `src/aoc_framework/users/models.py:178-270`.
+Source: docstring of `AocUser.__init__`, `src/aoc_framework/users/models.py:179-271`.
 
 | case | name | expected | effects | tests | note |
 | ---- | ---- | -------- | ------- | ----- | ---- |
@@ -116,7 +116,7 @@ Source: docstring of `AocUser.__init__`, `src/aoc_framework/users/models.py:178-
 
 Shows only the name, never the token.
 
-Source: docstring of `AocUser.__repr__`, FR-007; `src/aoc_framework/users/models.py:272-237`.
+Source: docstring of `AocUser.__repr__`, FR-007; `src/aoc_framework/users/models.py:273-238`.
 
 | case | expected | tests | note |
 | ---- | -------- | ----- | ---- |
@@ -126,7 +126,7 @@ Source: docstring of `AocUser.__repr__`, FR-007; `src/aoc_framework/users/models
 
 The recorded account details, or `None` before the first verification.
 
-Source: docstring of `AocUser.account`, `src/aoc_framework/users/models.py:239-243`.
+Source: docstring of `AocUser.account`, `src/aoc_framework/users/models.py:240-244`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -137,7 +137,7 @@ Source: docstring of `AocUser.account`, `src/aoc_framework/users/models.py:239-2
 
 The folder that holds this user's cached puzzle data: the data folder and the account id.
 
-Source: docstring of `AocUser.data_dir`, `src/aoc_framework/users/models.py:245-198`.
+Source: docstring of `AocUser.data_dir`, `src/aoc_framework/users/models.py:246-199`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -149,7 +149,7 @@ Source: docstring of `AocUser.data_dir`, `src/aoc_framework/users/models.py:245-
 
 Builds the error for this user's expired token; the token is masked.
 
-Source: docstring of `AocUser.expired_error`, `src/aoc_framework/users/models.py:255-257`.
+Source: docstring of `AocUser.expired_error`, `src/aoc_framework/users/models.py:256-258`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -159,7 +159,7 @@ Source: docstring of `AocUser.expired_error`, `src/aoc_framework/users/models.py
 
 Builds a puzzle for exactly this user, cached by account and year; the first call verifies the token and records the account, later calls use the record.
 
-Source: docstring of `AocUser.puzzle`, `src/aoc_framework/users/models.py:204-234`; the private `_ensure_account` and `_prime_user_memo` are folded into the rows; `verify_token` is a dependency (above) and its errors propagate.
+Source: docstring of `AocUser.puzzle`, `src/aoc_framework/users/models.py:205-235`; the private `_ensure_account` and `_prime_user_memo` are folded into the rows; `verify_token` is a dependency (above) and its errors propagate.
 
 | case | given | expected | effects | tests | note |
 | ---- | ----- | -------- | ------- | ----- | ---- |

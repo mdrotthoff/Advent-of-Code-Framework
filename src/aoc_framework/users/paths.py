@@ -243,7 +243,8 @@ def _align_aocd(directory: Path) -> None:
                 changed = True
     models = sys.modules.get("aocd.models")
     if changed and models is not None:
-        setattr(models.User, "_token2id", None)  # noqa: B010
+        # By name: the memo is a private name of aocd; None makes aocd load it again.
+        setattr(models.User, "_token2id", None)  # noqa: B010  # private aocd name
 
 
 def _point_aocd_at(directory: Path) -> None:
@@ -349,7 +350,7 @@ def _configure_if_chosen() -> None:
     try:
         directory = _CONFIGURED if _CONFIGURED is not None else resolve_data_dir()
     except UserError:
-        return
+        return  # no folder chosen, or one refused: change nothing (never raises)
     _point_aocd_at(directory=directory)
 
 

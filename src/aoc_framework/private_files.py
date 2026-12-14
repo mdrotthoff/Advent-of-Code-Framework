@@ -109,6 +109,11 @@ def write_private_atomic(
 
     Returns:
         The number of characters written.
+
+    Raises:
+        OSError: If the folder, the temporary file, the rename or a flush fails; the
+            error is re-raised after the temporary file is removed.
+        UnicodeError: If ``text`` cannot be encoded with ``errors`` as given.
     """
     folder = ensure_private_dir(path=path.parent)
     descriptor, temporary = tempfile.mkstemp(
@@ -121,6 +126,7 @@ def write_private_atomic(
             os.fsync(handle.fileno())
         Path(temporary).replace(path)
     except BaseException:
+        # The temporary file may already be gone; the original error is what counts.
         with contextlib.suppress(FileNotFoundError):
             Path(temporary).unlink()
         raise

@@ -179,7 +179,7 @@ def _write_backup(directory: Path, content: bytes) -> str:
         try:
             descriptor = os.open(directory / name, flags, PRIVATE_FILE_MODE)
         except FileExistsError:
-            continue
+            continue  # O_EXCL refused an existing name: try the next one
         with os.fdopen(descriptor, "wb") as handle:
             os.fchmod(handle.fileno(), PRIVATE_FILE_MODE)
             handle.write(content)

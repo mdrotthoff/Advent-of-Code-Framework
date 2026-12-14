@@ -160,7 +160,8 @@ def _prime_user_memo(token: str, account_id: str) -> None:
     memo = getattr(User, "_token2id", None)
     primed = dict(memo) if memo else {}
     primed[token] = account_id
-    setattr(User, "_token2id", primed)  # noqa: B010
+    # By name: aocd types its memo as None, so assigning a dict would not type-check.
+    setattr(User, "_token2id", primed)  # noqa: B010  # typed None by aocd
 
 
 class AocUser:
@@ -219,7 +220,7 @@ class AocUser:
             AccountNotRecordedError: If the account cannot be determined.
         """
         # Imported here, not at the top: the cache package imports this one (R-07).
-        from aoc_framework.cache import CachedPuzzle, CacheLayout  # noqa: PLC0415
+        from aoc_framework.cache import CachedPuzzle, CacheLayout  # noqa: PLC0415  # R-07
 
         account = self._ensure_account()
         _prime_user_memo(token=self._token, account_id=account.account_id)
