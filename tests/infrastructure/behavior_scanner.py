@@ -8,7 +8,7 @@ names at least one test. The guard is strict: no module is excused.
 """
 
 import re
-lazy from pathlib import Path
+from pathlib import Path
 
 SOURCE_ROOTS = ("src/aoc_framework", "tools")
 BEHAVIOR_ROOT = "behavior"

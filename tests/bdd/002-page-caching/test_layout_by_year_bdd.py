@@ -1,6 +1,6 @@
 """BDD: the cache layout puts every file by account and year (US1, FR-001, FR-017)."""
 
-from pathlib import Path  # noqa: TC003  # pytest-bdd reads annotations at run time
+from pathlib import Path  # pytest-bdd reads annotations at run time
 
 import pytest
 from pytest_bdd import given, parsers, scenarios, then, when

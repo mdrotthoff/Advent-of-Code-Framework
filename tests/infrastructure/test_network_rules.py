@@ -1,5 +1,7 @@
 """Integration tests: only loopback network access is allowed in tests."""
 
+from __future__ import annotations
+
 import socket
 from typing import TYPE_CHECKING
 

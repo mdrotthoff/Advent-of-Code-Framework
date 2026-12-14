@@ -1,14 +1,18 @@
 """BDD: example data is shared and holds data only (US3, FR-004..FR-007)."""
 
 import json
-from pathlib import Path  # noqa: TC003  # pytest-bdd reads annotations at run time
+from pathlib import Path  # pytest-bdd reads annotations at run time
 from typing import Any
-from unittest.mock import Mock  # noqa: TC003  # pytest-bdd reads annotations at run time
+from unittest.mock import Mock  # pytest-bdd reads annotations at run time
 
 import pytest
 from pytest_bdd import given, parsers, scenarios, then, when
-from pytest_mock import MockerFixture  # noqa: TC002  # pytest-bdd reads annotations at run time
-from tests.support.fake_site import FakeAccount, FakeAdvent, PageBuilders  # noqa: TC002  # pytest-bdd reads annotations at run time
+from pytest_mock import MockerFixture  # pytest-bdd reads annotations at run time
+from tests.support.fake_site import (  # pytest-bdd reads annotations at run time
+    FakeAccount,
+    FakeAdvent,
+    PageBuilders,
+)
 
 from aoc_framework.users._aocd import Example
 from aoc_framework.users.registry import add_user, get_user

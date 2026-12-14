@@ -3,8 +3,8 @@
 import json
 import logging
 import stat
-from collections.abc import Callable  # noqa: TC003  # pytest-bdd reads annotations at run time
-from pathlib import Path  # noqa: TC003  # pytest-bdd reads annotations at run time
+from collections.abc import Callable  # pytest-bdd reads annotations at run time
+from pathlib import Path  # pytest-bdd reads annotations at run time
 from typing import Any
 
 import pytest
@@ -18,7 +18,9 @@ from aoc_framework.site.settings import (
     set_wait_limit,
     wait_limit_for,
 )
-from aoc_framework.users.models import AocUser  # noqa: TC001  # pytest-bdd reads annotations at run time
+from aoc_framework.users.models import (
+    AocUser,  # pytest-bdd reads annotations at run time
+)
 
 pytestmark = pytest.mark.bdd
 

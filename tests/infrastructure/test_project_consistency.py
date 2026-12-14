@@ -12,8 +12,8 @@ import ast
 import re
 import sys
 import tomllib
-lazy from pathlib import Path
-lazy from types import ModuleType
+from pathlib import Path
+from types import ModuleType
 
 import pytest
 

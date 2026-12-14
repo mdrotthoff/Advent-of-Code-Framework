@@ -6,7 +6,7 @@ file, never from a literal here, so this file holds none of them.
 
 import re
 import tomllib
-lazy from pathlib import Path
+from pathlib import Path
 
 import pytest
 

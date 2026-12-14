@@ -4,6 +4,8 @@ The plugin hooks are called directly with small stand-ins for the pytest objects
 so no nested pytest session is needed.
 """
 
+from __future__ import annotations
+
 from pathlib import Path
 from typing import TYPE_CHECKING, cast
 

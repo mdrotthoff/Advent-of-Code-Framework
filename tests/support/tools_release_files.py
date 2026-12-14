@@ -10,9 +10,9 @@ import hashlib
 import io
 import subprocess
 import zipfile
+from collections.abc import Callable
 from dataclasses import dataclass
-lazy from collections.abc import Callable
-lazy from pathlib import Path
+from pathlib import Path
 
 import pytest
 

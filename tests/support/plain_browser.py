@@ -1,5 +1,7 @@
 """Fakes for the plain-browser sign-in: cookie database, process and clock."""
 
+from __future__ import annotations
+
 import sqlite3
 from typing import TYPE_CHECKING
 

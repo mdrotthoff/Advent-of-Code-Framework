@@ -10,10 +10,10 @@ import os
 import shutil
 import subprocess
 from dataclasses import dataclass
-lazy from pathlib import Path
+from pathlib import Path
 
 import pytest
-lazy from tests.support.tools_snapshot import Kit
+from tests.support.tools_snapshot import Kit
 
 __all__ = ["release_project"]
 

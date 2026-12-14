@@ -11,9 +11,9 @@ Token-like and private text is always built at run time, never written as a lite
 import hashlib
 import os
 import subprocess
+from collections.abc import Callable
 from dataclasses import dataclass, field
-lazy from collections.abc import Callable
-lazy from pathlib import Path
+from pathlib import Path
 
 import pytest
 

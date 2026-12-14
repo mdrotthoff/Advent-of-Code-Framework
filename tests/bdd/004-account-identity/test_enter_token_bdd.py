@@ -1,14 +1,21 @@
 """BDD: manual token entry (US3, FR-013 to FR-015)."""
 
 import logging
-from collections.abc import Callable, Mapping  # noqa: TC003  # pytest-bdd reads annotations at run time
-from pathlib import Path  # noqa: TC003  # pytest-bdd reads annotations at run time
+from collections.abc import (  # pytest-bdd reads annotations at run time
+    Callable,
+    Mapping,
+)
+from pathlib import Path  # pytest-bdd reads annotations at run time
 from typing import Any
 
 import pytest
 from pytest_bdd import given, parsers, scenarios, then, when
-from tests.support.fake_owner import OwnerFake  # noqa: TC002  # pytest-bdd reads annotations at run time
-from tests.support.users_cli import FakePrompt  # noqa: TC002  # pytest-bdd reads annotations at run time
+from tests.support.fake_owner import (
+    OwnerFake,  # pytest-bdd reads annotations at run time
+)
+from tests.support.users_cli import (
+    FakePrompt,  # pytest-bdd reads annotations at run time
+)
 
 from aoc_framework.users.manual import enter_token
 from aoc_framework.users.registration import Registration

@@ -1,5 +1,7 @@
 """The entry kit: the fakes a manual token entry needs (used by the manual tests)."""
 
+from __future__ import annotations
+
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 

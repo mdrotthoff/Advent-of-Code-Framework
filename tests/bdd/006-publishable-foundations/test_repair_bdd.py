@@ -2,7 +2,7 @@
 
 import json
 import threading
-lazy from pathlib import Path
+from pathlib import Path
 
 import pytest
 from pytest_bdd import given, parsers, scenarios, then, when

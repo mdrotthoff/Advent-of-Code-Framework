@@ -1,5 +1,7 @@
 """The data folder and the account files of one test."""
 
+from __future__ import annotations
+
 import hashlib
 import json
 import sys

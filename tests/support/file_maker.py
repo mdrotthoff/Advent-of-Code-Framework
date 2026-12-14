@@ -1,5 +1,7 @@
 """Small files that stand in for Firefox (used by the browser tests)."""
 
+from __future__ import annotations
+
 from typing import TYPE_CHECKING
 
 import pytest

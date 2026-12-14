@@ -1,13 +1,18 @@
 """BDD: names match accounts and can be aligned (US2, FR-017 to FR-021)."""
 
 import contextlib
-from collections.abc import Callable, Mapping  # noqa: TC003  # pytest-bdd reads annotations at run time
-from pathlib import Path  # noqa: TC003  # pytest-bdd reads annotations at run time
+from collections.abc import (  # pytest-bdd reads annotations at run time
+    Callable,
+    Mapping,
+)
+from pathlib import Path  # pytest-bdd reads annotations at run time
 from typing import Any
 
 import pytest
 from pytest_bdd import given, parsers, scenarios, then, when
-from tests.support.fake_owner import OwnerFake  # noqa: TC002  # pytest-bdd reads annotations at run time
+from tests.support.fake_owner import (
+    OwnerFake,  # pytest-bdd reads annotations at run time
+)
 
 from aoc_framework.users import UserSummary, registry
 from aoc_framework.users.registry import (

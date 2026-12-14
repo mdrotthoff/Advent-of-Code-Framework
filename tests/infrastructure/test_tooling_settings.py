@@ -144,22 +144,17 @@ def test_the_ruff_target_is_the_oldest_supported_version(
 
 
 @pytest.mark.infrastructure
-def test_the_test_trees_are_excluded_from_ruff_only_for_now(
-    repository_root: Path,
-) -> None:
-    """Show that only the three unrewritten test trees are excluded from ruff.
+def test_ruff_lints_every_test_tree(repository_root: Path) -> None:
+    """Show that ruff lints the whole ``tests`` tree and only skips the skills.
 
-    This is interim (feature 014-006): ``tests/bdd``, ``tests/support`` and
-    ``tests/infrastructure`` still use the newer syntax and give errors at ``py313``;
-    ``tests/aoc_framework`` and ``tests/tools`` are linted again. The explicit run of
-    the gate lints the new guard files with ``--no-force-exclude``.
+    The test trees were excluded while they used the newer syntax (features 014-004 to
+    014-006); they parse at ``py313`` now, so no ``tests`` entry and no
+    ``force-exclude`` is left.
     """
     # Act
     ruff = project(root=repository_root)["tool"]["ruff"]
 
     # Assert
-    excluded = set(ruff["extend-exclude"])
-    assert {"tests/bdd", "tests/support", "tests/infrastructure"} <= excluded
-    assert "tests" not in excluded
-    assert not {"tests/aoc_framework", "tests/tools"} & excluded
-    assert ruff["force-exclude"] is True
+    excluded = ruff["extend-exclude"]
+    assert not [entry for entry in excluded if entry.startswith("tests")]
+    assert "force-exclude" not in ruff

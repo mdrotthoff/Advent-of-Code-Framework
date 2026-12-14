@@ -14,6 +14,8 @@ in ``importlib`` mode, so siblings cannot be imported). Rules, all on the syntax
 * every autouse isolation fixture is defined in ``tests/support`` and registered.
 """
 
+from __future__ import annotations
+
 import ast
 from typing import TYPE_CHECKING
 

@@ -1,13 +1,16 @@
 """BDD: managing users safely (US1-3, US1-4, US2-1, US2-1a, US2-3, FR-008/9/20)."""
 
-from collections.abc import Callable  # noqa: TC003  # pytest-bdd reads annotations at run time
-from pathlib import Path  # noqa: TC003  # pytest-bdd reads annotations at run time
+from collections.abc import Callable  # pytest-bdd reads annotations at run time
+from pathlib import Path  # pytest-bdd reads annotations at run time
 
 import pytest
 from pytest_bdd import given, parsers, scenarios, then, when
-from tests.support.fake_owner import LoopbackAdvent, OwnerFake  # noqa: TC002  # pytest-bdd reads annotations at run time
+from tests.support.fake_owner import (  # pytest-bdd reads annotations at run time
+    LoopbackAdvent,
+    OwnerFake,
+)
 
-from aoc_framework.users import UserSummary  # noqa: TC001  # pytest-bdd reads annotations at run time
+from aoc_framework.users import UserSummary  # pytest-bdd reads annotations at run time
 from aoc_framework.users.registry import (
     add_user,
     get_user,

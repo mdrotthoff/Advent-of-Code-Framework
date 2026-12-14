@@ -14,7 +14,7 @@ import email.message
 import tarfile
 import tomllib
 import zipfile
-lazy from pathlib import Path
+from pathlib import Path
 
 import pytest
 from packaging.requirements import Requirement

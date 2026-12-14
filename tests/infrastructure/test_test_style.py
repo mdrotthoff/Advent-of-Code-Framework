@@ -5,6 +5,8 @@ trees; the last test runs the whole guard on the real repository. The guard is s
 there is no list of files that may violate it.
 """
 
+from __future__ import annotations
+
 import textwrap
 from pathlib import Path
 from typing import TYPE_CHECKING

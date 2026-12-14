@@ -12,7 +12,7 @@ file holds no address of the project.
 import re
 import tomllib
 import urllib.parse
-lazy from pathlib import Path
+from pathlib import Path
 
 import pytest
 

@@ -1,6 +1,6 @@
 """Unit tests: the small reader of the CI file, on made-up text."""
 
-lazy from types import ModuleType
+from types import ModuleType
 
 import pytest
 

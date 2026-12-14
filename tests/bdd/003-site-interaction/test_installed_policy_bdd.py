@@ -1,13 +1,16 @@
 """BDD: the installed request policy (FR-001 to FR-003, FR-023)."""
 
-from pathlib import Path  # noqa: TC003  # pytest-bdd reads annotations at run time
+from pathlib import Path  # pytest-bdd reads annotations at run time
 from typing import Any
 
 import pytest
 from aocd.utils import http
 from pytest_bdd import parsers, scenarios, then, when
-from tests.support.clocks import FakeSleeper  # noqa: TC002  # pytest-bdd reads annotations at run time
-from tests.support.fake_site import FakeAccount, FakeAdvent  # noqa: TC002  # pytest-bdd reads annotations at run time
+from tests.support.clocks import FakeSleeper  # pytest-bdd reads annotations at run time
+from tests.support.fake_site import (  # pytest-bdd reads annotations at run time
+    FakeAccount,
+    FakeAdvent,
+)
 
 from aoc_framework.site import policy
 from aoc_framework.site.identity import user_agent

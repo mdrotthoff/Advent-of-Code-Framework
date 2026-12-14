@@ -2,8 +2,12 @@
 
 A name that a public annotation needs is imported at run time, because the annotation
 tests resolve it with ``typing.get_type_hints``; Ruff would move such an import under
-``TYPE_CHECKING``, so it carries ``# noqa: TC00x`` and its reason on the same line. The scan reads ``src/aoc_framework`` and honours ``REPOSITORY_ROOT``.
+``TYPE_CHECKING``, so it carries ``# noqa: TC00x`` and its reason on the same line.
+The scan reads ``src/aoc_framework`` and honours
+``REPOSITORY_ROOT``.
 """
+
+from __future__ import annotations
 
 import re
 from typing import TYPE_CHECKING

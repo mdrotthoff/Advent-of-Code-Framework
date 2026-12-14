@@ -5,8 +5,8 @@ what it compares. The CI file is read as text by the small reader of ``ci_reader
 """
 
 import re
-lazy from pathlib import Path
-lazy from types import ModuleType
+from pathlib import Path
+from types import ModuleType
 
 import pytest
 

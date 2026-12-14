@@ -1,5 +1,7 @@
 """The sign-in kit: the fakes a sign-in needs (used by the acquire tests)."""
 
+from __future__ import annotations
+
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 

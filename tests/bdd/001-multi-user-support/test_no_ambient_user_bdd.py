@@ -1,11 +1,13 @@
 """BDD: no default or ambient user is reachable (US1-3, FR-002, FR-018)."""
 
-from collections.abc import Callable  # noqa: TC003  # pytest-bdd reads annotations at run time
+from collections.abc import Callable  # pytest-bdd reads annotations at run time
 from typing import Any
 
 import pytest
 from pytest_bdd import given, parsers, scenarios, then, when
-from tests.support.fake_owner import OwnerFake  # noqa: TC002  # pytest-bdd reads annotations at run time
+from tests.support.fake_owner import (
+    OwnerFake,  # pytest-bdd reads annotations at run time
+)
 
 from aoc_framework.users import _aocd
 from aoc_framework.users.registry import get_user
