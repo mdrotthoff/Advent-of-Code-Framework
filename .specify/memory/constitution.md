@@ -55,10 +55,13 @@ All Python MUST follow PEP 8 and general coding standards, enforced by Ruff with
 and by `ruff format` through pre-commit.
 
 - Module, class, and method/function docstrings are REQUIRED (Google convention, Ruff `D`).
-- Short explanatory comments MUST be added for complex code; they explain why, not what. The
-  labelled comments `# Arrange`, `# Act` (or `# Act / Assert`) and `# Assert` in a test are
-  structural labels required by the testing standard and are the one exception to this rule
-  (Arrange/Act/Assert).
+- Short explanatory comments MUST be added for complex code; they explain why, not what.
+  The exception to this rule is structural labels: the labelled comments `# Arrange`, `# Act`
+  (or `# Act / Assert`) and `# Assert` in a test (Arrange/Act/Assert, required by the testing
+  standard), and the section comments that the Python standard requires: the import sections
+  after a module's docstring (`# Standard libraries`, `# Third-party packages`,
+  `# Local application`, and `# None` for an empty section) and the section comments of a class
+  layout.
 - The project's own code and tests MUST call functions and methods of `aoc_framework` by keyword,
   every argument named, with no exceptions (a guard test enforces this). Parameters of the
   framework are positional-or-keyword: no function or method of `aoc_framework`, public or
@@ -178,4 +181,4 @@ contradict it.
   principle or materially expanding guidance, PATCH for clarifications and wording.
 - **Compliance**: every merge request reviewer verifies compliance with this constitution.
 
-**Version**: 4.2.0 | **Ratified**: 2026-11-07 | **Last Amended**: 2026-12-13
+**Version**: 4.2.1 | **Ratified**: 2026-11-07 | **Last Amended**: 2026-12-13
