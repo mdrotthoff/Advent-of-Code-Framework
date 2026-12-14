@@ -7,16 +7,15 @@ registered exactly as :func:`aoc_framework.users.acquire.sign_in` registers it.
 """
 
 import getpass
-lazy from collections.abc import Callable
+from collections.abc import Callable
 
 from aoc_framework.users._aocd import aocd_get_owner
 from aoc_framework.users.acquire import require_terminal
 from aoc_framework.users.errors import AccountNotRecordedError, NoTokenEnteredError
-from aoc_framework.users.models import verify_token
+from aoc_framework.users.models import OwnerLookup, verify_token
 from aoc_framework.users.redaction import TOKEN_FILTER
+from aoc_framework.users.registration import Registration
 from aoc_framework.users.registry import account_book
-lazy from aoc_framework.users.models import OwnerLookup
-lazy from aoc_framework.users.registration import Registration
 
 PROMPT = "Advent of Code session token (hidden): "
 

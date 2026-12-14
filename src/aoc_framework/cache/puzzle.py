@@ -12,14 +12,18 @@ Build one through ``AocUser.puzzle(year=, day=)``, which also records the accoun
 primes aocd's token memo so no owner lookup request is made.
 """
 
+from __future__ import annotations
+
 import datetime as dt
 import logging
 import time
+from collections.abc import (
+    Callable,  # noqa: TC003  # a public annotation names it
+)
 from dataclasses import replace
+from datetime import timedelta
 from functools import cached_property
 from typing import TYPE_CHECKING
-lazy from collections.abc import Callable
-lazy from datetime import timedelta
 
 import urllib3
 
@@ -33,6 +37,9 @@ from aoc_framework.cache.examples import (
     replace_parts,
     to_examples,
     write_shared_examples,
+)
+from aoc_framework.cache.layout import (
+    CacheLayout,  # noqa: TC001  # a public annotation names it
 )
 from aoc_framework.cache.pages import clean_initial_page, sanitise_solved_page
 from aoc_framework.private_files import (
@@ -79,7 +86,6 @@ from aoc_framework.users._aocd import (
     load_example_parser,
 )
 from aoc_framework.users.store import LOCK_FILENAME, LockSettings, exclusive_lock
-lazy from aoc_framework.cache.layout import CacheLayout
 
 if TYPE_CHECKING:
     from pathlib import Path

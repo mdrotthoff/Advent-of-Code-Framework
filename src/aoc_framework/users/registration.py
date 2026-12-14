@@ -6,6 +6,8 @@ file. :class:`aoc_framework.users.book.AccountBook` applies the result in one at
 write. Nothing here holds a token in a result.
 """
 
+from __future__ import annotations
+
 from dataclasses import dataclass
 from enum import StrEnum, auto
 from typing import TYPE_CHECKING
@@ -17,8 +19,10 @@ from aoc_framework.users.errors import (
     NameNotDerivableError,
     UserError,
 )
+from aoc_framework.users.models import (
+    AccountDetails,  # noqa: TC001  # a public annotation names it
+)
 from aoc_framework.users.naming import SUPPORTED_PROVIDERS, derive_name
-lazy from aoc_framework.users.models import AccountDetails
 
 if TYPE_CHECKING:
     from collections.abc import Mapping

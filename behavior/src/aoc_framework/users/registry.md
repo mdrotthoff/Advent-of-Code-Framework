@@ -4,7 +4,7 @@
 
 The lock settings every store of the registry uses; tests replace it to get a short timeout.
 
-Source: `src/aoc_framework/users/registry.py:44`.
+Source: `src/aoc_framework/users/registry.py:50`.
 
 | case | expected | tests | note |
 | ---- | -------- | ----- | ---- |
@@ -14,7 +14,7 @@ Source: `src/aoc_framework/users/registry.py:44`.
 
 A registered user as shown by `list_users`; holds `name`, `account`, `needs_sign_in` and `matches_account`, never a token.
 
-Source: docstring of `UserSummary`, `src/aoc_framework/users/registry.py:47-60`.
+Source: docstring of `UserSummary`, `src/aoc_framework/users/registry.py:53-66`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -26,7 +26,7 @@ Source: docstring of `UserSummary`, `src/aoc_framework/users/registry.py:47-60`.
 
 Open the token store, the account book and the account store in the configured data folder, with `LOCK_SETTINGS`.
 
-Source: docstrings of the three functions, `src/aoc_framework/users/registry.py:63-78`. `paths.data_dir` is a dependency (see `behavior/src/aoc_framework/users/paths.md`).
+Source: docstrings of the three functions, `src/aoc_framework/users/registry.py:69-84`. `paths.data_dir` is a dependency (see `behavior/src/aoc_framework/users/paths.md`).
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -37,7 +37,7 @@ Source: docstrings of the three functions, `src/aoc_framework/users/registry.py:
 
 Returns the named user, ready to build puzzles; there is no default user.
 
-Source: docstring of `get_user`, `src/aoc_framework/users/registry.py:81-106`.
+Source: docstring of `get_user`, `src/aoc_framework/users/registry.py:87-112`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -54,7 +54,7 @@ Source: docstring of `get_user`, `src/aoc_framework/users/registry.py:81-106`.
 
 Context manager that reports an expired token from aocd as the user's expired-token error.
 
-Source: docstring of `guard_dead_token`, `src/aoc_framework/users/registry.py:109-126`.
+Source: docstring of `guard_dead_token`, `src/aoc_framework/users/registry.py:115-132`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -66,7 +66,7 @@ Source: docstring of `guard_dead_token`, `src/aoc_framework/users/registry.py:10
 
 Internal: registers a user, optionally with a token; Advent of Code is not contacted.
 
-Source: docstring of `add_user`, `src/aoc_framework/users/registry.py:129-143`; delegates to `TokenStore.add` (see `behavior/src/aoc_framework/users/store.md`).
+Source: docstring of `add_user`, `src/aoc_framework/users/registry.py:135-149`; delegates to `TokenStore.add` (see `behavior/src/aoc_framework/users/store.md`).
 
 | case | given | expected | effects | tests | note |
 | ---- | ----- | -------- | ------- | ----- | ---- |
@@ -82,7 +82,7 @@ Source: docstring of `add_user`, `src/aoc_framework/users/registry.py:129-143`; 
 
 Internal: replaces a user's token and keeps the recorded account; no network.
 
-Source: docstring of `replace_token`, `src/aoc_framework/users/registry.py:146-161`.
+Source: docstring of `replace_token`, `src/aoc_framework/users/registry.py:152-167`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -97,7 +97,7 @@ Source: docstring of `replace_token`, `src/aoc_framework/users/registry.py:146-1
 
 Unregisters a user; other users and, by default, cached data are untouched. The private `_purge_account_folder` is folded in: it deletes one account's folder only when it is a real directory directly inside the data folder.
 
-Source: docstring of `remove_user`, `src/aoc_framework/users/registry.py:164-199`.
+Source: docstring of `remove_user`, `src/aoc_framework/users/registry.py:170-205`.
 
 | case | given | expected | effects | tests | note |
 | ---- | ----- | -------- | ------- | ----- | ---- |
@@ -112,7 +112,7 @@ Source: docstring of `remove_user`, `src/aoc_framework/users/registry.py:164-199
 
 Lists the registered users, sorted by name, with account and name status; the read may migrate old files once.
 
-Source: docstring of `list_users` and `_matches`, `src/aoc_framework/users/registry.py:202-235`. `_matches` is folded in: it is true when the derived name equals the entry's name, and false for an entry that needs a sign-in or whose provider cannot be used.
+Source: docstring of `list_users` and `_matches`, `src/aoc_framework/users/registry.py:208-241`. `_matches` is folded in: it is true when the derived name equals the entry's name, and false for an entry that needs a sign-in or whose provider cannot be used.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -127,7 +127,7 @@ Source: docstring of `list_users` and `_matches`, `src/aoc_framework/users/regis
 
 Renames a user to the name derived from its account, in one atomic write.
 
-Source: docstring of `align_user_name`, `src/aoc_framework/users/registry.py:238-267`.
+Source: docstring of `align_user_name`, `src/aoc_framework/users/registry.py:244-273`.
 
 | case | given | expected | effects | tests | note |
 | ---- | ----- | -------- | ------- | ----- | ---- |

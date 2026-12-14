@@ -9,12 +9,14 @@ named user. Nothing here runs unless one of them is called explicitly, and no
 browser-automation library is used.
 """
 
+from __future__ import annotations
+
 import logging
 import os
 import sys
 import time
+from collections.abc import Callable
 from typing import TYPE_CHECKING, Protocol
-lazy from collections.abc import Callable
 
 from aoc_framework.users._aocd import aocd_get_owner
 from aoc_framework.users.browser import BrowserGoneError
@@ -28,9 +30,11 @@ from aoc_framework.users.errors import (
 from aoc_framework.users.models import AccountDetails, OwnerLookup, verify_token
 from aoc_framework.users.plain_browser import plain_firefox_factory
 from aoc_framework.users.redaction import TOKEN_FILTER
+from aoc_framework.users.registration import (
+    Registration,  # noqa: TC001  # a public annotation names it
+)
 from aoc_framework.users.registry import account_book, token_store
 from aoc_framework.users.store import validate_name
-lazy from aoc_framework.users.registration import Registration
 
 if TYPE_CHECKING:
     from collections.abc import Mapping

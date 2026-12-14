@@ -32,9 +32,9 @@ import tomllib
 import urllib.error
 import urllib.parse
 import urllib.request
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
-lazy from collections.abc import Mapping, Sequence
 
 TIMEOUT = 20.0
 MAX_PAGES = 20
@@ -235,7 +235,7 @@ def is_tip(*, settings: Settings) -> bool:
             check=False,
             text=True,
         )
-    except OSError, subprocess.SubprocessError:
+    except (OSError, subprocess.SubprocessError):
         return False
     fields = done.stdout.split()
     return done.returncode == 0 and bool(fields) and fields[0] == settings.commit

@@ -10,6 +10,8 @@ Nothing here prints or logs, and no message built here contains the submitted va
 aocd's own ``_submit`` logs the answer (research R-07), which is why it is not used.
 """
 
+from __future__ import annotations
+
 import re
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass

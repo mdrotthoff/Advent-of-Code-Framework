@@ -8,7 +8,7 @@ the year and day are validated, so no path can leave the root.
 """
 
 from dataclasses import dataclass
-lazy from pathlib import Path
+from pathlib import Path
 
 from aoc_framework.cache.errors import InvalidAccountIdError, InvalidPuzzleDateError
 from aoc_framework.users.store import ACCOUNT_ID_PATTERN

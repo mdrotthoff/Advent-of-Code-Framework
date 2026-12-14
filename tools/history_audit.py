@@ -26,9 +26,9 @@ import io
 import itertools
 import sys
 import tomllib
+from collections.abc import Iterable, Iterator, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
-lazy from collections.abc import Iterable, Iterator, Sequence
 
 from tools import session_snapshot
 

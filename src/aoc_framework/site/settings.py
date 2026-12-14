@@ -15,6 +15,8 @@ validate first, change one value in the file under the shared lock, keep every o
 entry, and apply the change in the running program at once.
 """
 
+from __future__ import annotations
+
 import json
 import logging
 import math
@@ -181,7 +183,7 @@ def _load_config(path: Path) -> object:
         raw = path.read_text(encoding="utf-8")
     except FileNotFoundError:
         return _MISSING
-    except OSError, UnicodeDecodeError:
+    except (OSError, UnicodeDecodeError):
         log.warning("the settings file %s is unreadable; using the defaults", path.name)
         return DEFAULTS
     return _parse_config(raw=raw)
@@ -194,7 +196,7 @@ def _create_defaults(directory: Path) -> None:
         with exclusive_lock(path=directory / LOCK_FILENAME, settings=LOCK_SETTINGS):
             if not path.exists():  # another program may have created it just now
                 write_private_atomic(path=path, text=defaults_text())
-    except OSError, LockTimeoutError:
+    except (OSError, LockTimeoutError):
         log.warning("could not create %s; using the defaults", CONFIG_FILENAME)
 
 
@@ -299,7 +301,7 @@ def _read_raw_config(path: Path) -> dict[str, object]:
         raw = path.read_text(encoding="utf-8")
     except FileNotFoundError:
         return json.loads(defaults_text())
-    except OSError, UnicodeDecodeError:
+    except (OSError, UnicodeDecodeError):
         raise SettingsFileDamagedError(path=path.name) from None
     try:
         data = json.loads(raw)

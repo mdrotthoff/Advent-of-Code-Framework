@@ -9,6 +9,8 @@ need them), so the gateway can install the request policy without an import cycl
 (research R-08).
 """
 
+from __future__ import annotations
+
 import importlib
 from typing import TYPE_CHECKING
 

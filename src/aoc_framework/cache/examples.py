@@ -10,6 +10,8 @@ The functions are pure except :func:`read_shared_examples` and
 counts as missing: it is never trusted.
 """
 
+from __future__ import annotations
+
 import json
 import logging
 from typing import TYPE_CHECKING, TypedDict
@@ -86,7 +88,7 @@ def read_shared_examples(path: Path) -> SharedExamples | None:
         value = json.loads(path.read_text(encoding="utf-8"))
     except FileNotFoundError:
         return None
-    except OSError, UnicodeDecodeError, json.JSONDecodeError:
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError):
         value = None
     if not _is_valid(value=value):
         log.warning("ignoring the damaged shared example file %s", path.name)

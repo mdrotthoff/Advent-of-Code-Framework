@@ -26,8 +26,8 @@ import shutil
 import stat
 import subprocess
 import sys
+from collections.abc import Generator, Iterator, Sequence
 from pathlib import Path
-lazy from collections.abc import Generator, Iterator, Sequence
 
 SESSION_STATE = Path("local") / "session-state"
 STAMP_FORMAT = "%Y%m%dT%H%M%SZ"

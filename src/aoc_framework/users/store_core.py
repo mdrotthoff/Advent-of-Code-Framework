@@ -6,6 +6,8 @@ token and account views) and ``accounts.py`` (the combined account file) can bot
 them without importing each other. ``store.py`` re-exports every public name below.
 """
 
+from __future__ import annotations
+
 import contextlib
 import fcntl
 import json

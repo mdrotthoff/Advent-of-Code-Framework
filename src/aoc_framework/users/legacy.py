@@ -7,6 +7,8 @@ and ``TokenStore`` and ``AccountStore`` can keep their behaviour. Nothing here w
 repairs or deletes a file.
 """
 
+from __future__ import annotations
+
 from typing import TYPE_CHECKING
 
 from aoc_framework.users.redaction import TOKEN_FILTER
