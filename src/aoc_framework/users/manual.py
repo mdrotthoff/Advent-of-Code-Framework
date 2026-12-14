@@ -6,9 +6,13 @@ verified with Advent of Code before anything is stored, and the account is then
 registered exactly as :func:`aoc_framework.users.acquire.sign_in` registers it.
 """
 
+# Standard libraries
 import getpass
 from collections.abc import Callable
 
+# Third-party packages
+# None
+# Local application
 from aoc_framework.users._aocd import aocd_get_owner
 from aoc_framework.users.acquire import require_terminal
 from aoc_framework.users.errors import AccountNotRecordedError, NoTokenEnteredError

@@ -12,10 +12,14 @@ counts as missing: it is never trusted.
 
 from __future__ import annotations
 
+# Standard libraries
 import json
 import logging
 from typing import TYPE_CHECKING, TypedDict
 
+# Third-party packages
+# None
+# Local application
 from aoc_framework.private_files import ensure_private_tree, write_private_atomic
 from aoc_framework.users._aocd import Example
 

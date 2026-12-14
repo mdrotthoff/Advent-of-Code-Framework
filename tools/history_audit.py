@@ -20,6 +20,7 @@ Exit status: 0 clean, 1 findings or git/repository problems, 2 a bad argument or
 file. It uses the standard library and ``tools.session_snapshot`` only.
 """
 
+# Standard libraries
 import argparse
 import fnmatch
 import io
@@ -30,6 +31,9 @@ from collections.abc import Iterable, Iterator, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
 
+# Third-party packages
+# None
+# Local application
 from tools import session_snapshot
 
 TOKEN = "token-like text"  # noqa: S105  # a kind name, not a password

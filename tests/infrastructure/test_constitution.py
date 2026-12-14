@@ -1,7 +1,7 @@
 """Unit tests: the constitution carries the amendments of features 012 and 013.
 
 They read the tracked ``.specify/memory/constitution.md``. The version is checked as
-"at least 4.2.0" so that the next amendment does not break the test. Feature 012 changed
+"at least 4.2.1" so that the next amendment does not break the test. Feature 012 changed
 the publishing bullet; feature 013 (version 4.0.0) moved the testing rules to the root
 ``PYTEST.md`` and added a transitional clause, which its close-out (version 4.0.1)
 deleted. Phrases that must not appear are built by
@@ -13,7 +13,7 @@ import re
 import pytest
 
 CONSTITUTION = ".specify/memory/constitution.md"
-MINIMUM_VERSION = (4, 2, 0)
+MINIMUM_VERSION = (4, 2, 1)
 RATIFIED = "**Ratified**: 2026-11-07"
 BULLET = (
     "The distribution is built explicitly, locally or by the manual CI job of this "
@@ -59,7 +59,15 @@ PRINCIPLES = ("I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX")
 REQUIRED_PHRASES = {
     "I": ("tests/aoc_framework", "tests/bdd", "tests/support", "exactly one package"),
     "II": ("Python 3.13, 3.14 and 3.15", "development default"),
-    "VI": ("Arrange/Act/Assert",),
+    "VI": (
+        "Arrange/Act/Assert",
+        "structural labels",
+        "import sections",
+        "# Standard libraries",
+        "# Third-party packages",
+        "# Local application",
+        "# None",
+    ),
     "VIII": (
         "PYTEST.md",
         "test_<callable>_<condition>_<expected>",
@@ -112,7 +120,7 @@ def problems(*, text: str) -> list[str]:
     found = []
     version = version_of(text=text)
     if version is None or version < MINIMUM_VERSION:
-        found.append("the version is below 4.2.0")
+        found.append("the version is below 4.2.1")
     if RATIFIED not in text:
         found.append("the ratification date changed")
     items = bullets(text=section(text=text, heading="Additional Constraints"))
@@ -158,7 +166,7 @@ def phrases(*, name: str) -> str:
     return " ".join(REQUIRED_PHRASES.get(name, ()))
 
 
-def good_text(*, version: str = "4.2.0", bullet: str = BULLET) -> str:
+def good_text(*, version: str = "4.2.1", bullet: str = BULLET) -> str:
     """Return a made-up constitution that satisfies every assertion."""
     principles = "\n".join(
         f"### {name}. Principle {name}\nText. {phrases(name=name)}\n"
@@ -203,7 +211,7 @@ def test_a_later_version_is_accepted() -> None:
 def test_the_version_before_the_amendment_is_reported() -> None:
     """Show that the version before the amendment is reported."""
     # Act / Assert
-    assert problems(text=good_text(version="4.1.0")) == ["the version is below 4.2.0"]
+    assert problems(text=good_text(version="4.1.0")) == ["the version is below 4.2.1"]
 
 
 @pytest.mark.infrastructure
@@ -213,7 +221,7 @@ def test_a_missing_version_line_is_reported() -> None:
     text = good_text().replace("**Version**", "**Release**")
 
     # Act / Assert
-    assert "the version is below 4.2.0" in problems(text=text)
+    assert "the version is below 4.2.1" in problems(text=text)
 
 
 @pytest.mark.infrastructure

@@ -7,12 +7,15 @@ never exposes its token (FR-002, FR-003, FR-007, FR-018, FR-020).
 
 from __future__ import annotations
 
+# Standard libraries
 import re
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Self
 
+# Third-party packages
 from urllib3.exceptions import HTTPError
 
+# Local application
 from aoc_framework.users._aocd import DeadTokenError, Puzzle, User
 from aoc_framework.users.errors import (
     AccountNotRecordedError,

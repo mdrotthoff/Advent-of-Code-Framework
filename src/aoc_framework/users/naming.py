@@ -5,10 +5,14 @@ as ``<provider>-<account name>``, so ``get_user(name=...)`` reads the way the ac
 does. The rule is a pure function: no file, no network, no token.
 """
 
+# Standard libraries
 import re
 import unicodedata
 from collections.abc import Collection
 
+# Third-party packages
+# None
+# Local application
 from aoc_framework.users.errors import NameNotDerivableError
 from aoc_framework.users.models import AccountDetails
 from aoc_framework.users.store import MAX_NAME_LENGTH, PROVIDERS

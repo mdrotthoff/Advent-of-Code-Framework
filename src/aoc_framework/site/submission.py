@@ -12,12 +12,16 @@ aocd's own ``_submit`` logs the answer (research R-07), which is why it is not u
 
 from __future__ import annotations
 
+# Standard libraries
 import re
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from enum import StrEnum
 from typing import Final, Literal
 
+# Third-party packages
+# None
+# Local application
 from aoc_framework.site.errors import SubmissionRejectedError
 from aoc_framework.users._aocd import NON_ANSWER, AocdError, coerce
 from aoc_framework.users.errors import shorten

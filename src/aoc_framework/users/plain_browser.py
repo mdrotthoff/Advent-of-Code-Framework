@@ -10,6 +10,7 @@ browser profile is never opened. No browser library is imported here.
 
 from __future__ import annotations
 
+# Standard libraries
 import contextlib
 import logging
 import shutil
@@ -22,6 +23,9 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+# Third-party packages
+# None
+# Local application
 from aoc_framework.users import browser
 from aoc_framework.users.browser import (
     BrowserGoneError,

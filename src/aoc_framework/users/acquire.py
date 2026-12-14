@@ -11,6 +11,7 @@ browser-automation library is used.
 
 from __future__ import annotations
 
+# Standard libraries
 import logging
 import os
 import sys
@@ -18,6 +19,9 @@ import time
 from collections.abc import Callable
 from typing import TYPE_CHECKING, Protocol
 
+# Third-party packages
+# None
+# Local application
 from aoc_framework.users._aocd import aocd_get_owner
 from aoc_framework.users.browser import BrowserGoneError
 from aoc_framework.users.errors import (

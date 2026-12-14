@@ -7,9 +7,13 @@ and the example data in ``<root>/examples/<year>/``. The account id is digits on
 the year and day are validated, so no path can leave the root.
 """
 
+# Standard libraries
 from dataclasses import dataclass
 from pathlib import Path
 
+# Third-party packages
+# None
+# Local application
 from aoc_framework.cache.errors import InvalidAccountIdError, InvalidPuzzleDateError
 from aoc_framework.users.store import ACCOUNT_ID_PATTERN
 

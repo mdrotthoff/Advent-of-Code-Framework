@@ -4,7 +4,7 @@
 
 The text shown at the hidden token prompt.
 
-Source: `src/aoc_framework/users/manual.py:19`.
+Source: `src/aoc_framework/users/manual.py:23`.
 
 | case | expected | tests | note |
 | ---- | -------- | ----- | ---- |
@@ -14,7 +14,7 @@ Source: `src/aoc_framework/users/manual.py:19`.
 
 Reads a session token from a hidden prompt, verifies it with Advent of Code and registers its account; returns what was done, never the token.
 
-Source: docstring of `enter_token`, feature 004; `src/aoc_framework/users/manual.py:22-0`. Error messages belong to the error classes (see `behavior/src/aoc_framework/users/errors.md`).
+Source: docstring of `enter_token`, feature 004; `src/aoc_framework/users/manual.py:26-0`. Error messages belong to the error classes (see `behavior/src/aoc_framework/users/errors.md`).
 
 | case | given | prompt returns | expected | effects | tests | note |
 | ---- | ----- | -------------- | -------- | ------- | ----- | ---- |

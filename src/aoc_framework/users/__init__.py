@@ -4,6 +4,13 @@ The public API: every function takes the user's name explicitly, there is no def
 or ambient user, and tokens are never shown. This module has no behaviour of its own.
 """
 
+# Standard libraries
+# None
+
+# Third-party packages
+# None
+
+# Local application
 from aoc_framework.users.acquire import refresh_token, sign_in
 from aoc_framework.users.errors import (
     AccountAlreadyRegisteredError,

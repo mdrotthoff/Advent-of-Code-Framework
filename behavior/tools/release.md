@@ -4,7 +4,7 @@ Bumps the package version and adds the change-log entry in one step. It is run f
 
 ## `ABOUT`, `PROJECT_FILE`, `LOCK_FILE`, `CHANGELOG`, `BUMPS`, `HEADINGS`, `VERSION_TEXT`, `DATE_TEXT`, `ENTRY_HEADING`, `ABOUT_LINE`, `PROJECT_LINE` `(constant)`
 
-Source: `tools/release.py:45-55`.
+Source: `tools/release.py:49-59`.
 
 | case | expected | tests | note |
 | ---- | -------- | ----- | ---- |
@@ -17,7 +17,7 @@ Source: `tools/release.py:45-55`.
 
 A problem that stops the release (exit status 1); its text names the problem.
 
-Source: `tools/release.py:58-59`.
+Source: `tools/release.py:62-63`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -27,7 +27,7 @@ Source: `tools/release.py:58-59`.
 
 What one run would do: `old`, `new`, `bump`, `date`, `entry` and the new text of each file; a frozen value.
 
-Source: docstring of `Release`, `tools/release.py:62-71`.
+Source: docstring of `Release`, `tools/release.py:66-75`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -37,7 +37,7 @@ Source: docstring of `Release`, `tools/release.py:62-71`.
 
 The version after `current`: the numbers below the bumped one are reset to zero; a current version that is not three numbers or an unknown bump raises `ReleaseError`.
 
-Source: docstring of `next_version`, `tools/release.py:77-102`.
+Source: docstring of `next_version`, `tools/release.py:81-106`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -49,7 +49,7 @@ Source: docstring of `next_version`, `tools/release.py:77-102`.
 
 `today` is the UTC date as `YYYY-MM-DD`. `check_date` refuses a date that is not an ISO date (also a well-formed but impossible one) or is before `previous`; the same date is accepted.
 
-Source: `tools/release.py:105-126`.
+Source: `tools/release.py:109-130`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -62,7 +62,7 @@ Source: `tools/release.py:105-126`.
 
 Checks the summary's layout and returns it without outer blank lines: one or more `### <heading>` lines (a Keep a Changelog heading), each followed by `- ` bullets that may continue on indented lines. An empty summary, a layout break (unknown heading, a heading without a bullet, a bullet before any heading, an empty bullet, any other heading level, a plain line) or token-like text raises `ReleaseError`; token-like text is named by pattern only, never shown. The helpers `_line_problem` and `_require_bullet` belong to this behavior.
 
-Source: docstring of `read_summary`, `tools/release.py:129-189`.
+Source: docstring of `read_summary`, `tools/release.py:133-193`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -76,7 +76,7 @@ Source: docstring of `read_summary`, `tools/release.py:129-189`.
 
 `render_entry` returns `## [version] - date`, a blank line and the body. `insert_entry` puts the entry above the newest entry with one blank line between (or at the end when there is none). `entries` returns `(version, date)` of every entry, newest first; a `## ` line that is not `## [X.Y.Z] - YYYY-MM-DD` raises `ReleaseError`.
 
-Source: `tools/release.py:192-222`.
+Source: `tools/release.py:196-226`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -90,7 +90,7 @@ Source: `tools/release.py:192-222`.
 
 Read `VERSION` from the text of `_about.py`; set it, changing only that line. A text without the line raises `ReleaseError`.
 
-Source: `tools/release.py:226-238`.
+Source: `tools/release.py:230-242`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -102,7 +102,7 @@ Source: `tools/release.py:226-238`.
 
 Read `[project].version` and `[project].name` from the project file; set the version changing only the `[project]` table (a `version` line in another table stays, line endings are kept). Text that is not readable or lacks the key raises `ReleaseError`.
 
-Source: `tools/release.py:241-276`.
+Source: `tools/release.py:245-280`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -116,7 +116,7 @@ Source: `tools/release.py:241-276`.
 
 Returns the version of the package in the text of `uv.lock`, found by normalised name; `"not found"` when the lock has no such package or no packages; text that is not TOML raises `ReleaseError`.
 
-Source: docstring of `lock_version`, `tools/release.py:279-290`.
+Source: docstring of `lock_version`, `tools/release.py:283-294`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -128,7 +128,7 @@ Source: docstring of `lock_version`, `tools/release.py:279-290`.
 
 Guards V1 and V2: the three versions must be equal, and the change log's newest entry must be that version; otherwise `ReleaseError` naming the values (V1) or the entry (V2).
 
-Source: docstring of `check_versions`, `tools/release.py:293-309`.
+Source: docstring of `check_versions`, `tools/release.py:297-313`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -141,7 +141,7 @@ Source: docstring of `check_versions`, `tools/release.py:293-309`.
 
 `read_file` returns a file's text, or raises `ReleaseError` naming the file. `write_atomic` writes through a temporary file and keeps the file's mode; a failure leaves the file and no temporary file.
 
-Source: docstrings of both, `tools/release.py:312-329`.
+Source: docstrings of both, `tools/release.py:316-333`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -154,7 +154,7 @@ Source: docstrings of both, `tools/release.py:312-329`.
 
 Refreshes `uv.lock` with `uv lock --offline`; a missing `uv` or a failing command raises `ReleaseError` (with the command's last output line).
 
-Source: docstring of `run_lock`, `tools/release.py:332-352`.
+Source: docstring of `run_lock`, `tools/release.py:336-356`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -166,7 +166,7 @@ Source: docstring of `run_lock`, `tools/release.py:332-352`.
 
 Refuses a folder that is not a git repository, `main` or a detached head, and modified tracked files (staged changes included); untracked files do not stop a release.
 
-Source: docstring of `check_git`, `tools/release.py:355-374`.
+Source: docstring of `check_git`, `tools/release.py:359-378`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -181,7 +181,7 @@ Source: docstring of `check_git`, `tools/release.py:355-374`.
 
 Checks everything and computes the new text of each file without writing: git state, the three versions and the change log (V1, V2), the summary, the date, the new version and the entry.
 
-Source: docstring of `prepare`, `tools/release.py:377-414`.
+Source: docstring of `prepare`, `tools/release.py:381-418`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -195,7 +195,7 @@ Source: docstring of `prepare`, `tools/release.py:377-414`.
 
 Writes the three files, then refreshes the lock; if any step fails every file already written, including a lock that was changed before the failure, is restored and the error is raised.
 
-Source: docstring of `apply`, `tools/release.py:417-437`.
+Source: docstring of `apply`, `tools/release.py:421-441`.
 
 | case | given | expected | effects | tests | note |
 | ---- | ----- | -------- | ------- | ----- | ---- |
@@ -209,7 +209,7 @@ Source: docstring of `apply`, `tools/release.py:417-437`.
 
 The report printed after a dry run ("release (dry run, nothing written)", "would change") or an applied release ("changed", plus a "next: review with git diff, then commit" line): the versions, the bump, the date, the files and the new entry.
 
-Source: docstring of `describe`, `tools/release.py:440-457`.
+Source: docstring of `describe`, `tools/release.py:444-461`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -220,7 +220,7 @@ Source: docstring of `describe`, `tools/release.py:440-457`.
 
 Options: `--summary FILE` (required), `--bump` (`major`, `minor`, `patch`; default `minor`), `--date` (default today, UTC), `--repo` (default the project root), `--apply` (default a dry run). A bad argument exits with status 2.
 
-Source: `tools/release.py:460-478`.
+Source: `tools/release.py:464-482`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -234,7 +234,7 @@ Source: `tools/release.py:460-478`.
 
 Runs the script and returns the exit status: a `ReleaseError`, a snapshot-tool error or an `OSError` prints one line `release: …` and gives status 1; otherwise the report is printed and the status is 0. Run as a script it exits with that status.
 
-Source: docstring of `main`, `tools/release.py:481-499`.
+Source: docstring of `main`, `tools/release.py:485-503`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |

@@ -4,7 +4,7 @@ Every error derives from `SiteError`, itself a `UserError`, so its keyword argum
 
 ## `SECONDS_PER_MINUTE`, `SECONDS_PER_HOUR`, `SECONDS_PER_DAY`, `NUMBER_RULE`, `CONTACT_RULE` `(constant)`
 
-Source: `src/aoc_framework/site/errors.py:13-23`.
+Source: `src/aoc_framework/site/errors.py:17-27`.
 
 | case | expected | tests | note |
 | ---- | -------- | ----- | ---- |
@@ -16,7 +16,7 @@ Source: `src/aoc_framework/site/errors.py:13-23`.
 
 Shows a time in its largest units, rounded up to whole seconds, never negative.
 
-Source: docstring of `format_remaining`, `src/aoc_framework/site/errors.py:26-47`.
+Source: docstring of `format_remaining`, `src/aoc_framework/site/errors.py:30-51`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -31,7 +31,7 @@ Source: docstring of `format_remaining`, `src/aoc_framework/site/errors.py:26-47
 
 The base class of all site errors.
 
-Source: `src/aoc_framework/site/errors.py:50-51`.
+Source: `src/aoc_framework/site/errors.py:54-55`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -43,7 +43,7 @@ Source: `src/aoc_framework/site/errors.py:50-51`.
 
 A setting was given an unacceptable value. The message names the setting, shows the value shortened and states the rule: the contact rule for `contact_email`, the number rule otherwise. Attributes: `setting`, `value`.
 
-Source: docstring of `InvalidSettingError`, `src/aoc_framework/site/errors.py:54-74`.
+Source: docstring of `InvalidSettingError`, `src/aoc_framework/site/errors.py:58-78`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -56,7 +56,7 @@ Source: docstring of `InvalidSettingError`, `src/aoc_framework/site/errors.py:54
 
 A settings file is damaged and was not changed; the message names the file and the fix (`repair_settings`, or delete the file). Attribute: `path`.
 
-Source: docstring of `SettingsFileDamagedError`, `src/aoc_framework/site/errors.py:77-92`.
+Source: docstring of `SettingsFileDamagedError`, `src/aoc_framework/site/errors.py:81-96`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -67,7 +67,7 @@ Source: docstring of `SettingsFileDamagedError`, `src/aoc_framework/site/errors.
 
 A puzzle that has not opened was requested; the message names the puzzle and the time left, and says no request was made. Attributes: `year`, `day`, `remaining`.
 
-Source: docstring of `PuzzleNotUnlockedError`, `src/aoc_framework/site/errors.py:95-115`.
+Source: docstring of `PuzzleNotUnlockedError`, `src/aoc_framework/site/errors.py:99-119`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -79,7 +79,7 @@ Source: docstring of `PuzzleNotUnlockedError`, `src/aoc_framework/site/errors.py
 
 The site asks for a wait that does not fit in the limit. Attributes: `remaining`, `limit`.
 
-Source: docstring of `SubmissionTooSoonError`, `src/aoc_framework/site/errors.py:118-136`.
+Source: docstring of `SubmissionTooSoonError`, `src/aoc_framework/site/errors.py:122-140`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -91,7 +91,7 @@ Source: docstring of `SubmissionTooSoonError`, `src/aoc_framework/site/errors.py
 
 A value was refused before anything was sent; the message never holds the value. Attribute: `reason`.
 
-Source: docstring of `SubmissionRejectedError`, `src/aoc_framework/site/errors.py:139-152`.
+Source: docstring of `SubmissionRejectedError`, `src/aoc_framework/site/errors.py:143-156`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -103,7 +103,7 @@ Source: docstring of `SubmissionRejectedError`, `src/aoc_framework/site/errors.p
 
 A submission failed before the site could judge it. With no status the connection failed and the reason (or "no reply") is named; otherwise the HTTP status is. Attributes: `status`, `reason`.
 
-Source: docstring of `SubmissionRequestError`, `src/aoc_framework/site/errors.py:155-179`.
+Source: docstring of `SubmissionRequestError`, `src/aoc_framework/site/errors.py:159-183`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -116,7 +116,7 @@ Source: docstring of `SubmissionRequestError`, `src/aoc_framework/site/errors.py
 
 The package name or version cannot be used in the identification. Attributes: `source`, `reason`.
 
-Source: docstring of `ProjectIdentityError`, `src/aoc_framework/site/errors.py:182-193`.
+Source: docstring of `ProjectIdentityError`, `src/aoc_framework/site/errors.py:186-197`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |

@@ -7,8 +7,12 @@ raises before anything is written, and no result or message shows a token.
 
 from __future__ import annotations
 
+# Standard libraries
 from typing import TYPE_CHECKING, cast
 
+# Third-party packages
+# None
+# Local application
 from aoc_framework.users.accounts import (
     AccountsFile,
     Entry,

@@ -4,7 +4,7 @@
 
 The file name `accounts.json`, the format number `1`, the two top-level keys and the names of the two old files used in a damaged-file message.
 
-Source: `src/aoc_framework/users/accounts.py:40-43`.
+Source: `src/aoc_framework/users/accounts.py:44-47`.
 
 | case | expected | tests | note |
 | ---- | -------- | ----- | ---- |
@@ -14,7 +14,7 @@ Source: `src/aoc_framework/users/accounts.py:40-43`.
 
 Returns whether the entry has a recorded Advent of Code account (the three record fields are all present).
 
-Source: docstring of `is_verified`, `src/aoc_framework/users/accounts.py:57-59`.
+Source: docstring of `is_verified`, `src/aoc_framework/users/accounts.py:61-63`.
 
 | case | entry | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -25,7 +25,7 @@ Source: docstring of `is_verified`, `src/aoc_framework/users/accounts.py:57-59`.
 
 Returns the entry's recorded account, with `wait_limit` if set, or `None`.
 
-Source: docstring of `account_of`, `src/aoc_framework/users/accounts.py:62-72`.
+Source: docstring of `account_of`, `src/aoc_framework/users/accounts.py:66-76`.
 
 | case | entry | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -37,7 +37,7 @@ Source: docstring of `account_of`, `src/aoc_framework/users/accounts.py:62-72`.
 
 Refuses a non-empty token that another entry already holds.
 
-Source: docstring of `require_unused_token`, `src/aoc_framework/users/accounts.py:75-84`.
+Source: docstring of `require_unused_token`, `src/aoc_framework/users/accounts.py:79-88`.
 
 | case | entries | name | token | expected | tests | note |
 | ---- | ------- | ---- | ----- | -------- | ----- | ---- |
@@ -50,7 +50,7 @@ Source: docstring of `require_unused_token`, `src/aoc_framework/users/accounts.p
 
 Refuses an account id that an entry other than `name` already holds; the entries are checked in name order.
 
-Source: docstring of `require_free_account`, `src/aoc_framework/users/accounts.py:87-97`.
+Source: docstring of `require_free_account`, `src/aoc_framework/users/accounts.py:91-101`.
 
 | case | entries | name | account_id | expected | tests | note |
 | ---- | ------- | ---- | ---------- | -------- | ----- | ---- |
@@ -63,7 +63,7 @@ Source: docstring of `require_free_account`, `src/aoc_framework/users/accounts.p
 
 Merges the old token map and account records into combined entries: every name in `tokens` becomes an entry (an empty token stays an entry that needs a sign-in) and its record supplies the account fields and `wait_limit`; a record with no token entry is not carried.
 
-Source: docstring of `build_entries`, `src/aoc_framework/users/accounts.py:100-112`.
+Source: docstring of `build_entries`, `src/aoc_framework/users/accounts.py:104-116`.
 
 | case | tokens | records | expected | tests | note |
 | ---- | ------ | ------- | -------- | ----- | ---- |
@@ -75,7 +75,7 @@ Source: docstring of `build_entries`, `src/aoc_framework/users/accounts.py:100-1
 
 Describes the file `accounts.json` in the private data folder; nothing is read or created yet.
 
-Source: docstring of `AccountsFile.__init__`, `src/aoc_framework/users/accounts.py:125-133`.
+Source: docstring of `AccountsFile.__init__`, `src/aoc_framework/users/accounts.py:129-137`.
 
 | case | directory | lock | expected | tests | note |
 | ---- | --------- | ---- | -------- | ----- | ---- |
@@ -85,7 +85,7 @@ Source: docstring of `AccountsFile.__init__`, `src/aoc_framework/users/accounts.
 
 Holds the shared lock for a block; a read inside the block migrates without trying to take it again.
 
-Source: docstring of `AccountsFile.locked`, `src/aoc_framework/users/accounts.py:135-151`. Locking itself is `JsonStore.locked` (see `behavior/src/aoc_framework/users/store_core.md`).
+Source: docstring of `AccountsFile.locked`, `src/aoc_framework/users/accounts.py:139-155`. Locking itself is `JsonStore.locked` (see `behavior/src/aoc_framework/users/store_core.md`).
 
 | case | given | expected | effects | tests | note |
 | ---- | ----- | -------- | ------- | ----- | ---- |
@@ -99,7 +99,7 @@ Source: docstring of `AccountsFile.locked`, `src/aoc_framework/users/accounts.py
 
 Reads the entries; the first read creates the combined file from the old files when only those exist.
 
-Source: docstring of `AccountsFile.read`, `src/aoc_framework/users/accounts.py:153-173`; the private `_old_files_exist`, `_old_entries`, `_migrate`, `_require_combinable`, `_use_old_files` and `_warn_and_use` are folded into the rows. Old files are read by `LegacyTokens` and `LegacyAccounts` (see `behavior/src/aoc_framework/users/legacy.md`); writing is `JsonStore.write`.
+Source: docstring of `AccountsFile.read`, `src/aoc_framework/users/accounts.py:157-177`; the private `_old_files_exist`, `_old_entries`, `_migrate`, `_require_combinable`, `_use_old_files` and `_warn_and_use` are folded into the rows. Old files are read by `LegacyTokens` and `LegacyAccounts` (see `behavior/src/aoc_framework/users/legacy.md`); writing is `JsonStore.write`.
 
 | case | given | expected | effects | tests | note |
 | ---- | ----- | -------- | ------- | ----- | ---- |
@@ -127,7 +127,7 @@ Source: docstring of `AccountsFile.read`, `src/aoc_framework/users/accounts.py:1
 
 Writes the entries as one atomic replace of `accounts.json` (inherited `JsonStore.write`; the wrapper is added by `_document`).
 
-Source: `AccountsFile._document`, `src/aoc_framework/users/accounts.py:223-225`; `JsonStore.write` in `behavior/src/aoc_framework/users/store_core.md`.
+Source: `AccountsFile._document`, `src/aoc_framework/users/accounts.py:227-229`; `JsonStore.write` in `behavior/src/aoc_framework/users/store_core.md`.
 
 | case | given | expected | effects | tests | note |
 | ---- | ----- | -------- | ------- | ----- | ---- |
@@ -140,7 +140,7 @@ Source: `AccountsFile._document`, `src/aoc_framework/users/accounts.py:223-225`;
 
 Private; called by `JsonStore.read` with the decoded document. Checks the top-level keys, the format number and every entry, and keeps unknown keys.
 
-Source: `src/aoc_framework/users/accounts.py:227-264`; `_check_entry` and `_require_unique` are folded into the rows.
+Source: `src/aoc_framework/users/accounts.py:231-268`; `_check_entry` and `_require_unique` are folded into the rows.
 
 | case | raw | expected | tests | note |
 | ---- | --- | -------- | ----- | ---- |

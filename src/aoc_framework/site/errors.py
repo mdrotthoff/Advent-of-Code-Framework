@@ -7,9 +7,13 @@ fix, and never show a token or a submitted answer: a value that is passed in is
 shortened before it is shown.
 """
 
+# Standard libraries
 import math
 from datetime import timedelta
 
+# Third-party packages
+# None
+# Local application
 from aoc_framework.users.errors import UserError, shorten
 
 SECONDS_PER_MINUTE = 60

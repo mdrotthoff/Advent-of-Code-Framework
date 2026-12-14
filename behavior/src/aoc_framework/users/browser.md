@@ -4,7 +4,7 @@
 
 The error a driver session raises when its browser window is gone.
 
-Source: docstring of `BrowserGoneError`, `src/aoc_framework/users/browser.py:27-37`.
+Source: docstring of `BrowserGoneError`, `src/aoc_framework/users/browser.py:34-44`.
 
 | case | message | expected | tests | note |
 | ---- | ------- | -------- | ----- | ---- |
@@ -14,7 +14,7 @@ Source: docstring of `BrowserGoneError`, `src/aoc_framework/users/browser.py:27-
 
 Says whether the file starts with `#!` (a script) rather than being a program.
 
-Source: docstring of `is_launcher_script`, `src/aoc_framework/users/browser.py:40-53`.
+Source: docstring of `is_launcher_script`, `src/aoc_framework/users/browser.py:47-60`.
 
 | case | path | expected | tests | note |
 | ---- | ---- | -------- | ----- | ---- |
@@ -28,7 +28,7 @@ Source: docstring of `is_launcher_script`, `src/aoc_framework/users/browser.py:4
 
 Says whether the resolved path belongs to a snap package: either the snap launcher itself or anything below the snap folder.
 
-Source: docstring of `is_snap_executable`, `src/aoc_framework/users/browser.py:56-77`.
+Source: docstring of `is_snap_executable`, `src/aoc_framework/users/browser.py:63-84`.
 
 | case | path | snap_root | snapd | expected | tests | note |
 | ---- | ---- | --------- | ----- | -------- | ----- | ---- |

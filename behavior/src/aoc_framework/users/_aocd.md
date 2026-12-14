@@ -4,7 +4,7 @@
 
 Importing the gateway configures aocd before aocd is first imported, then exports the few aocd names the package needs.
 
-Source: module docstring (research R-02, FR-002, FR-018), `src/aoc_framework/users/_aocd.py:15-38`.
+Source: module docstring (research R-02, FR-002, FR-018), `src/aoc_framework/users/_aocd.py:22-45`.
 
 | case | given | expected | effects | tests | note |
 | ---- | ----- | -------- | ------- | ----- | ---- |

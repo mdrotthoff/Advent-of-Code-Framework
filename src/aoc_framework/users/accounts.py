@@ -10,11 +10,15 @@ but never repaired or overwritten (FR-006 of feature 001).
 
 from __future__ import annotations
 
+# Standard libraries
 import contextlib
 import logging
 import threading
 from typing import TYPE_CHECKING, NotRequired, TypedDict, cast
 
+# Third-party packages
+# None
+# Local application
 from aoc_framework.users.errors import (
     AccountAlreadyRegisteredError,
     DamagedTokenFileError,

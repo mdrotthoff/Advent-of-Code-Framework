@@ -1,5 +1,12 @@
 """Caching of Advent of Code site pages (extension layer over aocd)."""
 
+# Standard libraries
+# None
+
+# Third-party packages
+# None
+
+# Local application
 from aoc_framework.cache.errors import (
     CacheDirectoryError,
     CacheError,

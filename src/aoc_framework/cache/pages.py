@@ -15,9 +15,13 @@ page's own, so a page for another puzzle can never be published under this one.
 
 from __future__ import annotations
 
+# Standard libraries
 from copy import copy
 from typing import TYPE_CHECKING, Protocol
 
+# Third-party packages
+# None
+# Local application
 from aoc_framework.cache.errors import PageNotRecognisedError
 from aoc_framework.users._aocd import ExampleParserError, Page
 

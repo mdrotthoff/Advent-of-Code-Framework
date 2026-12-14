@@ -17,6 +17,7 @@ Exit status: 0 on success (the snapshot path is printed), 1 on a finding, an exi
 folder or an unreadable file (one line names the problem), 2 on a bad argument.
 """
 
+# Standard libraries
 import argparse
 import contextlib
 import datetime as dt
@@ -28,6 +29,12 @@ import subprocess
 import sys
 from collections.abc import Generator, Iterator, Sequence
 from pathlib import Path
+
+# Third-party packages
+# None
+
+# Local application
+# None
 
 SESSION_STATE = Path("local") / "session-state"
 STAMP_FORMAT = "%Y%m%dT%H%M%SZ"

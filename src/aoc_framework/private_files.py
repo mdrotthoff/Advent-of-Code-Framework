@@ -16,10 +16,17 @@ upstream aocd library writes its answers, solved pages, and submit record with
 writes atomic and owner-only without overriding any of its methods.
 """
 
+# Standard libraries
 import contextlib
 import os
 import tempfile
 from pathlib import Path
+
+# Third-party packages
+# None
+
+# Local application
+# None
 
 PRIVATE_DIR_MODE = 0o700
 PRIVATE_FILE_MODE = 0o600

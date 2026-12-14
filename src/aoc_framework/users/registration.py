@@ -8,10 +8,14 @@ write. Nothing here holds a token in a result.
 
 from __future__ import annotations
 
+# Standard libraries
 from dataclasses import dataclass
 from enum import StrEnum, auto
 from typing import TYPE_CHECKING
 
+# Third-party packages
+# None
+# Local application
 from aoc_framework.users.accounts import Entry, account_of, is_verified
 from aoc_framework.users.errors import (
     DuplicateTokenError,
