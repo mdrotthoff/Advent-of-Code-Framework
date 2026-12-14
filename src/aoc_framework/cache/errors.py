@@ -7,7 +7,7 @@ fix, quote no page text, and never show a token: an account id (which a caller c
 mix up with a token) is shortened before it is shown.
 """
 
-lazy from pathlib import Path
+from pathlib import Path
 
 from aoc_framework.users.errors import UserError, shorten
 

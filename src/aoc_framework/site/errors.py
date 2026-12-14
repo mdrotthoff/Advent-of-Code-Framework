@@ -8,7 +8,7 @@ shortened before it is shown.
 """
 
 import math
-lazy from datetime import timedelta
+from datetime import timedelta
 
 from aoc_framework.users.errors import UserError, shorten
 

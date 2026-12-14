@@ -41,11 +41,11 @@ import urllib.error
 import urllib.parse
 import urllib.request
 import zipfile
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from html.parser import HTMLParser
 from io import BytesIO
 from pathlib import Path
-lazy from collections.abc import Callable, Mapping, Sequence
 
 TIMEOUT = 30.0
 GITHUB_HOST = "github.com"

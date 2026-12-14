@@ -5,6 +5,8 @@ that user, records which account its token belongs to the first time it is verif
 never exposes its token (FR-002, FR-003, FR-007, FR-018, FR-020).
 """
 
+from __future__ import annotations
+
 import re
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Self
@@ -21,9 +23,9 @@ from aoc_framework.users.store import (
     ACCOUNT_ID_PATTERN,
     PROVIDERS,
     AccountRecord,
+    AccountStore,
     describe_record,
 )
-lazy from aoc_framework.users.store import AccountStore
 
 if TYPE_CHECKING:
     from collections.abc import Callable

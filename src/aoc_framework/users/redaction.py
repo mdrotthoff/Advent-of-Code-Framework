@@ -6,6 +6,8 @@ provides the logging filter that masks tokens in records emitted by the upstream
 ``aocd`` library, which logs raw tokens.
 """
 
+from __future__ import annotations
+
 import logging
 import threading
 from typing import TYPE_CHECKING

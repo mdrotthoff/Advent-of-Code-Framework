@@ -12,7 +12,7 @@ Like ``policy``, this module imports only the standard library (research R-08).
 import math
 import threading
 import time
-lazy from collections.abc import Callable
+from collections.abc import Callable
 
 
 def _real_sleep(seconds: float) -> None:

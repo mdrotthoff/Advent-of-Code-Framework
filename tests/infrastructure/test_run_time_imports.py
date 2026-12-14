@@ -1,8 +1,8 @@
 """Unit tests: a lint exception for a run-time import states its reason (FR-006).
 
-A name that a public annotation needs is imported at run time (``lazy from`` needs no
-exception at all). Should a ``# noqa: TC00x`` ever be needed, it carries its reason on
-the same line. The scan reads ``src/aoc_framework`` and honours ``REPOSITORY_ROOT``.
+A name that a public annotation needs is imported at run time, because the annotation
+tests resolve it with ``typing.get_type_hints``; Ruff would move such an import under
+``TYPE_CHECKING``, so it carries ``# noqa: TC00x`` and its reason on the same line. The scan reads ``src/aoc_framework`` and honours ``REPOSITORY_ROOT``.
 """
 
 import re

@@ -13,6 +13,8 @@ so nothing is sliced or matched textually and every result passes an HTML parser
 page's own, so a page for another puzzle can never be published under this one.
 """
 
+from __future__ import annotations
+
 from copy import copy
 from typing import TYPE_CHECKING, Protocol
 

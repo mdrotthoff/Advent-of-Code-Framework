@@ -8,6 +8,8 @@ cookie file of the profile it created, and deletes the profile. The owner's own
 browser profile is never opened. No browser library is imported here.
 """
 
+from __future__ import annotations
+
 import contextlib
 import logging
 import shutil
@@ -16,9 +18,9 @@ import subprocess
 import sys
 import tempfile
 import time
+from collections.abc import Callable
 from pathlib import Path
 from typing import TYPE_CHECKING
-lazy from collections.abc import Callable
 
 from aoc_framework.users import browser
 from aoc_framework.users.browser import (
@@ -82,7 +84,7 @@ def read_session_cookie(profile: Path) -> str | None:
             if (profile / name).is_file():
                 shutil.copyfile(profile / name, scratch / name)
         return _query_cookie(database=scratch / COOKIE_FILE)
-    except OSError, sqlite3.Error:
+    except (OSError, sqlite3.Error):
         return None
     finally:
         shutil.rmtree(scratch, ignore_errors=True)

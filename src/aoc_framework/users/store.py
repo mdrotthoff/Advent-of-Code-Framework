@@ -13,6 +13,8 @@ record checks) live in :mod:`aoc_framework.users.store_core` and are re-exported
 so existing imports from this module keep working.
 """
 
+from __future__ import annotations
+
 from typing import TYPE_CHECKING, cast
 
 from aoc_framework.users.accounts import (

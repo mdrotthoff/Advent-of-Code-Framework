@@ -98,7 +98,7 @@ def find_checkout_root(start: Path | None = None) -> Path | None:
     try:
         text = (root / PROJECT_MARKER).read_text(encoding="utf-8")
         project = tomllib.loads(text).get("project")
-    except OSError, UnicodeDecodeError, tomllib.TOMLDecodeError:
+    except (OSError, UnicodeDecodeError, tomllib.TOMLDecodeError):
         return None
     if isinstance(project, dict) and project.get("name") == _about.NAME:
         return root
@@ -152,7 +152,7 @@ def _is_json_object(path: Path) -> bool:
     """Tell whether ``path`` holds a JSON object."""
     try:
         return isinstance(json.loads(path.read_text(encoding="utf-8")), dict)
-    except OSError, UnicodeDecodeError, ValueError:
+    except (OSError, UnicodeDecodeError, ValueError):
         return False
 
 

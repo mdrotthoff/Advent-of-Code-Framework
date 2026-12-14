@@ -4,8 +4,13 @@ Every error derives from :class:`UserError`. Messages state the user (when known
 the cause, and the fix, and show a token only in its masked form.
 """
 
+from __future__ import annotations
+
+from collections.abc import (
+    Mapping,  # noqa: TC003  # a public annotation names it
+    Sequence,  # noqa: TC003  # a public annotation names it
+)
 from typing import TYPE_CHECKING
-lazy from collections.abc import Mapping, Sequence
 
 from aoc_framework.users.redaction import mask_token
 

@@ -7,11 +7,11 @@ does. The rule is a pure function: no file, no network, no token.
 
 import re
 import unicodedata
-lazy from collections.abc import Collection
+from collections.abc import Collection
 
 from aoc_framework.users.errors import NameNotDerivableError
+from aoc_framework.users.models import AccountDetails
 from aoc_framework.users.store import MAX_NAME_LENGTH, PROVIDERS
-lazy from aoc_framework.users.models import AccountDetails
 
 SUPPORTED_PROVIDERS = PROVIDERS - {"unknown"}
 GENERIC_SLUG = "account"

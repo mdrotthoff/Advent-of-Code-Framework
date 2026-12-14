@@ -5,6 +5,8 @@ shared lock, so an entry is never left half changed (feature 004, FR-016). A ref
 raises before anything is written, and no result or message shows a token.
 """
 
+from __future__ import annotations
+
 from typing import TYPE_CHECKING, cast
 
 from aoc_framework.users.accounts import (

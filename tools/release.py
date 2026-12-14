@@ -36,9 +36,9 @@ import shutil
 import subprocess
 import sys
 import tomllib
+from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
-lazy from collections.abc import Sequence
 
 from tools import session_snapshot
 
@@ -431,7 +431,7 @@ def apply(*, release: Release, repo: Path) -> None:
             written.append(name)
         written.append(LOCK_FILE)
         run_lock(repo=repo)
-    except ReleaseError, OSError:
+    except (ReleaseError, OSError):
         for name in reversed(written):
             write_atomic(path=repo / name, text=originals[name])
         raise

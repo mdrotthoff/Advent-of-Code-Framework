@@ -17,6 +17,8 @@ which imports this module (research R-08). The settings and identification modul
 imported inside the functions that need them.
 """
 
+from __future__ import annotations
+
 from typing import TYPE_CHECKING, cast
 
 from aoc_framework.site.gate import RequestGate

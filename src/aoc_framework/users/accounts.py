@@ -8,6 +8,8 @@ FR-016). Nothing here prints or logs a token, and a damaged file is reported by 
 but never repaired or overwritten (FR-006 of feature 001).
 """
 
+from __future__ import annotations
+
 import contextlib
 import logging
 import threading
@@ -170,7 +172,7 @@ class AccountsFile(JsonStore[Entry]):
         try:
             with self.locked():
                 return self._migrate()
-        except LockTimeoutError, OSError:
+        except (LockTimeoutError, OSError):
             return self._use_old_files()
 
     def _old_files_exist(self) -> bool:
@@ -195,7 +197,7 @@ class AccountsFile(JsonStore[Entry]):
         try:
             self.write(entries)
             written = JsonStore.read(self)
-        except OSError, DamagedTokenFileError:
+        except (OSError, DamagedTokenFileError):
             self.path.unlink(missing_ok=True)
             return self._warn_and_use(entries=entries)
         if written != entries:

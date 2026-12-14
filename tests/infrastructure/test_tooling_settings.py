@@ -125,3 +125,37 @@ def test_no_ignore_excuses_annotations_or_docstrings_of_tests(
 
     # Assert
     assert excused == []
+
+
+@pytest.mark.infrastructure
+def test_the_ruff_target_is_the_oldest_supported_version(
+    repository_root: Path,
+) -> None:
+    """Show that the ruff target is the oldest supported version (``py313``).
+
+    At ``py314`` and ``py315`` the formatter would strip the parentheses of an
+    ``except (A, B):`` clause, which 3.13 needs.
+    """
+    # Act
+    ruff = project(root=repository_root)["tool"]["ruff"]
+
+    # Assert
+    assert ruff["target-version"] == "py313"
+
+
+@pytest.mark.infrastructure
+def test_the_test_trees_are_excluded_from_ruff_only_for_now(
+    repository_root: Path,
+) -> None:
+    """Show that the whole ``tests`` tree is excluded from ruff, even by name.
+
+    This is interim (features 014-004 to 014-006): the tests still use the newer
+    syntax and give errors at ``py313``. The explicit run of the gate lints the new
+    guard files with ``--no-force-exclude``.
+    """
+    # Act
+    ruff = project(root=repository_root)["tool"]["ruff"]
+
+    # Assert
+    assert "tests" in ruff["extend-exclude"]
+    assert ruff["force-exclude"] is True

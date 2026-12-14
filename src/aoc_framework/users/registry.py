@@ -8,11 +8,15 @@ Code, so they are not exported from ``aoc_framework.users``; tests and the store
 them. Only :func:`check_token` and a user's first puzzle contact the site (FR-015).
 """
 
+from __future__ import annotations
+
 import contextlib
 import shutil
+from collections.abc import (
+    Generator,  # noqa: TC003  # a public annotation names it
+)
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
-lazy from collections.abc import Generator
 
 from aoc_framework.users import paths
 from aoc_framework.users._aocd import DeadTokenError, aocd_get_owner
@@ -30,6 +34,9 @@ from aoc_framework.users.models import (
     OwnerLookup,
     verify_token,
 )
+from aoc_framework.users.registration import (
+    AlignResult,  # noqa: TC001  # a public annotation names it
+)
 from aoc_framework.users.store import (
     ACCOUNT_ID_PATTERN,
     AccountStore,
@@ -37,7 +44,6 @@ from aoc_framework.users.store import (
     TokenStore,
     validate_name,
 )
-lazy from aoc_framework.users.registration import AlignResult
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
@@ -222,7 +228,7 @@ def _matches(entries: Mapping[str, Entry], name: str) -> bool:
     """Return whether ``name`` is the name derived from its entry's account."""
     try:
         return derived_name_of(entries=entries, name=name) == name
-    except NeedsSignInError, NameNotDerivableError:
+    except (NeedsSignInError, NameNotDerivableError):
         return False
 
 

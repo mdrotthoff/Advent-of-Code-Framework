@@ -10,11 +10,11 @@ value. A dry run only reads: it takes no lock and creates nothing.
 import json
 import logging
 import os
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 from datetime import UTC, datetime
+from pathlib import Path
 from typing import cast
-lazy from collections.abc import Callable, Iterator
-lazy from pathlib import Path
 
 from aoc_framework.private_files import (
     PRIVATE_FILE_MODE,
@@ -109,7 +109,7 @@ def _decode(raw: bytes) -> dict[str, object] | None:
     """Return the JSON object in ``raw``, or ``None`` when it is anything else."""
     try:
         data = json.loads(raw.decode("utf-8"))
-    except UnicodeDecodeError, json.JSONDecodeError:
+    except (UnicodeDecodeError, json.JSONDecodeError):
         return None
     return cast("dict[str, object]", data) if isinstance(data, dict) else None
 

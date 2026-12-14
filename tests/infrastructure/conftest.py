@@ -210,6 +210,18 @@ def support_scanner() -> ModuleType:
 
 
 @pytest.fixture
+def source_scanner() -> ModuleType:
+    """Load the source scanner (``source_scanner.py`` of this folder) by path."""
+    path = HERE / "source_scanner.py"
+    spec = importlib.util.spec_from_file_location("source_scanner_under_test", path)
+    assert spec is not None
+    assert spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+@pytest.fixture
 def behavior_scanner() -> ModuleType:
     """Load the behavior scanner (``behavior_scanner.py`` of this folder) by path."""
     path = HERE / "behavior_scanner.py"
