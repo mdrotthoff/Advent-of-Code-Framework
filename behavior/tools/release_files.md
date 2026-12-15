@@ -138,13 +138,14 @@ Source: docstring of `fetch`, `tools/release_files.py:235-250`.
 
 ## `read_project(repo)`, `tag_on_remote(repo, remote, tag)`, `out_dir(arguments)`
 
-`read_project` returns the distribution name and the GitHub `owner/name` from the project file's repository address. `tag_on_remote` tells whether the remote lists the tag (read-only `git ls-remote`). `out_dir` gives the folder of the version's files: `--out` if given, else `local/release-files/<version>` under the repository.
+`read_project` returns the distribution name and the GitHub `owner/name` from the project file's repository address. `tag_on_remote` tells whether the remote lists the tag (read-only `git ls-remote`); a remote that does not answer within `TIMEOUT` counts as not listing it. `out_dir` gives the folder of the version's files: `--out` if given, else `local/release-files/<version>` under the repository.
 
 Source: `tools/release_files.py:253-277`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
 | tag_missing | a tag not on the remote | `prepare` refuses | test_prepare_refuses_when_the_tag_is_not_on_origin | error |
+| remote_hangs | `git ls-remote` runs past `TIMEOUT` | `False`, without waiting for it to end | test_a_hanging_ls_remote_counts_as_a_tag_that_is_not_listed | edge |
 | given_folder | `--out` | files are written there | test_prepare_writes_to_the_given_folder | happy |
 | default_folder | no `--out` | `local/release-files/<version>` | test_prepare_downloads_checks_and_prints_the_upload_command | happy |
 

@@ -27,6 +27,7 @@ import shutil
 import stat
 import subprocess
 import sys
+import threading
 from collections.abc import Generator, Iterator, Sequence
 from pathlib import Path
 
@@ -56,6 +57,8 @@ REFUSED_NAMES = frozenset(
 DATA_FOLDER_VARIABLE = "AOC_FRAMEWORK_DATA_DIR"
 PRIVATE_DIR_MODE = 0o700
 PRIVATE_FILE_MODE = 0o600
+GIT_TIMEOUT = 120.0  # seconds a single git command may run (``run_git``)
+STREAM_TIMEOUT = 300.0  # seconds a streamed git command may run (``stream_git``)
 # The patterns of docs/session-handoff.md, shared with the history audit. The hashes of
 # ``uv.lock`` are written ``hash = "sha256:<hex>"`` and appear in patches whenever the
 # lock changes: only those 64 characters are exempt, so a secret behind a bare
@@ -358,7 +361,8 @@ def stream_git(
         An iterator over the lines of standard output, newline included.
 
     Raises:
-        SnapshotError: If git exits with a non-zero status after the block.
+        SnapshotError: If git exits with a non-zero status after the block, or runs
+            longer than ``STREAM_TIMEOUT`` seconds (it is then killed).
     """
     child = subprocess.Popen(  # noqa: S603  # fixed git arguments, no shell
         [*git_command(repo=repo), *args],
@@ -370,14 +374,29 @@ def stream_git(
     if stream is None:  # pragma: no cover  # PIPE always gives a stream
         message = "git gave no output stream"
         raise SnapshotError(message)
+    timed_out = threading.Event()
+
+    def give_up() -> None:
+        """Kill the child once it has run too long; the stream then ends."""
+        timed_out.set()
+        child.kill()
+
+    # A timer, because a blocked read of the pipe cannot be given a limit itself.
+    timer = threading.Timer(STREAM_TIMEOUT, give_up)
+    timer.daemon = True
+    timer.start()
     try:
         yield iter(stream.readline, b"")
     except BaseException:
         child.terminate()
         raise
     finally:
+        timer.cancel()
         stream.close()
         status = child.wait()
+    if timed_out.is_set():
+        message = f"git {args[0]} timed out after {STREAM_TIMEOUT:g} seconds"
+        raise SnapshotError(message)
     if status != 0:
         message = f"git {args[0]} failed"
         raise SnapshotError(message)
@@ -395,14 +414,20 @@ def run_git(repo: Path, args: Sequence[str], *, check: bool = True) -> bytes | N
         The standard output.
 
     Raises:
-        SnapshotError: If ``check`` is true and git fails.
+        SnapshotError: If ``check`` is true and git fails, or if git runs longer than
+            ``GIT_TIMEOUT`` seconds (whatever ``check`` is).
     """
-    done = subprocess.run(  # noqa: S603  # fixed git arguments, no shell
-        [*git_command(repo=repo), *args],
-        capture_output=True,
-        check=False,
-        env=git_environment(),
-    )
+    try:
+        done = subprocess.run(  # noqa: S603  # fixed git arguments, no shell
+            [*git_command(repo=repo), *args],
+            capture_output=True,
+            check=False,
+            env=git_environment(),
+            timeout=GIT_TIMEOUT,
+        )
+    except subprocess.TimeoutExpired as error:
+        message = f"git {args[0]} timed out after {GIT_TIMEOUT:g} seconds"
+        raise SnapshotError(message) from error
     if done.returncode != 0:
         if check:
             message = f"git {args[0]} failed"

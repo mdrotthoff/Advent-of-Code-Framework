@@ -152,7 +152,7 @@ Source: docstrings of both, `tools/release.py:316-333`.
 
 ## `run_lock(repo)`
 
-Refreshes `uv.lock` with `uv lock --offline`; a missing `uv` or a failing command raises `ReleaseError` (with the command's last output line).
+Refreshes `uv.lock` with `uv lock --offline`; a missing `uv`, a failing command (with its last output line) or a command that runs longer than `LOCK_TIMEOUT` (120 s) raises `ReleaseError`.
 
 Source: docstring of `run_lock`, `tools/release.py:336-356`.
 
@@ -160,6 +160,7 @@ Source: docstring of `run_lock`, `tools/release.py:336-356`.
 | ---- | ----- | -------- | ----- | ---- |
 | no_uv | `uv` not on the path | `ReleaseError` | test_a_missing_uv_is_reported | error |
 | failing | `uv lock` fails | `ReleaseError` with its last line | test_a_failing_uv_lock_is_reported_with_its_last_line | error |
+| hanging | `uv lock` runs past `LOCK_TIMEOUT` | `ReleaseError` "uv lock timed out", without waiting for it to end | test_a_hanging_uv_lock_is_reported_as_timed_out | error |
 | consistent_lock | an applied release | the lock file is consistent | test_apply_leaves_the_lock_file_consistent | happy |
 
 ## `check_git(repo)`

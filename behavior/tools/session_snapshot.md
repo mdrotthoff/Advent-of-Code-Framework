@@ -15,6 +15,7 @@ Source: `tools/session_snapshot.py:39-98`.
 | REFUSED_NAMES | files named like the account files, config, token map, token lock or credentials file are never read or copied | test_a_forbidden_path_is_refused | boundary |
 | DATA_FOLDER_VARIABLE | the variable `AOC_FRAMEWORK_DATA_DIR` names a folder that is never read | test_the_data_folder_variable_is_read_resolved | boundary |
 | PRIVATE_DIR_MODE, PRIVATE_FILE_MODE | folders 0700, files 0600 | test_the_modes_are_owner_only | boundary |
+| GIT_TIMEOUT, STREAM_TIMEOUT | a single git command may run 120 s, a streamed one 300 s | test_a_hanging_git_command_is_reported_as_timed_out | boundary |
 | PATTERNS | the six scan patterns: session cookie, GitLab token, GitHub token, private key, URL credentials, long hex string | test_each_pattern_matches_its_case | boundary |
 | EXPIRING | the text of `expiring.md`: what expires and how to reload it, with no secret | test_a_run_writes_the_layout_of_the_handoff_document | boundary |
 
@@ -127,7 +128,7 @@ Source: docstrings of both, `tools/session_snapshot.py:318-339`.
 
 ## `stream_git(repo, args, isolate_config=False)`
 
-A context manager that runs git and yields its standard output line by line as bytes, never held whole in memory; standard error is discarded (never a pipe, so it cannot fill and block). A non-zero exit raises `SnapshotError` when the block ends; leaving early or with an error terminates and reaps the child.
+A context manager that runs git and yields its standard output line by line as bytes, never held whole in memory; standard error is discarded (never a pipe, so it cannot fill and block). A non-zero exit raises `SnapshotError` when the block ends; leaving early or with an error terminates and reaps the child. A command that runs longer than `STREAM_TIMEOUT` is killed by a timer, its stream ends, and the block ends with `SnapshotError` "timed out"; the timer is cancelled when the block ends.
 
 Source: docstring of `stream_git`, `tools/session_snapshot.py:342-383`.
 
@@ -139,10 +140,12 @@ Source: docstring of `stream_git`, `tools/session_snapshot.py:342-383`.
 | big_stderr | a large standard error | does not block the stream | test_a_large_standard_error_does_not_block_the_stream | edge |
 | failing | a failing command | `SnapshotError` when the block ends | test_a_failing_command_raises_when_the_context_ends | error |
 | early_exit | leaving the block early | the child is terminated and reaped | test_leaving_the_context_early_terminates_and_reaps_the_child | edge |
+| hanging | a command that outlives `STREAM_TIMEOUT` | killed; `SnapshotError` "timed out" when the block ends | test_a_hanging_git_stream_is_killed_and_reported_as_timed_out | error |
+| timer_cleanup | a command that finishes in time | no timer thread is left running | test_a_finished_git_stream_leaves_no_timer_running | edge |
 
 ## `run_git(repo, args, check=True)`, `git_text(repo, args)`, `diff(repo, staged)`, `split_names(raw)`
 
-`run_git` runs git with fixed arguments and no `GIT_*` variables and returns the output; a failure raises `SnapshotError` ("git <command> failed") when `check` is true, else gives `None`. `git_text` returns the output as text with undecodable bytes replaced. `diff` returns the staged or unstaged patch without the data folder and `.env*` files. `split_names` splits NUL-separated output into names.
+`run_git` runs git with fixed arguments and no `GIT_*` variables and returns the output; a failure raises `SnapshotError` ("git <command> failed") when `check` is true, else gives `None`; a command that runs longer than `GIT_TIMEOUT` raises `SnapshotError` ("timed out") whatever `check` is. `git_text` returns the output as text with undecodable bytes replaced. `diff` returns the staged or unstaged patch without the data folder and `.env*` files. `split_names` splits NUL-separated output into names.
 
 Source: docstrings of the four functions, `tools/session_snapshot.py:386-433`.
 
@@ -151,6 +154,7 @@ Source: docstrings of the four functions, `tools/session_snapshot.py:386-433`.
 | fixed_arguments | any call | fixed arguments and a scrubbed environment | test_git_runs_with_fixed_arguments_and_a_scrubbed_environment | happy |
 | failing_required | a failing command | `SnapshotError` | test_a_failing_git_command_is_a_snapshot_error | error |
 | failing_optional | a failing command with `check=False` | `None` | test_a_failing_optional_git_command_gives_none | edge |
+| hanging | a command that outlives `GIT_TIMEOUT`, checked or not | `SnapshotError` "timed out" | test_a_hanging_git_command_is_reported_as_timed_out | error |
 | diff_excludes | any diff | the data folder and env files are excluded | test_every_diff_excludes_the_data_folder_and_env_files | boundary |
 | nul_split | NUL-separated names | split into names | test_names_from_git_are_split_on_nul | happy |
 | env_not_in_patch | a tracked env file | not in the patch | test_a_tracked_env_file_is_not_in_the_patch | boundary |

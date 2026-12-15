@@ -260,13 +260,20 @@ def read_project(*, repo: Path) -> tuple[str, str]:
 
 
 def tag_on_remote(*, repo: Path, remote: str, tag: str) -> bool:
-    """Tell whether ``remote`` lists the tag (read-only ``git ls-remote``)."""
-    done = subprocess.run(  # noqa: S603  # fixed command, no shell
-        ["git", "-C", str(repo), "ls-remote", "--tags", remote, f"refs/tags/{tag}"],  # noqa: S607
-        capture_output=True,
-        text=True,
-        check=False,
-    )
+    """Tell whether ``remote`` lists the tag (read-only ``git ls-remote``).
+
+    A remote that does not answer within ``TIMEOUT`` seconds counts as not listing it.
+    """
+    try:
+        done = subprocess.run(  # noqa: S603  # fixed command, no shell
+            ["git", "-C", str(repo), "ls-remote", "--tags", remote, f"refs/tags/{tag}"],  # noqa: S607
+            capture_output=True,
+            text=True,
+            check=False,
+            timeout=TIMEOUT,
+        )
+    except subprocess.TimeoutExpired:
+        return False
     return done.returncode == 0 and bool(done.stdout.strip())
 
 

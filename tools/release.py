@@ -51,6 +51,7 @@ PROJECT_FILE = Path("pyproject.toml")
 LOCK_FILE = Path("uv.lock")
 CHANGELOG = Path("CHANGELOG.md")
 BUMPS = ("major", "minor", "patch")
+LOCK_TIMEOUT = 120.0  # seconds a ``uv lock --offline`` may run before it is given up
 HEADINGS = ("Added", "Changed", "Deprecated", "Removed", "Fixed", "Security")
 VERSION_TEXT = re.compile(r"(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)")
 DATE_TEXT = re.compile(r"\d{4}-\d{2}-\d{2}")
@@ -337,19 +338,25 @@ def run_lock(*, repo: Path) -> None:
     """Refresh ``uv.lock`` with ``uv lock --offline``.
 
     Raises:
-        ReleaseError: If ``uv`` is missing or the command fails.
+        ReleaseError: If ``uv`` is missing, the command fails, or it runs longer than
+            ``LOCK_TIMEOUT`` seconds.
     """
     uv = shutil.which("uv")
     if uv is None:
         message = "uv is not on PATH"
         raise ReleaseError(message)
-    done = subprocess.run(  # noqa: S603  # fixed command, no shell
-        [uv, "lock", "--offline"],
-        cwd=repo,
-        capture_output=True,
-        text=True,
-        check=False,
-    )
+    try:
+        done = subprocess.run(  # noqa: S603  # fixed command, no shell
+            [uv, "lock", "--offline"],
+            cwd=repo,
+            capture_output=True,
+            text=True,
+            check=False,
+            timeout=LOCK_TIMEOUT,
+        )
+    except subprocess.TimeoutExpired as error:
+        message = f"uv lock timed out after {LOCK_TIMEOUT:g} seconds"
+        raise ReleaseError(message) from error
     if done.returncode != 0:
         detail = (done.stderr.strip().splitlines() or ["no output"])[-1]
         message = f"uv lock failed: {detail}"
