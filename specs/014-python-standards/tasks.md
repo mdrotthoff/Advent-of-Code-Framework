@@ -221,7 +221,7 @@ No blocking prerequisite: every story starts from the tree and the documents of 
 - [x] T085 [US5] Create the branch (`remediate-tools`); plan; same method for `tools/` (strict failing test first, the fix as its own commit, deferred defects as an issue and a strict `xfail`); commit `refactor(tools): remediate the findings of audit A1`. (FR-018, FR-019) {014}
 - [x] T086 [US5] (owner) Run `/gl-mr` for M14; merge; `/gl-sync`.
 - [x] T087 [US5] Create the branch (`remediate-tests`); plan; fix the test-practice findings (same defect path as T083; empty `tests` cells of behavior rows, over-mocking, order dependence, weak or missing asserts, naming; scenario wording and steps; guard quality with the mutation proofs still holding; support typing and docstrings) first for `tests/aoc_framework` and `tests/tools`, then for `tests/bdd`, `tests/support`, `tests/infrastructure` (two merge requests when the owner decides the review is too large); no production change; `ast.dump` or equivalent proof that no assertion was weakened; commit `test: remediate the findings of audit A1`. (FR-018, FR-019) {015}
-- [ ] T088 [US5] (owner) Run `/gl-mr` for M15 (and the second request if split); merge; `/gl-sync`.
+- [x] T088 [US5] (owner) Run `/gl-mr` for M15 (and the second request if split); merge; `/gl-sync`.
 
 ## Phase 8: User Story 2 continued, the documents are in force (P1)
 
@@ -230,7 +230,7 @@ No blocking prerequisite: every story starts from the tree and the documents of 
 - [ ] T091 [US2] Write `LOGGING.md` from `local/LOGGING-local.md`: library rules, levels (with the reviewed WARNING levels, referring to the record in `audit-baseline.md`), the treatment of `redaction.py`, secret handling, `warnings` versus logging, how to turn logs on, the how-to for applications and scripts that use the library; tests exempt. (FR-008) {016}
 - [ ] T092 [US2] Edit `CLAUDE.md` (the links to `PYTHON.md` and `LOGGING.md`; the Tooling and Layout sentences that T057 and T019 did not touch, including the `coverage/` bullet), `PYTEST.md` section 9 (pointer), `docs/README.md` and `README.md` document lists; and check that the exception sentence of `docs/working-agreements.md` section 7 (added by T019) still reads correctly. (FR-012) {016}
 - [ ] T093 [US2] Add the Principle VI pointer sentence with `/speckit-constitution` in its own approved commit; decide the version (the next free one after the earlier amendments, MINOR or PATCH reasoned in the commit text) with the owner; Sync Impact Report in the commit text, committed after the documents (the pointer names them); (owner) at the merge confirm squash is off for M16. (FR-017) {016}
-- [ ] T094 [US5] Audit A2 against `PYTHON.md` and `LOGGING.md` and the skill checklists: repeat the A0 counts and judgment checks, fix the remaining findings in this branch before its merge request, repeat the by-hand portability check of FR-013, start the per-branch count table that T103 completes; write `specs/014-python-standards/audit-a2.md`; no open finding remains (every finding fixed, or accepted with a recorded reason); record this branch's collected-test count. (SC-005, SC-007) {016}
+- [ ] T094 [US5] (owner decision 2026-12-15: its own branch `audit-a2`, created after M16 merges, so that A2 measures against the merged documents; the fixes are in that branch's merge request) Audit A2 against `PYTHON.md` and `LOGGING.md` and the skill checklists: repeat the A0 counts and judgment checks, fix the remaining findings in this branch before its merge request, repeat the by-hand portability check of FR-013, start the per-branch count table that T103 completes; write `specs/014-python-standards/audit-a2.md`; no open finding remains (every finding fixed, or accepted with a recorded reason); record this branch's collected-test count. (SC-005, SC-007) {016}
 - [ ] T095 [US2] Run the gate on all versions; present the commits one at a time (the documents first, then the amendment of T093); commit each. {016}
 - [ ] T096 [US2] (owner) Run `/gl-mr` for M16; confirm squash is off; merge; `/gl-sync`; check that `git log main` shows the pointer amendment commit.
 
@@ -247,7 +247,7 @@ No blocking prerequisite: every story starts from the tree and the documents of 
 
 ## Phase 10: Polish and cross-cutting
 
-- [ ] T105 Final search: the removed folder names appear only in the "Removed-folder allow-list" of `data-model.md`; no tracked file names `extract-python-behavior` outside history; also remove the finished scratch files of feature 014 from the git-ignored `local/` (the red-run records, the kept scan scripts and the drafts), listing them for the owner's approval first. (SC-006)
+- [ ] T105 Final search: the removed folder names appear only in the "Removed-folder allow-list" of `data-model.md`; no tracked file names `extract-python-behavior` outside history; also remove the finished scratch files of feature 014 from the git-ignored `local/` (the kept scan scripts and the drafts, and `red-014-015.txt`; the other red-run records, of branches 002 to 014, were removed with the owner's approval on 2026-12-14), listing them for the owner's approval first. (SC-006)
 - [ ] T106 Update the memory note `project-python-logging-standards-plan` with the state of the feature; on "shut down" write the snapshot as the working agreements say.
 
 ## Dependencies and Execution Order
