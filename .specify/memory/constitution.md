@@ -52,7 +52,9 @@ cache responses, throttle requests, and send a descriptive User-Agent.
 
 ### VI. Code Standards
 All Python MUST follow PEP 8 and general coding standards, enforced by Ruff with all rules enabled
-and by `ruff format` through pre-commit.
+and by `ruff format` through pre-commit. All Python MUST also follow the root documents
+`PYTHON.md` (the Python standard) and `LOGGING.md` (the logging standard for library code),
+referenced by `CLAUDE.md`; they change only by an approved merge request.
 
 - Module, class, and method/function docstrings are REQUIRED (Google convention, Ruff `D`).
 - Short explanatory comments MUST be added for complex code; they explain why, not what.
@@ -181,4 +183,4 @@ contradict it.
   principle or materially expanding guidance, PATCH for clarifications and wording.
 - **Compliance**: every merge request reviewer verifies compliance with this constitution.
 
-**Version**: 4.2.1 | **Ratified**: 2026-11-07 | **Last Amended**: 2026-12-13
+**Version**: 4.3.0 | **Ratified**: 2026-11-07 | **Last Amended**: 2026-12-15
