@@ -72,6 +72,9 @@ REQUIRED_PHRASES = {
         "# Third-party packages",
         "# Local application",
         "# None",
+        "`PYTHON.md`",
+        "`LOGGING.md`",
+        "approved merge request",
     ),
     "VIII": (
         "PYTEST.md",
