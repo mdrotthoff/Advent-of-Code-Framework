@@ -76,7 +76,7 @@ class Repo:
         """Run a setup git command in the repository and return its output."""
         self.ticks += 1
         done = subprocess.run(  # noqa: S603  # fixed test commands
-            ["git", "-C", str(self.path), *args],  # noqa: S607
+            ["git", "-C", str(self.path), *args],  # noqa: S607  # git is found on PATH
             input=stdin,
             capture_output=True,
             check=True,

@@ -29,7 +29,7 @@ class RecordingHeaders(dict):
         super().__init__(*args)
         self.events = events
 
-    def __or__(self, other: dict[str, object]) -> dict[str, object]:  # type: ignore[override]
+    def __or__(self, other: dict[str, object]) -> dict[str, object]:  # type: ignore[override]  # narrower than dict's, on purpose
         """Record the merge, then merge."""
         self.events.append("merge")
         return dict.__or__(self, other)
@@ -82,7 +82,7 @@ def test_a_request_merges_its_headers_and_then_calls_the_limiter(method: str) ->
         events.append("limiter")
         raise Stop
 
-    client._limiter = limiter  # type: ignore[method-assign]
+    client._limiter = limiter  # type: ignore[method-assign]  # a stand-in client's limiter
 
     def send() -> None:
         if method == "get":
@@ -112,7 +112,7 @@ def test_a_request_without_a_token_uses_the_headers_object_itself() -> None:
         seen.append(client.pool_manager.headers)
         raise Stop
 
-    client._limiter = limiter  # type: ignore[method-assign]
+    client._limiter = limiter  # type: ignore[method-assign]  # a stand-in client's limiter
 
     # Act / Assert
     with pytest.raises(Stop):

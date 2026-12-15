@@ -176,7 +176,7 @@ def test_the_raw_page_never_reaches_a_shared_path(
         return real(self, data, *args, **kwargs)  # pyrefly: ignore[bad-argument-type]
 
     mocker.patch.object(PrivatePath, "write_text", spy)
-    from aoc_framework.cache import puzzle as module  # noqa: PLC0415
+    from aoc_framework.cache import puzzle as module  # noqa: PLC0415  # imported when the test runs
 
     real_atomic = module.write_private_atomic
 

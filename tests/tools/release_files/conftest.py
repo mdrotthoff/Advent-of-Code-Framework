@@ -10,4 +10,4 @@ They are defined in ``tests/support/tools_release_files.py`` and registered here
 # None
 
 # Local application
-from tests.support.tools_release_files import *  # noqa: F403
+from tests.support.tools_release_files import *  # noqa: F403  # shared fixtures

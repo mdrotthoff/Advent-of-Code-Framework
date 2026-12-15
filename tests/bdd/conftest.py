@@ -14,13 +14,13 @@ whose scenarios use them.
 # None
 
 # Local application
-from tests.support.accounts import *  # noqa: F403
-from tests.support.bdd_scene import *  # noqa: F403
-from tests.support.bdd_world import *  # noqa: F403
-from tests.support.clocks import *  # noqa: F403
-from tests.support.data_folder import *  # noqa: F403
-from tests.support.fake_owner import *  # noqa: F403
-from tests.support.fake_site import *  # noqa: F403
+from tests.support.accounts import *  # noqa: F403  # shared fixtures
+from tests.support.bdd_scene import *  # noqa: F403  # shared fixtures
+from tests.support.bdd_world import *  # noqa: F403  # shared fixtures
+from tests.support.clocks import *  # noqa: F403  # shared fixtures
+from tests.support.data_folder import *  # noqa: F403  # shared fixtures
+from tests.support.fake_owner import *  # noqa: F403  # shared fixtures
+from tests.support.fake_site import *  # noqa: F403  # shared fixtures
 from tests.support.isolation import (
     aocd_state,
     isolated_places,
@@ -28,8 +28,8 @@ from tests.support.isolation import (
     quiet_policy,
     site_state,
 )
-from tests.support.plain_browser import *  # noqa: F403
-from tests.support.users_cli import *  # noqa: F403
+from tests.support.plain_browser import *  # noqa: F403  # shared fixtures
+from tests.support.users_cli import *  # noqa: F403  # shared fixtures
 
 __all__ = [
     "aocd_state",

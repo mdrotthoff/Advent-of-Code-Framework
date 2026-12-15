@@ -36,7 +36,7 @@ STRING_PATTERNS = (
     "/etc",
     "/usr",
     "/home",
-    "/tmp",  # noqa: S108
+    "/tmp",  # noqa: S108  # a path string, not a temp file
     "~",
     "XDG_",
 )

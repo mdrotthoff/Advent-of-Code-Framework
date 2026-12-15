@@ -17,11 +17,11 @@ from typing import TYPE_CHECKING
 import pytest
 
 # Local application
-from tests.support.accounts import *  # noqa: F403
-from tests.support.clocks import *  # noqa: F403
-from tests.support.data_folder import *  # noqa: F403
-from tests.support.fake_owner import *  # noqa: F403
-from tests.support.fake_site import *  # noqa: F403
+from tests.support.accounts import *  # noqa: F403  # shared fixtures
+from tests.support.clocks import *  # noqa: F403  # shared fixtures
+from tests.support.data_folder import *  # noqa: F403  # shared fixtures
+from tests.support.fake_owner import *  # noqa: F403  # shared fixtures
+from tests.support.fake_site import *  # noqa: F403  # shared fixtures
 from tests.support.isolation import aocd_state, preserved_client_state, quiet_policy
 
 if TYPE_CHECKING:

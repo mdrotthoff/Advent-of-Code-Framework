@@ -56,7 +56,7 @@ def test_the_settings_names_are_the_objects_of_the_settings_module() -> None:
 def test_the_repair_names_are_the_objects_of_the_repair_module() -> None:
     """Show that the repair names are the objects of the repair module."""
     # Arrange
-    from aoc_framework.site import repair  # noqa: PLC0415
+    from aoc_framework.site import repair  # noqa: PLC0415  # imported when the test runs
 
     # Act / Assert
     for name in ("RepairAction", "RepairReport", "repair_settings"):
@@ -84,7 +84,7 @@ def test_an_unknown_name_raises_attribute_error() -> None:
 def test_the_unlock_names_are_the_objects_of_the_unlock_module() -> None:
     """Show that the unlock names are the objects of the unlock module."""
     # Arrange
-    from aoc_framework.site import unlock  # noqa: PLC0415
+    from aoc_framework.site import unlock  # noqa: PLC0415  # imported when the test runs
 
     # Act / Assert
     for name in (
@@ -100,7 +100,7 @@ def test_the_unlock_names_are_the_objects_of_the_unlock_module() -> None:
 def test_the_submission_names_are_the_objects_of_the_submission_module() -> None:
     """Show that the submission names are the objects of the submission module."""
     # Arrange
-    from aoc_framework.site import submission  # noqa: PLC0415
+    from aoc_framework.site import submission  # noqa: PLC0415  # imported when the test runs
 
     # Act / Assert
     assert site.SubmitKind is submission.SubmitKind

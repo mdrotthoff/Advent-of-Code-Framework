@@ -58,7 +58,7 @@ def memory(puzzle: CachedPuzzle) -> list[dict[str, str]]:
 
 
 @pytest.mark.unit
-def test_a_wait_within_the_limit_is_slept_once_with_a_margin_and_one_log_line(  # noqa: PLR0913, PLR0917
+def test_a_wait_within_the_limit_is_slept_once_with_a_margin_and_one_log_line(  # noqa: PLR0913, PLR0917  # many fixtures
     build_puzzle: Callable[..., CachedPuzzle],
     account_a: FakeAccount,
     post: MagicMock,
@@ -135,7 +135,7 @@ def test_a_wait_beyond_the_limit_raises_at_once_without_sleeping(
 
 
 @pytest.mark.unit
-def test_a_limit_of_zero_raises_on_the_first_too_soon_reply(  # noqa: PLR0913, PLR0917
+def test_a_limit_of_zero_raises_on_the_first_too_soon_reply(  # noqa: PLR0913, PLR0917  # many fixtures
     build_puzzle: Callable[..., CachedPuzzle],
     account_a: FakeAccount,
     post: MagicMock,
@@ -169,7 +169,7 @@ def test_a_limit_of_zero_raises_on_the_first_too_soon_reply(  # noqa: PLR0913, P
         (None, 400, None, 120.0),
     ],
 )
-def test_the_limit_is_the_accounts_own_then_the_default_then_120(  # noqa: PLR0913, PLR0917
+def test_the_limit_is_the_accounts_own_then_the_default_then_120(  # noqa: PLR0913, PLR0917  # many fixtures
     build_puzzle: Callable[..., CachedPuzzle],
     account_a: FakeAccount,
     post: MagicMock,
@@ -201,7 +201,7 @@ def test_the_limit_is_the_accounts_own_then_the_default_then_120(  # noqa: PLR09
 
 
 @pytest.mark.unit
-def test_the_default_sleeper_is_time_sleep_and_the_argument_replaces_it(  # noqa: PLR0913, PLR0917
+def test_the_default_sleeper_is_time_sleep_and_the_argument_replaces_it(  # noqa: PLR0913, PLR0917  # many fixtures
     build_puzzle: Callable[..., CachedPuzzle],
     account_a: FakeAccount,
     post: MagicMock,
@@ -251,7 +251,7 @@ def test_a_call_without_a_too_soon_reply_reads_no_settings_file(
 
 
 @pytest.mark.unit
-def test_the_last_day_done_submission_waits_through_the_same_sleeper(  # noqa: PLR0913, PLR0917
+def test_the_last_day_done_submission_waits_through_the_same_sleeper(  # noqa: PLR0913, PLR0917  # many fixtures
     build_puzzle: Callable[..., CachedPuzzle],
     account_a: FakeAccount,
     post: MagicMock,

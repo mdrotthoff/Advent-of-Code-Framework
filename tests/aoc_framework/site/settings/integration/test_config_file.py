@@ -67,7 +67,7 @@ def test_a_bad_wait_limit_in_the_accounts_file_affects_only_that_account(
 ) -> None:
     """Show that a bad wait limit in the accounts file affects only that account."""
     # Arrange
-    from aoc_framework.users.registry import list_users  # noqa: PLC0415
+    from aoc_framework.users.registry import list_users  # noqa: PLC0415  # imported when the test runs
 
     write_account(configured_data_dir, "casey", "1111111", wait_limit="nonsense")
     write_account(configured_data_dir, "robin", "2222222", wait_limit=20)

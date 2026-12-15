@@ -580,7 +580,7 @@ def test_the_script_runs_as_a_program_and_reports_its_exit_status(
     )
 
     # Act
-    bad = subprocess.run(  # noqa: S603
+    bad = subprocess.run(  # noqa: S603  # fixed command, no shell
         [sys.executable, str(SCRIPT), "--nope"],
         capture_output=True,
         text=True,

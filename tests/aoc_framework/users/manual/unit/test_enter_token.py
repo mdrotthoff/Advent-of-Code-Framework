@@ -124,7 +124,7 @@ def test_the_token_is_masked_before_it_is_verified(entry: EntryKit) -> None:
 
     def lookup(token: str) -> str:
         record = logging.LogRecord("aocd", logging.INFO, __file__, 1, token, (), None)
-        from aoc_framework.users.redaction import TOKEN_FILTER  # noqa: PLC0415
+        from aoc_framework.users.redaction import TOKEN_FILTER  # noqa: PLC0415  # imported when the test runs
 
         TOKEN_FILTER.filter(record)
         leaks.append(record.getMessage())

@@ -10,4 +10,4 @@ The fixtures are defined in ``tests/support/tools_snapshot.py`` and registered h
 # None
 
 # Local application
-from tests.support.tools_snapshot import *  # noqa: F403
+from tests.support.tools_snapshot import *  # noqa: F403  # shared fixtures

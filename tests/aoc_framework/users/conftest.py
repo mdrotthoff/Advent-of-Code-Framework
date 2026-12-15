@@ -13,8 +13,8 @@ import pytest
 
 # Local application
 from aoc_framework.users import errors
-from tests.support.file_maker import *  # noqa: F403
-from tests.support.users_cli import *  # noqa: F403
+from tests.support.file_maker import *  # noqa: F403  # shared fixtures
+from tests.support.users_cli import *  # noqa: F403  # shared fixtures
 
 FULL_TOKEN = "53616c7465645f5f0123456789abcdef"  # made-up value, not a real token
 

@@ -10,4 +10,4 @@ The fixture is defined in ``tests/support/tools_release.py`` and registered here
 # None
 
 # Local application
-from tests.support.tools_release import *  # noqa: F403
+from tests.support.tools_release import *  # noqa: F403  # shared fixtures

@@ -66,7 +66,7 @@ def sha256(*, data: bytes) -> str:
 def git(*args: str, cwd: Path) -> None:
     """Run ``git`` quietly in ``cwd`` with an isolated configuration."""
     subprocess.run(  # noqa: S603  # fixed test commands
-        [  # noqa: S607
+        [  # noqa: S607  # git is found on PATH
             "git",
             "-c",
             "user.name=Test",

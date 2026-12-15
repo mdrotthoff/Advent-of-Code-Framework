@@ -140,7 +140,7 @@ def test_a_naive_now_is_refused() -> None:
     """Show that a naive now is refused."""
     # Act / Assert
     with pytest.raises(ValueError, match="timezone"):
-        time_until_unlock(year=YEAR, day=DAY, now=dt.datetime(2025, 12, 1, 0, 0))  # noqa: DTZ001
+        time_until_unlock(year=YEAR, day=DAY, now=dt.datetime(2025, 12, 1, 0, 0))  # noqa: DTZ001  # naive on purpose: it is refused
 
 
 @pytest.mark.unit
@@ -149,7 +149,7 @@ def test_an_invalid_year_is_refused_before_anything_else(year: object) -> None:
     """Show that an invalid year is refused before anything else."""
     # Act / Assert
     with pytest.raises(InvalidPuzzleDateError) as caught:
-        time_until_unlock(year=year, day=99)  # type: ignore[arg-type]
+        time_until_unlock(year=year, day=99)  # type: ignore[arg-type]  # a wrong argument on purpose
 
     assert "year" in str(caught.value)
 
@@ -161,7 +161,7 @@ def test_an_invalid_day_is_refused(day: object) -> None:
     # Act / Assert
     for function in (opening_moment, is_unlocked, require_unlocked):
         with pytest.raises(InvalidPuzzleDateError) as caught:
-            function(year=YEAR, day=day)  # type: ignore[arg-type]
+            function(year=YEAR, day=day)  # type: ignore[arg-type]  # a wrong argument on purpose
 
         assert "day" in str(caught.value)
 

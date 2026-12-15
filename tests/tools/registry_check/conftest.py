@@ -87,13 +87,13 @@ def remote_repo(tmp_path: Path) -> tuple[Path, str]:
         ["commit", "-q", "--allow-empty", "-m", "one"],
     ):
         subprocess.run(  # noqa: S603  # fixed test commands
-            ["git", "-C", str(path), *args],  # noqa: S607
+            ["git", "-C", str(path), *args],  # noqa: S607  # git is found on PATH
             check=True,
             env=environment,
             capture_output=True,
         )
     tip = subprocess.run(  # noqa: S603  # fixed test command
-        ["git", "-C", str(path), "rev-parse", "HEAD"],  # noqa: S607
+        ["git", "-C", str(path), "rev-parse", "HEAD"],  # noqa: S607  # git is found on PATH
         check=True,
         env=environment,
         capture_output=True,

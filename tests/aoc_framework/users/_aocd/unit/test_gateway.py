@@ -91,8 +91,8 @@ def test_the_gateway_loads_the_reference_example_parser() -> None:
 def test_the_gateway_exports_aocds_own_objects_under_these_names() -> None:
     """Show that the gateway exports aocds own objects under these names."""
     # Arrange
-    import aocd.models  # noqa: PLC0415
-    import aocd.utils  # noqa: PLC0415
+    import aocd.models  # noqa: PLC0415  # imported when the test runs
+    import aocd.utils  # noqa: PLC0415  # imported when the test runs
 
     # Act
     gateway = importlib.import_module("aoc_framework.users._aocd")
@@ -109,7 +109,7 @@ def test_the_gateway_exports_aocds_own_objects_under_these_names() -> None:
 def test_the_gateway_installs_the_request_policy_on_aocds_client() -> None:
     """Show that the gateway installs the request policy on aocds client."""
     # Arrange
-    from aoc_framework.site import policy  # noqa: PLC0415
+    from aoc_framework.site import policy  # noqa: PLC0415  # imported when the test runs
 
     # Act
     gateway = importlib.import_module("aoc_framework.users._aocd")

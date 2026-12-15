@@ -50,7 +50,7 @@ def got() -> dict[str, list[Example]]:
 @pytest.fixture
 def parser(mocker: MockerFixture) -> Mock:
     """Wrap the real reference parser and record its calls."""
-    from aocd_example_parser import reference  # noqa: PLC0415
+    from aocd_example_parser import reference  # noqa: PLC0415  # imported when the fixture runs
 
     spy = mocker.Mock(side_effect=reference)
     mocker.patch("aoc_framework.cache.puzzle.load_example_parser", return_value=spy)

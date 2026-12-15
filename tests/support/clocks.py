@@ -72,9 +72,9 @@ def real_policy(
     """
     if "fake_advent" in request.fixturenames:
         request.getfixturevalue("fake_advent")
-    from aoc_framework.site import policy  # noqa: PLC0415
-    from aoc_framework.site.gate import RequestGate  # noqa: PLC0415
-    from aoc_framework.site.settings import current_settings  # noqa: PLC0415
+    from aoc_framework.site import policy  # noqa: PLC0415  # imported when the fixture runs
+    from aoc_framework.site.gate import RequestGate  # noqa: PLC0415  # imported when the fixture runs
+    from aoc_framework.site.settings import current_settings  # noqa: PLC0415  # imported when the fixture runs
 
     gate = RequestGate(
         gap_provider=lambda: current_settings().request_gap,

@@ -207,7 +207,7 @@ def test_submit_answer_never_goes_through_aocds_submit(
     mocker: MockerFixture,
 ) -> None:
     """Show that `submit_answer` never goes through the submit of aocd."""
-    from aocd.models import Puzzle  # noqa: PLC0415
+    from aocd.models import Puzzle  # noqa: PLC0415  # imported when the test runs
 
     # Arrange
     puzzle = build_puzzle(account_a, year=2016, day=6)

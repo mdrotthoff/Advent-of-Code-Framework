@@ -10,4 +10,4 @@ The fixtures are defined in ``tests/support/tools_history.py`` and registered he
 # None
 
 # Local application
-from tests.support.tools_history import *  # noqa: F403
+from tests.support.tools_history import *  # noqa: F403  # shared fixtures

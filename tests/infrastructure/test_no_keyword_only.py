@@ -175,7 +175,7 @@ def test_no_exported_function_method_or_constructor_has_a_keyword_only_parameter
     # Act
     for name, item in public_callables():
         try:
-            signature = inspect.signature(item)  # type: ignore[arg-type]
+            signature = inspect.signature(item)  # type: ignore[arg-type]  # item is any callable
         except (ValueError, TypeError):
             continue  # a class whose constructor has no Python signature
         checked += 1

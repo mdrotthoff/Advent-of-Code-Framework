@@ -61,7 +61,7 @@ type Recipe = Callable[[Call], object]
 
 def key_of(item: object) -> str:
     """Return the table key of a function or a class."""
-    return f"{item.__module__}.{item.__qualname__}"  # type: ignore[attr-defined]
+    return f"{item.__module__}.{item.__qualname__}"  # type: ignore[attr-defined]  # functions and classes have these names
 
 
 def constructing(cls: type, **kwargs: object) -> Recipe:

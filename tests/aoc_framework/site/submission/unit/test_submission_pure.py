@@ -57,7 +57,7 @@ def decide(
 
 def decided(value: str, *records: object, **options: str | None) -> SubmitResult:
     """Call ``decide`` and require a decision."""
-    result = decide(value, *records, **options)  # type: ignore[arg-type]
+    result = decide(value, *records, **options)  # type: ignore[arg-type]  # options from the case table
     assert result is not None
     return result
 
@@ -79,7 +79,7 @@ def decided(value: str, *records: object, **options: str | None) -> SubmitResult
 def test_the_part_forms_that_are_accepted(given_part: object, expected: str) -> None:
     """Show that the accepted part forms are all taken."""
     # Act / Assert
-    assert normalise_part(part=given_part) == expected  # type: ignore[arg-type]
+    assert normalise_part(part=given_part) == expected  # type: ignore[arg-type]  # a wrong argument on purpose
 
 
 @pytest.mark.unit
@@ -92,7 +92,7 @@ def test_every_other_part_is_refused_without_repeating_a_long_value(
     """Show that every other part is refused without repeating a long value."""
     # Act / Assert
     with pytest.raises(SubmissionRejectedError) as caught:
-        normalise_part(part=bad)  # type: ignore[arg-type]
+        normalise_part(part=bad)  # type: ignore[arg-type]  # a wrong argument on purpose
 
     assert len(str(caught.value)) < 200
 
@@ -188,7 +188,7 @@ def test_each_reply_is_exactly_one_outcome(
 ) -> None:
     """Show that each reply is exactly one outcome."""
     # Act / Assert
-    assert classify_reply(message=message, part=part, part_one_known=known) == expected  # type: ignore[arg-type]
+    assert classify_reply(message=message, part=part, part_one_known=known) == expected  # type: ignore[arg-type]  # a wrong argument on purpose
 
 
 @pytest.mark.unit
@@ -314,7 +314,7 @@ def test_after_too_high_nothing_higher_or_non_numeric_is_sent(
     # Assert
     assert (result is None) == asked
     if not asked:
-        assert result.kind is SubmitKind.KNOWN_WRONG  # type: ignore[union-attr]
+        assert result.kind is SubmitKind.KNOWN_WRONG  # type: ignore[union-attr]  # asked rules out None
 
 
 @pytest.mark.unit
@@ -332,7 +332,7 @@ def test_after_too_low_nothing_lower_or_non_numeric_is_sent(
     # Assert
     assert (result is None) == sent
     if not sent:
-        assert result.kind is SubmitKind.KNOWN_WRONG  # type: ignore[union-attr]
+        assert result.kind is SubmitKind.KNOWN_WRONG  # type: ignore[union-attr]  # asked rules out None
 
 
 @pytest.mark.unit
@@ -399,7 +399,7 @@ def test_damaged_records_are_skipped_not_fatal(damaged: object) -> None:
     """Show that damaged records are skipped not fatal."""
     # Act / Assert
     assert decide("5", damaged) is None
-    assert decided("5", damaged, record("a", "5", RIGHT)).kind is SubmitKind.KNOWN_RIGHT  # type: ignore[union-attr]
+    assert decided("5", damaged, record("a", "5", RIGHT)).kind is SubmitKind.KNOWN_RIGHT  # type: ignore[union-attr]  # asked rules out None
 
 
 @pytest.mark.unit
@@ -430,7 +430,7 @@ def test_a_result_is_frozen_and_has_the_documented_fields() -> None:
         None,
     )
     with pytest.raises(dataclasses.FrozenInstanceError):
-        result.message = "changed"  # type: ignore[misc]
+        result.message = "changed"  # type: ignore[misc]  # a frozen field, refused on purpose
 
 
 @pytest.mark.unit

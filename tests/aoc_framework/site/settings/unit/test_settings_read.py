@@ -371,7 +371,7 @@ def test_creating_the_defaults_never_writes_over_a_file_that_appeared_meanwhile(
 ) -> None:
     """Show that creating the defaults never overwrites a file that appeared."""
     # Arrange
-    from aoc_framework.site import settings  # noqa: PLC0415
+    from aoc_framework.site import settings  # noqa: PLC0415  # imported when the test runs
 
     path = configured_data_dir / CONFIG_FILENAME
     path.write_text("created by another program\n", encoding="utf-8")

@@ -37,7 +37,7 @@ def test_the_lock_depth_is_one_inside_the_block_and_zero_after_it(
             inside.append(file._held.depth)  # inspect the count
             if fails:
                 message = "inside the block"
-                raise RuntimeError(message)  # noqa: TRY301
+                raise RuntimeError(message)  # noqa: TRY301  # the block must fail on purpose
     except RuntimeError:
         pass
 

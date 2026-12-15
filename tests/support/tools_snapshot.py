@@ -39,7 +39,7 @@ def clean_environment() -> dict[str, str]:
 def git(repo: Path, *args: str) -> str:
     """Run ``git`` in ``repo`` with a clean environment and return its output."""
     done = subprocess.run(  # noqa: S603  # fixed test commands
-        ["git", "-C", str(repo), *args],  # noqa: S607
+        ["git", "-C", str(repo), *args],  # noqa: S607  # git is found on PATH
         capture_output=True,
         text=True,
         check=True,

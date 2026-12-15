@@ -55,7 +55,7 @@ def plant_other_accounts_data(
 @pytest.fixture
 def parser(mocker: MockerFixture) -> Mock:
     """Wrap the real reference parser, recording what it is given."""
-    from aocd_example_parser import reference  # noqa: PLC0415
+    from aocd_example_parser import reference  # noqa: PLC0415  # imported when the fixture runs
 
     spy = mocker.Mock(side_effect=reference)
     spy.uses_real_datas = True  # ask for real inputs, as a hostile parser might

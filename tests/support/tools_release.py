@@ -97,7 +97,7 @@ def release_project(
     kit.write(repo / "pyproject.toml", PYPROJECT)
     kit.write(repo / "CHANGELOG.md", CHANGELOG)
     subprocess.run(
-        ["uv", "lock", "--offline"],  # noqa: S607
+        ["uv", "lock", "--offline"],  # noqa: S607  # uv is found on PATH
         cwd=repo,
         check=True,
         capture_output=True,

@@ -360,7 +360,7 @@ class _StrictParser(HTMLParser):
         if decl.lower().startswith("doctype html"):
             self.doctype = True
 
-    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:  # noqa: ARG002
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:  # noqa: ARG002  # HTMLParser's signature
         """Push a non-void element and count the structural ones."""
         assert not self.finished, f"<{tag}> after the document ended"
         if tag in self.counts:
@@ -368,7 +368,7 @@ class _StrictParser(HTMLParser):
         if tag not in VOID_ELEMENTS:
             self.stack.append(tag)
 
-    def handle_startendtag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:  # noqa: ARG002
+    def handle_startendtag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:  # noqa: ARG002  # HTMLParser's signature
         """Allow the slash form only on void elements."""
         assert tag in VOID_ELEMENTS, f"<{tag}/> is not a void element"
 

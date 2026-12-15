@@ -136,8 +136,8 @@ def quiet_policy(request: pytest.FixtureRequest) -> Generator[None]:
     """
     with _preserved_client_state():
         if "real_policy" not in request.fixturenames:
-            from aoc_framework.site import policy  # noqa: PLC0415
-            from aoc_framework.site.settings import DEFAULTS  # noqa: PLC0415
+            from aoc_framework.site import policy  # noqa: PLC0415  # imported when the fixture runs
+            from aoc_framework.site.settings import DEFAULTS  # noqa: PLC0415  # imported when the fixture runs
 
             quiet = replace(DEFAULTS, request_gap=0.0)
             policy.install(client=http, settings_source=lambda: quiet)
@@ -154,7 +154,7 @@ def site_state(
     preserved_client_state: Callable[[], contextlib.AbstractContextManager[None]],
 ) -> Generator[None]:
     """Leave aocd's HTTP client and the cached settings as each test found them."""
-    from aoc_framework.site.settings import reset_settings_cache  # noqa: PLC0415
+    from aoc_framework.site.settings import reset_settings_cache  # noqa: PLC0415  # imported when the fixture runs
 
     reset_settings_cache()
     with preserved_client_state():

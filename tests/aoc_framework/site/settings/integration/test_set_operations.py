@@ -11,7 +11,7 @@ from typing import TYPE_CHECKING
 import pytest
 
 # Local application
-from aoc_framework import site  # noqa: F401
+from aoc_framework import site  # noqa: F401  # imported for its effect, not its name
 from aoc_framework.site import settings
 from aoc_framework.site.settings import (
     CONFIG_FILENAME,

@@ -239,9 +239,9 @@ def test_the_layout_and_the_paths_are_frozen() -> None:
 
     # Act / Assert
     with pytest.raises(dataclasses.FrozenInstanceError):
-        setattr(layout, "account_id", "2")  # noqa: B010
+        setattr(layout, "account_id", "2")  # noqa: B010  # a frozen field, refused on purpose
     with pytest.raises(dataclasses.FrozenInstanceError):
-        setattr(paths, "input", ROOT)  # noqa: B010
+        setattr(paths, "input", ROOT)  # noqa: B010  # a frozen field, refused on purpose
 
 
 @pytest.mark.unit
