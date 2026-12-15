@@ -128,7 +128,7 @@ Source: docstrings of both, `tools/session_snapshot.py:324-345`.
 
 ## `stream_git(repo, args, isolate_config=False)`
 
-A context manager that runs git and yields its standard output line by line as bytes, never held whole in memory; standard error is discarded (never a pipe, so it cannot fill and block). A non-zero exit raises `SnapshotError` when the block ends; leaving early or with an error terminates and reaps the child. A command that runs longer than `STREAM_TIMEOUT` is killed by a timer, its stream ends, and the block ends with `SnapshotError` "timed out"; the timer is cancelled when the block ends.
+A context manager that runs git and yields its standard output line by line as bytes, never held whole in memory; standard error is discarded (never a pipe, so it cannot fill and block). A non-zero exit raises `SnapshotError` when the block ends; leaving early or with an error terminates and reaps the child. A command that runs longer than `STREAM_TIMEOUT` is killed by a timer, its stream ends, and the block ends with `SnapshotError` "timed out"; the timer is cancelled and joined when the block ends.
 
 Source: docstring of `stream_git`, `tools/session_snapshot.py:348-405`.
 
@@ -141,7 +141,7 @@ Source: docstring of `stream_git`, `tools/session_snapshot.py:348-405`.
 | failing | a failing command | `SnapshotError` when the block ends | test_a_failing_command_raises_when_the_context_ends | error |
 | early_exit | leaving the block early | the child is terminated and reaped | test_leaving_the_context_early_terminates_and_reaps_the_child | edge |
 | hanging | a command that outlives `STREAM_TIMEOUT` | killed; `SnapshotError` "timed out" when the block ends | test_a_hanging_git_stream_is_killed_and_reported_as_timed_out | error |
-| timer_cleanup | a command that finishes in time | no timer thread is left running | test_a_finished_git_stream_leaves_no_timer_running | edge |
+| timer_cleanup | a command that finishes in time | the timer thread has ended when the block ends | test_a_finished_git_stream_leaves_no_timer_thread_alive | edge |
 
 ## `run_git(repo, args, check=True)`, `git_text(repo, args)`, `diff(repo, staged)`, `split_names(raw)`
 

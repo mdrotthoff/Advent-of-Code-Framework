@@ -10,6 +10,7 @@ import stat
 import threading
 import time
 from pathlib import Path
+from typing import Any, ClassVar
 
 # Third-party packages
 import pytest
@@ -68,14 +69,26 @@ def test_a_hanging_git_stream_is_killed_and_reported_as_timed_out(
     assert time.monotonic() - started < BOUND
 
 
+class RecordingTimer(threading.Timer):
+    """A timer that remembers every instance, so a test can look at its thread."""
+
+    made: ClassVar[list["RecordingTimer"]] = []
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:  # noqa: ANN401  # Timer's own signature
+        """Start as a plain timer and record this instance."""
+        super().__init__(*args, **kwargs)
+        self.made.append(self)
+
+
 @pytest.mark.unit
-def test_a_finished_git_stream_leaves_no_timer_running(
+def test_a_finished_git_stream_leaves_no_timer_thread_alive(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Show that a finished git stream leaves no timer thread running."""
+    """Show that the timer thread of a finished git stream has ended."""
     # Arrange
     fake_git(tmp_path, monkeypatch, "echo done\n")
-    before = threading.active_count()
+    monkeypatch.setattr(snap.threading, "Timer", RecordingTimer)
+    RecordingTimer.made.clear()
 
     # Act
     with snap.stream_git(repo=tmp_path, args=["log"]) as lines:
@@ -83,4 +96,5 @@ def test_a_finished_git_stream_leaves_no_timer_running(
 
     # Assert
     assert output == [b"done\n"]
-    assert threading.active_count() == before
+    (timer,) = RecordingTimer.made
+    assert not timer.is_alive()

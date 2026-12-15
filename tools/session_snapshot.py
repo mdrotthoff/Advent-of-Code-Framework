@@ -395,6 +395,7 @@ def stream_git(
         raise
     finally:
         timer.cancel()
+        timer.join()  # the timer thread has ended when the block ends
         stream.close()
         status = child.wait()
     if timed_out.is_set():
