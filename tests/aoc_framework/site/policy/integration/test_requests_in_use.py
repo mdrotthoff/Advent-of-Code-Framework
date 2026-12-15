@@ -137,7 +137,7 @@ def test_concurrent_requests_get_slots_spaced_by_at_least_the_gap(
     waits: list[float] = []
     # a clock that never moves makes each wait the offset of one reserved slot
     http.__dict__.pop("_limiter", None)
-    from aoc_framework.site import policy  # noqa: PLC0415
+    from aoc_framework.site import policy  # noqa: PLC0415  # imported when the test runs
 
     policy.install(
         client=http,

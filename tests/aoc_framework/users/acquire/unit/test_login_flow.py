@@ -432,9 +432,9 @@ def test_the_failures_carry_no_provider_advice(
 def test_the_default_browser_is_the_plain_window() -> None:
     """Show that the default browser is the plain window."""
     # Arrange
-    import inspect  # noqa: PLC0415
+    import inspect  # noqa: PLC0415  # imported when the test runs
 
-    from aoc_framework.users.plain_browser import plain_firefox_factory  # noqa: PLC0415
+    from aoc_framework.users.plain_browser import plain_firefox_factory  # noqa: PLC0415  # imported when the test runs
 
     signature = inspect.signature(refresh_token)
 

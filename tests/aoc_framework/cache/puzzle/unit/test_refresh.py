@@ -48,7 +48,7 @@ def private_files(puzzle: CachedPuzzle) -> dict[str, bytes]:
 
 def seed_shared_page(puzzle: CachedPuzzle, text: str = "old shared page") -> Path:
     """Write a recognisable shared page and return its path."""
-    path = puzzle._paths.shared_initial_page  # noqa: SLF001
+    path = puzzle._paths.shared_initial_page
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(text, encoding="utf-8")
     return path
@@ -87,7 +87,7 @@ def test_refresh_initial_page_creates_the_shared_page_when_there_is_none(
     puzzle.refresh_initial_page()
 
     # Assert
-    assert puzzle._paths.shared_initial_page.is_file()  # noqa: SLF001
+    assert puzzle._paths.shared_initial_page.is_file()
 
 
 @pytest.mark.unit
@@ -150,13 +150,13 @@ def test_a_page_that_cannot_be_cleaned_keeps_the_old_page_and_the_staging_file(
 
 def stored(puzzle: CachedPuzzle) -> dict:
     """Return the parsed shared example file."""
-    path = puzzle._paths.shared_examples  # noqa: SLF001
+    path = puzzle._paths.shared_examples
     return json.loads(path.read_text(encoding="utf-8"))
 
 
 def seed_examples(puzzle: CachedPuzzle, parts: dict) -> bytes:
     """Write a shared example file and return its bytes."""
-    path = puzzle._paths.shared_examples  # noqa: SLF001
+    path = puzzle._paths.shared_examples
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps({"version": 1, "parts": parts}), encoding="utf-8")
     return path.read_bytes()
@@ -259,7 +259,7 @@ def test_a_failed_request_leaves_the_stored_examples_untouched(
     with pytest.raises(AocdError, match="HTTP 500"):
         puzzle.refresh_examples()
 
-    assert puzzle._paths.shared_examples.read_bytes() == before  # noqa: SLF001
+    assert puzzle._paths.shared_examples.read_bytes() == before
 
 
 @pytest.mark.unit
@@ -277,7 +277,7 @@ def test_a_parser_failure_leaves_the_stored_examples_untouched(
     result = puzzle.refresh_examples()
 
     # Assert
-    assert puzzle._paths.shared_examples.read_bytes() == before  # noqa: SLF001
+    assert puzzle._paths.shared_examples.read_bytes() == before
     assert result == [Example("OLD", "0", None)]
 
 
@@ -288,7 +288,7 @@ def test_an_unchanged_extraction_does_not_rewrite_the_file(
     """Show that an unchanged extraction does not rewrite the file."""
     # Arrange
     puzzle.refresh_examples()
-    path = puzzle._paths.shared_examples  # noqa: SLF001
+    path = puzzle._paths.shared_examples
     first = path.stat().st_mtime_ns
 
     # Act

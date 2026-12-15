@@ -64,7 +64,7 @@ def reply_text(
         ("unrecognised", "a", False, SubmitKind.UNRECOGNISED),
     ],
 )
-def test_every_reply_body_of_the_fake_site_is_classified_from_the_response_text(  # noqa: PLR0913, PLR0917
+def test_every_reply_body_of_the_fake_site_is_classified_from_the_response_text(  # noqa: PLR0913, PLR0917  # many fixtures
     fake_advent: FakeAdvent,
     replies: ReplyBuilders,
     account_a: FakeAccount,
@@ -90,7 +90,7 @@ def test_every_reply_body_of_the_fake_site_is_classified_from_the_response_text(
     text = reply_text(account=account_a, fake_advent=fake_advent, site_reply=site_reply)
 
     # Assert
-    assert classify_reply(message=text, part=part, part_one_known=known) == expected  # type: ignore[arg-type]
+    assert classify_reply(message=text, part=part, part_one_known=known) == expected  # type: ignore[arg-type]  # a wrong argument on purpose
     if canned == "too_soon":
         assert parse_wait(message=text) == 90
 

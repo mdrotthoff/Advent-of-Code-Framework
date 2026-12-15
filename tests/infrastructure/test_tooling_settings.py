@@ -133,6 +133,30 @@ def test_no_ignore_excuses_annotations_or_docstrings_of_tests(
 
 
 @pytest.mark.infrastructure
+def test_private_access_and_bare_expressions_are_ignored_for_tests_only(
+    repository_root: Path,
+) -> None:
+    """Show that SLF001 and B018 are ignored for the tests and nowhere else."""
+    # Arrange
+    ruff = project(root=repository_root)["tool"]["ruff"]["lint"]
+    rules = {"SLF001", "B018"}
+
+    # Act
+    for_tests = set(ruff["per-file-ignores"]["tests/**"])
+    elsewhere = [
+        pattern
+        for pattern, listed in ruff["per-file-ignores"].items()
+        if not pattern.startswith("tests") and rules & set(listed)
+    ]
+    everywhere = rules & set(ruff["ignore"])
+
+    # Assert
+    assert rules <= for_tests
+    assert elsewhere == []
+    assert everywhere == set()
+
+
+@pytest.mark.infrastructure
 def test_the_ruff_target_is_the_oldest_supported_version(
     repository_root: Path,
 ) -> None:

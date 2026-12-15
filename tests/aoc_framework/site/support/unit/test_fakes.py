@@ -57,7 +57,7 @@ def test_the_fake_sleeper_records_each_wait_and_advances_its_clock(
 def test_the_fake_sleeper_never_really_sleeps(fake_sleeper: FakeSleeper) -> None:
     """Show that the fake sleeper never really sleeps."""
     # Arrange
-    import time  # noqa: PLC0415
+    import time  # noqa: PLC0415  # imported when the test runs
 
     before = time.monotonic()
 
@@ -76,7 +76,7 @@ def test_preserved_client_state_restores_an_instance_limiter_and_the_header(
     # Arrange
     headers = cast("MutableMapping[str, str]", http.pool_manager.headers)
     original_header = headers["User-Agent"]
-    marker = lambda: None  # noqa: E731
+    marker = lambda: None  # noqa: E731  # a stand-in limiter
     http.__dict__["_limiter"] = marker
 
     # Act

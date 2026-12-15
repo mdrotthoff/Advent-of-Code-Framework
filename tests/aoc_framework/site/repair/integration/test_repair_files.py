@@ -87,7 +87,7 @@ def test_no_folder_to_choose_raises_and_creates_nothing(
 @pytest.mark.integration
 def test_two_repairs_started_together_leave_one_file_and_every_backup(
     configured_data_dir: Path,
-    fast_thread_switching: None,  # noqa: ARG001
+    fast_thread_switching: None,  # noqa: ARG001  # a fixture used for its effect
 ) -> None:
     """Show that two repairs started together leave one file and every backup."""
     # Arrange

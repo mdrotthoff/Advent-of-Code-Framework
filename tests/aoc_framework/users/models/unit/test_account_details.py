@@ -105,7 +105,7 @@ def test_account_details_are_immutable() -> None:
 
     # Act / Assert
     with pytest.raises(dataclasses.FrozenInstanceError):
-        setattr(details, "account_name", "other")  # noqa: B010
+        setattr(details, "account_name", "other")  # noqa: B010  # a frozen field, refused on purpose
 
 
 @pytest.mark.unit

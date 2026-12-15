@@ -1,6 +1,6 @@
 Feature: A too-soon reply is waited out, within a limit
-  When the site asks for a wait, the submission waits that long (through an injectable
-  waiting function), says so, and tries again while the total stays within the limit.
+  When the site asks for a wait, the submission waits that long, says so, and tries
+  again while the total stays within the limit.
 
   Background:
     Given the fake site knows casey and robin

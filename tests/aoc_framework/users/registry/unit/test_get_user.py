@@ -177,4 +177,4 @@ def test_guard_dead_token_leaves_other_errors_and_success_alone() -> None:
 
     # Act / Assert
     with pytest.raises(KeyError), guard_dead_token(user=user):
-        raise KeyError("unrelated")  # noqa: EM101
+        raise KeyError("unrelated")  # noqa: EM101  # a literal message is fine here

@@ -247,7 +247,7 @@ B5_CASES = [
     ("/etc", "x = '/etc/hosts'\n"),
     ("/usr", "x = '/usr/lib'\n"),
     ("/home", "x = '/home/someone'\n"),
-    ("/tmp", "x = '/tmp/work'\n"),  # noqa: S108
+    ("/tmp", "x = '/tmp/work'\n"),  # noqa: S108  # a path string, not a temp file
     ("~", "x = '~/data'\n"),
     ("Path.cwd", "from pathlib import Path\nPath.cwd()\n"),
     ("os.getcwd", "import os\nos.getcwd()\n"),

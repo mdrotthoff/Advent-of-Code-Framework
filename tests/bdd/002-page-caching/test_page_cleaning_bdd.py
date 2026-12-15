@@ -61,7 +61,7 @@ def puzzle_of(state: dict[str, Any]) -> Puzzle:
 def fetch_initial(state: dict[str, Any], year: int, day: int) -> None:
     """When casey fetches the initial page of <year> day <day>."""
     state["puzzle"] = state["user"].puzzle(year=year, day=day)
-    state["puzzle"]._request_puzzle_page()  # noqa: SLF001
+    state["puzzle"]._request_puzzle_page()
 
 
 @when("casey fetches an initial page that has no title")
@@ -76,7 +76,7 @@ def fetch_bad_page(state: dict[str, Any], mocker: MockerFixture) -> None:
         Puzzle, "_request_puzzle_page", autospec=True, side_effect=stage
     )
     with pytest.raises(PageNotRecognisedError):
-        puzzle._request_puzzle_page()  # noqa: SLF001
+        puzzle._request_puzzle_page()
     state["puzzle"] = puzzle
 
 
@@ -91,14 +91,14 @@ def solved(
     """Given casey solved both parts of <year> day <day>."""
     fake_advent.set_state(account_a, year=year, day=day, state="solved")
     puzzle = state["user"].puzzle(year=year, day=day)
-    puzzle.answer_a  # noqa: B018  # aocd fetches and saves the solved page
+    puzzle.answer_a  # aocd fetches and saves the solved page
     state["puzzle"] = puzzle
 
 
 @when(parsers.parse("casey's page of {year:d} day {day:d} is read for examples"))
 def read_for_examples(state: dict[str, Any], year: int, day: int) -> None:
     """When casey's page of <year> day <day> is read for examples."""
-    state["text"] = state["puzzle"]._get_prose(force_precheck=True)  # noqa: SLF001
+    state["text"] = state["puzzle"]._get_prose(force_precheck=True)
 
 
 @then(
@@ -106,7 +106,7 @@ def read_for_examples(state: dict[str, Any], year: int, day: int) -> None:
 )
 def has_puzzle_text(state: dict[str, Any], pages: PageBuilders) -> None:
     """Then the shared initial page of <year> day <day> has the puzzle text."""
-    text = state["puzzle"]._paths.shared_initial_page.read_text(encoding="utf-8")  # noqa: SLF001
+    text = state["puzzle"]._paths.shared_initial_page.read_text(encoding="utf-8")
     example = pages.example(year=YEAR, day=DAY)
     assert example.input_data in text
     assert f"<title>Day {DAY} - Advent of Code {YEAR}</title>" in text
@@ -115,7 +115,7 @@ def has_puzzle_text(state: dict[str, Any], pages: PageBuilders) -> None:
 @then("it has no header, footer, display name, star count or form")
 def has_nothing_else(state: dict[str, Any], account_a: FakeAccount) -> None:
     """Then it has no header, footer, display name, star count or form."""
-    text = state["puzzle"]._paths.shared_initial_page.read_text(encoding="utf-8")  # noqa: SLF001
+    text = state["puzzle"]._paths.shared_initial_page.read_text(encoding="utf-8")
     for forbidden in (
         account_a.display_name,
         f"{account_a.stars}*",
@@ -134,7 +134,7 @@ def has_nothing_else(state: dict[str, Any], account_a: FakeAccount) -> None:
 )
 def page_valid(state: dict[str, Any], assert_valid_html: Callable[[str], None]) -> None:
     """Then the shared initial page of <year> day <day> passes a strict HTML check."""
-    page = state["puzzle"]._paths.shared_initial_page  # noqa: SLF001
+    page = state["puzzle"]._paths.shared_initial_page
     assert_valid_html(page.read_text(encoding="utf-8"))
 
 
@@ -165,7 +165,7 @@ def byte_identical(
 @then(parsers.parse("nothing is shared for {year:d} day {day:d}"))
 def nothing_shared(state: dict[str, Any], year: int, day: int) -> None:
     """Then nothing is shared for <year> day <day>."""
-    assert not state["puzzle"]._paths.shared_initial_page.exists()  # noqa: SLF001
+    assert not state["puzzle"]._paths.shared_initial_page.exists()
 
 
 @then("the private staging copy is kept")

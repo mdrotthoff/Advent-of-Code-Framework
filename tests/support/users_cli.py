@@ -88,7 +88,7 @@ class FakeDriver:
 
     def get_cookie(self, name: str) -> dict[str, str] | None:
         """Return the session cookie once the owner has "signed in"."""
-        from aoc_framework.users.acquire import BrowserGoneError  # noqa: PLC0415
+        from aoc_framework.users.acquire import BrowserGoneError  # noqa: PLC0415  # imported when the stand-in runs
 
         self.cookie_requests.append(name)
         if self.gone:

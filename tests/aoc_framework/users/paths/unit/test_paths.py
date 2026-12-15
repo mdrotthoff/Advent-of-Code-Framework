@@ -514,7 +514,7 @@ def test_a_marker_owned_by_someone_else_makes_the_folder_foreign(
     monkeypatch.setattr(os, "getuid", lambda: tmp_path.stat().st_uid + 1)
 
     # Assert
-    assert paths._is_data_folder(folder=tmp_path) is False  # noqa: SLF001
+    assert paths._is_data_folder(folder=tmp_path) is False
 
 
 @pytest.mark.unit
@@ -658,13 +658,13 @@ def test_configure_aocd_resets_aocds_user_id_memo_when_the_folder_changes(
 ) -> None:
     """Show that configure aocd resets aocds user id memo when the folder changes."""
     # Arrange
-    setattr(aocd.models.User, "_token2id", {"stale": "github.old.9"})  # noqa: B010
+    setattr(aocd.models.User, "_token2id", {"stale": "github.old.9"})  # noqa: B010  # aocd's private memo, by name
 
     # Act
     configure_aocd(data_dir=tmp_path)
 
     # Assert
-    assert getattr(aocd.models.User, "_token2id") is None  # noqa: B009
+    assert getattr(aocd.models.User, "_token2id") is None  # noqa: B009  # aocd's private memo, by name
 
 
 @pytest.mark.unit
@@ -675,7 +675,7 @@ def test_nothing_is_reset_when_aocd_already_points_at_the_folder(
     # Arrange
     configure_aocd(data_dir=tmp_path)
     memo = {"primed": "github.me.1"}
-    setattr(aocd.models.User, "_token2id", memo)  # noqa: B010
+    setattr(aocd.models.User, "_token2id", memo)  # noqa: B010  # aocd's private memo, by name
 
     data_dir()
 
@@ -683,7 +683,7 @@ def test_nothing_is_reset_when_aocd_already_points_at_the_folder(
     configure_aocd(data_dir=tmp_path)
 
     # Assert
-    assert getattr(aocd.models.User, "_token2id") is memo  # noqa: B009
+    assert getattr(aocd.models.User, "_token2id") is memo  # noqa: B009  # aocd's private memo, by name
 
 
 @pytest.mark.unit
@@ -745,11 +745,11 @@ def test_only_an_explicit_configuration_sets_the_record(
     configure_aocd(create=False)
 
     # Assert
-    assert paths._CONFIGURED is None  # noqa: SLF001
+    assert paths._CONFIGURED is None
 
     configure_aocd(data_dir=tmp_path / "explicit", create=False)
 
-    assert tmp_path / "explicit" == paths._CONFIGURED  # noqa: SLF001
+    assert tmp_path / "explicit" == paths._CONFIGURED
 
 
 @pytest.mark.unit
@@ -876,7 +876,7 @@ def test_the_import_time_helper_changes_nothing_when_nothing_is_chosen() -> None
         os.environ.get("AOCD_CONFIG_DIR"),
         aocd.models.AOCD_DATA_DIR,
     )
-    assert paths._CONFIGURED is None  # noqa: SLF001
+    assert paths._CONFIGURED is None
 
 
 @pytest.mark.unit
@@ -911,7 +911,7 @@ def test_the_import_time_helper_points_aocd_at_a_valid_choice_and_creates_nothin
     assert os.environ["AOCD_DIR"] == str(target)
     assert target == aocd.models.AOCD_DATA_DIR
     assert not target.exists()
-    assert paths._CONFIGURED is None  # noqa: SLF001
+    assert paths._CONFIGURED is None
 
 
 @pytest.mark.unit

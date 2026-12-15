@@ -75,7 +75,7 @@ def test_the_first_account_writes_the_file_and_the_second_reuses_it(
 
     # Assert
     assert first == second == [Example(example.input_data, example.answer_a, None)]
-    assert puzzle_a._paths.shared_examples.is_file()  # noqa: SLF001
+    assert puzzle_a._paths.shared_examples.is_file()
     assert parser.call_count == calls_after_first  # B parsed nothing
     assert fake_advent.count("GET", PAGE_PATH) == 1  # B requested no page (SC-003)
 
@@ -91,11 +91,11 @@ def test_part_two_is_added_later_and_part_one_stays_as_stored(
     """Show that part two is added later and part one stays as stored."""
     # Arrange
     example = pages.example(**YEAR_ARGS)
-    puzzle_a.examples  # noqa: B018
-    path = puzzle_a._paths.shared_examples  # noqa: SLF001
+    puzzle_a.examples
+    path = puzzle_a._paths.shared_examples
     part_one_before = json.loads(path.read_text(encoding="utf-8"))["parts"]["a"]
     fake_advent.set_state(account_b, **YEAR_ARGS, state="part_one_solved")
-    puzzle_b.answer_a  # noqa: B018  # aocd fetches and saves B's own solved page
+    puzzle_b.answer_a  # aocd fetches and saves B's own solved page
 
     # Act
     after = puzzle_b.examples
@@ -118,7 +118,7 @@ def test_with_both_parts_stored_no_page_is_read_and_no_parser_runs(
     """Show that with both parts stored no page is read and no parser runs."""
     # Arrange
     fake_advent.set_state(account_b, **YEAR_ARGS, state="part_one_solved")
-    puzzle_b.answer_a  # noqa: B018  # aocd fetches and saves B's own solved page
+    puzzle_b.answer_a  # aocd fetches and saves B's own solved page
     full = puzzle_b.examples
     calls, requests = parser.call_count, fake_advent.count("GET", PAGE_PATH)
 
@@ -140,15 +140,15 @@ def test_a_later_differing_extraction_changes_nothing(
 ) -> None:
     """Show that a later differing extraction changes nothing."""
     # Arrange
-    puzzle_a.examples  # noqa: B018
-    path = puzzle_a._paths.shared_examples  # noqa: SLF001
+    puzzle_a.examples
+    path = puzzle_a._paths.shared_examples
     part_one_before = json.loads(path.read_text(encoding="utf-8"))["parts"]["a"]
     fake_advent.set_state(account_b, **YEAR_ARGS, state="part_one_solved")
     different = mocker.Mock(return_value=[Example("OTHER", "9", None)])
     mocker.patch(
         "aoc_framework.cache.puzzle.load_example_parser", return_value=different
     )
-    puzzle_b.answer_a  # noqa: B018  # aocd fetches and saves B's own solved page
+    puzzle_b.answer_a  # aocd fetches and saves B's own solved page
 
     # Act
     result = puzzle_b.examples
@@ -168,12 +168,12 @@ def test_an_account_without_its_own_solved_page_never_reparses_for_part_two(
 ) -> None:
     """Show that an account without its own solved page never reparses for part two."""
     # Arrange
-    puzzle_a.examples  # noqa: B018
+    puzzle_a.examples
     calls = parser.call_count
 
     # Act
-    puzzle_b.examples  # noqa: B018
-    puzzle_b.examples  # noqa: B018
+    puzzle_b.examples
+    puzzle_b.examples
 
     # Assert
     assert parser.call_count == calls
@@ -186,7 +186,7 @@ def test_a_damaged_shared_file_is_rebuilt(
 ) -> None:
     """Show that a damaged shared file is rebuilt."""
     # Arrange
-    path = puzzle_a._paths.shared_examples  # noqa: SLF001
+    path = puzzle_a._paths.shared_examples
     path.parent.mkdir(parents=True)
     path.write_text("{ damaged")
     example = pages.example(**YEAR_ARGS)
@@ -212,7 +212,7 @@ def test_no_example_data_writes_nothing(
     # Act / Assert
     assert puzzle_a.examples == []
 
-    assert not puzzle_a._layout.root.joinpath("examples").exists()  # noqa: SLF001
+    assert not puzzle_a._layout.root.joinpath("examples").exists()
 
 
 @pytest.mark.integration
@@ -265,9 +265,9 @@ def test_nothing_account_specific_reaches_the_shared_folders(
     """Show that nothing account specific reaches the shared folders."""
     # Arrange
     fake_advent.set_state(both_accounts[1], **YEAR_ARGS, state="solved")
-    puzzle_a.examples  # noqa: B018
-    puzzle_b.input_data  # noqa: B018
-    puzzle_b.examples  # noqa: B018
+    puzzle_a.examples
+    puzzle_b.input_data
+    puzzle_b.examples
     forbidden = []
     for account in both_accounts:
         forbidden += [
@@ -278,7 +278,7 @@ def test_nothing_account_specific_reaches_the_shared_folders(
             account.answer_for(part="a", **YEAR_ARGS),
             account.answer_for(part="b", **YEAR_ARGS),
         ]
-    root = puzzle_a._layout.root  # noqa: SLF001
+    root = puzzle_a._layout.root
 
     # Act
     shared_files = [

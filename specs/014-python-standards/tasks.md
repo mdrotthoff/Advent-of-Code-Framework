@@ -219,8 +219,8 @@ No blocking prerequisite: every story starts from the tree and the documents of 
 - [x] T083 [US5] Create the branch (`remediate-package`); plan; for every behavior-affecting finding write the test first and record the red step; a defect found gets a strict failing test first (red recorded), then the fix as its own commit in the branch; a defect the owner defers becomes an issue and a strict `xfail` test; fix the accepted findings in `src/aoc_framework`; re-run behavior extraction for each changed module; gate on all versions; commit `refactor: remediate the package findings of audit A1`. (FR-018, FR-019) {013}
 - [x] T084 [US5] (owner) Run `/gl-mr` for M13; merge; `/gl-sync`.
 - [x] T085 [US5] Create the branch (`remediate-tools`); plan; same method for `tools/` (strict failing test first, the fix as its own commit, deferred defects as an issue and a strict `xfail`); commit `refactor(tools): remediate the findings of audit A1`. (FR-018, FR-019) {014}
-- [ ] T086 [US5] (owner) Run `/gl-mr` for M14; merge; `/gl-sync`.
-- [ ] T087 [US5] Create the branch (`remediate-tests`); plan; fix the test-practice findings (same defect path as T083; empty `tests` cells of behavior rows, over-mocking, order dependence, weak or missing asserts, naming; scenario wording and steps; guard quality with the mutation proofs still holding; support typing and docstrings) first for `tests/aoc_framework` and `tests/tools`, then for `tests/bdd`, `tests/support`, `tests/infrastructure` (two merge requests when the owner decides the review is too large); no production change; `ast.dump` or equivalent proof that no assertion was weakened; commit `test: remediate the findings of audit A1`. (FR-018, FR-019) {015}
+- [x] T086 [US5] (owner) Run `/gl-mr` for M14; merge; `/gl-sync`.
+- [x] T087 [US5] Create the branch (`remediate-tests`); plan; fix the test-practice findings (same defect path as T083; empty `tests` cells of behavior rows, over-mocking, order dependence, weak or missing asserts, naming; scenario wording and steps; guard quality with the mutation proofs still holding; support typing and docstrings) first for `tests/aoc_framework` and `tests/tools`, then for `tests/bdd`, `tests/support`, `tests/infrastructure` (two merge requests when the owner decides the review is too large); no production change; `ast.dump` or equivalent proof that no assertion was weakened; commit `test: remediate the findings of audit A1`. (FR-018, FR-019) {015}
 - [ ] T088 [US5] (owner) Run `/gl-mr` for M15 (and the second request if split); merge; `/gl-sync`.
 
 ## Phase 8: User Story 2 continued, the documents are in force (P1)
@@ -247,7 +247,7 @@ No blocking prerequisite: every story starts from the tree and the documents of 
 
 ## Phase 10: Polish and cross-cutting
 
-- [ ] T105 Final search: the removed folder names appear only in the "Removed-folder allow-list" of `data-model.md`; no tracked file names `extract-python-behavior` outside history. (SC-006)
+- [ ] T105 Final search: the removed folder names appear only in the "Removed-folder allow-list" of `data-model.md`; no tracked file names `extract-python-behavior` outside history; also remove the finished scratch files of feature 014 from the git-ignored `local/` (the red-run records, the kept scan scripts and the drafts), listing them for the owner's approval first. (SC-006)
 - [ ] T106 Update the memory note `project-python-logging-standards-plan` with the state of the feature; on "shut down" write the snapshot as the working agreements say.
 
 ## Dependencies and Execution Order

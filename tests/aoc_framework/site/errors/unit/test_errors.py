@@ -165,9 +165,9 @@ def test_the_wait_errors_expose_their_remaining_time() -> None:
     assert (unlocked.year, unlocked.day) == (2099, 3)
     assert soon.remaining == 75.5
     assert soon.limit == 30.0
-    assert pickle.loads(pickle.dumps(soon)).remaining == 75.5  # noqa: S301
+    assert pickle.loads(pickle.dumps(soon)).remaining == 75.5  # noqa: S301  # unpickles this test's own value
     assert (
-        pickle.loads(pickle.dumps(unlocked)).remaining == timedelta(hours=2)  # noqa: S301
+        pickle.loads(pickle.dumps(unlocked)).remaining == timedelta(hours=2)  # noqa: S301  # unpickles this test's own value
     )
 
 

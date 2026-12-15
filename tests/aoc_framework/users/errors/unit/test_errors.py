@@ -156,7 +156,7 @@ def test_the_refresh_errors_carry_no_provider_advice_and_still_pickle() -> None:
     for error in refresh_errors:
         assert "Google" not in str(error)
         assert "automated" not in str(error)
-        assert pickle.loads(pickle.dumps(error)).args == error.args  # noqa: S301
+        assert pickle.loads(pickle.dumps(error)).args == error.args  # noqa: S301  # unpickles this test's own value
 
 
 @pytest.mark.unit

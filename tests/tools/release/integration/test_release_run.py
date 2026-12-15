@@ -124,7 +124,7 @@ def test_apply_leaves_the_lock_file_consistent(project: Project) -> None:
 
     # Act
     checked = subprocess.run(
-        ["uv", "lock", "--check", "--offline"],  # noqa: S607
+        ["uv", "lock", "--check", "--offline"],  # noqa: S607  # uv is found on PATH
         cwd=project.repo,
         capture_output=True,
         check=False,

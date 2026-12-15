@@ -498,7 +498,7 @@ def test_a_shallow_clone_and_a_partial_clone_are_refused(
         ("partial2", "remote.origin.promisor", "true"),
     ):
         subprocess.run(  # noqa: S603  # fixed test command
-            ["git", "-C", str(tmp_path / name), "config", key, value],  # noqa: S607
+            ["git", "-C", str(tmp_path / name), "config", key, value],  # noqa: S607  # git is found on PATH
             check=True,
         )
 
@@ -658,7 +658,7 @@ def test_the_hostile_configuration_is_really_read_by_plain_git(
 
     # Act
     done = subprocess.run(  # noqa: S603  # fixed test command
-        ["git", "-C", str(repo.path), "log", "-p", "-1", "--format="],  # noqa: S607
+        ["git", "-C", str(repo.path), "log", "-p", "-1", "--format="],  # noqa: S607  # git is found on PATH
         capture_output=True,
         text=True,
         check=False,

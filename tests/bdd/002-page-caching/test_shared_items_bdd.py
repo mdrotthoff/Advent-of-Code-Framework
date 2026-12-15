@@ -50,7 +50,7 @@ def got() -> dict[str, list[Example]]:
 @pytest.fixture
 def parser(mocker: MockerFixture) -> Mock:
     """Wrap the real reference parser and record its calls."""
-    from aocd_example_parser import reference  # noqa: PLC0415
+    from aocd_example_parser import reference  # noqa: PLC0415  # imported when the fixture runs
 
     spy = mocker.Mock(side_effect=reference)
     mocker.patch("aoc_framework.cache.puzzle.load_example_parser", return_value=spy)
@@ -59,7 +59,7 @@ def parser(mocker: MockerFixture) -> Mock:
 
 def shared_file(users: dict[str, Any]) -> Path:
     """Return the shared example file path of the test puzzle."""
-    return users["casey"].puzzle(year=YEAR, day=DAY)._paths.shared_examples  # noqa: SLF001
+    return users["casey"].puzzle(year=YEAR, day=DAY)._paths.shared_examples
 
 
 @given(parsers.parse("the fake site knows {first} and {second}"))
@@ -108,7 +108,7 @@ def solved_both(
 ) -> None:
     """Given <name> solved both parts of <year> day <day>."""
     fake_advent.set_state(people[name], year=year, day=day, state="solved")
-    users[name].puzzle(year=year, day=day).answer_a  # noqa: B018  # saves the solved page
+    users[name].puzzle(year=year, day=day).answer_a  # saves the solved page
 
 
 @given(
@@ -126,7 +126,7 @@ def solved_one(
 ) -> None:
     """Given <name> solved part one of <year> day <day> and saved its page."""
     fake_advent.set_state(people[name], year=year, day=day, state="part_one_solved")
-    users[name].puzzle(year=year, day=day).answer_a  # noqa: B018
+    users[name].puzzle(year=year, day=day).answer_a
 
 
 @given(parsers.parse("the shared examples file of {year:d} day {day:d} is damaged"))

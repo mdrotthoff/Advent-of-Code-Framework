@@ -104,4 +104,4 @@ def test_reading_tokens_masks_each_non_empty_token(
 
     # Assert
     assert record.getMessage() == "...en-1 and ''"
-    assert token_filter._tokens == {"made-up-token-1"}  # noqa: SLF001  # no getter
+    assert token_filter._tokens == {"made-up-token-1"}  # no getter

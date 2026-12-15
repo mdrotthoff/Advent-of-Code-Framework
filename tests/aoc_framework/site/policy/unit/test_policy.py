@@ -105,9 +105,9 @@ def test_the_limiter_sets_the_identification_and_waits_on_the_gate(
     client, _, _, _ = installed(fake_clock=fake_clock, fake_sleeper=fake_sleeper)
 
     # Act
-    client._limiter()  # noqa: SLF001
+    client._limiter()
     first = client.pool_manager.headers["User-Agent"]
-    client._limiter()  # noqa: SLF001
+    client._limiter()
 
     # Assert
     assert first == user_agent(contact_email=DEFAULT_CONTACT_EMAIL)
@@ -125,13 +125,13 @@ def test_a_contact_change_or_an_empty_contact_applies_on_the_next_request(
     client, _, _, source = installed(fake_clock=fake_clock, fake_sleeper=fake_sleeper)
 
     # Act
-    client._limiter()  # noqa: SLF001
+    client._limiter()
 
     source.settings = replace(source.settings, contact_email="me@example.org")
-    client._limiter()  # noqa: SLF001
+    client._limiter()
     changed = client.pool_manager.headers["User-Agent"]
     source.settings = replace(source.settings, contact_email="")
-    client._limiter()  # noqa: SLF001
+    client._limiter()
 
     # Assert
     assert changed.endswith(" (me@example.org)")
@@ -192,7 +192,7 @@ def test_installing_again_without_arguments_keeps_the_gate_and_the_header_mappin
     """Show that installing again without arguments keeps the gate and headers."""
     # Arrange
     client, gate, _, _ = installed(fake_clock=fake_clock, fake_sleeper=fake_sleeper)
-    limiter = client._limiter  # noqa: SLF001
+    limiter = client._limiter
     headers = client.pool_manager.headers
 
     # Act
@@ -200,7 +200,7 @@ def test_installing_again_without_arguments_keeps_the_gate_and_the_header_mappin
 
     # Assert
     assert again is gate
-    assert client._limiter is limiter  # noqa: SLF001
+    assert client._limiter is limiter
     assert client.pool_manager.headers is headers
 
 
@@ -221,7 +221,7 @@ def test_installing_with_a_new_gate_or_source_replaces_the_installation(
     )
 
     # Act
-    client._limiter()  # noqa: SLF001
+    client._limiter()
 
     # Assert
     assert returned is other_gate
@@ -236,12 +236,12 @@ def test_an_unusable_contact_stops_the_request_before_the_gate(
     """Show that an unusable contact stops the request before the gate."""
     # Arrange
     client, _, _, source = installed(fake_clock=fake_clock, fake_sleeper=fake_sleeper)
-    client._limiter()  # noqa: SLF001
+    client._limiter()
     source.settings = replace(source.settings, contact_email="a b@example.org")
 
     # Act / Assert
     with pytest.raises(InvalidSettingError):
-        client._limiter()  # noqa: SLF001
+        client._limiter()
 
     assert fake_sleeper.waits == []  # stopped before the gate; nothing went out
 
@@ -262,7 +262,7 @@ def test_an_unreadable_project_file_stops_the_request(
 
     # Act / Assert
     with pytest.raises(ProjectIdentityError):
-        client._limiter()  # noqa: SLF001
+        client._limiter()
 
 
 @pytest.mark.unit
@@ -281,8 +281,8 @@ def test_the_default_source_is_the_settings_files_and_the_gap_comes_from_them(
     policy.install(client=client)
 
     # Act
-    client._limiter()  # noqa: SLF001
-    client._limiter()  # noqa: SLF001
+    client._limiter()
+    client._limiter()
 
     # Assert
     assert client.pool_manager.headers["User-Agent"].endswith(" (me@example.org)")
@@ -300,14 +300,14 @@ def test_the_default_source_follows_the_setters_on_the_next_request(
     monkeypatch.setattr("time.sleep", recorded.append)
     client = FakeClient()
     policy.install(client=client)
-    client._limiter()  # noqa: SLF001
+    client._limiter()
 
     set_contact_email(address="changed@example.org")
     set_request_gap(seconds=7)
-    client._limiter()  # waits for the slot reserved with the old gap (2 s)  # noqa: SLF001
+    client._limiter()  # waits for the slot reserved with the old gap (2 s)
 
     # Act
-    client._limiter()  # waits the new gap  # noqa: SLF001
+    client._limiter()  # waits the new gap
 
     # Assert
     assert client.pool_manager.headers["User-Agent"].endswith("(changed@example.org)")

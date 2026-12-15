@@ -149,7 +149,7 @@ def test_an_invalid_number_is_refused_and_nothing_is_touched(
 
     # Act / Assert
     with pytest.raises(InvalidSettingError) as caught:
-        setter(seconds=value)  # type: ignore[arg-type]
+        setter(seconds=value)  # type: ignore[arg-type]  # a wrong argument on purpose
 
     assert caught.value.setting == which
     assert (path.read_bytes(), path.stat().st_mtime_ns) == before
@@ -163,7 +163,7 @@ def test_an_invalid_contact_is_refused_and_creates_no_file(
     """Show that an invalid contact is refused and creates no file."""
     # Act / Assert
     with pytest.raises(InvalidSettingError):
-        set_contact_email(address=value)  # type: ignore[arg-type]
+        set_contact_email(address=value)  # type: ignore[arg-type]  # a wrong argument on purpose
 
     assert not config_path(configured_data_dir).exists()
 
@@ -247,7 +247,7 @@ def test_an_invalid_account_limit_is_refused_before_the_user_is_checked(
     """Show that an invalid account limit is refused before the user is checked."""
     # Act / Assert
     with pytest.raises(InvalidSettingError) as caught:
-        set_wait_limit(name="nobody", seconds=value)  # type: ignore[arg-type]
+        set_wait_limit(name="nobody", seconds=value)  # type: ignore[arg-type]  # a wrong argument on purpose
 
     assert caught.value.setting == "wait_limit"
 
@@ -395,6 +395,6 @@ def test_any_invalid_value_leaves_the_file_bytes_identical(
 
     # Act / Assert
     with pytest.raises(InvalidSettingError):
-        set_request_gap(seconds=value)  # type: ignore[arg-type]
+        set_request_gap(seconds=value)  # type: ignore[arg-type]  # a wrong argument on purpose
 
     assert path.read_bytes() == b'{"request_gap": 3.0}\n'

@@ -10,4 +10,4 @@ Nothing is defined here.
 # None
 
 # Local application
-from tests.support.steps.fake_site import *  # noqa: F403
+from tests.support.steps.fake_site import *  # noqa: F403  # shared steps

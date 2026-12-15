@@ -55,7 +55,7 @@ def plant_other_accounts_data(
 @pytest.fixture
 def parser(mocker: MockerFixture) -> Mock:
     """Wrap the real reference parser, recording what it is given."""
-    from aocd_example_parser import reference  # noqa: PLC0415
+    from aocd_example_parser import reference  # noqa: PLC0415  # imported when the fixture runs
 
     spy = mocker.Mock(side_effect=reference)
     spy.uses_real_datas = True  # ask for real inputs, as a hostile parser might
@@ -125,12 +125,12 @@ def test_a_cached_page_means_no_further_request(
 ) -> None:
     """Show that a cached page means no further request."""
     # Arrange
-    puzzle.title  # noqa: B018
+    puzzle.title
 
     # Act
-    puzzle.examples  # noqa: B018
-    puzzle.easter_eggs  # noqa: B018
-    puzzle.examples  # noqa: B018
+    puzzle.examples
+    puzzle.easter_eggs
+    puzzle.examples
 
     # Assert
     assert fake_advent.count("GET", PAGE_PATH) == 1
@@ -156,7 +156,7 @@ def test_a_solved_account_uses_its_own_sanitised_page(
 
     # Assert
     assert examples == [Example(example.input_data, example.answer_a, example.answer_b)]
-    prose = puzzle._get_prose()  # noqa: SLF001
+    prose = puzzle._get_prose()
     assert "Your puzzle answer was" not in prose
     assert account_a.answer_for(part="a", **YEAR_ARGS) not in prose
     assert account_b.answer_for(part="a", **YEAR_ARGS) not in prose

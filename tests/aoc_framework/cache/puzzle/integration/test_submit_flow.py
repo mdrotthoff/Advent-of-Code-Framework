@@ -85,7 +85,7 @@ def test_every_reply_type_maps_to_exactly_one_result_or_error(
     if isinstance(expected, SubmitKind):
         assert puzzle.submit_answer(part="a", value=ANSWER).kind is expected
     else:
-        with pytest.raises(expected):  # type: ignore[call-overload]
+        with pytest.raises(expected):  # type: ignore[call-overload]  # expected may be an exception type
             puzzle.submit_answer(part="a", value=ANSWER)
 
 

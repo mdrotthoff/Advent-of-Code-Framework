@@ -106,7 +106,7 @@ def test_upstream_prose_lookup_finds_nothing_of_another_account_in_the_layout(
 
     # Act / Assert
     with pytest.raises(aocd.exceptions.AocdError):
-        Puzzle._get_prose(puzzle, force_precheck=True)  # noqa: SLF001
+        Puzzle._get_prose(puzzle, force_precheck=True)
 
     request.assert_called()  # nothing was found, so upstream had to ask the site
 
@@ -121,7 +121,7 @@ def test_upstream_real_input_lookup_finds_nothing_in_the_layout(
     other.input_data_path.write_text("real input of b")
 
     # Act / Assert
-    assert aocd_examples._get_unique_real_inputs(YEAR, DAY) == []  # noqa: SLF001
+    assert aocd_examples._get_unique_real_inputs(YEAR, DAY) == []
 
 
 @pytest.mark.unit
@@ -146,8 +146,8 @@ def test_aocds_write_sites_all_go_through_private_path_write_text(
     mocker.patch.object(PrivatePath, "write_text", spy)
 
     # Act
-    Puzzle._request_puzzle_page(puzzle)  # noqa: SLF001
-    puzzle._save_submit_result("1", "a", "message", "now")  # noqa: SLF001
+    Puzzle._request_puzzle_page(puzzle)
+    puzzle._save_submit_result("1", "a", "message", "now")
 
     # Assert
     assert {path.name for path in written} == {
@@ -197,7 +197,7 @@ def test_a_built_puzzle_has_the_submit_address_and_the_result_memory(
     # Assert
     assert puzzle.submit_url.endswith("/2016/day/6/answer")
     assert puzzle.submit_results == []
-    assert puzzle._is_final_day is False  # noqa: SLF001
+    assert puzzle._is_final_day is False
 
 
 @pytest.mark.unit
@@ -207,7 +207,7 @@ def test_submit_answer_never_goes_through_aocds_submit(
     mocker: MockerFixture,
 ) -> None:
     """Show that `submit_answer` never goes through the submit of aocd."""
-    from aocd.models import Puzzle  # noqa: PLC0415
+    from aocd.models import Puzzle  # noqa: PLC0415  # imported when the test runs
 
     # Arrange
     puzzle = build_puzzle(account_a, year=2016, day=6)
