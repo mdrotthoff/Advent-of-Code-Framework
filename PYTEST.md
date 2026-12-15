@@ -448,6 +448,8 @@ else is observable, the tests that cover it, and a note.
 - Logging and messages: a test that handles a token asserts, with `caplog` or
   `capsys`, that only the last four characters appear.
 - Time: `time-machine`, never `sleep`.
+- The logging rules of library code are in `LOGGING.md`; tests are exempt from them
+  (`LOGGING.md` section 8) but leave no handler or level behind.
 
 ## 10. Shared test support
 

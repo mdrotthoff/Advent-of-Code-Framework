@@ -52,6 +52,8 @@ FORBIDDEN_IN_SDIST = (
     "uv.lock",
     "CHANGELOG.md",
     "PYTEST.md",
+    "PYTHON.md",
+    "LOGGING.md",
     "behavior/",
 )
 

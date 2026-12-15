@@ -35,6 +35,8 @@ DOCUMENTS = (
     "README.md",
     "CLAUDE.md",
     "PYTEST.md",
+    "PYTHON.md",
+    "LOGGING.md",
     "docs/working-agreements.md",
     "docs/README.md",
 )
