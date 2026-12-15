@@ -97,8 +97,8 @@ def aocd_state() -> Iterator[None]:
     saved_env = {
         name: os.environ.get(name) for name in (*AOCD_ENV_VARS, FRAMEWORK_ENV_VAR)
     }
-    saved_record = paths._CONFIGURED  # noqa: SLF001  # the record is private on purpose
-    paths._CONFIGURED = None  # noqa: SLF001
+    saved_record = paths._CONFIGURED  # the record is private on purpose
+    paths._CONFIGURED = None
     os.environ.pop(FRAMEWORK_ENV_VAR, None)
     saved_constants = {
         (module_name, constant): getattr(sys.modules[module_name], constant)
@@ -115,11 +115,11 @@ def aocd_state() -> Iterator[None]:
             os.environ.pop(name, None)
         else:
             os.environ[name] = value
-    paths._CONFIGURED = saved_record  # noqa: SLF001
+    paths._CONFIGURED = saved_record
     for (module_name, constant), value in saved_constants.items():
         setattr(sys.modules[module_name], constant, value)
     if models:
-        models.User._token2id = saved_memo  # noqa: SLF001  # restoring upstream class state
+        models.User._token2id = saved_memo  # restoring upstream class state
     for logger in aocd_loggers():
         logger.filters[:] = saved_filters.get(logger.name, [])
     TOKEN_FILTER.clear()

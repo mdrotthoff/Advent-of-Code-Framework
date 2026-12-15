@@ -129,6 +129,8 @@ convention = "google"
     "S106",    # made-up token values passed as arguments in tests
     "PLR2004", # magic values are fine in expected results
     "FBT",     # boolean positional args in tests
+    "SLF001",  # a test reads the private state or helper it is checking
+    "B018",    # a bare property read is the act under test (fetch, save), so it stays
 ]
 # Annotations and docstrings of tests (ANN, D101, D102, D103) apply to every test file;
 # the retrofit of feature 013 is finished, so no transitional line is left.

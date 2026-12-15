@@ -26,5 +26,5 @@ def test_a_reader_without_lock_settings_waits_five_seconds(
     reader = reader_class(directory=tmp_path)
 
     # Assert
-    assert reader._lock == LockSettings()  # noqa: SLF001  # the setting has no getter
-    assert reader._lock.timeout == DEFAULT_LOCK_TIMEOUT == 5.0  # noqa: SLF001
+    assert reader._lock == LockSettings()  # the setting has no getter
+    assert reader._lock.timeout == DEFAULT_LOCK_TIMEOUT == 5.0

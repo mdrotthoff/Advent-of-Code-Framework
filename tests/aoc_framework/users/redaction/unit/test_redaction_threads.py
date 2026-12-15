@@ -84,7 +84,7 @@ def test_every_change_and_every_read_of_the_token_set_takes_the_lock() -> None:
     # Arrange
     token_filter = TokenRedactionFilter()
     lock = CountingLock()
-    token_filter._lock = lock  # type: ignore[assignment]  # noqa: SLF001  # stand-in
+    token_filter._lock = lock  # type: ignore[assignment]  # stand-in
 
     # Act
     token_filter.register(token="made-up-token")

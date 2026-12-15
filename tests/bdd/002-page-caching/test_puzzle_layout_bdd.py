@@ -47,7 +47,7 @@ def folder_of(root: Path, people: dict[str, FakeAccount], name: str) -> Path:
 @given(parsers.parse("{name} fetched the input of year {year:d} day {day:d}"))
 def fetch_input(users: dict[str, AocUser], name: str, year: int, day: int) -> None:
     """When/Given <name> fetches the input of year <year> day <day>."""
-    users[name].puzzle(year=year, day=day).input_data  # noqa: B018
+    users[name].puzzle(year=year, day=day).input_data
 
 
 @when(
@@ -64,7 +64,7 @@ def submit_part_one(
 ) -> None:
     """When <name> submits the right answer of part one for <year> day <day>."""
     puzzle = users[name].puzzle(year=year, day=day)
-    puzzle._submit(  # noqa: SLF001
+    puzzle._submit(
         value=people[name].answer_for(year=year, day=day, part="a"),
         part="a",
         reopen=False,
@@ -88,8 +88,8 @@ def look_up_answers(
     """When <name> looks up the answers of <year> day <day> after solving."""
     fake_advent.set_state(people[name], year=year, day=day, state="solved")
     puzzle = users[name].puzzle(year=year, day=day)
-    puzzle.answer_a  # noqa: B018
-    puzzle.answer_b  # noqa: B018
+    puzzle.answer_a
+    puzzle.answer_b
     puzzle.prose0_path.unlink(missing_ok=True)  # the staging copy of the first request
 
 

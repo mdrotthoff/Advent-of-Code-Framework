@@ -102,7 +102,7 @@ def test_the_gateway_exports_aocds_own_objects_under_these_names() -> None:
     assert gateway.AOC_TZ is aocd.utils.AOC_TZ
     assert gateway.coerce is aocd.utils.coerce
     assert gateway.NON_ANSWER is aocd.models.NON_ANSWER
-    assert gateway.get_soup is aocd.models._get_soup  # noqa: SLF001
+    assert gateway.get_soup is aocd.models._get_soup
 
 
 @pytest.mark.unit

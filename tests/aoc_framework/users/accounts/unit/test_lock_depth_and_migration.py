@@ -34,7 +34,7 @@ def test_the_lock_depth_is_one_inside_the_block_and_zero_after_it(
     # Act
     try:
         with file.locked():
-            inside.append(file._held.depth)  # noqa: SLF001  # inspect the count
+            inside.append(file._held.depth)  # inspect the count
             if fails:
                 message = "inside the block"
                 raise RuntimeError(message)  # noqa: TRY301
@@ -43,7 +43,7 @@ def test_the_lock_depth_is_one_inside_the_block_and_zero_after_it(
 
     # Assert
     assert inside == [1]
-    assert file._held.depth == 0  # noqa: SLF001
+    assert file._held.depth == 0
 
 
 @pytest.mark.unit
@@ -61,7 +61,7 @@ def test_a_file_made_by_another_program_meanwhile_is_read_not_migrated(
     )
 
     # Act
-    entries = file._migrate()  # noqa: SLF001  # the branch is reached only in a race
+    entries = file._migrate()  # the branch is reached only in a race
 
     # Assert
     assert entries == {"sam": {"token": "made-up-new"}}

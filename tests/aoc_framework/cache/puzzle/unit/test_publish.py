@@ -38,7 +38,7 @@ def puzzle(make_user: Callable[..., AocUser], account_a: FakeAccount) -> CachedP
 
 def shared_page(puzzle: CachedPuzzle) -> Path:
     """Return the shared initial page path of the puzzle."""
-    return puzzle._paths.shared_initial_page  # noqa: SLF001
+    return puzzle._paths.shared_initial_page
 
 
 @pytest.fixture
@@ -62,7 +62,7 @@ def test_a_fetch_publishes_the_cleaned_page_and_leaves_no_staging_file(
 ) -> None:
     """Show that a fetch publishes the cleaned page and leaves no staging file."""
     # Act
-    puzzle._request_puzzle_page()  # noqa: SLF001
+    puzzle._request_puzzle_page()
 
     # Assert
     published = shared_page(puzzle).read_text(encoding="utf-8")
@@ -91,7 +91,7 @@ def test_an_existing_shared_page_is_not_overwritten(puzzle: CachedPuzzle) -> Non
     target.write_text("existing shared page", encoding="utf-8")
 
     # Act
-    puzzle._request_puzzle_page()  # noqa: SLF001
+    puzzle._request_puzzle_page()
 
     # Assert
     assert target.read_text(encoding="utf-8") == "existing shared page"
@@ -105,7 +105,7 @@ def test_a_page_that_cannot_be_cleaned_publishes_nothing_and_keeps_the_staging_f
     """Show that an uncleanable page publishes nothing and keeps the staging file."""
     # Act / Assert
     with pytest.raises(PageNotRecognisedError):
-        puzzle._request_puzzle_page()  # noqa: SLF001
+        puzzle._request_puzzle_page()
 
     stage_bad_page.assert_called_once()
     assert not shared_page(puzzle).exists()
@@ -119,7 +119,7 @@ def test_a_page_that_cannot_be_cleaned_is_not_used_as_prose(
     """Show that a page that cannot be cleaned is not used as prose."""
     # Act / Assert
     with pytest.raises(PageNotRecognisedError):
-        puzzle._get_prose()  # noqa: SLF001
+        puzzle._get_prose()
 
     assert stage_bad_page.call_count == 1  # the staged copy is never read back
 
@@ -133,7 +133,7 @@ def test_a_solved_page_publishes_nothing(
     fake_advent.set_state(account_a, **YEAR_ARGS, state="solved")
 
     # Act
-    puzzle._request_puzzle_page()  # noqa: SLF001
+    puzzle._request_puzzle_page()
 
     # Assert
     assert not shared_page(puzzle).exists()
@@ -150,7 +150,7 @@ def test_a_stale_staging_file_is_replaced_by_the_fresh_request(
     puzzle.prose0_path.write_text("stale page of an earlier crash")
 
     # Act
-    puzzle._request_puzzle_page()  # noqa: SLF001
+    puzzle._request_puzzle_page()
 
     # Assert
     assert shared_page(puzzle).read_text(encoding="utf-8") == clean_initial_page(
@@ -187,7 +187,7 @@ def test_the_raw_page_never_reaches_a_shared_path(
     mocker.patch.object(module, "write_private_atomic", atomic_spy)
 
     # Act
-    puzzle._request_puzzle_page()  # noqa: SLF001
+    puzzle._request_puzzle_page()
 
     # Assert
     shared = [

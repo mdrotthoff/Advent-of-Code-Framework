@@ -377,7 +377,7 @@ def test_creating_the_defaults_never_writes_over_a_file_that_appeared_meanwhile(
     path.write_text("created by another program\n", encoding="utf-8")
 
     # Act
-    settings._create_defaults(directory=configured_data_dir)  # noqa: SLF001
+    settings._create_defaults(directory=configured_data_dir)
 
     # Assert
     assert path.read_text(encoding="utf-8") == "created by another program\n"

@@ -38,8 +38,8 @@ def cache_everything(*users: AocUser, fake_advent: FakeAdvent) -> None:
     """Fetch input, page, answers and examples for each user."""
     for user in users:
         puzzle = user.puzzle(**YEAR_ARGS)
-        puzzle.input_data  # noqa: B018
-        puzzle.examples  # noqa: B018
+        puzzle.input_data
+        puzzle.examples
     assert fake_advent.count("GET", f"/{YEAR}/day/{DAY}/input") == len(users)
 
 
@@ -76,10 +76,10 @@ def test_years_pass_and_nothing_is_requested_or_changed(
     with time_machine.travel("2036-12-25", tick=False):
         for user in two_users:
             puzzle = user.puzzle(**YEAR_ARGS)
-            puzzle.input_data  # noqa: B018
-            puzzle.examples  # noqa: B018
-            puzzle.title  # noqa: B018
-            puzzle.easter_eggs  # noqa: B018
+            puzzle.input_data
+            puzzle.examples
+            puzzle.title
+            puzzle.easter_eggs
 
     # Assert
     assert snapshot(configured_data_dir) == before

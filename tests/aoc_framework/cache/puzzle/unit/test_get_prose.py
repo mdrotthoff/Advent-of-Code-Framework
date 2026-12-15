@@ -66,10 +66,10 @@ def test_the_own_part_two_page_comes_before_every_other_source(
     # Arrange
     put(puzzle.prose2_path, marked_page(marker="TWO"))
     put(puzzle.prose1_path, marked_page(marker="ONE"))
-    put(puzzle._paths.shared_initial_page, marked_page(marker="SHARED"))  # noqa: SLF001
+    put(puzzle._paths.shared_initial_page, marked_page(marker="SHARED"))
 
     # Act
-    text = puzzle._get_prose()  # noqa: SLF001
+    text = puzzle._get_prose()
 
     # Assert
     assert "TWO" in text
@@ -90,7 +90,7 @@ def test_a_solved_page_comes_back_without_the_account_s_answers(
     put(puzzle.prose2_path, solved)
 
     # Act
-    text = puzzle._get_prose()  # noqa: SLF001
+    text = puzzle._get_prose()
 
     # Assert
     assert text == sanitise_solved_page(html=solved, **YEAR_ARGS)
@@ -110,10 +110,10 @@ def test_the_own_part_one_page_comes_next_sanitised(
     # Arrange
     part_one = pages.part_one_solved(account_a, **YEAR_ARGS)
     put(puzzle.prose1_path, part_one)
-    put(puzzle._paths.shared_initial_page, marked_page(marker="SHARED"))  # noqa: SLF001
+    put(puzzle._paths.shared_initial_page, marked_page(marker="SHARED"))
 
     # Act
-    text = puzzle._get_prose()  # noqa: SLF001
+    text = puzzle._get_prose()
 
     # Assert
     assert text == sanitise_solved_page(html=part_one, **YEAR_ARGS)
@@ -131,11 +131,11 @@ def test_the_shared_initial_page_is_returned_and_a_staged_page_is_never_read(
     """Show that the shared initial page is returned and a staged page is never read."""
     # Arrange
     shared = clean_initial_page(html=pages.initial(account_a, **YEAR_ARGS), **YEAR_ARGS)
-    put(puzzle._paths.shared_initial_page, shared)  # noqa: SLF001
+    put(puzzle._paths.shared_initial_page, shared)
     put(puzzle.prose0_path, "staged, never used here")
 
     # Act / Assert
-    assert puzzle._get_prose() == shared  # noqa: SLF001
+    assert puzzle._get_prose() == shared
     request_page.assert_not_called()
 
 
@@ -149,10 +149,10 @@ def test_with_nothing_cached_the_page_is_requested_once_and_looked_up_again(
     """Show that with nothing cached the page is requested once and looked up again."""
     # Arrange
     shared = clean_initial_page(html=pages.initial(account_a, **YEAR_ARGS), **YEAR_ARGS)
-    request_page.side_effect = lambda: put(puzzle._paths.shared_initial_page, shared)  # noqa: SLF001
+    request_page.side_effect = lambda: put(puzzle._paths.shared_initial_page, shared)
 
     # Act / Assert
-    assert puzzle._get_prose() == shared  # noqa: SLF001
+    assert puzzle._get_prose() == shared
     request_page.assert_called_once_with()
 
 
@@ -163,7 +163,7 @@ def test_a_request_that_yields_nothing_raises_an_aocd_error(
     """Show that a request that yields nothing raises an aocd error."""
     # Act / Assert
     with pytest.raises(AocdError, match="2016/06"):
-        puzzle._get_prose()  # noqa: SLF001
+        puzzle._get_prose()
 
     request_page.assert_called_once_with()
 
@@ -182,10 +182,10 @@ def test_force_precheck_changes_nothing(
     put(puzzle.prose1_path, pages.part_one_solved(account_a, **YEAR_ARGS))
 
     # Act
-    with_flag = puzzle._get_prose(force_precheck=force_precheck)  # noqa: SLF001
+    with_flag = puzzle._get_prose(force_precheck=force_precheck)
 
     # Assert
-    assert with_flag == puzzle._get_prose()  # noqa: SLF001
+    assert with_flag == puzzle._get_prose()
     request_page.assert_not_called()
 
 
@@ -200,7 +200,7 @@ def test_an_unreadable_page_raises_page_not_recognised(
 
     # Act / Assert
     with pytest.raises(PageNotRecognisedError):
-        puzzle._get_prose()  # noqa: SLF001
+        puzzle._get_prose()
 
     request_page.assert_not_called()
 
@@ -228,8 +228,8 @@ def test_nothing_outside_the_account_and_shared_folders_is_opened(
         for method in ("read_text", "read_bytes", "open", "glob", "iterdir", "rglob"):
             patch.setattr(Path, method, recording(method=method, touched=touched))
 
-        puzzle._get_prose(force_precheck=True)  # noqa: SLF001
-        puzzle._get_examples()  # noqa: SLF001
+        puzzle._get_prose(force_precheck=True)
+        puzzle._get_examples()
 
     # Assert
     assert touched
@@ -268,12 +268,12 @@ def test_examples_come_from_the_page_and_no_real_input_reaches_the_parser(
     """Show that examples come from the page and no real input reaches the parser."""
     # Arrange
     put(
-        puzzle._paths.shared_initial_page,  # noqa: SLF001
+        puzzle._paths.shared_initial_page,
         clean_initial_page(html=pages.initial(account_a, **YEAR_ARGS), **YEAR_ARGS),
     )
 
     # Act / Assert
-    assert puzzle._get_examples() == [Example("in", "a", "b")]  # noqa: SLF001
+    assert puzzle._get_examples() == [Example("in", "a", "b")]
 
     [(_page, real_inputs)] = [call.args for call in parser.call_args_list]
     assert real_inputs == []
@@ -293,7 +293,7 @@ def test_the_default_parser_finds_the_made_up_example(
     example = pages.example(**YEAR_ARGS)
 
     # Act / Assert
-    assert puzzle._get_examples() == [  # noqa: SLF001
+    assert puzzle._get_examples() == [
         Example(example.input_data, example.answer_a, example.answer_b)
     ]
     request_page.assert_not_called()
@@ -320,7 +320,7 @@ def test_a_parser_failure_gives_an_empty_list_and_a_warning_without_page_text(
 
     # Act / Assert
     with caplog.at_level(logging.WARNING):
-        assert puzzle._get_examples() == []  # noqa: SLF001
+        assert puzzle._get_examples() == []
     assert warnings_of(caplog)
     assert not any("SECRET-PAGE-TEXT" in message for message in warnings_of(caplog))
 
@@ -336,6 +336,6 @@ def test_an_unreadable_page_gives_an_empty_list_and_a_warning_without_page_text(
 
     # Act / Assert
     with caplog.at_level(logging.WARNING):
-        assert puzzle._get_examples() == []  # noqa: SLF001
+        assert puzzle._get_examples() == []
     assert warnings_of(caplog)
     assert not any("SECRET-PAGE-TEXT" in message for message in warnings_of(caplog))

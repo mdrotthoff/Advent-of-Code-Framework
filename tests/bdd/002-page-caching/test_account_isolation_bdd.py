@@ -61,8 +61,8 @@ def robin_cached(
     """Given robin has cached a solved page and an input for <year> day <day>."""
     fake_advent.set_state(people["robin"], year=year, day=day, state="solved")
     puzzle = users["robin"].puzzle(year=year, day=day)
-    puzzle.input_data  # noqa: B018
-    puzzle.answer_a  # noqa: B018
+    puzzle.input_data
+    puzzle.answer_a
 
 
 @given("robin's files are also placed where aocd would look for them")
@@ -113,7 +113,7 @@ def casey_reads_prose(
 ) -> str:
     """When casey reads the puzzle prose of <year> day <day>."""
     forget_reads(reads)
-    return users["casey"].puzzle(year=year, day=day)._get_prose(force_precheck=True)  # noqa: SLF001
+    return users["casey"].puzzle(year=year, day=day)._get_prose(force_precheck=True)
 
 
 @when(
@@ -140,7 +140,7 @@ def casey_asks_examples(
     parser.uses_real_datas = True
     mocker.patch("aoc_framework.cache.puzzle.load_example_parser", return_value=parser)
     forget_reads(reads)
-    users["casey"].puzzle(year=year, day=day).examples  # noqa: B018
+    users["casey"].puzzle(year=year, day=day).examples
 
 
 @when(
@@ -157,9 +157,9 @@ def both_read(
     for name in ("casey", "robin"):
         forget_reads(reads)
         puzzle = users[name].puzzle(year=year, day=day)
-        puzzle.input_data  # noqa: B018
-        puzzle._get_prose(force_precheck=True)  # noqa: SLF001
-        puzzle.examples  # noqa: B018
+        puzzle.input_data
+        puzzle._get_prose(force_precheck=True)
+        puzzle.examples
         by_person[name] = [path for _label, path in reads]
     return by_person
 
@@ -177,10 +177,10 @@ def upstream_lookups(
     puzzle = users["casey"].puzzle(year=year, day=day)
     request = mocker.patch.object(type(puzzle), "_request_puzzle_page")
     found: dict[str, object] = {
-        "real_inputs": aocd_examples._get_unique_real_inputs(year, day)  # noqa: SLF001
+        "real_inputs": aocd_examples._get_unique_real_inputs(year, day)
     }
     try:
-        found["prose"] = Puzzle._get_prose(puzzle, force_precheck=True)  # noqa: SLF001
+        found["prose"] = Puzzle._get_prose(puzzle, force_precheck=True)
     except AocdError:
         found["prose"] = None
     found["asked_site"] = request.called

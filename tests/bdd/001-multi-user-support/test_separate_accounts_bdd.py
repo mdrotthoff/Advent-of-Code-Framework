@@ -52,7 +52,7 @@ def both_users_request(
         for name in TOKENS
     }
     for puzzle in puzzles.values():
-        puzzle.input_data  # noqa: B018  # fetching is the point
+        puzzle.input_data  # fetching is the point
     return puzzles
 
 

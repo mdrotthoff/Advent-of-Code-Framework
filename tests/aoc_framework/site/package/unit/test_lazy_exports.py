@@ -26,7 +26,7 @@ def test_an_exported_name_is_the_object_of_its_module_and_is_then_kept() -> None
 def test_every_error_name_resolves_to_a_site_error_class() -> None:
     """Show that every error name resolves to a site error class."""
     # Act
-    error_names = [n for n in site.__all__ if site._EXPORTS[n] == errors.__name__]  # noqa: SLF001
+    error_names = [n for n in site.__all__ if site._EXPORTS[n] == errors.__name__]
 
     # Assert
     assert len(error_names) == 8
@@ -67,7 +67,7 @@ def test_the_repair_names_are_the_objects_of_the_repair_module() -> None:
 def test_all_matches_the_export_table_and_dir_lists_it() -> None:
     """Show that all matches the export table and dir lists it."""
     # Act / Assert
-    assert set(site.__all__) == set(site._EXPORTS)  # noqa: SLF001
+    assert set(site.__all__) == set(site._EXPORTS)
     assert set(site.__all__) <= set(dir(site))
     assert dir(site) == sorted(dir(site))
 
@@ -77,7 +77,7 @@ def test_an_unknown_name_raises_attribute_error() -> None:
     """Show that an unknown name raises attribute error."""
     # Act / Assert
     with pytest.raises(AttributeError, match="no_such_name"):
-        site.no_such_name  # noqa: B018
+        site.no_such_name
 
 
 @pytest.mark.unit

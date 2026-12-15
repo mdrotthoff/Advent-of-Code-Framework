@@ -157,6 +157,6 @@ def test_the_sites_own_reply_stays_authoritative_when_our_clock_says_open(
 
     # Act / Assert
     with pytest.raises(PuzzleLockedError):
-        puzzle.input_data  # noqa: B018  # the property is the call
+        puzzle.input_data  # the property is the call
 
     assert len(fake_advent.requests) == requests_before + 1

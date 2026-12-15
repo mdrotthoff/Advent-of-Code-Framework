@@ -52,8 +52,8 @@ def both_cached(users: dict[str, AocUser]) -> None:
     for name in ("casey", "robin"):
         for year, day in PUZZLES:
             puzzle = users[name].puzzle(year=year, day=day)
-            puzzle.input_data  # noqa: B018
-            puzzle.examples  # noqa: B018
+            puzzle.input_data
+            puzzle.examples
 
 
 @given(
@@ -61,7 +61,7 @@ def both_cached(users: dict[str, AocUser]) -> None:
 )
 def mark_shared_page(users: dict[str, AocUser], year: int, day: int, mark: str) -> None:
     """Given the shared initial page of <year> day <day> is marked "<mark>"."""
-    path = users["casey"].puzzle(year=year, day=day)._paths.shared_initial_page  # noqa: SLF001  # pyrefly: ignore[missing-attribute]  # puzzle() is typed as aocd's Puzzle; the object is the cached subclass
+    path = users["casey"].puzzle(year=year, day=day)._paths.shared_initial_page  # pyrefly: ignore[missing-attribute]  # puzzle() is typed as aocd's Puzzle; the object is the cached subclass
     path.write_text(mark, encoding="utf-8")
 
 
@@ -72,7 +72,7 @@ def mark_shared_page(users: dict[str, AocUser], year: int, day: int, mark: str) 
 )
 def stale_examples(users: dict[str, AocUser], year: int, day: int) -> None:
     """Given the shared examples of <year> day <day> hold an out-of-date part one."""
-    path = users["casey"].puzzle(year=year, day=day)._paths.shared_examples  # noqa: SLF001  # pyrefly: ignore[missing-attribute]  # puzzle() is typed as aocd's Puzzle; the object is the cached subclass
+    path = users["casey"].puzzle(year=year, day=day)._paths.shared_examples  # pyrefly: ignore[missing-attribute]  # puzzle() is typed as aocd's Puzzle; the object is the cached subclass
     path.write_text(
         json.dumps(
             {"version": 1, "parts": {"a": [{"input_data": "STALE", "answer": "0"}]}}
@@ -158,9 +158,9 @@ def years_pass(
         for name in ("casey", "robin"):
             for year, day in PUZZLES:
                 puzzle = users[name].puzzle(year=year, day=day)
-                puzzle.input_data  # noqa: B018
-                puzzle.examples  # noqa: B018
-                puzzle.title  # noqa: B018
+                puzzle.input_data
+                puzzle.examples
+                puzzle.title
     return requests
 
 
@@ -207,7 +207,7 @@ def page_replaced(
     mark: str,
 ) -> None:
     """Then the shared initial page of <year> day <day> is valid without "<mark>"."""
-    path = users["casey"].puzzle(year=year, day=day)._paths.shared_initial_page  # noqa: SLF001  # pyrefly: ignore[missing-attribute]  # puzzle() is typed as aocd's Puzzle; the object is the cached subclass
+    path = users["casey"].puzzle(year=year, day=day)._paths.shared_initial_page  # pyrefly: ignore[missing-attribute]  # puzzle() is typed as aocd's Puzzle; the object is the cached subclass
     text = path.read_text(encoding="utf-8")
     assert mark not in text
     assert_valid_html(text)
@@ -233,7 +233,7 @@ def only_page_changed(
 )
 def examples_rebuilt(users: dict[str, AocUser], year: int, day: int) -> None:
     """Then the shared examples of <year> day <day> are rebuilt from the page."""
-    path = users["casey"].puzzle(year=year, day=day)._paths.shared_examples  # noqa: SLF001  # pyrefly: ignore[missing-attribute]  # puzzle() is typed as aocd's Puzzle; the object is the cached subclass
+    path = users["casey"].puzzle(year=year, day=day)._paths.shared_examples  # pyrefly: ignore[missing-attribute]  # puzzle() is typed as aocd's Puzzle; the object is the cached subclass
     stored = json.loads(path.read_text(encoding="utf-8"))["parts"]["a"]
     assert all(entry["input_data"] != "STALE" for entry in stored)
     assert stored

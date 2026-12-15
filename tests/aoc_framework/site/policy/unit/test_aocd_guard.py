@@ -57,7 +57,7 @@ def test_the_client_has_the_parts_the_policy_replaces() -> None:
     assert "User-Agent" in http.pool_manager.headers
     assert callable(http.get)
     assert callable(http.post)
-    assert callable(http._limiter)  # noqa: SLF001
+    assert callable(http._limiter)
 
 
 @pytest.mark.unit
@@ -82,7 +82,7 @@ def test_a_request_merges_its_headers_and_then_calls_the_limiter(method: str) ->
         events.append("limiter")
         raise Stop
 
-    client._limiter = limiter  # type: ignore[method-assign]  # noqa: SLF001
+    client._limiter = limiter  # type: ignore[method-assign]
 
     def send() -> None:
         if method == "get":
@@ -112,7 +112,7 @@ def test_a_request_without_a_token_uses_the_headers_object_itself() -> None:
         seen.append(client.pool_manager.headers)
         raise Stop
 
-    client._limiter = limiter  # type: ignore[method-assign]  # noqa: SLF001
+    client._limiter = limiter  # type: ignore[method-assign]
 
     # Act / Assert
     with pytest.raises(Stop):
@@ -126,12 +126,12 @@ def test_the_aocd_names_the_submission_flow_relies_on_still_have_their_shape() -
     """Show that the aocd names the submission flow relies on still have their shape."""
     # Act / Assert
     assert isinstance(models.Puzzle.submit_results, property)
-    assert callable(models.Puzzle._save_submit_result)  # noqa: SLF001
-    assert isinstance(models.Puzzle._is_final_day, property)  # noqa: SLF001
+    assert callable(models.Puzzle._save_submit_result)
+    assert isinstance(models.Puzzle._is_final_day, property)
     assert callable(models.Puzzle.unlock_time)
     assert callable(models.User.get_stats)
     assert callable(models.User.get_stats)
     assert models.NON_ANSWER == ("", b"", None, b"None", "None")
     assert callable(utils.coerce)
     assert utils.AOC_TZ.key == "America/New_York"
-    assert callable(models._get_soup)  # noqa: SLF001
+    assert callable(models._get_soup)

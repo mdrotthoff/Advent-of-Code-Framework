@@ -140,12 +140,12 @@ def test_a_right_answer_advances_the_state_and_a_wrong_one_does_not(
     puzzle = puzzle_for(account_a)
 
     # Act
-    puzzle._submit(value="wrong", part="a", reopen=False, quiet=True)  # noqa: SLF001
+    puzzle._submit(value="wrong", part="a", reopen=False, quiet=True)
 
     # Assert
     assert fake_advent.state(account_a, year=YEAR, day=DAY) == "initial"
 
-    puzzle._submit(  # noqa: SLF001
+    puzzle._submit(
         value=account_a.answer_for(year=YEAR, day=DAY, part="a"),
         part="a",
         reopen=False,
@@ -167,7 +167,7 @@ def test_a_browser_is_never_opened(
     puzzle = puzzle_for(account_a)
 
     # Act
-    puzzle._submit(  # noqa: SLF001
+    puzzle._submit(
         value=account_a.answer_for(year=YEAR, day=DAY, part="a"),
         part="a",
         reopen=True,

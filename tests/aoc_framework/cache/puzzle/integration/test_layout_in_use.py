@@ -74,7 +74,7 @@ def test_answers_the_submit_record_and_solved_pages_sit_beside_the_input(
     puzzle = user.puzzle(year=year, day=day)
 
     # Act
-    puzzle._submit(  # noqa: SLF001
+    puzzle._submit(
         value=account_a.answer_for(year=year, day=day, part="a"),
         part="a",
         reopen=False,
@@ -85,7 +85,7 @@ def test_answers_the_submit_record_and_solved_pages_sit_beside_the_input(
     assert puzzle.answer_a == account_a.answer_for(year=year, day=day, part="a")
     fake_advent.set_state(account_a, year=year, day=day, state="solved")
     fresh = user.puzzle(year=year, day=day)
-    fresh.answer_b  # noqa: B018  # looks the answer up, so aocd saves the solved page
+    fresh.answer_b  # looks the answer up, so aocd saves the solved page
 
     folder = configured_data_dir / account_a.account_id / str(year)
     names = sorted(path.name for path in folder.iterdir())
@@ -112,10 +112,10 @@ def test_two_years_give_two_folders_with_no_cross_year_files(
     # Arrange
     user = make_user(account_a)
 
-    user.puzzle(year=2024, day=3).input_data  # noqa: B018
+    user.puzzle(year=2024, day=3).input_data
 
     # Act
-    user.puzzle(year=2025, day=3).input_data  # noqa: B018
+    user.puzzle(year=2025, day=3).input_data
 
     # Assert
     assert files(configured_data_dir / account_a.account_id) == [
@@ -136,7 +136,7 @@ def test_a_replaced_token_of_another_account_uses_its_folders_and_spares_the_old
     fake_advent.register(account_a, account_b)
     add_user(name="casey", token=account_a.token)
     first = get_user(name="casey", owner_of=fake_advent.owner_of)
-    first.puzzle(year=2025, day=1).input_data  # noqa: B018
+    first.puzzle(year=2025, day=1).input_data
     old_folder = configured_data_dir / account_a.account_id
     before = {name: (old_folder / name).read_bytes() for name in files(old_folder)}
 
@@ -190,7 +190,7 @@ def test_caching_every_day_of_two_years_stays_organised(
     for year in (2024, 2025):
         for day in range(1, 26):
             puzzle = user.puzzle(year=year, day=day)
-            puzzle.input_data  # noqa: B018
+            puzzle.input_data
             puzzle.answer_a_path.write_text("1", encoding="utf-8")
             puzzle.answer_b_path.write_text("2", encoding="utf-8")
             puzzle.submit_results_path.write_text("[]", encoding="utf-8")
