@@ -514,7 +514,11 @@ def refuse(*, number: int | None, what: str, problem: str) -> DataFileError:
 
 
 def required_text(*, number: int, what: str, table: dict[str, object], key: str) -> str:
-    """Return the non-empty text value ``key`` of ``table``, or raise."""
+    """Return the non-empty text value ``key`` of ``table``, or raise.
+
+    Raises:
+        DataFileError: If ``key`` is missing, not text, or blank.
+    """
     value = table.get(key)
     if not isinstance(value, str) or not value.strip():
         raise refuse(number=number, what=what, problem=f"{key} is missing or empty")
@@ -522,14 +526,24 @@ def required_text(*, number: int, what: str, table: dict[str, object], key: str)
 
 
 def parse_term(*, number: int, table: object) -> str:
-    """Return the text of one ``[[private_term]]`` table, or raise."""
+    """Return the text of one ``[[private_term]]`` table, or raise.
+
+    Raises:
+        DataFileError: If the table has a key other than ``text`` or an empty text.
+    """
     if not isinstance(table, dict) or set(table) - {"text"}:
         raise refuse(number=number, what="private_term", problem="unknown key")
     return required_text(number=number, what="private_term", table=table, key="text")
 
 
 def check_pattern(*, number: int, kind: str, path: str) -> None:
-    """Refuse a path pattern that the entry's kind may not use."""
+    """Refuse a path pattern that the entry's kind may not use.
+
+    Raises:
+        DataFileError: If a wildcard is used by a kind that may not, ``**`` is not a
+            whole
+            path component, or the pattern matches a probe path.
+    """
     wildcard = any(char in path for char in WILDCARDS)
     if kind != PRIVATE:
         if wildcard:
@@ -547,7 +561,12 @@ def check_pattern(*, number: int, kind: str, path: str) -> None:
 
 
 def check_ceiling(*, number: int, kind: str, value: object) -> int | None:
-    """Return the ceiling of an entry; refuse a missing or bad one where required."""
+    """Return the ceiling of an entry; refuse a missing or bad one where required.
+
+    Raises:
+        DataFileError: If ``max_occurrences`` is missing or not an integer of at least 1
+            where the kind requires it.
+    """
     if value is None and kind == PRIVATE:
         return None
     if isinstance(value, int) and not isinstance(value, bool) and value >= 1:
@@ -557,7 +576,13 @@ def check_ceiling(*, number: int, kind: str, value: object) -> int | None:
 
 
 def parse_entry(*, number: int, table: object) -> Entry:
-    """Return one ``[[accepted]]`` table as an entry, or raise."""
+    """Return one ``[[accepted]]`` table as an entry, or raise.
+
+    Raises:
+        DataFileError: If the table has an unknown key, the kind is missing or
+            unknown, or
+            a required value is bad.
+    """
     what = "accepted entry"
     allowed = {"kind", "path", "reason", "max_occurrences"}
     if not isinstance(table, dict) or set(table) - allowed:
@@ -575,7 +600,13 @@ def parse_entry(*, number: int, table: object) -> Entry:
 
 
 def parse_document(document: dict[str, object]) -> DataFile:
-    """Validate a loaded TOML document and return it as a ``DataFile``."""
+    """Validate a loaded TOML document and return it as a ``DataFile``.
+
+    Raises:
+        DataFileError: If the document has an unknown top-level key, a value that is
+            not a
+            table array, a duplicate term or a duplicate entry, or an invalid entry.
+    """
     if set(document) - {"private_term", "accepted"}:
         raise refuse(number=None, what="file", problem="unknown top-level key")
     raw_terms = document.get("private_term", [])
@@ -773,7 +804,12 @@ def git_ok(*, repo: Path, args: Sequence[str]) -> str | None:
 
 
 def check_repository(*, repo: Path) -> None:
-    """Refuse a folder that is not a repository, a shallow clone or a partial clone."""
+    """Refuse a folder that is not a repository, a shallow clone or a partial clone.
+
+    Raises:
+        AuditError: If the folder is not a git repository, or its history is incomplete
+            (a shallow or partial clone).
+    """
     shallow = git_ok(repo=repo, args=["rev-parse", "--is-shallow-repository"])
     if shallow is None:
         message = "not a git repository"
@@ -927,7 +963,11 @@ def parse_arguments(*, argv: Sequence[str] | None) -> argparse.Namespace:
 
 
 def read_message(*, arguments: argparse.Namespace) -> bytes:
-    """Return the proposed commit message of a staged run (empty without a file)."""
+    """Return the proposed commit message of a staged run (empty without a file).
+
+    Raises:
+        UsageError: If the message file cannot be read.
+    """
     if arguments.message is None:
         return b""
     try:

@@ -113,7 +113,11 @@ def today() -> str:
 
 
 def check_date(*, date: str, previous: str) -> None:
-    """Refuse a date that is not an ISO date or is before ``previous``."""
+    """Refuse a date that is not an ISO date or is before ``previous``.
+
+    Raises:
+        ReleaseError: If ``date`` is not an ISO date or is before ``previous``.
+    """
     valid = DATE_TEXT.fullmatch(date) is not None
     if valid:
         try:
@@ -229,7 +233,11 @@ def entries(*, changelog: str) -> list[tuple[str, str]]:
 
 
 def about_version(*, text: str) -> str:
-    """Return ``VERSION`` from the text of ``_about.py``."""
+    """Return ``VERSION`` from the text of ``_about.py``.
+
+    Raises:
+        ReleaseError: If the text has no ``VERSION`` line.
+    """
     match = ABOUT_LINE.search(text)
     if match is None:
         message = "_about.py has no VERSION line"
@@ -244,7 +252,11 @@ def set_about_version(*, text: str, new: str) -> str:
 
 
 def project_version(*, text: str) -> str:
-    """Return ``[project].version`` from the text of ``pyproject.toml``."""
+    """Return ``[project].version`` from the text of ``pyproject.toml``.
+
+    Raises:
+        ReleaseError: If the text is not TOML or has no ``[project]`` version.
+    """
     try:
         version = tomllib.loads(text)["project"]["version"]
     except (tomllib.TOMLDecodeError, KeyError) as error:
@@ -254,7 +266,11 @@ def project_version(*, text: str) -> str:
 
 
 def project_name(*, text: str) -> str:
-    """Return ``[project].name`` from the text of ``pyproject.toml``."""
+    """Return ``[project].name`` from the text of ``pyproject.toml``.
+
+    Raises:
+        ReleaseError: If the text is not TOML or has no ``[project]`` name.
+    """
     try:
         return str(tomllib.loads(text)["project"]["name"])
     except (tomllib.TOMLDecodeError, KeyError) as error:
@@ -266,6 +282,9 @@ def set_project_version(*, text: str, new: str) -> str:
     """Return ``pyproject.toml`` text with ``[project].version`` set to ``new``.
 
     Only the ``[project]`` table is touched; a ``version`` line in another table stays.
+
+    Raises:
+        ReleaseError: If the ``[project]`` table has no ``version`` line.
     """
     lines = text.splitlines(keepends=True)
     in_project = False
@@ -282,7 +301,11 @@ def set_project_version(*, text: str, new: str) -> str:
 
 
 def lock_version(*, text: str, name: str) -> str:
-    """Return the version of package ``name`` in the text of ``uv.lock`` (or a note)."""
+    """Return the version of package ``name`` in the text of ``uv.lock`` (or a note).
+
+    Raises:
+        ReleaseError: If the text is not valid TOML.
+    """
     try:
         packages = tomllib.loads(text).get("package", [])
     except tomllib.TOMLDecodeError as error:
@@ -296,7 +319,13 @@ def lock_version(*, text: str, name: str) -> str:
 
 
 def check_versions(*, about: str, project: str, lock: str, top: str | None) -> None:
-    """Refuse a state where the versions or the change log disagree (guards V1, V2)."""
+    """Refuse a state where the versions or the change log disagree (guards V1, V2).
+
+    Raises:
+        ReleaseError: If the three versions differ (V1), or the change log has no
+            entry or
+            its newest entry is not the version (V2).
+    """
     if not about == project == lock:
         message = (
             f"V1: _about.py={about}, pyproject.toml={project}, uv.lock={lock}; "
@@ -315,7 +344,11 @@ def check_versions(*, about: str, project: str, lock: str, top: str | None) -> N
 
 
 def read_file(*, repo: Path, name: Path) -> str:
-    """Return the text of ``repo / name``, or refuse naming the file."""
+    """Return the text of ``repo / name``, or refuse naming the file.
+
+    Raises:
+        ReleaseError: If the file cannot be read as UTF-8 text.
+    """
     try:
         return (repo / name).read_text(encoding="utf-8")
     except (OSError, UnicodeDecodeError) as error:
@@ -364,7 +397,12 @@ def run_lock(*, repo: Path) -> None:
 
 
 def check_git(*, repo: Path) -> None:
-    """Refuse on ``main``, on a detached head and with modified tracked files."""
+    """Refuse on ``main``, on a detached head and with modified tracked files.
+
+    Raises:
+        ReleaseError: If ``repo`` is not a git repository, the branch is ``main`` or a
+            detached head, or a tracked file is modified.
+    """
     if not (repo / ".git").exists():
         message = f"{repo} is not a git repository"
         raise ReleaseError(message)

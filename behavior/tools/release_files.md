@@ -59,7 +59,7 @@ Source: docstring of `parse_index`, `tools/release_files.py:116-129`.
 
 Returns the one wheel and the one source distribution of the version; exactly one of each is required and each needs a sha256.
 
-Source: docstring of `select_files`, `tools/release_files.py:132-151`.
+Source: docstring of `select_files`, `tools/release_files.py:132-156`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -71,7 +71,7 @@ Source: docstring of `select_files`, `tools/release_files.py:132-151`.
 
 Returns the version named by the wheel's `METADATA`; a wheel without exactly one METADATA file, or not a zip archive, raises `ReleaseFilesError`.
 
-Source: docstring of `wheel_version`, `tools/release_files.py:154-166`.
+Source: docstring of `wheel_version`, `tools/release_files.py:159-176`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -83,7 +83,7 @@ Source: docstring of `wheel_version`, `tools/release_files.py:154-166`.
 
 Returns the body of the `## [version]` entry up to the next entry (or to the end for the last one), with a single final newline; an unknown version raises `ReleaseFilesError`.
 
-Source: docstring of `changelog_entry`, `tools/release_files.py:169-181`.
+Source: docstring of `changelog_entry`, `tools/release_files.py:179-195`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -95,7 +95,7 @@ Source: docstring of `changelog_entry`, `tools/release_files.py:169-181`.
 
 Returns `owner/name` of an https GitHub repository address (a `.git` suffix is dropped); anything else raises `ReleaseFilesError`.
 
-Source: docstring of `repository_slug`, `tools/release_files.py:184-191`.
+Source: docstring of `repository_slug`, `tools/release_files.py:198-209`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -107,7 +107,7 @@ Source: docstring of `repository_slug`, `tools/release_files.py:184-191`.
 
 Returns the upload command: `gh release create vX.Y.Z --repo slug --verify-tag --title vX.Y.Z --notes-file notes files…`, an existing tag only and nothing replaced.
 
-Source: docstring of `upload_command`, `tools/release_files.py:194-212`.
+Source: docstring of `upload_command`, `tools/release_files.py:212-230`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -117,7 +117,7 @@ Source: docstring of `upload_command`, `tools/release_files.py:194-212`.
 
 Returns one line per difference between the release and the local files: a file missing on the release, a changed sha256, or an extra asset ("not a release file"); an answer without assets counts every file as missing.
 
-Source: docstring of `release_problems`, `tools/release_files.py:215-232`.
+Source: docstring of `release_problems`, `tools/release_files.py:233-250`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -129,7 +129,7 @@ Source: docstring of `release_problems`, `tools/release_files.py:215-232`.
 
 Returns the body of an anonymous GET (http or https only); another scheme or a network failure raises `ReleaseFilesError` showing the address without its query and the error's class name.
 
-Source: docstring of `fetch`, `tools/release_files.py:235-250`.
+Source: docstring of `fetch`, `tools/release_files.py:253-273`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -140,7 +140,7 @@ Source: docstring of `fetch`, `tools/release_files.py:235-250`.
 
 `read_project` returns the distribution name and the GitHub `owner/name` from the project file's repository address. `tag_on_remote` tells whether the remote lists the tag (read-only `git ls-remote`); a remote that does not answer within `TIMEOUT` counts as not listing it. `out_dir` gives the folder of the version's files: `--out` if given, else `local/release-files/<version>` under the repository.
 
-Source: `tools/release_files.py:253-277`.
+Source: `tools/release_files.py:276-315`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -153,7 +153,7 @@ Source: `tools/release_files.py:253-277`.
 
 Downloads the two files from the index, checks each sha256 and the wheel's version, requires the tag on the remote, writes the files and `notes.md` into the folder, and prints the upload command (status 0); nothing is uploaded.
 
-Source: docstring of `prepare`, `tools/release_files.py:280-320`.
+Source: docstring of `prepare`, `tools/release_files.py:318-364`.
 
 | case | given | expected | effects | tests | note |
 | ---- | ----- | -------- | ------- | ----- | ---- |
@@ -167,7 +167,7 @@ Source: docstring of `prepare`, `tools/release_files.py:280-320`.
 
 Returns `{file name: sha256}` of the wheel and sdist that `prepare` left; anything but exactly one of each raises `ReleaseFilesError` ("run prepare first").
 
-Source: docstring of `local_files`, `tools/release_files.py:323-333`.
+Source: docstring of `local_files`, `tools/release_files.py:367-381`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -178,7 +178,7 @@ Source: docstring of `local_files`, `tools/release_files.py:323-333`.
 
 Compares the GitHub Release of the tag with the local files: status 0 and one line when it holds exactly the two registry files; status 1 and one line per problem otherwise; an answer that is not JSON or not a release raises `ReleaseFilesError`.
 
-Source: docstring of `verify`, `tools/release_files.py:336-358`.
+Source: docstring of `verify`, `tools/release_files.py:384-412`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -193,7 +193,7 @@ Source: docstring of `verify`, `tools/release_files.py:336-358`.
 
 `version_argument` accepts only `X.Y.Z`. The command line has two commands: `prepare` (`--version`, `--index`, `--repo` default `.`, `--out`, `--remote` default `origin`) and `verify` (`--version`, `--repo`, `--out`, `--github-api`); a bad argument exits with status 2.
 
-Source: `tools/release_files.py:361-385`.
+Source: `tools/release_files.py:415-443`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -203,7 +203,7 @@ Source: `tools/release_files.py:361-385`.
 
 Runs `prepare` or `verify` and returns the exit status (0, 1 or 2); a `ReleaseFilesError` prints one line (with "; nothing to upload" for `prepare`) and gives status 1. Run as a script it exits with that status.
 
-Source: docstring of `main`, `tools/release_files.py:388-405`.
+Source: docstring of `main`, `tools/release_files.py:446-463`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |

@@ -132,7 +132,12 @@ def parse_index(*, html: str, page_url: str) -> list[Link]:
 def select_files(
     *, links: Sequence[Link], name: str, version: str
 ) -> tuple[Link, Link]:
-    """Return the one wheel and the one source distribution of ``version``."""
+    """Return the one wheel and the one source distribution of ``version``.
+
+    Raises:
+        ReleaseFilesError: If the index does not list exactly one wheel and one source
+            distribution of ``version``, or one of them has no sha256.
+    """
     stem = f"{file_stem(name=name)}-{version}"
     wheels = [
         k for k in links if k.name.startswith(f"{stem}-") and k.name.endswith(".whl")
@@ -152,7 +157,12 @@ def select_files(
 
 
 def wheel_version(*, data: bytes) -> str:
-    """Return the version that the wheel's ``METADATA`` names."""
+    """Return the version that the wheel's ``METADATA`` names.
+
+    Raises:
+        ReleaseFilesError: If the data is not a zip archive or has no single
+            ``METADATA`` file.
+    """
     try:
         with zipfile.ZipFile(BytesIO(data)) as archive:
             names = [n for n in archive.namelist() if n.endswith(".dist-info/METADATA")]
@@ -167,7 +177,11 @@ def wheel_version(*, data: bytes) -> str:
 
 
 def changelog_entry(*, text: str, version: str) -> str:
-    """Return the body of the ``## [version]`` entry of the change log."""
+    """Return the body of the ``## [version]`` entry of the change log.
+
+    Raises:
+        ReleaseFilesError: If the change log has no entry for ``version``.
+    """
     heading = re.compile(
         rf"^## \[{re.escape(version)}\] - \d{{4}}-\d{{2}}-\d{{2}}\n", re.MULTILINE
     )
@@ -182,7 +196,11 @@ def changelog_entry(*, text: str, version: str) -> str:
 
 
 def repository_slug(*, url: str) -> str:
-    """Return ``owner/name`` of a GitHub repository address."""
+    """Return ``owner/name`` of a GitHub repository address.
+
+    Raises:
+        ReleaseFilesError: If the address is not an https GitHub repository address.
+    """
     parsed = urllib.parse.urlparse(url)
     parts = parsed.path.strip("/").removesuffix(".git").split("/")
     if parsed.scheme != "https" or parsed.netloc != GITHUB_HOST or len(parts) != 2:  # noqa: PLR2004  # owner and name
@@ -233,7 +251,12 @@ def release_problems(
 
 
 def fetch(url: str) -> bytes:
-    """Return the body of an anonymous GET of ``url`` (http or https only)."""
+    """Return the body of an anonymous GET of ``url`` (http or https only).
+
+    Raises:
+        ReleaseFilesError: If the address is not http or https, or the request fails
+            or times out.
+    """
     parsed = urllib.parse.urlparse(url)
     shown = f"{parsed.scheme}://{parsed.netloc}{parsed.path}"
     if parsed.scheme not in {"http", "https"}:
@@ -266,7 +289,15 @@ def tag_on_remote(*, repo: Path, remote: str, tag: str) -> bool:
     """
     try:
         done = subprocess.run(  # noqa: S603  # fixed command, no shell
-            ["git", "-C", str(repo), "ls-remote", "--tags", remote, f"refs/tags/{tag}"],  # noqa: S607
+            [  # noqa: S607  # git is found on PATH, as everywhere
+                "git",
+                "-C",
+                str(repo),
+                "ls-remote",
+                "--tags",
+                remote,
+                f"refs/tags/{tag}",
+            ],
             capture_output=True,
             text=True,
             check=False,
@@ -285,7 +316,13 @@ def out_dir(*, arguments: argparse.Namespace) -> Path:
 
 
 def prepare(*, arguments: argparse.Namespace) -> int:
-    """Download and check the two files, write the notes, print the command."""
+    """Download and check the two files, write the notes, print the command.
+
+    Raises:
+        ReleaseFilesError: If the index, a download, the tag, a sha256, the wheel's
+            version or
+            the change log does not match what a release needs.
+    """
     repo = Path(arguments.repo)
     version = arguments.version
     name, slug = read_project(repo=repo)
@@ -328,7 +365,11 @@ def prepare(*, arguments: argparse.Namespace) -> int:
 
 
 def local_files(*, folder: Path, name: str, version: str) -> dict[str, str]:
-    """Return ``{file name: sha256}`` of the wheel and sdist that ``prepare`` left."""
+    """Return ``{file name: sha256}`` of the wheel and sdist that ``prepare`` left.
+
+    Raises:
+        ReleaseFilesError: If the folder does not hold exactly one wheel and one sdist.
+    """
     stem = f"{file_stem(name=name)}-{version}"
     wheels = sorted(folder.glob(f"{stem}-*.whl"))
     sdists = sorted(folder.glob(f"{stem}.tar.gz"))
@@ -341,7 +382,13 @@ def local_files(*, folder: Path, name: str, version: str) -> dict[str, str]:
 
 
 def verify(*, arguments: argparse.Namespace) -> int:
-    """Compare the GitHub Release of the tag with the local files."""
+    """Compare the GitHub Release of the tag with the local files.
+
+    Raises:
+        ReleaseFilesError: If the local files are missing, the request fails, or
+            GitHub's answer
+            is not JSON or not a release.
+    """
     repo = Path(arguments.repo)
     version = arguments.version
     name, slug = read_project(repo=repo)
@@ -366,7 +413,11 @@ def verify(*, arguments: argparse.Namespace) -> int:
 
 
 def version_argument(text: str) -> str:
-    """Accept only a version of the form ``X.Y.Z``."""
+    """Accept only a version of the form ``X.Y.Z``.
+
+    Raises:
+        argparse.ArgumentTypeError: If ``text`` is not a version of the form ``X.Y.Z``.
+    """
     if not VERSION_TEXT.fullmatch(text):
         message = f"{text!r} is not a version X.Y.Z"
         raise argparse.ArgumentTypeError(message)

@@ -247,6 +247,9 @@ def readable_file(path: Path, label: str) -> str | None:
 
     Returns:
         The reason, or ``None`` when it is a regular, small, UTF-8 file.
+
+    Raises:
+        SnapshotError: If the file exists but cannot be opened or read.
     """
     try:
         info = path.lstat()
@@ -488,7 +491,12 @@ def parse_arguments(argv: Sequence[str] | None) -> argparse.Namespace:
 
 
 def check_inputs(arguments: argparse.Namespace) -> None:
-    """Refuse any given path that must never be read or written."""
+    """Refuse any given path that must never be read or written.
+
+    Raises:
+        SnapshotError: If ``--repo``, ``--out-root``, ``--claude-dir`` or ``--notes``
+            names a forbidden path.
+    """
     data_dir = configured_data_dir()
     given = {
         "--repo": arguments.repo,
@@ -506,7 +514,13 @@ def check_inputs(arguments: argparse.Namespace) -> None:
 
 
 def read_notes(arguments: argparse.Namespace) -> dict[str, str]:
-    """Read and scan the notes file (before anything is copied) and split it."""
+    """Read and scan the notes file (before anything is copied) and split it.
+
+    Raises:
+        SnapshotError: If the notes file cannot be copied (see ``readable_file``) or
+            holds
+            token-like text.
+    """
     if arguments.notes is None:
         return parse_notes(text="")
     reason = readable_file(path=arguments.notes, label="notes")
@@ -530,7 +544,13 @@ def copy_text_file(source: Path, target: Path) -> None:
 def copy_plans(
     arguments: argparse.Namespace, sections: dict[str, str], partial: Path
 ) -> list[str]:
-    """Copy the plan files listed in the notes; return what was copied."""
+    """Copy the plan files listed in the notes; return what was copied.
+
+    Raises:
+        SnapshotError: If a listed plan file is refused, is not below the plans
+            folder, or
+            cannot be copied (see ``readable_file``).
+    """
     plans = (arguments.claude_dir / "plans").resolve()
     data_dir = configured_data_dir()
     copied = []
@@ -550,7 +570,12 @@ def copy_plans(
 
 
 def copy_memory(arguments: argparse.Namespace, partial: Path) -> list[str]:
-    """Copy the project memory files; return what was copied."""
+    """Copy the project memory files; return what was copied.
+
+    Raises:
+        SnapshotError: If a memory file is refused or cannot be copied (see
+            ``readable_file``).
+    """
     folder = memory_folder(claude_dir=arguments.claude_dir, repo=arguments.repo)
     if not folder.is_dir() or folder.is_symlink():
         return []
