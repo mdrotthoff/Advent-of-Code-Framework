@@ -73,11 +73,11 @@ Branch numbers are the intended order; `/gl-branch` assigns the real ones.
 - [x] T005 `/speckit-checklist`: `checklists/standards.md` (40 items, unchecked, owner-reviewed). {000}
 - [x] T006 `/speckit-tasks`: this file. {000}
 - [x] T007 (owner) Work through `checklists/standards.md` (CHK001 to CHK040); every gap becomes an approved edit of `spec.md` or `plan.md`; tick the items you accept.
-- [ ] T008 `/speckit-analyze` (read-only): check that every FR-001 to FR-021 and SC-001 to SC-009 has a task, that names and branch numbers agree across the documents, and that no constitution MUST is violated; fix the findings in the documents after approval. {000}
+- [x] T008 `/speckit-analyze` (read-only): check that every FR-001 to FR-021 and SC-001 to SC-009 has a task, that names and branch numbers agree across the documents, and that no constitution MUST is violated; fix the findings in the documents after approval. {000}
 - [x] T009 Baseline audit A0 (read-only): measure the counts of plan section "Scale/Scope" per tree and the mechanical counts of research R-15 (`type: ignore`, `Any`, broad `except`, `raise` in `except` without `from`, f-strings in log calls, `assert` in `src`, missing `Raises:`, mutable defaults, module-level side effects, `print` in library code, positional calls of `aoc_framework`; the modules with a `TYPE_CHECKING` block; the classes selected by the G-2 definition of a custom method); write `specs/014-python-standards/audit-baseline.md` with a table (tree, rule, count) and the judgment-check method; record for each count the exact command that produced it (the unparenthesized `except` lines are counted with `ast`: a regex finds 12 single-line hits and one clause spans lines), so that A1 and A2 repeat the same commands; no code is changed. (FR-018) {000}
 - [x] T010 Update `local/PYTHON-implement.md` (git-ignored) to the numbering of `plan.md` so the local draft and the committed plan agree. (CHK017)
 - [x] T011 Run the gate (`ruff format --check .` on the whole tree; no code changed), then the staged history audit on the new files; search the new files for tokens, e-mail addresses and host names; (owner) confirm, and record the confirmation in the outcome, that a copy of the git-ignored source material (`local/PYTHON-*`, `local/LOGGING-local.md`, `local/python-skill/`, `local/pytest-skill/`) exists outside the working tree (later one-off scripts follow the rule "One-off scripts" above); present the commit `docs: specify, plan and task feature 014 (python standards)` for approval; commit. {000}
-- [ ] T012 (owner) Run `/gl-mr` for merge request M0 (approved text, label Feature-014, which the owner creates in the GitLab UI first); merge; run `/gl-sync`. No mirror push happens before T101 (the exception sentence of `docs/working-agreements.md` is added by T019 in branch 001).
+- [x] T012 (owner) Run `/gl-mr` for merge request M0 (approved text, label Feature-014, which the owner creates in the GitLab UI first); merge; run `/gl-sync`. No mirror push happens before T101 (the exception sentence of `docs/working-agreements.md` is added by T019 in branch 001).
 
 ## Phase 2: Foundational
 
@@ -106,8 +106,8 @@ No blocking prerequisite: every story starts from the tree and the documents of 
 - [x] T022 [US3] Run the gate (Markdown, guards and settings only; `uv run pytest -m infrastructure` first). {001}
 - [x] T023 [US3] (owner) Restart VS Code once (or start a new Claude Code session); before the restart write a notes file (`## decisions`, `## todo`, `## gitlab`, `## plans`; no secrets) and run `uv run python tools/session_snapshot.py --notes <file>` as `docs/session-handoff.md` says, and note the task id; resume in the new session from `tasks.md` and the snapshot, and continue at T024; the commit message is shown again for approval after the restart.
 - [x] T024 [US3] After the restart verify, with the checks of `contracts/plugin-settings.md` step 6: the skill list shows `python` and `pytest` and not `extract-python-behavior`; no agent, skill or command of a disabled plugin is listed; the MCP failure notices of `ecc` and `gitlab` are gone; the `modern-python` shim answers a bare `python` call with the `uv` suggestion; run `/pytest extract-behavior` on one small module and review the diff; `uv run pytest -m infrastructure` is green (the infrastructure run and the search for the old skill name are mechanical; the skill, agent and command lists are compared by eye with the lists written down before the restart). Record which behavior the disabled plugins supplied (hooks, MCP servers) and confirm that the `gl-*` skills use only `glab`; run the smoke check of `contracts/plugin-settings.md` (Recovery). If a check fails, or a hook the owner relies on has disappeared, record it, restore `.claude/settings.json` and do not commit. (SC-003) {001}
-- [ ] T025 [US3] Present the commit `feat(skills): add the python and pytest skills, remove the old behavior skill, disable unused plugins` for approval; commit. {001}
-- [ ] T026 [US3] (owner) Run `/gl-mr` for M1; merge; `/gl-sync`.
+- [x] T025 [US3] Present the commit `feat(skills): add the python and pytest skills, remove the old behavior skill, disable unused plugins` for approval; commit. {001}
+- [x] T026 [US3] (owner) Run `/gl-mr` for M1; merge; `/gl-sync`.
 
 ## Phase 4: User Story 4, the repository is the framework only (P2)
 
@@ -154,14 +154,14 @@ No blocking prerequisite: every story starts from the tree and the documents of 
 - [x] T046 [US1] Rewrite `tools/` the same way (5 `lazy` lines, 2 unparenthesized `except` lines, `I001` fixed). (FR-001) {004}
 - [x] T047 [US1] Re-run behavior extraction for each changed module and review the diffs; compare `ast.dump` before and after for the changed functions. (FR-019) Done: the ast comparison shows no body difference in 32 modules; the owner chose to remap the `file:line` references only (full re-extraction not run; 12 references that were already stale are left). {004}
 - [x] T048 [US1] Run the gate (G-0 is green for `src/aoc_framework` and `tools`; the tests trees join the guard in 005 and 006); (this branch starts after M3 is merged, because T038 installs 3.13) run the subset method of T038 on 3.13 and 3.14 locally (a compile check and an import smoke test; no pytest before 006, because the shared `conftest` files still use `lazy`), confirm the Ruff results with `uvx ruff@0.17.6` (the CI pin), and quote the output in the merge request; present the commits in order (the amendment T043, then T044 to T047); commit each. {004}
-- [ ] T049 [US1] (owner) Run `/gl-mr` for M4; confirm squash is off (it holds the amendment); merge; `/gl-sync`; check that `git log main` shows the amendment commit.
+- [x] T049 [US1] (owner) Run `/gl-mr` for M4; confirm squash is off (it holds the amendment); merge; `/gl-sync`; check that `git log main` shows the amendment commit.
 
 ### Branches 014-005 and 014-006
 
 - [x] T050 [US1] Create the branch (`syntax-tests-a`); plan; extend G-0 to `tests/aoc_framework` and `tests/tools` and see it fail on them; narrow the interim Ruff exclusion to `tests/bdd`, `tests/support` and `tests/infrastructure` (its test first); rewrite `tests/aoc_framework` and `tests/tools` (the `lazy` imports, the unparenthesized `except` lines that T009 counts in `tests/`, and the future import per the third rule of G-0); pytest-bdd annotations keep real imports; compare `ast.dump` for the changed tests; run the gate on 3.15 and the subset method of T038 on 3.13 and 3.14, quoting the output in the merge request; present and commit `refactor(tests): run the package tests on Python 3.13 syntax`. (FR-001, FR-019) {005}
-- [ ] T051 [US1] (owner) Run `/gl-mr` for M5; merge; `/gl-sync`.
+- [x] T051 [US1] (owner) Run `/gl-mr` for M5; merge; `/gl-sync`.
 - [x] T052 [US1] Create the branch (`syntax-tests-b`); plan; extend G-0 to the whole of `tests/` and see it fail on `tests/bdd`, `tests/support`, `tests/infrastructure`; rewrite them (including the future import); G-0 is green for the whole tree; remove the interim Ruff exclusion and `force-exclude` (its test first; the excluded trees were linted at `py315` until 004 and are linted again from here); compare `ast.dump`; the whole tree now parses on 3.13, so run the full suite, Ruff and Pyrefly on 3.13 and 3.14 locally (with `requires-python` still `>=3.15` until 007, use the 3.13 and 3.14 environments under `python/` with `uv run --no-project`; the spike (T038) must show that this form works and record it in R-02), quoting the output; present and commit `refactor(tests): run the remaining tests on Python 3.13`. (FR-001, FR-019) {006}
-- [ ] T053 [US1] (owner) Run `/gl-mr` for M6; merge; `/gl-sync`.
+- [x] T053 [US1] (owner) Run `/gl-mr` for M6; merge; `/gl-sync`.
 
 ### Branch 014-007-version-settings
 
@@ -171,7 +171,7 @@ No blocking prerequisite: every story starts from the tree and the documents of 
 - [x] T057 [US1] Edit the documents that state the version: `README.md`, `docs/working-agreements.md`, `docs/user-acceptance-testing.md` (the owner approves the text, the assistant edits it, never a Pass outcome), `CLAUDE.md` (Tooling, `python/` folder). (CHK003, CHK005) {007}
 - [x] T058 [US1] Run the gate on each version with the documented command (Ruff once at `py313`; per version the `sys.version_info` assertion, Pyrefly `--python-version` and pytest with the version's coverage overrides `COVERAGE_FILE`, `--cov-report=html:` and `xml:`; record the coverage figure of each version); build the wheel and install and import it in a fresh environment per version. (SC-001, SC-004) {007}
 - [x] T059 [US1] Present the commits for approval one at a time, in this order: `pyproject.toml` with `uv.lock`, then `.gitlab-ci.yml` (both T056), then the document edits (T057); commit each. {007}
-- [ ] T060 [US1] (owner) Run `/gl-mr` for M7; merge only when its pipeline is green on every matrix job (if the matrix cannot pull an image, M7 stays unmerged); a revert merge request is prepared; `/gl-sync`.
+- [x] T060 [US1] (owner) Run `/gl-mr` for M7; merge only when its pipeline is green on every matrix job (if the matrix cannot pull an image, M7 stays unmerged); a revert merge request is prepared; `/gl-sync`.
 
 ## Phase 6: User Story 2, the standards are enforced by guards (P1), mechanical branches
 
@@ -186,9 +186,9 @@ No blocking prerequisite: every story starts from the tree and the documents of 
 - [x] T063 [US2] Confirm Ruff `I001` and `ruff format` leave the three comments in place for each case spiked in T039 (research R-07); record any documented exception. {008}
 - [x] T064 [US2] Write the one-off insert script in git-ignored `local/` (uses the shared helper), run it over `src/aoc_framework` (36 files) and `tools` (5 files), 41 files in all, review the diff, and run `ruff format` and `ruff check`; empty groups are written `# None`. (FR-005) {008}
 - [x] T065 [US2] Re-run behavior extraction for changed modules (the behavior files must not change); `ast.dump` comparison; gate on all versions; present the commits one at a time (the amendment of T062, then `refactor: add the three import sections to the package and tools`); commit each; (owner) at the merge confirm squash is off, and after `/gl-sync` check that `git log main` shows the amendment commit. {008}
-- [ ] T066 [US2] (owner) Run `/gl-mr` for M8; merge; `/gl-sync`.
+- [x] T066 [US2] (owner) Run `/gl-mr` for M8; merge; `/gl-sync`.
 - [x] T067 [US2] Create the branch (`import-sections-tests`); plan; extend G-1 to `tests/` (see it fail); run the insert script over `tests/` (293 files, split into two commits by tree unless the owner decides one commit: `tests/aoc_framework` and `tests/tools`, then the rest); gate on all versions; `ast.dump` comparison; record the red step of G-1 for `tests/` before the insert; commit `refactor(tests): add the three import sections to the tests`. (FR-005, FR-019) {009}
-- [ ] T068 [US2] (owner) Run `/gl-mr` for M9; merge; `/gl-sync`.
+- [x] T068 [US2] (owner) Run `/gl-mr` for M9; merge; `/gl-sync`.
 
 ### Branch 014-010-class-layout
 
@@ -196,7 +196,7 @@ No blocking prerequisite: every story starts from the tree and the documents of 
 - [x] T070 [US2] Add guard G-2 as `tests/infrastructure/test_class_layout.py` with the member classifier added to `tests/infrastructure/source_scanner.py` (tests in `test_source_scanner.py`) and shared with the reorder script (`contracts/guards.md`): production code only; a class with only fields or a docstring is not flagged; a test class is not scanned; confirm with the owner first the single definition of "custom method" in `contracts/guards.md` G-2 (CHK008); see it fail; mutation proof. (FR-006, SC-002) {010}
 - [x] T071 [US2] Write the one-off reorder script in git-ignored `local/` using the same classifier; run it over the classes the guard selects (the count recorded by T009); review the diff. (FR-006) {010}
 - [x] T072 [US2] Re-run behavior extraction for the changed modules and review any change of a documented table; `ast.dump` comparison (order-insensitive for class members); gate on all versions; present and commit `refactor: order the members of production classes under section comments`. (FR-006, FR-019) {010}
-- [ ] T073 [US2] (owner) Run `/gl-mr` for M10; merge; `/gl-sync`.
+- [x] T073 [US2] (owner) Run `/gl-mr` for M10; merge; `/gl-sync`.
 
 ### Branch 014-011-logging
 
@@ -205,7 +205,7 @@ No blocking prerequisite: every story starts from the tree and the documents of 
 - [x] T076 [US2] Rename `log` to `logger` in the 7 `log = logging.getLogger(__name__)` lines of `src/aoc_framework` (`redaction.py:127` is handled as decided in T075); add the `NullHandler` to the `aoc_framework` logger in `src/aoc_framework/__init__.py`. (FR-009) {011}
 - [x] T077 [US2] Review the 11 WARNING calls with the owner, one question per call whose level might change; record each level and reason in the section "WARNING levels" of `audit-baseline.md` (the one home of the record); a changed level gets a test first. (FR-011) {011}
 - [x] T078 [US2] Re-run behavior extraction for the changed modules and `__init__`; gate on all versions; present and commit `feat: library logging etiquette (logger names, NullHandler) and its guards`. (FR-009, FR-010, FR-011) {011}
-- [ ] T079 [US2] (owner) Run `/gl-mr` for M11; merge; `/gl-sync`.
+- [x] T079 [US2] (owner) Run `/gl-mr` for M11; merge; `/gl-sync`.
 
 ## Phase 7: User Story 5, existing code meets the standards (P2)
 
@@ -215,10 +215,10 @@ No blocking prerequisite: every story starts from the tree and the documents of 
 
 - [x] T080 [US5] Create the branch (`reaudit-a1`); plan. Re-run the A0 counts per tree and the judgment checks of the skills' checklists (`anti-patterns.md`, `testing-practices.md`, `bdd.md`); audit against the local drafts `local/PYTHON-local.md` and `local/LOGGING-local.md` plus the skill checklists (the documents do not exist yet); check by hand that the skills are portable (FR-013: no project term, resolvable links); write the findings table (file, rule, severity, proposed action) into `specs/014-python-standards/audit-a1.md`; no code changes. (FR-018) {012}
 - [x] T081 [US5] (owner) Decide each finding: fix, accept (reason recorded in the file) or defer (an issue through `/gl-issue`); the assistant records only the owner's decisions; present and commit `docs: audit A1 and the owner's triage`. (FR-018) {012}
-- [ ] T082 [US5] (owner) Run `/gl-mr` for M12; merge; `/gl-sync`.
+- [x] T082 [US5] (owner) Run `/gl-mr` for M12; merge; `/gl-sync`.
 - [x] T083 [US5] Create the branch (`remediate-package`); plan; for every behavior-affecting finding write the test first and record the red step; a defect found gets a strict failing test first (red recorded), then the fix as its own commit in the branch; a defect the owner defers becomes an issue and a strict `xfail` test; fix the accepted findings in `src/aoc_framework`; re-run behavior extraction for each changed module; gate on all versions; commit `refactor: remediate the package findings of audit A1`. (FR-018, FR-019) {013}
-- [ ] T084 [US5] (owner) Run `/gl-mr` for M13; merge; `/gl-sync`.
-- [ ] T085 [US5] Create the branch (`remediate-tools`); plan; same method for `tools/` (strict failing test first, the fix as its own commit, deferred defects as an issue and a strict `xfail`); commit `refactor(tools): remediate the findings of audit A1`. (FR-018, FR-019) {014}
+- [x] T084 [US5] (owner) Run `/gl-mr` for M13; merge; `/gl-sync`.
+- [x] T085 [US5] Create the branch (`remediate-tools`); plan; same method for `tools/` (strict failing test first, the fix as its own commit, deferred defects as an issue and a strict `xfail`); commit `refactor(tools): remediate the findings of audit A1`. (FR-018, FR-019) {014}
 - [ ] T086 [US5] (owner) Run `/gl-mr` for M14; merge; `/gl-sync`.
 - [ ] T087 [US5] Create the branch (`remediate-tests`); plan; fix the test-practice findings (same defect path as T083; empty `tests` cells of behavior rows, over-mocking, order dependence, weak or missing asserts, naming; scenario wording and steps; guard quality with the mutation proofs still holding; support typing and docstrings) first for `tests/aoc_framework` and `tests/tools`, then for `tests/bdd`, `tests/support`, `tests/infrastructure` (two merge requests when the owner decides the review is too large); no production change; `ast.dump` or equivalent proof that no assertion was weakened; commit `test: remediate the findings of audit A1`. (FR-018, FR-019) {015}
 - [ ] T088 [US5] (owner) Run `/gl-mr` for M15 (and the second request if split); merge; `/gl-sync`.

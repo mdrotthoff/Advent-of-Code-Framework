@@ -4,7 +4,7 @@ Writes the shutdown snapshot of `docs/session-handoff.md`. It is run from the pr
 
 ## Module constants `(constant)`
 
-Source: `tools/session_snapshot.py:39-98`.
+Source: `tools/session_snapshot.py:40-101`.
 
 | case | expected | tests | note |
 | ---- | -------- | ----- | ---- |
@@ -15,6 +15,7 @@ Source: `tools/session_snapshot.py:39-98`.
 | REFUSED_NAMES | files named like the account files, config, token map, token lock or credentials file are never read or copied | test_a_forbidden_path_is_refused | boundary |
 | DATA_FOLDER_VARIABLE | the variable `AOC_FRAMEWORK_DATA_DIR` names a folder that is never read | test_the_data_folder_variable_is_read_resolved | boundary |
 | PRIVATE_DIR_MODE, PRIVATE_FILE_MODE | folders 0700, files 0600 | test_the_modes_are_owner_only | boundary |
+| GIT_TIMEOUT, STREAM_TIMEOUT | a single git command may run 120 s, a streamed one 300 s | test_a_hanging_git_command_is_reported_as_timed_out | boundary |
 | PATTERNS | the six scan patterns: session cookie, GitLab token, GitHub token, private key, URL credentials, long hex string | test_each_pattern_matches_its_case | boundary |
 | EXPIRING | the text of `expiring.md`: what expires and how to reload it, with no secret | test_a_run_writes_the_layout_of_the_handoff_document | boundary |
 
@@ -22,7 +23,7 @@ Source: `tools/session_snapshot.py:39-98`.
 
 A problem that stops the snapshot (exit status 1); its text names the problem and never the matching text.
 
-Source: `tools/session_snapshot.py:99-100`.
+Source: `tools/session_snapshot.py:102-103`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -32,7 +33,7 @@ Source: `tools/session_snapshot.py:99-100`.
 
 `scan_text` returns the names of the patterns that match, in a fixed order. `scan_folder` scans every file under a folder and returns `(relative file, pattern name)` for each finding, never the text. A 64-character hash written `hash = "sha256:<hex>"` (as in `uv.lock`) is exempt; a secret behind a bare `sha256:` prefix still matches.
 
-Source: docstrings of both, `tools/session_snapshot.py:106-131`.
+Source: docstrings of both, `tools/session_snapshot.py:109-134`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -48,7 +49,7 @@ Source: docstrings of both, `tools/session_snapshot.py:106-131`.
 
 `parse_now` parses an ISO timestamp as UTC (an offset is converted, a time without a zone is taken as UTC); a bad text raises `argparse.ArgumentTypeError`. `folder_names` returns the final folder name and its `.partial` sibling.
 
-Source: `tools/session_snapshot.py:134-159`.
+Source: `tools/session_snapshot.py:137-162`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -61,7 +62,7 @@ Source: `tools/session_snapshot.py:134-159`.
 
 `parse_notes` splits the notes (`## decisions`, `## todo`, `## gitlab`, `## plans`, case-insensitive, other sections ignored); a missing or empty section is `not supplied`. `plan_paths` lists the plan file paths in the plans section, one per line, ignoring bullets and backticks.
 
-Source: docstrings of both, `tools/session_snapshot.py:162-201`.
+Source: docstrings of both, `tools/session_snapshot.py:165-204`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -75,7 +76,7 @@ Source: docstrings of both, `tools/session_snapshot.py:162-201`.
 
 `configured_data_dir` returns the data folder named by the environment variable, resolved, or `None`. `refusal` tells why a path must never be read or written, or `None`: it is inside an `aoc-data` folder, the glab configuration folder, an `.env` file or folder, a transcript (`.jsonl`), a refused name, or the configured data folder; symlinks are resolved first.
 
-Source: docstrings of both, `tools/session_snapshot.py:204-235`.
+Source: docstrings of both, `tools/session_snapshot.py:207-238`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -89,7 +90,7 @@ Source: docstrings of both, `tools/session_snapshot.py:204-235`.
 
 `readable_file` tells why a file cannot be copied without following a symlink: does not exist, is a symlink, is not a regular file, is over 1 MiB, is not UTF-8 text; or `None`; a file that cannot be opened raises `SnapshotError` naming the file. `copyable_suffix` tells whether an untracked file's suffix is listed. `memory_folder` is the project memory folder: the repository path with dashes under `projects/` in the Claude folder.
 
-Source: docstrings of the three functions, `tools/session_snapshot.py:238-281`.
+Source: docstrings of the three functions, `tools/session_snapshot.py:241-287`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -105,7 +106,7 @@ Source: docstrings of the three functions, `tools/session_snapshot.py:238-281`.
 
 `make_private_dir` creates the folder and its missing parents owner-only (0700) whatever the umask. `write_private` creates a file owner-only (0600) and never overwrites one (it fails if the file exists or is a symlink). `replace_latest` points `LATEST` at a name by an atomic replace through a temporary file.
 
-Source: docstrings of the three functions, `tools/session_snapshot.py:284-315`.
+Source: docstrings of the three functions, `tools/session_snapshot.py:290-321`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -117,7 +118,7 @@ Source: docstrings of the three functions, `tools/session_snapshot.py:284-315`.
 
 `git_environment` returns a copy of the environment without any `GIT_*` variable; with `isolate_config` it also sets `GIT_CONFIG_NOSYSTEM`. `git_command` returns the fixed start of every git command: `git -C <repo> -c core.fsmonitor=false --no-pager`.
 
-Source: docstrings of both, `tools/session_snapshot.py:318-339`.
+Source: docstrings of both, `tools/session_snapshot.py:324-345`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -127,9 +128,9 @@ Source: docstrings of both, `tools/session_snapshot.py:318-339`.
 
 ## `stream_git(repo, args, isolate_config=False)`
 
-A context manager that runs git and yields its standard output line by line as bytes, never held whole in memory; standard error is discarded (never a pipe, so it cannot fill and block). A non-zero exit raises `SnapshotError` when the block ends; leaving early or with an error terminates and reaps the child.
+A context manager that runs git and yields its standard output line by line as bytes, never held whole in memory; standard error is discarded (never a pipe, so it cannot fill and block). A non-zero exit raises `SnapshotError` when the block ends; leaving early or with an error terminates and reaps the child. A command that runs longer than `STREAM_TIMEOUT` is killed by a timer, its stream ends, and the block ends with `SnapshotError` "timed out"; the timer is cancelled and joined when the block ends.
 
-Source: docstring of `stream_git`, `tools/session_snapshot.py:342-383`.
+Source: docstring of `stream_git`, `tools/session_snapshot.py:348-405`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -139,18 +140,21 @@ Source: docstring of `stream_git`, `tools/session_snapshot.py:342-383`.
 | big_stderr | a large standard error | does not block the stream | test_a_large_standard_error_does_not_block_the_stream | edge |
 | failing | a failing command | `SnapshotError` when the block ends | test_a_failing_command_raises_when_the_context_ends | error |
 | early_exit | leaving the block early | the child is terminated and reaped | test_leaving_the_context_early_terminates_and_reaps_the_child | edge |
+| hanging | a command that outlives `STREAM_TIMEOUT` | killed; `SnapshotError` "timed out" when the block ends | test_a_hanging_git_stream_is_killed_and_reported_as_timed_out | error |
+| timer_cleanup | a command that finishes in time | the timer thread has ended when the block ends | test_a_finished_git_stream_leaves_no_timer_thread_alive | edge |
 
 ## `run_git(repo, args, check=True)`, `git_text(repo, args)`, `diff(repo, staged)`, `split_names(raw)`
 
-`run_git` runs git with fixed arguments and no `GIT_*` variables and returns the output; a failure raises `SnapshotError` ("git <command> failed") when `check` is true, else gives `None`. `git_text` returns the output as text with undecodable bytes replaced. `diff` returns the staged or unstaged patch without the data folder and `.env*` files. `split_names` splits NUL-separated output into names.
+`run_git` runs git with fixed arguments and no `GIT_*` variables and returns the output; a failure raises `SnapshotError` ("git <command> failed") when `check` is true, else gives `None`; a command that runs longer than `GIT_TIMEOUT` raises `SnapshotError` ("timed out") whatever `check` is. `git_text` returns the output as text with undecodable bytes replaced. `diff` returns the staged or unstaged patch without the data folder and `.env*` files. `split_names` splits NUL-separated output into names.
 
-Source: docstrings of the four functions, `tools/session_snapshot.py:386-433`.
+Source: docstrings of the four functions, `tools/session_snapshot.py:408-461`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
 | fixed_arguments | any call | fixed arguments and a scrubbed environment | test_git_runs_with_fixed_arguments_and_a_scrubbed_environment | happy |
 | failing_required | a failing command | `SnapshotError` | test_a_failing_git_command_is_a_snapshot_error | error |
 | failing_optional | a failing command with `check=False` | `None` | test_a_failing_optional_git_command_gives_none | edge |
+| hanging | a command that outlives `GIT_TIMEOUT`, checked or not | `SnapshotError` "timed out" | test_a_hanging_git_command_is_reported_as_timed_out | error |
 | diff_excludes | any diff | the data folder and env files are excluded | test_every_diff_excludes_the_data_folder_and_env_files | boundary |
 | nul_split | NUL-separated names | split into names | test_names_from_git_are_split_on_nul | happy |
 | env_not_in_patch | a tracked env file | not in the patch | test_a_tracked_env_file_is_not_in_the_patch | boundary |
@@ -159,7 +163,7 @@ Source: docstrings of the four functions, `tools/session_snapshot.py:386-433`.
 
 `default_repo` is the repository root found from this file's own path. Options: `--notes`, `--repo` (default the repository), `--out-root` (default `<repo>/local/session-state`), `--claude-dir` (default `~/.claude`), `--now` (an ISO timestamp, for tests). A bad argument exits with status 2.
 
-Source: `tools/session_snapshot.py:436-462`.
+Source: `tools/session_snapshot.py:464-490`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -170,7 +174,7 @@ Source: `tools/session_snapshot.py:436-462`.
 
 Before anything is copied, `check_inputs` refuses any given path that must never be read or written (`--repo`, `--out-root`, `--claude-dir`, `--notes`); `read_notes` refuses an unusable notes file or one that holds token-like text (named by pattern) before any copy; `copy_plans` copies the plan files listed in the notes, each of which must be below the Claude plans folder and readable; `copy_memory` copies the project's memory `*.md` files, none may be refused or unreadable. Every refusal is a `SnapshotError` naming the file.
 
-Source: docstrings of the four functions, `tools/session_snapshot.py:465-542`.
+Source: docstrings of the four functions, `tools/session_snapshot.py:493-592`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -190,7 +194,7 @@ Source: docstrings of the four functions, `tools/session_snapshot.py:465-542`.
 
 `write_git_state` writes `git/branch.txt` (branch, HEAD, upstream or none), `status.txt`, `stash.txt`, `unpushed.txt` (or `none`), `staged.patch` and `unstaged.patch`. `copy_untracked` writes `untracked.txt` and copies the small, safe untracked text files: an earlier snapshot below the output root is never copied, a symlink is not followed, and an unsuitable file (suffix, refused name, size or encoding) is listed as skipped with its reason.
 
-Source: docstrings of both, `tools/session_snapshot.py:545-612`.
+Source: docstrings of both, `tools/session_snapshot.py:595-662`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -207,7 +211,7 @@ Source: docstrings of both, `tools/session_snapshot.py:545-612`.
 
 `restore_text` returns `RESTORE.md`: the git state when written, the steps for a fresh session, what was not copied and the transcript path by name only; it adds "No plan files were listed in the notes." when none were. `build` writes every file of the snapshot into the new partial folder: `plan/`, `memory/`, `git/`, `decisions.md`, `todo.md`, `gitlab.md`, `expiring.md` (dated) and `RESTORE.md`.
 
-Source: docstrings of both, `tools/session_snapshot.py:615-669`.
+Source: docstrings of both, `tools/session_snapshot.py:665-719`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -219,7 +223,7 @@ Source: docstrings of both, `tools/session_snapshot.py:615-669`.
 
 `publish` scans the finished partial folder and renames it to the final name when it is clean; token-like text raises `SnapshotError` naming the file and pattern (never the text) and no snapshot is kept; a final folder that appeared meanwhile is never overwritten. `snapshot` checks the inputs, reads the notes, refuses an existing final folder or a stale partial folder (left alone), builds, publishes and then replaces `LATEST`; on any failure the partial folder is removed.
 
-Source: docstrings of both, `tools/session_snapshot.py:672-721`.
+Source: docstrings of both, `tools/session_snapshot.py:722-771`.
 
 | case | given | expected | effects | tests | note |
 | ---- | ----- | -------- | ------- | ----- | ---- |
@@ -233,7 +237,7 @@ Source: docstrings of both, `tools/session_snapshot.py:672-721`.
 
 Runs the script and returns the exit status: a `SnapshotError` prints `session_snapshot: …` and gives 1; a bad argument gives 2; success prints the snapshot folder and gives 0. Run as a program it reports its exit status.
 
-Source: docstring of `main`, `tools/session_snapshot.py:724-740`.
+Source: docstring of `main`, `tools/session_snapshot.py:774-790`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |

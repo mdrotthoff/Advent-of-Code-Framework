@@ -114,7 +114,12 @@ def is_listed(*, entries: Sequence[object], name: str, version: str) -> bool:
 
 
 def required(*, environment: Mapping[str, str], name: str) -> str:
-    """Return the value of a required variable, or raise naming only its name."""
+    """Return the value of a required variable, or raise naming only its name.
+
+    Raises:
+        CheckError: If the variable is missing or empty (the message names only the
+            variable).
+    """
     value = environment.get(name, "")
     if not value:
         message = f"missing {name}"
@@ -229,7 +234,7 @@ def is_tip(*, settings: Settings) -> bool:
     environment = {**os.environ, "GIT_TERMINAL_PROMPT": "0"}
     try:
         done = subprocess.run(  # noqa: S603  # fixed command, no shell
-            [  # noqa: S607
+            [  # noqa: S607  # git is found on PATH, as everywhere
                 "git",
                 "ls-remote",
                 settings.repository_url,
