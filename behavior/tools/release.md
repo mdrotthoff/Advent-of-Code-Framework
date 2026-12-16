@@ -1,10 +1,10 @@
 # `tools/release.py`
 
-Bumps the package version and adds the change-log entry in one step. It is run from the project root, in the close-out merge request of a feature, never on the assistant's own initiative. Each feature is one MINOR release (`minor` is the default, `patch` is for a fix-only release, `major` must be named). Without `--apply` it is a dry run: it prints the plan and the new entry and writes nothing. With `--apply` it writes four files all or nothing: `src/aoc_framework/_about.py` (`VERSION`, the one source of the version), `pyproject.toml` (`[project].version`), `CHANGELOG.md` (a new `## [X.Y.Z] - YYYY-MM-DD` entry above the newest) and `uv.lock` (through `uv lock --offline`). Each write is atomic and a failing step restores every file already written. It only reads git state; it never commits, tags, pushes or switches branches. It refuses on `main` or a detached head, with uncommitted changes to tracked files, when the three versions disagree (guard V1), when the change log's newest entry is not the current version (guard V2), and when the date is not an ISO date or is before the newest entry. Exit status: 0 success, 1 a refusal or a failure (one line names the problem), 2 a bad argument.
+Bumps the package version and adds the change-log entry in one step. It is run from the project root, in the close-out merge request of a feature, never on the assistant's own initiative. Each feature is one MINOR release (`minor` is the default, `patch` is for a fix-only release, `major` must be named). Without `--apply` it is a dry run: it prints the plan and the new entry and writes nothing. With `--apply` it writes four files all or nothing: `src/aoc_framework/_about.py` (`VERSION`, the one source of the version), `pyproject.toml` (`[project].version`), `CHANGELOG.md` (a new `## [X.Y.Z] - YYYY-MM-DD` entry above the newest) and `uv.lock` (the project's own `version` line, then `uv lock --check --offline`). Each write is atomic and a failing step restores every file already written. It only reads git state; it never commits, tags, pushes or switches branches. It refuses on `main` or a detached head, with uncommitted changes to tracked files, when the three versions disagree (guard V1), when the change log's newest entry is not the current version (guard V2), and when the date is not an ISO date or is before the newest entry. Exit status: 0 success, 1 a refusal or a failure (one line names the problem), 2 a bad argument.
 
-## `ABOUT`, `PROJECT_FILE`, `LOCK_FILE`, `CHANGELOG`, `BUMPS`, `HEADINGS`, `VERSION_TEXT`, `DATE_TEXT`, `ENTRY_HEADING`, `ABOUT_LINE`, `PROJECT_LINE` `(constant)`
+## `ABOUT`, `PROJECT_FILE`, `LOCK_FILE`, `CHANGELOG`, `BUMPS`, `HEADINGS`, `VERSION_TEXT`, `DATE_TEXT`, `ENTRY_HEADING`, `ABOUT_LINE`, `PROJECT_LINE`, `LOCK_NAME_LINE` `(constant)`
 
-Source: `tools/release.py:49-60`.
+Source: `tools/release.py:51-63`.
 
 | case | expected | tests | note |
 | ---- | -------- | ----- | ---- |
@@ -17,7 +17,7 @@ Source: `tools/release.py:49-60`.
 
 A problem that stops the release (exit status 1); its text names the problem.
 
-Source: `tools/release.py:63-64`.
+Source: `tools/release.py:66-67`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -27,7 +27,7 @@ Source: `tools/release.py:63-64`.
 
 What one run would do: `old`, `new`, `bump`, `date`, `entry` and the new text of each file; a frozen value.
 
-Source: docstring of `Release`, `tools/release.py:67-76`.
+Source: docstring of `Release`, `tools/release.py:70-79`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -37,7 +37,7 @@ Source: docstring of `Release`, `tools/release.py:67-76`.
 
 The version after `current`: the numbers below the bumped one are reset to zero; a current version that is not three numbers or an unknown bump raises `ReleaseError`.
 
-Source: docstring of `next_version`, `tools/release.py:82-107`.
+Source: docstring of `next_version`, `tools/release.py:85-110`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -49,7 +49,7 @@ Source: docstring of `next_version`, `tools/release.py:82-107`.
 
 `today` is the UTC date as `YYYY-MM-DD`. `check_date` refuses a date that is not an ISO date (also a well-formed but impossible one) or is before `previous`; the same date is accepted.
 
-Source: `tools/release.py:110-132`.
+Source: `tools/release.py:113-135`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -62,7 +62,7 @@ Source: `tools/release.py:110-132`.
 
 Checks the summary's layout and returns it without outer blank lines: one or more `### <heading>` lines (a Keep a Changelog heading), each followed by `- ` bullets that may continue on indented lines. An empty summary, a layout break (unknown heading, a heading without a bullet, a bullet before any heading, an empty bullet, any other heading level, a plain line) or token-like text raises `ReleaseError`; token-like text is named by pattern only, never shown. The helpers `_line_problem` and `_require_bullet` belong to this behavior.
 
-Source: docstring of `read_summary`, `tools/release.py:138-175`.
+Source: docstring of `read_summary`, `tools/release.py:141-178`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -76,7 +76,7 @@ Source: docstring of `read_summary`, `tools/release.py:138-175`.
 
 `render_entry` returns `## [version] - date`, a blank line and the body. `insert_entry` puts the entry above the newest entry with one blank line between (or at the end when there is none). `entries` returns `(version, date)` of every entry, newest first; a `## ` line that is not `## [X.Y.Z] - YYYY-MM-DD` raises `ReleaseError`.
 
-Source: `tools/release.py:201-229`.
+Source: `tools/release.py:204-232`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -90,7 +90,7 @@ Source: `tools/release.py:201-229`.
 
 Read `VERSION` from the text of `_about.py`; set it, changing only that line. A text without the line raises `ReleaseError`.
 
-Source: `tools/release.py:235-251`.
+Source: `tools/release.py:238-254`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -102,7 +102,7 @@ Source: `tools/release.py:235-251`.
 
 Read `[project].version` and `[project].name` from the project file; set the version changing only the `[project]` table (a `version` line in another table stays, line endings are kept). Text that is not readable or lacks the key raises `ReleaseError`.
 
-Source: `tools/release.py:254-300`.
+Source: `tools/release.py:257-303`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -116,7 +116,7 @@ Source: `tools/release.py:254-300`.
 
 Returns the version of the package in the text of `uv.lock`, found by normalised name; `"not found"` when the lock has no such package or no packages; text that is not TOML raises `ReleaseError`.
 
-Source: docstring of `lock_version`, `tools/release.py:303-318`.
+Source: docstring of `lock_version`, `tools/release.py:306-321`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -124,11 +124,27 @@ Source: docstring of `lock_version`, `tools/release.py:303-318`.
 | no_packages | a lock without packages | a note "not found" | test_a_lock_file_without_packages_gives_a_note | edge |
 | not_toml | invalid TOML | `ReleaseError` | test_a_lock_file_that_is_not_toml_is_refused | error |
 
+## `set_lock_version(text, name, new)`
+
+Returns the lock text with the `version` line of the entry for `name` (compared by normalised name) set to `new`; no other line changes, because a release changes the project's own version and no dependency, so the lock needs no new resolution. Text that is not TOML, no entry for the name, two entries, or an entry whose `version` line does not follow its `name` line raise `ReleaseError` naming `uv.lock`.
+
+Source: docstring of `set_lock_version`, `tools/release.py:329-364`.
+
+| case | given | expected | tests | note |
+| ---- | ----- | -------- | ----- | ---- |
+| project_entry | a lock with another package at the same version | only the project's `version` line changes | test_only_the_project_entry_of_the_lock_file_changes | happy |
+| spellings | the name as `Demo_Framework` or `demo.framework` | the same entry is found | test_only_the_project_entry_of_the_lock_file_changes | edge |
+| no_entry | no entry for the name | `ReleaseError` | test_a_lock_file_without_one_project_entry_is_refused | error |
+| two_entries | two entries for the name | `ReleaseError` | test_a_lock_file_without_one_project_entry_is_refused | error |
+| no_version | an entry without a `version` line | `ReleaseError` | test_a_lock_file_without_one_project_entry_is_refused | error |
+| not_toml | invalid TOML | `ReleaseError` | test_a_lock_file_without_one_project_entry_is_refused | error |
+| one_line | an applied release | exactly one line of `uv.lock` differs | test_apply_changes_one_line_of_the_lock_file_and_never_resolves | happy |
+
 ## `check_versions(about, project, lock, top)`
 
 Guards V1 and V2: the three versions must be equal, and the change log's newest entry must be that version; otherwise `ReleaseError` naming the values (V1) or the entry (V2).
 
-Source: docstring of `check_versions`, `tools/release.py:321-340`.
+Source: docstring of `check_versions`, `tools/release.py:367-386`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -141,7 +157,7 @@ Source: docstring of `check_versions`, `tools/release.py:321-340`.
 
 `read_file` returns a file's text, or raises `ReleaseError` naming the file. `write_atomic` writes through a temporary file and keeps the file's mode; a failure leaves the file and no temporary file.
 
-Source: docstrings of both, `tools/release.py:346-367`.
+Source: docstrings of both, `tools/release.py:392-413`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -150,24 +166,25 @@ Source: docstrings of both, `tools/release.py:346-367`.
 | failed_write | a write that fails | the file and no temporary file are left | test_a_failed_atomic_write_leaves_the_file_and_no_temporary_file | error |
 | modes | a whole run | the edited files keep their modes | test_the_modes_of_the_edited_files_do_not_change | edge |
 
-## `run_lock(repo)`
+## `check_lock(repo)`
 
-Refreshes `uv.lock` with `uv lock --offline`; a missing `uv`, a failing command (with its last output line) or a command that runs longer than `LOCK_TIMEOUT` (120 s) raises `ReleaseError`.
+Confirms with `uv lock --check --offline` that `uv.lock` matches the project file; the check needs no package metadata, so it works without a network. A missing `uv`, a failing check (with its last output line) or a check that runs longer than `LOCK_TIMEOUT` (120 s) raises `ReleaseError`.
 
-Source: docstring of `run_lock`, `tools/release.py:370-396`.
+Source: docstring of `check_lock`, `tools/release.py:416-444`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
 | no_uv | `uv` not on the path | `ReleaseError` | test_a_missing_uv_is_reported | error |
-| failing | `uv lock` fails | `ReleaseError` with its last line | test_a_failing_uv_lock_is_reported_with_its_last_line | error |
-| hanging | `uv lock` runs past `LOCK_TIMEOUT` | `ReleaseError` "uv lock timed out", without waiting for it to end | test_a_hanging_uv_lock_is_reported_as_timed_out | error |
+| failing | `uv lock --check` fails | `ReleaseError` with its last line | test_a_failing_lock_check_is_reported_with_its_last_line | error |
+| hanging | `uv lock --check` runs past `LOCK_TIMEOUT` | `ReleaseError` "uv lock --check timed out", without waiting for it to end | test_a_hanging_lock_check_is_reported_as_timed_out | error |
 | consistent_lock | an applied release | the lock file is consistent | test_apply_leaves_the_lock_file_consistent | happy |
+| offline_only | an applied release | the only `uv` call is `lock --check --offline`; nothing is resolved | test_apply_changes_one_line_of_the_lock_file_and_never_resolves | boundary |
 
 ## `check_git(repo)`
 
 Refuses a folder that is not a git repository, `main` or a detached head, and modified tracked files (staged changes included); untracked files do not stop a release.
 
-Source: docstring of `check_git`, `tools/release.py:399-420`.
+Source: docstring of `check_git`, `tools/release.py:447-468`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -182,11 +199,11 @@ Source: docstring of `check_git`, `tools/release.py:399-420`.
 
 Checks everything and computes the new text of each file without writing: git state, the three versions and the change log (V1, V2), the summary, the date, the new version and the entry.
 
-Source: docstring of `prepare`, `tools/release.py:426-463`.
+Source: docstring of `prepare`, `tools/release.py:474-514`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
-| plan | a good state | a `Release` with the three new texts | test_a_dry_run_reports_the_plan_and_writes_nothing | happy |
+| plan | a good state | a `Release` with the four new texts (the lock's own version line included) | test_a_dry_run_reports_the_plan_and_writes_nothing | happy |
 | versions_disagree | disagreeing versions | refused | test_versions_that_disagree_are_refused | error |
 | changelog_behind | a change log behind the version | refused | test_a_change_log_that_is_behind_the_version_is_refused | error |
 | date_before | a date before the previous entry | refused | test_a_date_before_the_previous_entry_is_refused | error |
@@ -194,23 +211,23 @@ Source: docstring of `prepare`, `tools/release.py:426-463`.
 
 ## `apply(release, repo)`
 
-Writes the three files, then refreshes the lock; if any step fails every file already written, including a lock that was changed before the failure, is restored and the error is raised.
+Writes the four files (the lock's own version line included), then checks the lock with `check_lock`; if any step fails every file already written, including a lock that was changed before the failure, is restored and the error is raised.
 
-Source: docstring of `apply`, `tools/release.py:466-486`.
+Source: docstring of `apply`, `tools/release.py:517-534`.
 
 | case | given | expected | effects | tests | note |
 | ---- | ----- | -------- | ------- | ----- | ---- |
 | four_files | a release | exactly the four files change | files written | test_apply_edits_exactly_the_four_files | happy |
-| lock_fails | a failing lock step | every file is restored | files restored | test_a_failing_lock_step_restores_every_file | error |
+| lock_fails | a failing lock check | every file is restored | files restored | test_a_failing_lock_check_restores_every_file | error |
 | write_fails | a failing write | the files already written are restored | files restored | test_a_failing_write_restores_the_files_already_written | error |
-| lock_changed_then_fails | the lock changed before the step failed | the lock is restored | file restored | test_a_lock_step_that_changed_the_lock_file_before_failing_is_restored | error |
+| lock_changed_then_fails | the lock changed before the check failed | the lock is restored | file restored | test_a_lock_check_that_changed_the_lock_file_before_failing_is_restored | error |
 | nothing_vcs | any run | never commits, tags or changes the branch | none | test_the_script_never_commits_tags_or_changes_the_branch | boundary |
 
 ## `describe(release, applied)`
 
 The report printed after a dry run ("release (dry run, nothing written)", "would change") or an applied release ("changed", plus a "next: review with git diff, then commit" line): the versions, the bump, the date, the files and the new entry.
 
-Source: docstring of `describe`, `tools/release.py:489-503`.
+Source: docstring of `describe`, `tools/release.py:537-551`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -221,7 +238,7 @@ Source: docstring of `describe`, `tools/release.py:489-503`.
 
 Options: `--summary FILE` (required), `--bump` (`major`, `minor`, `patch`; default `minor`), `--date` (default today, UTC), `--repo` (default the project root), `--apply` (default a dry run). A bad argument exits with status 2.
 
-Source: `tools/release.py:509-527`.
+Source: `tools/release.py:557-575`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -235,7 +252,7 @@ Source: `tools/release.py:509-527`.
 
 Runs the script and returns the exit status: a `ReleaseError`, a snapshot-tool error or an `OSError` prints one line `release: …` and gives status 1; otherwise the report is printed and the status is 0. Run as a script it exits with that status.
 
-Source: docstring of `main`, `tools/release.py:530-544`.
+Source: docstring of `main`, `tools/release.py:578-592`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |

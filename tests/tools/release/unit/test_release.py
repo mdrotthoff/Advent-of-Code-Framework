@@ -451,18 +451,18 @@ def test_a_missing_uv_is_reported(
 
     # Act / Assert
     with pytest.raises(release.ReleaseError, match="uv is not on PATH"):
-        release.run_lock(repo=tmp_path)
+        release.check_lock(repo=tmp_path)
 
 
 @pytest.mark.unit
-def test_a_failing_uv_lock_is_reported_with_its_last_line(tmp_path: Path) -> None:
-    """Show that a failing uv lock is reported with its last line."""
+def test_a_failing_lock_check_is_reported_with_its_last_line(tmp_path: Path) -> None:
+    """Show that a failing lock check is reported with its last line."""
     # Arrange
     (tmp_path / "pyproject.toml").write_text("not = [valid", encoding="utf-8")
 
     # Act / Assert
-    with pytest.raises(release.ReleaseError, match=r"uv lock failed: ."):
-        release.run_lock(repo=tmp_path)
+    with pytest.raises(release.ReleaseError, match=r"uv lock --check failed: ."):
+        release.check_lock(repo=tmp_path)
 
 
 @pytest.mark.unit
@@ -502,3 +502,48 @@ def test_an_atomic_write_replaces_the_text_and_keeps_the_mode(tmp_path: Path) ->
     assert target.read_text(encoding="utf-8") == "new\n"
     assert target.stat().st_mode & 0o777 == 0o640
     assert sorted(path.name for path in tmp_path.iterdir()) == ["file.txt"]
+
+
+LOCK_SAME_VERSION = (
+    '[[package]]\nname = "other"\nversion = "0.3.0"\nsource = { registry = "x" }\n\n'
+    '[[package]]\nname = "demo-framework"\nversion = "0.3.0"\n'
+    'source = { editable = "." }\n'
+)
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("name", ["demo-framework", "Demo_Framework", "demo.framework"])
+def test_only_the_project_entry_of_the_lock_file_changes(name: str) -> None:
+    """Show that only the project entry of the lock file changes."""
+    # Act
+    changed = release.set_lock_version(text=LOCK_SAME_VERSION, name=name, new="0.4.0")
+
+    # Assert
+    assert changed == LOCK_SAME_VERSION.replace(
+        'name = "demo-framework"\nversion = "0.3.0"',
+        'name = "demo-framework"\nversion = "0.4.0"',
+    )
+    assert release.lock_version(text=changed, name="other") == "0.3.0"
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    "text",
+    [
+        pytest.param('[[package]]\nname = "other"\nversion = "1.0.0"\n', id="no-entry"),
+        pytest.param(
+            '[[package]]\nname = "demo-framework"\nversion = "0.3.0"\n\n'
+            '[[package]]\nname = "demo-framework"\nversion = "0.3.0"\n',
+            id="two-entries",
+        ),
+        pytest.param(
+            '[[package]]\nname = "demo-framework"\nsource = "x"\n', id="no-version"
+        ),
+        pytest.param("not = [valid", id="not-toml"),
+    ],
+)
+def test_a_lock_file_without_one_project_entry_is_refused(text: str) -> None:
+    """Show that a lock file without exactly one project entry is refused."""
+    # Act / Assert
+    with pytest.raises(release.ReleaseError, match=r"uv\.lock"):
+        release.set_lock_version(text=text, name="demo-framework", new="0.4.0")

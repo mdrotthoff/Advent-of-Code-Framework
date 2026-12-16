@@ -192,12 +192,12 @@ def test_untracked_files_do_not_stop_a_release(project: Project, kit: Kit) -> No
 
 
 @pytest.mark.integration
-def test_a_failing_lock_step_restores_every_file(
+def test_a_failing_lock_check_restores_every_file(
     project: Project,
     monkeypatch: pytest.MonkeyPatch,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """Show that a failing lock step restores every file."""
+    """Show that a failing lock check restores every file."""
     # Arrange
     before = project.snapshot()
 
@@ -206,7 +206,7 @@ def test_a_failing_lock_step_restores_every_file(
         message = "uv lock failed (simulated)"
         raise release.ReleaseError(message)
 
-    monkeypatch.setattr(release, "run_lock", failing)
+    monkeypatch.setattr(release, "check_lock", failing)
 
     # Act
     status = run(project, apply=True)
@@ -455,10 +455,10 @@ def test_running_the_module_as_a_script_uses_main(
 
 
 @pytest.mark.integration
-def test_a_lock_step_that_changed_the_lock_file_before_failing_is_restored(
+def test_a_lock_check_that_changed_the_lock_file_before_failing_is_restored(
     project: Project, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Show that a lock step that changed the lock file before failing is restored."""
+    """Show that a lock check that changed the lock file before failing is restored."""
     # Arrange
     before = project.snapshot()
 
@@ -467,8 +467,38 @@ def test_a_lock_step_that_changed_the_lock_file_before_failing_is_restored(
         message = "uv lock failed (simulated)"
         raise release.ReleaseError(message)
 
-    monkeypatch.setattr(release, "run_lock", half_done)
+    monkeypatch.setattr(release, "check_lock", half_done)
 
     # Act / Assert
     assert run(project, apply=True) == 1
     assert project.snapshot() == before
+
+
+@pytest.mark.integration
+def test_apply_changes_one_line_of_the_lock_file_and_never_resolves(
+    project: Project, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """Show that apply changes one lock line and only checks the lock, offline."""
+    # Arrange
+    calls = tmp_path / "calls.txt"
+    program = tmp_path / "bin" / "uv"
+    program.parent.mkdir()
+    program.write_text(
+        f'#!/bin/sh\necho "$@" >> {calls}\n[ "$1 $2 $3" = "lock --check --offline" ]\n',
+        encoding="utf-8",
+    )
+    program.chmod(program.stat().st_mode | stat.S_IEXEC)
+    monkeypatch.setattr(release.shutil, "which", lambda *_args, **_kwargs: str(program))
+    before = project.read("uv.lock").splitlines()
+
+    # Act
+    status = run(project, apply=True)
+
+    # Assert
+    assert status == 0
+    assert calls.read_text(encoding="utf-8").splitlines() == ["lock --check --offline"]
+    after = project.read("uv.lock").splitlines()
+    assert len(after) == len(before)
+    assert [(a, b) for a, b in zip(before, after, strict=True) if a != b] == [
+        ('version = "0.3.0"', 'version = "0.4.0"')
+    ]

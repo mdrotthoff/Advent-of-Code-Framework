@@ -14,9 +14,11 @@ four files, all or nothing:
 * ``src/aoc_framework/_about.py`` (``VERSION``, the one source of the version),
 * ``pyproject.toml`` (``[project].version``),
 * ``CHANGELOG.md`` (a new ``## [X.Y.Z] - YYYY-MM-DD`` entry above the newest one),
-* ``uv.lock`` (through ``uv lock --offline``).
+* ``uv.lock`` (the ``version`` line of the project's own entry; nothing is resolved).
 
-Each write is atomic; if any step fails, every file already written is restored. The
+Each write is atomic; after the four writes ``uv lock --check --offline`` confirms that
+the lock still matches the project file. If any step fails, every file already written
+is restored. The
 script only reads git state (the branch and whether tracked files are modified); it
 never commits, tags, pushes or switches branches. It refuses on ``main``, with
 uncommitted changes to tracked files, when the three versions disagree (guard V1), when
@@ -51,13 +53,14 @@ PROJECT_FILE = Path("pyproject.toml")
 LOCK_FILE = Path("uv.lock")
 CHANGELOG = Path("CHANGELOG.md")
 BUMPS = ("major", "minor", "patch")
-LOCK_TIMEOUT = 120.0  # seconds a ``uv lock --offline`` may run before it is given up
+LOCK_TIMEOUT = 120.0  # seconds a ``uv lock --check`` may run before it is given up
 HEADINGS = ("Added", "Changed", "Deprecated", "Removed", "Fixed", "Security")
 VERSION_TEXT = re.compile(r"(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)")
 DATE_TEXT = re.compile(r"\d{4}-\d{2}-\d{2}")
 ENTRY_HEADING = re.compile(r"^## \[(\d+\.\d+\.\d+)\] - (\d{4}-\d{2}-\d{2})$")
 ABOUT_LINE = re.compile(r'^VERSION = "([^"]*)"$', re.MULTILINE)
 PROJECT_LINE = re.compile(r'^version = "[^"]*"$')
+LOCK_NAME_LINE = re.compile(r'^name = "([^"]*)"$')
 
 
 class ReleaseError(Exception):
@@ -311,11 +314,54 @@ def lock_version(*, text: str, name: str) -> str:
     except tomllib.TOMLDecodeError as error:
         message = "uv.lock is not valid TOML"
         raise ReleaseError(message) from error
-    wanted = re.sub(r"[-_.]+", "-", name).lower()
+    wanted = _normalise_name(name=name)
     for package in packages:
-        if re.sub(r"[-_.]+", "-", str(package.get("name", ""))).lower() == wanted:
+        if _normalise_name(name=str(package.get("name", ""))) == wanted:
             return str(package.get("version", "not found"))
     return "not found"
+
+
+def _normalise_name(*, name: str) -> str:
+    """Return ``name`` in the form packages are compared in (PEP 503)."""
+    return re.sub(r"[-_.]+", "-", name).lower()
+
+
+def set_lock_version(*, text: str, name: str, new: str) -> str:
+    """Return ``text`` with the version of the entry for ``name`` set to ``new``.
+
+    Only that one line changes: a release changes the project's own version and no
+    dependency, so the lock needs no new resolution.
+
+    Raises:
+        ReleaseError: If the text is not valid TOML, or it does not hold exactly one
+            entry for ``name`` whose ``version`` line follows its ``name`` line.
+    """
+    wanted = _normalise_name(name=name)
+    try:
+        packages = tomllib.loads(text).get("package", [])
+    except tomllib.TOMLDecodeError as error:
+        message = "uv.lock is not valid TOML"
+        raise ReleaseError(message) from error
+    matching = [
+        package
+        for package in packages
+        if _normalise_name(name=str(package.get("name", ""))) == wanted
+    ]
+    lines = text.splitlines(keepends=True)
+    for index, line in enumerate(lines[:-1]):
+        found = LOCK_NAME_LINE.match(line.rstrip("\r\n"))
+        following = lines[index + 1]
+        if (
+            len(matching) == 1
+            and found
+            and _normalise_name(name=found[1]) == wanted
+            and PROJECT_LINE.match(following.rstrip("\r\n"))
+        ):
+            ending = following[len(following.rstrip("\r\n")) :]
+            lines[index + 1] = f'version = "{new}"{ending}'
+            return "".join(lines)
+    message = f"uv.lock does not hold exactly one entry with a version for {name}"
+    raise ReleaseError(message)
 
 
 def check_versions(*, about: str, project: str, lock: str, top: str | None) -> None:
@@ -367,11 +413,13 @@ def write_atomic(*, path: Path, text: str) -> None:
         temporary.unlink(missing_ok=True)
 
 
-def run_lock(*, repo: Path) -> None:
-    """Refresh ``uv.lock`` with ``uv lock --offline``.
+def check_lock(*, repo: Path) -> None:
+    """Confirm with ``uv lock --check --offline`` that the lock matches the project.
+
+    The check needs no package metadata, so it works without a network.
 
     Raises:
-        ReleaseError: If ``uv`` is missing, the command fails, or it runs longer than
+        ReleaseError: If ``uv`` is missing, the check fails, or it runs longer than
             ``LOCK_TIMEOUT`` seconds.
     """
     uv = shutil.which("uv")
@@ -380,7 +428,7 @@ def run_lock(*, repo: Path) -> None:
         raise ReleaseError(message)
     try:
         done = subprocess.run(  # noqa: S603  # fixed command, no shell
-            [uv, "lock", "--offline"],
+            [uv, "lock", "--check", "--offline"],
             cwd=repo,
             capture_output=True,
             text=True,
@@ -388,11 +436,11 @@ def run_lock(*, repo: Path) -> None:
             timeout=LOCK_TIMEOUT,
         )
     except subprocess.TimeoutExpired as error:
-        message = f"uv lock timed out after {LOCK_TIMEOUT:g} seconds"
+        message = f"uv lock --check timed out after {LOCK_TIMEOUT:g} seconds"
         raise ReleaseError(message) from error
     if done.returncode != 0:
         detail = (done.stderr.strip().splitlines() or ["no output"])[-1]
-        message = f"uv lock failed: {detail}"
+        message = f"uv lock --check failed: {detail}"
         raise ReleaseError(message)
 
 
@@ -457,6 +505,9 @@ def prepare(*, arguments: argparse.Namespace) -> Release:
         ABOUT: set_about_version(text=about, new=new),
         PROJECT_FILE: set_project_version(text=project, new=new),
         CHANGELOG: insert_entry(changelog=changelog, entry=entry),
+        LOCK_FILE: set_lock_version(
+            text=lock, name=project_name(text=project), new=new
+        ),
     }
     return Release(
         old=current, new=new, bump=arguments.bump, date=date, entry=entry, files=files
@@ -464,22 +515,19 @@ def prepare(*, arguments: argparse.Namespace) -> Release:
 
 
 def apply(*, release: Release, repo: Path) -> None:
-    """Write the files, then refresh the lock; restore everything if a step fails.
+    """Write the files, then check the lock; restore everything if a step fails.
 
     Raises:
-        ReleaseError: If the lock step fails (after the restore).
+        ReleaseError: If the lock check fails (after the restore).
         OSError: If a write fails (after the restore).
     """
-    originals = {
-        name: read_file(repo=repo, name=name) for name in (*release.files, LOCK_FILE)
-    }
+    originals = {name: read_file(repo=repo, name=name) for name in release.files}
     written: list[Path] = []
     try:
         for name, text in release.files.items():
             write_atomic(path=repo / name, text=text)
             written.append(name)
-        written.append(LOCK_FILE)
-        run_lock(repo=repo)
+        check_lock(repo=repo)
     except (ReleaseError, OSError):
         for name in reversed(written):
             write_atomic(path=repo / name, text=originals[name])
@@ -488,7 +536,7 @@ def apply(*, release: Release, repo: Path) -> None:
 
 def describe(*, release: Release, applied: bool) -> str:
     """Return the report printed after a dry run or an applied release."""
-    names = [name.as_posix() for name in (*release.files, LOCK_FILE)]
+    names = [name.as_posix() for name in release.files]
     head = "release" if applied else "release (dry run, nothing written)"
     verb = "changed" if applied else "would change"
     lines = [
