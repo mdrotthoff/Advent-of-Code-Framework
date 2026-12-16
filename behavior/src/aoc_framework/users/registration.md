@@ -4,7 +4,7 @@
 
 Decides how to register a verified account and its token: create, replace the token, adopt a never-verified entry, record the account on such an entry, or refuse. It is a pure function: the entries are never changed and no file is touched.
 
-Source: docstring of `plan_registration`, feature 004, FR-005 to FR-011; `src/aoc_framework/users/registration.py:104-143`. The private `_holder_of_token`, `_holder_of_account` and `_plan_new_account` are folded into the rows: an empty token is held by no entry, an account is held by the entry whose recorded account id equals the verified one, and `derive_name` is called with the names of the verified entries as `taken` (see `behavior/src/aoc_framework/users/naming.md`). The result classes `Create`, `ReplaceToken`, `Adopt`, `RecordAccount`, `Refuse`, `Registration` and `AlignResult` are generated dataclasses and `Outcome` is an enum; they have no section of their own.
+Source: docstring of `plan_registration`, feature 004, FR-005 to FR-011; `src/aoc_framework/users/registration.py:150-176`. The private `_holder_of_token`, `_holder_of_account` and `_plan_new_account` are folded into the rows: an empty token is held by no entry, an account is held by the entry whose recorded account id equals the verified one, and `derive_name` is called with the names of the verified entries as `taken` (see `behavior/src/aoc_framework/users/naming.md`). The result classes `Create`, `ReplaceToken`, `Adopt`, `RecordAccount`, `Refuse`, `Registration` and `AlignResult` are generated dataclasses and `Outcome` is an enum; they have no section of their own.
 
 | case | entries | details | token | expected | effects | tests | note |
 | ---- | ------- | ------- | ----- | -------- | ------- | ----- | ---- |

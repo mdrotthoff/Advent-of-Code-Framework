@@ -4,7 +4,7 @@ Every error derives from `CacheError`, itself a `UserError`, so its keyword argu
 
 ## `YEAR_RULE`, `DAY_RULE` `(constant)`
 
-Source: `src/aoc_framework/cache/errors.py:19-20`.
+Source: `src/aoc_framework/cache/errors.py:18-19`.
 
 | case | expected | tests | note |
 | ---- | -------- | ----- | ---- |
@@ -15,7 +15,7 @@ Source: `src/aoc_framework/cache/errors.py:19-20`.
 
 The base class of all page-cache errors.
 
-Source: `src/aoc_framework/cache/errors.py:23-24`.
+Source: `src/aoc_framework/cache/errors.py:22-23`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -28,7 +28,7 @@ Source: `src/aoc_framework/cache/errors.py:23-24`.
 
 A year or day outside the range Advent of Code uses.
 
-Source: docstring of `InvalidPuzzleDateError`, `src/aoc_framework/cache/errors.py:27-43`.
+Source: docstring of `InvalidPuzzleDateError`, `src/aoc_framework/cache/errors.py:26-42`.
 
 | case | field | value | expected message | tests | note |
 | ---- | ----- | ----- | ---------------- | ----- | ---- |
@@ -41,7 +41,7 @@ Source: docstring of `InvalidPuzzleDateError`, `src/aoc_framework/cache/errors.p
 
 An account id that is not digits only.
 
-Source: docstring of `InvalidAccountIdError`, `src/aoc_framework/cache/errors.py:46-58`.
+Source: docstring of `InvalidAccountIdError`, `src/aoc_framework/cache/errors.py:45-59`.
 
 | case | account_id | expected message | tests | note |
 | ---- | ---------- | ---------------- | ----- | ---- |
@@ -53,7 +53,7 @@ Source: docstring of `InvalidAccountIdError`, `src/aoc_framework/cache/errors.py
 
 A cache folder that could not be created.
 
-Source: docstring of `CacheDirectoryError`, `src/aoc_framework/cache/errors.py:61-78`.
+Source: docstring of `CacheDirectoryError`, `src/aoc_framework/cache/errors.py:62-79`.
 
 | case | folder | reason | expected message | tests | note |
 | ---- | ------ | ------ | ---------------- | ----- | ---- |
@@ -64,7 +64,7 @@ Source: docstring of `CacheDirectoryError`, `src/aoc_framework/cache/errors.py:6
 
 A puzzle page with no readable title or puzzle text.
 
-Source: docstring of `PageNotRecognisedError`, `src/aoc_framework/cache/errors.py:81-98`.
+Source: docstring of `PageNotRecognisedError`, `src/aoc_framework/cache/errors.py:82-98`.
 
 | case | year | day | expected message | tests | note |
 | ---- | ---- | --- | ---------------- | ----- | ---- |

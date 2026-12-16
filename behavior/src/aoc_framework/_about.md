@@ -4,7 +4,7 @@
 
 The package carries its own identity, so it is the same in a checkout, in a source copy and when installed.
 
-Source: `src/aoc_framework/_about.py:1-11`. A guard test compares `VERSION` with `pyproject.toml` and the lock file.
+Source: `src/aoc_framework/_about.py:10-11`. A guard test compares `VERSION` with `pyproject.toml` and the lock file.
 
 | case | expected | tests | note |
 | ---- | -------- | ----- | ---- |

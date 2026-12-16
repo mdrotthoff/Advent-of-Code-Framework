@@ -4,7 +4,7 @@ A puzzle opens at midnight New York time of its December day. A locked puzzle is
 
 ## `NO_TIME` `(constant)`
 
-Source: `src/aoc_framework/site/unlock.py:20`.
+Source: `src/aoc_framework/site/unlock.py:19`.
 
 | case | expected | tests | note |
 | ---- | -------- | ----- | ---- |
@@ -12,7 +12,7 @@ Source: `src/aoc_framework/site/unlock.py:20`.
 
 ## `opening_moment(year, day)`
 
-Source: docstring of `opening_moment`, `src/aoc_framework/site/unlock.py:35-49`.
+Source: docstring of `opening_moment`, `src/aoc_framework/site/unlock.py:30-44`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -22,7 +22,7 @@ Source: docstring of `opening_moment`, `src/aoc_framework/site/unlock.py:35-49`.
 
 ## `time_until_unlock(year, day, now=None)`
 
-Source: docstring of `time_until_unlock`, `src/aoc_framework/site/unlock.py:52-76`.
+Source: docstring of `time_until_unlock`, `src/aoc_framework/site/unlock.py:47-70`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -36,7 +36,7 @@ Source: docstring of `time_until_unlock`, `src/aoc_framework/site/unlock.py:52-7
 
 ## `is_unlocked(year, day, now=None)`
 
-Source: docstring of `is_unlocked`, `src/aoc_framework/site/unlock.py:79-90`.
+Source: docstring of `is_unlocked`, `src/aoc_framework/site/unlock.py:73-84`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -46,7 +46,7 @@ Source: docstring of `is_unlocked`, `src/aoc_framework/site/unlock.py:79-90`.
 
 ## `require_unlocked(year, day, now=None)`
 
-Source: docstring of `require_unlocked`, `src/aoc_framework/site/unlock.py:93-102`.
+Source: docstring of `require_unlocked`, `src/aoc_framework/site/unlock.py:87-102`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |

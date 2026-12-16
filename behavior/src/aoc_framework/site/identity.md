@@ -4,7 +4,7 @@ The identification sent with every request: `<package name>/<package version> (<
 
 ## `DEFAULT_CONTACT_EMAIL`, `SAFE_TOKEN`, `CONTACT_PATTERN` `(constant)`
 
-Source: `src/aoc_framework/site/identity.py:23-26`.
+Source: `src/aoc_framework/site/identity.py:20-23`.
 
 | case | expected | tests | note |
 | ---- | -------- | ----- | ---- |
@@ -16,7 +16,7 @@ Source: `src/aoc_framework/site/identity.py:23-26`.
 
 True for an empty text or a simple `local@domain` address with no space, parenthesis, quote, comma or control character.
 
-Source: docstring of `is_valid_contact`, `src/aoc_framework/site/identity.py:29-40`.
+Source: docstring of `is_valid_contact`, `src/aoc_framework/site/identity.py:26-37`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -30,7 +30,7 @@ Source: docstring of `is_valid_contact`, `src/aoc_framework/site/identity.py:29-
 
 Returns the package's name and version, read at call time (nothing cached) and checked for header-safe characters.
 
-Source: docstring of `project_identity`, `src/aoc_framework/site/identity.py:43-65`.
+Source: docstring of `project_identity`, `src/aoc_framework/site/identity.py:40-61`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -46,7 +46,7 @@ Source: docstring of `project_identity`, `src/aoc_framework/site/identity.py:43-
 
 Builds the identification: `<name>/<version> (<contact_email>)`, without the parentheses for an empty contact.
 
-Source: docstring of `user_agent`, `src/aoc_framework/site/identity.py:68-82`.
+Source: docstring of `user_agent`, `src/aoc_framework/site/identity.py:64-82`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |

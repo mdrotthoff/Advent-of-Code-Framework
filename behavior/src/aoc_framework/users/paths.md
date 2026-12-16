@@ -2,7 +2,7 @@
 
 ## Constants `(constant)`
 
-Source: `src/aoc_framework/users/paths.py:40-81`.
+Source: `src/aoc_framework/users/paths.py:42-65`.
 
 | case | expected | tests | note |
 | ---- | -------- | ----- | ---- |
@@ -20,7 +20,7 @@ Source: `src/aoc_framework/users/paths.py:40-81`.
 
 Returns the repository root when the source is a checkout, otherwise `None`.
 
-Source: docstring of `find_checkout_root`, `src/aoc_framework/users/paths.py:88-117`.
+Source: docstring of `find_checkout_root`, `src/aoc_framework/users/paths.py:81-109`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -37,7 +37,7 @@ Source: docstring of `find_checkout_root`, `src/aoc_framework/users/paths.py:88-
 
 Checks of a chosen folder. Each refusal is a `DataFolderRejectedError` with the source, the value and a fixed reason; nothing is created or changed.
 
-Source: `src/aoc_framework/users/paths.py:120-220`.
+Source: `src/aoc_framework/users/paths.py:112-226`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -62,7 +62,7 @@ Source: `src/aoc_framework/users/paths.py:120-220`.
 
 Returns the runtime data folder; nothing is created.
 
-Source: docstring of `resolve_data_dir`, `src/aoc_framework/users/paths.py:223-255`.
+Source: docstring of `resolve_data_dir`, `src/aoc_framework/users/paths.py:198-226`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -80,7 +80,7 @@ Source: docstring of `resolve_data_dir`, `src/aoc_framework/users/paths.py:223-2
 
 Point the imported aocd modules at the folder, changing only what differs; the token memo is reset only when a constant changed. `_point_aocd_at` also sets both environment variables and attaches the redaction filter.
 
-Source: `src/aoc_framework/users/paths.py:258-290`.
+Source: `src/aoc_framework/users/paths.py:229-379`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -96,7 +96,7 @@ Source: `src/aoc_framework/users/paths.py:258-290`.
 
 Create the folder owner-only (or tighten an existing one) and verify it is a real directory owned by the user.
 
-Source: `src/aoc_framework/users/paths.py:293-327`; `ensure_private_dir`, `ensure_private_tree` are dependencies (see `behavior/src/aoc_framework/private_files.md`, written with B019).
+Source: `src/aoc_framework/users/paths.py:258-330`; `ensure_private_dir`, `ensure_private_tree` are dependencies (see `behavior/src/aoc_framework/private_files.md`, written with B019).
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -110,7 +110,7 @@ Source: `src/aoc_framework/users/paths.py:293-327`; `ensure_private_dir`, `ensur
 
 Chooses the data folder, records an explicit one and redirects aocd to it.
 
-Source: docstring of `configure_aocd`, `src/aoc_framework/users/paths.py:330-377`; `_same_folder` is folded in.
+Source: docstring of `configure_aocd`, `src/aoc_framework/users/paths.py:292-330`; `_same_folder` is folded in.
 
 | case | given | expected | effects | tests | note |
 | ---- | ----- | -------- | ------- | ----- | ---- |
@@ -127,7 +127,7 @@ Source: docstring of `configure_aocd`, `src/aoc_framework/users/paths.py:330-377
 
 Quietly points aocd at the folder that is already determined (import time); never raises.
 
-Source: docstring of `_configure_if_chosen`, `src/aoc_framework/users/paths.py:384-398`.
+Source: docstring of `_configure_if_chosen`, `src/aoc_framework/users/paths.py:343-354`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -139,7 +139,7 @@ Source: docstring of `_configure_if_chosen`, `src/aoc_framework/users/paths.py:3
 
 Returns the runtime data folder and makes sure aocd points at it.
 
-Source: docstring of `data_dir`, `src/aoc_framework/users/paths.py:401-424`.
+Source: docstring of `data_dir`, `src/aoc_framework/users/paths.py:357-379`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |

@@ -4,7 +4,7 @@
 
 The providers a local name can be derived for: the known providers without `unknown`.
 
-Source: `src/aoc_framework/users/naming.py:23`.
+Source: `src/aoc_framework/users/naming.py:20`.
 
 | case | expected | tests | note |
 | ---- | -------- | ----- | ---- |
@@ -14,7 +14,7 @@ Source: `src/aoc_framework/users/naming.py:23`.
 
 Returns the local name for a verified account: the provider, a hyphen and the folded account name, made unique with account-id digits when needed.
 
-Source: docstring of `derive_name`; feature 004, FR-002 to FR-006; `src/aoc_framework/users/naming.py:41-84`. The private `_slug` is folded into the rows (account names fold to lower-case ASCII words joined by single hyphens; characters without an ASCII form are dropped; the recorded name `unknown` counts as empty).
+Source: docstring of `derive_name`; feature 004, FR-002 to FR-006; `src/aoc_framework/users/naming.py:40-82`. The private `_slug` is folded into the rows (account names fold to lower-case ASCII words joined by single hyphens; characters without an ASCII form are dropped; the recorded name `unknown` counts as empty).
 
 | case | provider | account_name | account_id | taken | expected | tests | note |
 | ---- | -------- | ------------ | ---------- | ----- | -------- | ----- | ---- |

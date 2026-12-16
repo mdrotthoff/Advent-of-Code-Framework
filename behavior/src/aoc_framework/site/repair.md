@@ -4,7 +4,7 @@
 
 ## `CONFIG_FILENAME`, `BACKUP_INFIX`, `STAMP_FORMAT`, `CREATED`, `ADDED`, `REPLACED`, `BACKED_UP`, `CHECKS` `(constant)`
 
-Source: `src/aoc_framework/site/repair.py:32-39` and `CHECKS` (`contact_email`, `default_wait_limit`, `request_gap`).
+Source: `src/aoc_framework/site/repair.py:36-102` and `CHECKS` (`contact_email`, `default_wait_limit`, `request_gap`).
 
 | case | expected | tests | note |
 | ---- | -------- | ----- | ---- |
@@ -17,7 +17,7 @@ Source: `src/aoc_framework/site/repair.py:32-39` and `CHECKS` (`contact_email`, 
 
 One thing a repair did, or would do. The subject is a key name, the settings file name or the backup file name, never a value.
 
-Source: docstring of `RepairAction`, `src/aoc_framework/site/repair.py:42-51`.
+Source: docstring of `RepairAction`, `src/aoc_framework/site/repair.py:45-56`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -28,7 +28,7 @@ Source: docstring of `RepairAction`, `src/aoc_framework/site/repair.py:42-51`.
 
 What a repair or a dry run found or did; `changed` tells whether the file was (or would be) changed, that is whether there are actions.
 
-Source: docstring of `RepairReport`, `src/aoc_framework/site/repair.py:54-69`.
+Source: docstring of `RepairReport`, `src/aoc_framework/site/repair.py:59-75`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -40,7 +40,7 @@ Source: docstring of `RepairReport`, `src/aoc_framework/site/repair.py:54-69`.
 
 A missing file is created with the defaults; a whole file that is damaged (empty, not UTF-8, not JSON, not an object) is kept as a new backup next to it and replaced by the defaults; in an object a missing key is added and an unusable value is replaced by its default (without a backup). Valid values and unknown keys are kept. Backups are never overwritten or deleted. With `dry_run` only the reading is done: no lock, no folder, no lock file, no backup, no write, no reload. The helpers `_plan`, `_decode`, `_read`, `_backup_names`, `_free_backup_name`, `_write_backup` and `_report` belong to this behavior.
 
-Source: docstring of `repair_settings`, `src/aoc_framework/site/repair.py:192-248`.
+Source: docstring of `repair_settings`, `src/aoc_framework/site/repair.py:201-248`.
 
 | case | given | params | expected | effects | tests | note |
 | ---- | ----- | ------ | -------- | ------- | ----- | ---- |

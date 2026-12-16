@@ -155,7 +155,7 @@ Source: docstrings of the three functions, `tools/registry_check.py:277-319`.
 
 Runs the check and returns the exit status (0, 1 or 2): a bad argument gives its status, a `CheckError` gives one line "cannot check the registry (reason); nothing was uploaded" and status 1. The environment defaults to the process environment. Run as a script it exits with that status.
 
-Source: docstring of `main`, `tools/registry_check.py:322-346`.
+Source: docstring of `main`, `tools/registry_check.py:322-342`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |

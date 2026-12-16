@@ -203,7 +203,7 @@ Source: `tools/release_files.py:415-443`.
 
 Runs `prepare` or `verify` and returns the exit status (0, 1 or 2); a `ReleaseFilesError` prints one line (with "; nothing to upload" for `prepare`) and gives status 1. Run as a script it exits with that status.
 
-Source: docstring of `main`, `tools/release_files.py:446-463`.
+Source: docstring of `main`, `tools/release_files.py:446-459`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
