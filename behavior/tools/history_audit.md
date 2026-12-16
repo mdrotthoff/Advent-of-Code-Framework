@@ -31,7 +31,7 @@ Source: `tools/history_audit.py:45-101`.
 
 `AuditError` stops the audit (exit status 1). `UsageError` is a bad argument (exit status 2). `DataFileError` is a missing or invalid data file (a `UsageError`, exit status 2); the text names the problem and never a term.
 
-Source: `tools/history_audit.py:104-115`.
+Source: `tools/history_audit.py:104-113`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -43,7 +43,7 @@ Source: `tools/history_audit.py:104-115`.
 
 `CommitStart`, `Message`, `PathTouched` and `AddedLine` are the events of the history stream (`Event` is their union). `Finding(commit, kind, path, where)` never holds the text that matched. `Entry(kind, path, reason, max_occurrences)` is one accepted entry; `DataFile(terms, entries)` holds the private terms and entries; `Result` holds the unaccepted, over-ceiling, stale and coverage lists; `RefRecord(object_id, object_type, contents)` is one reference. All but `Result` are frozen.
 
-Source: `tools/history_audit.py:119-196`.
+Source: `tools/history_audit.py:119-185`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -68,7 +68,7 @@ Source: docstrings of both, `tools/history_audit.py:200-220`.
 
 `has_private_term` is a case-insensitive substring test of one line. `has_token` uses the shared token patterns of `tools.session_snapshot`; a lock-file hash entry is not a token and a bare hash is. `path_matches` matches a whole path against a pattern (`**` spans folders), case-sensitive.
 
-Source: docstrings of the three functions, `tools/history_audit.py:223-239`.
+Source: docstrings of the three functions, `tools/history_audit.py:223-236`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -81,7 +81,7 @@ Source: docstrings of the three functions, `tools/history_audit.py:223-239`.
 
 A line-by-line state machine (`idle`, `message`, `header`, `hunk`) over the byte lines of `git log -p`, lazily, splitting on newline only. It yields the commit start, the message (ended by the first NUL byte), each touched path and each added line (in a combined hunk only a line added against every parent; an octopus hunk uses more prefix columns). A path is read exactly from `diff --git a/P b/P` (split in the middle even if the name holds spaces); when the halves differ or the header is unclear it is taken from the `+++` (or for a deleted file the `---`) line, and if no path line follows it is reported raw at the end. Quoted names are decoded including octal escapes. Non-UTF-8 content is decoded with replacement. `parse_ref_records` splits the output of `for-each-ref` into records.
 
-Source: docstrings, `tools/history_audit.py:242-435`.
+Source: docstrings, `tools/history_audit.py:242-432`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -115,7 +115,7 @@ Source: docstrings, `tools/history_audit.py:242-435`.
 
 `collect_findings` yields each distinct finding of an event stream once (commit, kind, path, where). A path alone gives secret-bearing path, puzzle material and (unless exempt) private term findings; an added line gives token-like text and (unless the path is exempt) private term findings; a commit message gives only a token finding, a private term in a message is not a finding; a tag message with a token gives a finding that carries the tag id. The exempt paths (the data file) may hold private terms.
 
-Source: docstrings, `tools/history_audit.py:438-507`.
+Source: docstrings, `tools/history_audit.py:438-504`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -132,7 +132,7 @@ Source: docstrings, `tools/history_audit.py:438-507`.
 
 `load_data_file` reads and validates the data file (private terms and accepted entries). An unreadable file, bad UTF-8, invalid TOML, an unknown key (top level, term or entry), a wrong shape, a term without text, two terms equal ignoring case, two entries of the same kind and path, an unknown kind, a missing path or reason, and a missing or bad ceiling all raise `DataFileError` naming the entry number and the problem, never a term. A ceiling (`max_occurrences`, an integer of at least 1) is required except for a private-term pattern entry. A wildcard path is allowed for the private term kind only; `**` must be a whole path component; and a pattern that matches a probe path (it would accept every path) is refused.
 
-Source: docstrings, `tools/history_audit.py:510-654`.
+Source: docstrings, `tools/history_audit.py:510-651`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -168,7 +168,7 @@ Source: docstrings of both, `tools/history_audit.py:657-700`.
 
 `render_report` returns the report lines and the exit status: findings sorted by kind, path and commit (a message finding has its own line shape, a tag message too), then the over-ceiling, stale ("stale (allowed)" with `--allow-stale`) and coverage lines, the audited head and the one-line summary with the counts (marked partial when stale entries are allowed). The status is 1 for an unaccepted finding, an entry over its ceiling or a stale entry (unless allowed), else 0. A path that holds a private term or a token is shown as `<redacted path N>` (numbered by first appearance, the same path keeps its number) unless revealed; other paths are escaped (quotes, backslashes, unprintable characters). No line holds a term, a token or matching text, and the report is repeatable.
 
-Source: docstrings, `tools/history_audit.py:703-797`.
+Source: docstrings, `tools/history_audit.py:703-794`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -189,7 +189,7 @@ Source: docstrings, `tools/history_audit.py:703-797`.
 
 `check_repository` refuses a folder that is not a repository, a shallow clone and a partial clone (`AuditError`). `history_events` streams every commit that a branch, tag or remote reference (and `HEAD`) reaches with the pinned, isolated git configuration, including merge resolutions, and works for a detached, unborn or empty repository. `staged_events` presents the staged changes as one more commit named `STAGED`, with the proposed message (NUL bytes replaced, so a token after one is still found). `check_refs` checks that every reference ends at a commit (a reference to a blob, also through a tag chain, is a hard stop that names only the object id) and scans the message of every tag on a chain once.
 
-Source: docstrings, `tools/history_audit.py:800-939`.
+Source: docstrings, `tools/history_audit.py:800-934`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -223,7 +223,7 @@ Source: docstrings, `tools/history_audit.py:800-939`.
 
 `parse_arguments`: `--repo` (default the project root), `--data` (default the data file), `--allow-stale`, `--staged`, `--message FILE` (only with `--staged`), `--reveal-paths`; a bad argument or `--message` without `--staged` exits with status 2. `read_message` returns the proposed commit message of a staged run (empty without a file); a file that cannot be read raises `UsageError`. `exempt_paths` gives the data file's repository-relative paths (the default one and, when inside the repository, the one given) that may hold private terms.
 
-Source: docstrings, `tools/history_audit.py:942-994`.
+Source: docstrings, `tools/history_audit.py:940-987`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -238,7 +238,7 @@ Source: docstrings, `tools/history_audit.py:942-994`.
 
 `audit` loads the data file, checks the repository and the references, streams the history (and the staged changes), collects and matches the findings and renders the report. `counted` yields events and counts the commit starts. `main` returns the exit status: a `UsageError` prints one line and gives 2; an `AuditError`, a snapshot-tool error or an `OSError` prints one line and gives 1; otherwise the report is printed with its status. Run as a script it exits with that status.
 
-Source: docstrings, `tools/history_audit.py:997-1042`.
+Source: docstrings, `tools/history_audit.py:990-1038`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |

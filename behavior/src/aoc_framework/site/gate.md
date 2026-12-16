@@ -6,7 +6,7 @@ One gate serves every user and every thread: a caller reserves its slot under a 
 
 Spaces calls at least the gap apart; `wait()` blocks until a request may be sent.
 
-Source: docstring of `RequestGate`, `src/aoc_framework/site/gate.py:33-63`.
+Source: docstring of `RequestGate`, `src/aoc_framework/site/gate.py:30-63`.
 
 | case | given | params | expected | effects | tests | note |
 | ---- | ----- | ------ | -------- | ------- | ----- | ---- |

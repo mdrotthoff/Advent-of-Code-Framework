@@ -138,7 +138,7 @@ def submit(
     answer = "" if value == "nothing" else value
     started = time.monotonic()
     try:
-        results["result"] = puzzle.submit_answer(  # pyrefly: ignore[missing-attribute]
+        results["result"] = puzzle.submit_answer(  # pyrefly: ignore[missing-attribute]  # puzzle() is typed as aocd's Puzzle; the object is the cached subclass
             part=part, value=answer, sleep=sleeps.append
         )
         results["error"] = None

@@ -4,7 +4,7 @@ The shared example store: one JSON file per puzzle, shared by every account, hol
 
 ## `VERSION`, `PARTS` `(constant)`
 
-Source: `src/aoc_framework/cache/examples.py:35-36`.
+Source: `src/aoc_framework/cache/examples.py:31-32`.
 
 | case | expected | tests | note |
 | ---- | -------- | ----- | ---- |
@@ -15,7 +15,7 @@ Source: `src/aoc_framework/cache/examples.py:35-36`.
 
 `Entry` holds `input_data` and `answer` (text or `None`); `SharedExamples` holds `version` and `parts`. No behavior of their own.
 
-Source: `src/aoc_framework/cache/examples.py:39-51`.
+Source: `src/aoc_framework/cache/examples.py:35-46`.
 
 | case | expected | tests | note |
 | ---- | -------- | ----- | ---- |
@@ -25,7 +25,7 @@ Source: `src/aoc_framework/cache/examples.py:39-51`.
 
 Returns a value with no part stored: `{"version": 1, "parts": {}}`.
 
-Source: `src/aoc_framework/cache/examples.py:54-56`.
+Source: `src/aoc_framework/cache/examples.py:49-51`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -35,7 +35,7 @@ Source: `src/aoc_framework/cache/examples.py:54-56`.
 
 Reads a shared example file; the private `_is_entry` and `_is_valid` decide whether the content has exactly the documented shape.
 
-Source: docstring of `read_shared_examples`, `src/aoc_framework/cache/examples.py:59-99`.
+Source: docstring of `read_shared_examples`, `src/aoc_framework/cache/examples.py:81-100`.
 
 | case | given | expected | effects | tests | note |
 | ---- | ----- | -------- | ------- | ----- | ---- |
@@ -49,7 +49,7 @@ Source: docstring of `read_shared_examples`, `src/aoc_framework/cache/examples.p
 
 Splits the example parser's output into stored parts: an example with an `answer_a` goes to `a`, one with an `answer_b` to `b` (both if both are set), one with neither is kept under `a` with a null answer; `extra` is dropped.
 
-Source: docstring of `from_examples`, `src/aoc_framework/cache/examples.py:102-124`.
+Source: docstring of `from_examples`, `src/aoc_framework/cache/examples.py:103-126`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -60,7 +60,7 @@ Source: docstring of `from_examples`, `src/aoc_framework/cache/examples.py:102-1
 
 `merge_parts` adds the parts that are not stored yet and never replaces a stored part; `replace_parts` replaces exactly the parts that `extracted` supplies (an explicit refresh). Both return a new value and leave the arguments unchanged.
 
-Source: docstrings of both functions, `src/aoc_framework/cache/examples.py:127-157`.
+Source: docstrings of both functions, `src/aoc_framework/cache/examples.py:129-156`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -72,7 +72,7 @@ Source: docstrings of both functions, `src/aoc_framework/cache/examples.py:127-1
 
 Rebuilds aocd `Example` tuples, joining entries with the same input, in first-seen order, with `extra=None`.
 
-Source: docstring of `to_examples`, `src/aoc_framework/cache/examples.py:160-176`.
+Source: docstring of `to_examples`, `src/aoc_framework/cache/examples.py:159-175`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -83,7 +83,7 @@ Source: docstring of `to_examples`, `src/aoc_framework/cache/examples.py:160-176
 
 Writes the shared file all-or-nothing, owner-only, with stable formatting (sorted keys, two-space indent, a final newline); every folder from below `root` down to the file is made owner-only.
 
-Source: docstring of `write_shared_examples`, `src/aoc_framework/cache/examples.py:179-189`. `ensure_private_tree` and `write_private_atomic` are dependencies (see `behavior/src/aoc_framework/private_files.md`).
+Source: docstring of `write_shared_examples`, `src/aoc_framework/cache/examples.py:178-189`. `ensure_private_tree` and `write_private_atomic` are dependencies (see `behavior/src/aoc_framework/private_files.md`).
 
 | case | given | expected | effects | tests | note |
 | ---- | ----- | -------- | ------- | ----- | ---- |
@@ -96,7 +96,7 @@ Source: docstring of `write_shared_examples`, `src/aoc_framework/cache/examples.
 
 How the store behaves when accounts of one owner use it through `CachedPuzzle`.
 
-Source: `src/aoc_framework/cache/examples.py:1-17`.
+Source: `src/aoc_framework/cache/examples.py:1-11`.
 
 | case | given | expected | effects | tests | note |
 | ---- | ----- | -------- | ------- | ----- | ---- |

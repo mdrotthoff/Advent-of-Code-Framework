@@ -49,7 +49,7 @@ Source: docstring of `next_version`, `tools/release.py:82-107`.
 
 `today` is the UTC date as `YYYY-MM-DD`. `check_date` refuses a date that is not an ISO date (also a well-formed but impossible one) or is before `previous`; the same date is accepted.
 
-Source: `tools/release.py:110-135`.
+Source: `tools/release.py:110-132`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -62,7 +62,7 @@ Source: `tools/release.py:110-135`.
 
 Checks the summary's layout and returns it without outer blank lines: one or more `### <heading>` lines (a Keep a Changelog heading), each followed by `- ` bullets that may continue on indented lines. An empty summary, a layout break (unknown heading, a heading without a bullet, a bullet before any heading, an empty bullet, any other heading level, a plain line) or token-like text raises `ReleaseError`; token-like text is named by pattern only, never shown. The helpers `_line_problem` and `_require_bullet` belong to this behavior.
 
-Source: docstring of `read_summary`, `tools/release.py:138-198`.
+Source: docstring of `read_summary`, `tools/release.py:138-175`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -76,7 +76,7 @@ Source: docstring of `read_summary`, `tools/release.py:138-198`.
 
 `render_entry` returns `## [version] - date`, a blank line and the body. `insert_entry` puts the entry above the newest entry with one blank line between (or at the end when there is none). `entries` returns `(version, date)` of every entry, newest first; a `## ` line that is not `## [X.Y.Z] - YYYY-MM-DD` raises `ReleaseError`.
 
-Source: `tools/release.py:201-231`.
+Source: `tools/release.py:201-229`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -128,7 +128,7 @@ Source: docstring of `lock_version`, `tools/release.py:303-318`.
 
 Guards V1 and V2: the three versions must be equal, and the change log's newest entry must be that version; otherwise `ReleaseError` naming the values (V1) or the entry (V2).
 
-Source: docstring of `check_versions`, `tools/release.py:321-343`.
+Source: docstring of `check_versions`, `tools/release.py:321-340`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -167,7 +167,7 @@ Source: docstring of `run_lock`, `tools/release.py:370-396`.
 
 Refuses a folder that is not a git repository, `main` or a detached head, and modified tracked files (staged changes included); untracked files do not stop a release.
 
-Source: docstring of `check_git`, `tools/release.py:399-423`.
+Source: docstring of `check_git`, `tools/release.py:399-420`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -210,7 +210,7 @@ Source: docstring of `apply`, `tools/release.py:466-486`.
 
 The report printed after a dry run ("release (dry run, nothing written)", "would change") or an applied release ("changed", plus a "next: review with git diff, then commit" line): the versions, the bump, the date, the files and the new entry.
 
-Source: docstring of `describe`, `tools/release.py:489-506`.
+Source: docstring of `describe`, `tools/release.py:489-503`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -235,7 +235,7 @@ Source: `tools/release.py:509-527`.
 
 Runs the script and returns the exit status: a `ReleaseError`, a snapshot-tool error or an `OSError` prints one line `release: …` and gives status 1; otherwise the report is printed and the status is 0. Run as a script it exits with that status.
 
-Source: docstring of `main`, `tools/release.py:530-548`.
+Source: docstring of `main`, `tools/release.py:530-544`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |

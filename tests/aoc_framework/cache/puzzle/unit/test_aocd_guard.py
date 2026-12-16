@@ -141,7 +141,7 @@ def test_aocds_write_sites_all_go_through_private_path_write_text(
 
     def spy(self: PrivatePath, data: str, *args: object, **kwargs: object) -> int:
         written.append(Path(self))
-        return real(self, data, *args, **kwargs)  # pyrefly: ignore[bad-argument-type]
+        return real(self, data, *args, **kwargs)  # pyrefly: ignore[bad-argument-type]  # the spy passes its arguments through untyped
 
     mocker.patch.object(PrivatePath, "write_text", spy)
 

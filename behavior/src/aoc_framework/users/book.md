@@ -14,7 +14,7 @@ Source: `src/aoc_framework/users/book.py:53`.
 
 Returns the name `derive_name` gives to the verified entry `name`; the names of the other verified accounts count as taken.
 
-Source: docstring of `derived_name_of`, `src/aoc_framework/users/book.py:67-85`. `derive_name` is a dependency (see `behavior/src/aoc_framework/users/naming.md`).
+Source: docstring of `derived_name_of`, `src/aoc_framework/users/book.py:68-85`. `derive_name` is a dependency (see `behavior/src/aoc_framework/users/naming.md`).
 
 | case | entries | name | expected | tests | note |
 | ---- | ------- | ---- | -------- | ----- | ---- |
@@ -27,7 +27,7 @@ Source: docstring of `derived_name_of`, `src/aoc_framework/users/book.py:67-85`.
 
 Describes the book; nothing is read or created yet.
 
-Source: docstring of `AccountBook.__init__`, `src/aoc_framework/users/book.py:93-287`.
+Source: docstring of `AccountBook.__init__`, `src/aoc_framework/users/book.py:92-99`.
 
 | case | directory | lock | expected | tests | note |
 | ---- | --------- | ---- | -------- | ----- | ---- |
@@ -37,7 +37,7 @@ Source: docstring of `AccountBook.__init__`, `src/aoc_framework/users/book.py:93
 
 Shows where the book lives, never what it holds.
 
-Source: docstring of `AccountBook.__repr__`, `src/aoc_framework/users/book.py:289-139`.
+Source: docstring of `AccountBook.__repr__`, `src/aoc_framework/users/book.py:287-289`.
 
 | case | expected | tests | note |
 | ---- | -------- | ----- | ---- |
@@ -47,7 +47,7 @@ Source: docstring of `AccountBook.__repr__`, `src/aoc_framework/users/book.py:28
 
 Holds the shared exclusive lock, for tests and for callers that combine operations.
 
-Source: docstring of `AccountBook.locked`, `src/aoc_framework/users/book.py:141-131`; delegates to `AccountsFile.locked` (see `behavior/src/aoc_framework/users/accounts.md`).
+Source: docstring of `AccountBook.locked`, `src/aoc_framework/users/book.py:139-141`; delegates to `AccountsFile.locked` (see `behavior/src/aoc_framework/users/accounts.md`).
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -57,7 +57,7 @@ Source: docstring of `AccountBook.locked`, `src/aoc_framework/users/book.py:141-
 
 Returns a snapshot of every stored entry; nothing is written.
 
-Source: docstring of `AccountBook.entries`, `src/aoc_framework/users/book.py:133-102`.
+Source: docstring of `AccountBook.entries`, `src/aoc_framework/users/book.py:131-137`.
 
 | case | given | expected | effects | tests | note |
 | ---- | ----- | -------- | ------- | ----- | ---- |
@@ -68,7 +68,7 @@ Source: docstring of `AccountBook.entries`, `src/aoc_framework/users/book.py:133
 
 Renames one entry to the name derived from its account, in one write.
 
-Source: docstring of `AccountBook.align`, `src/aoc_framework/users/book.py:104-193`.
+Source: docstring of `AccountBook.align`, `src/aoc_framework/users/book.py:102-129`.
 
 | case | entries | name | expected | effects | tests | note |
 | ---- | ------- | ---- | -------- | ------- | ----- | ---- |
@@ -84,7 +84,7 @@ Source: docstring of `AccountBook.align`, `src/aoc_framework/users/book.py:104-1
 
 Registers a verified account and its token in one write, as `plan_registration` decides.
 
-Source: docstring of `AccountBook.register`, `src/aoc_framework/users/book.py:195-260`; `plan_registration` is a dependency (see `behavior/src/aoc_framework/users/registration.md`) and the private `_apply` and `_with_account` are folded into the rows (a plan is carried out as one change to the entries; the account fields are replaced and the entry's `wait_limit` is kept).
+Source: docstring of `AccountBook.register`, `src/aoc_framework/users/book.py:193-218`; `plan_registration` is a dependency (see `behavior/src/aoc_framework/users/registration.md`) and the private `_apply` and `_with_account` are folded into the rows (a plan is carried out as one change to the entries; the account fields are replaced and the entry's `wait_limit` is kept).
 
 | case | given | expected | effects | tests | note |
 | ---- | ----- | -------- | ------- | ----- | ---- |
@@ -105,7 +105,7 @@ Source: docstring of `AccountBook.register`, `src/aoc_framework/users/book.py:19
 
 Stores a refreshed token and its verified account for one user, in one write; the checks run in a fixed order.
 
-Source: docstring of `AccountBook.refresh`, `src/aoc_framework/users/book.py:168-222`. `require_unused_token` and `require_free_account` are dependencies (see `behavior/src/aoc_framework/users/accounts.md`).
+Source: docstring of `AccountBook.refresh`, `src/aoc_framework/users/book.py:143-191`. `require_unused_token` and `require_free_account` are dependencies (see `behavior/src/aoc_framework/users/accounts.md`).
 
 | case | given | expected | effects | tests | note |
 | ---- | ----- | -------- | ------- | ----- | ---- |
@@ -122,7 +122,7 @@ Source: docstring of `AccountBook.refresh`, `src/aoc_framework/users/book.py:168
 
 Moves a whole entry (token, account, settings) to another local name.
 
-Source: docstring of `AccountBook.rename`, `src/aoc_framework/users/book.py:269-293`; `validate_name` is a dependency (see `behavior/src/aoc_framework/users/store_core.md`).
+Source: docstring of `AccountBook.rename`, `src/aoc_framework/users/book.py:236-256`; `validate_name` is a dependency (see `behavior/src/aoc_framework/users/store_core.md`).
 
 | case | given | expected | effects | tests | note |
 | ---- | ----- | -------- | ------- | ----- | ---- |
@@ -135,7 +135,7 @@ Source: docstring of `AccountBook.rename`, `src/aoc_framework/users/book.py:269-
 
 Deletes a whole entry: its token, account and settings go together.
 
-Source: docstring of `AccountBook.remove_entry`, `src/aoc_framework/users/book.py:295-310`.
+Source: docstring of `AccountBook.remove_entry`, `src/aoc_framework/users/book.py:220-234`.
 
 | case | given | expected | effects | tests | note |
 | ---- | ----- | -------- | ------- | ----- | ---- |

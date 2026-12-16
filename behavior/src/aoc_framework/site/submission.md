@@ -4,7 +4,7 @@ The parts of submitting an answer that need no network, no file and no clock: th
 
 ## `TOO_SOON`, `WAIT_MARGIN`, `JUDGED` `(constant)`
 
-Source: `src/aoc_framework/site/submission.py:27-68`.
+Source: `src/aoc_framework/site/submission.py:31-74`.
 
 | case | expected | tests | note |
 | ---- | -------- | ----- | ---- |
@@ -16,7 +16,7 @@ Source: `src/aoc_framework/site/submission.py:27-68`.
 
 What a submission came to: `correct`, `wrong_too_high`, `wrong_too_low`, `wrong`, `already_solved`, `known_right`, `known_wrong`, `not_open`, `unrecognised`.
 
-Source: docstring of `SubmitKind`, `src/aoc_framework/site/submission.py:47-58`.
+Source: docstring of `SubmitKind`, `src/aoc_framework/site/submission.py:51-62`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -26,7 +26,7 @@ Source: docstring of `SubmitKind`, `src/aoc_framework/site/submission.py:47-58`.
 
 The outcome of one submission; a frozen value.
 
-Source: docstring of `SubmitResult`, `src/aoc_framework/site/submission.py:71-88`.
+Source: docstring of `SubmitResult`, `src/aoc_framework/site/submission.py:77-95`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -36,7 +36,7 @@ Source: docstring of `SubmitResult`, `src/aoc_framework/site/submission.py:71-88
 
 Turns `a`, `b`, `A`, `B`, `"1"`, `"2"`, `1` or `2` into `"a"` or `"b"`; anything else (a bool included) raises `SubmissionRejectedError`, with a long value shortened in the reason.
 
-Source: docstring of `normalise_part`, `src/aoc_framework/site/submission.py:91-112`.
+Source: docstring of `normalise_part`, `src/aoc_framework/site/submission.py:98-118`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -47,7 +47,7 @@ Source: docstring of `normalise_part`, `src/aoc_framework/site/submission.py:91-
 
 Turns the answer into the text that is posted, as aocd does, without logging; a non-answer or a value that cannot be turned into text raises `SubmissionRejectedError` and the reason never quotes the value.
 
-Source: docstring of `normalise_value`, `src/aoc_framework/site/submission.py:115-136`.
+Source: docstring of `normalise_value`, `src/aoc_framework/site/submission.py:121-141`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -59,7 +59,7 @@ Source: docstring of `normalise_value`, `src/aoc_framework/site/submission.py:11
 
 Refuses a part-two answer equal to the known part-one answer.
 
-Source: docstring of `refuse_part_one_repeat`, `src/aoc_framework/site/submission.py:139-152`.
+Source: docstring of `refuse_part_one_repeat`, `src/aoc_framework/site/submission.py:144-157`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -70,7 +70,7 @@ Source: docstring of `refuse_part_one_repeat`, `src/aoc_framework/site/submissio
 
 Reads the site's reply in the order aocd tests it: right or finished is `correct`; "already complete" is `already_solved` for part `a`, and for part `b` only when part one is known, else `not_open`; "not the right answer" is too high, too low or plain wrong by its hint; "too recently" is `TOO_SOON`; anything else is `unrecognised`.
 
-Source: docstring of `classify_reply` and `_wrong_kind`, `src/aoc_framework/site/submission.py:155-194`.
+Source: docstring of `classify_reply` and `_wrong_kind`, `src/aoc_framework/site/submission.py:160-193`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -82,7 +82,7 @@ Source: docstring of `classify_reply` and `_wrong_kind`, `src/aoc_framework/site
 
 Reads the seconds a "too soon" reply asks for: `Ns` or `Mm Ns`; `None` unless the text holds exactly one wait.
 
-Source: docstring of `parse_wait`, `src/aoc_framework/site/submission.py:197-209`.
+Source: docstring of `parse_wait`, `src/aoc_framework/site/submission.py:196-209`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
