@@ -114,15 +114,19 @@ Method: for each merge commit of the feature on `main`, `pytest --collect-only -
 | 014-014 remediate-tools | 6842d42 | 3,131 | 6 | 0 | 3,137 |
 | 014-015 remediate-tests | ae2ae77 | 3,137 | 1 | 0 | 3,138 |
 | 014-016 documents | edf625f | 3,138 | 18 | 0 | 3,156 |
-| 014-017 audit-a2 | (this branch) | 3,156 | 0 | 0 | 3,156 |
+| 014-017 audit-a2 | c421f62 | 3,156 | 0 | 0 | 3,156 |
+| 014-019 release-lock | 0360dc8 | 3,156 | 12 | 4 | 3,164 |
+| 014-018 close-out | 611ea93 | 3,164 | 0 | 0 | 3,164 |
+| 014-020 record-close-out | (this branch) | 3,164 | 0 | 0 | 3,164 |
 
-The 10 removed ids are all accounted for (none is a lost test):
+The 14 removed ids are all accounted for (none is a lost test):
 
 - 014-002: `test_constitution.py::test_problems_a_missing_required_phrase_is_reported[VIII-...]` for the removed `src/aoc` and `src/utils` phrase, replaced by the id of the new phrase (`[I-exactly one package]`).
 - 014-003 and 014-007: `test_ci_publish_job.py` has one test that the manual jobs are the expected ones; it was renamed in 014-003 (`test_only_the_publish_and_image_check_jobs_are_manual`, because the spike added an image-check job) and renamed back in 014-007 (`test_only_the_publish_jobs_are_manual`, when that job was removed): one id removed and one added in each branch.
 - 014-006: seven parametrised ids of `test_newer_syntax.py::test_a_planted_violation_in_each_tree_is_reported` for the two narrower test trees, replaced by the ids for the whole `tests` tree (`[except-tests]`, `[future-tests]`, `[lazy-tests]`) when the guard grew to scan all of `tests/`.
+- 014-019: four ids of `tools/release` tests renamed because the lock step is now a check (`test_a_failing_lock_step_restores_every_file`, `test_a_lock_step_that_changed_the_lock_file_before_failing_is_restored`, `test_a_failing_uv_lock_is_reported_with_its_last_line` and `test_a_hanging_uv_lock_is_reported_as_timed_out`, the last also moved from `test_run_lock_timeout.py` to `test_check_lock_timeout.py`); the four new ids are the same tests under their new names. The other eight added ids are new tests: the lock-line edit (three spellings and four refusals) and the applied release that changes one line and only checks the lock.
 
-The close-out branches (close-out and record-close-out) add their rows at T103. This branch adds no test: its fixes change behavior-file lines and comments only (the collected count was taken on `main` at `edf625f` and again on this branch after the fixes: 3,156 on each of 3.13, 3.14 and 3.15).
+Branches 014-017 to 014-020 were counted the same way at their merge commits `c421f62`, `0360dc8` and `611ea93` (014-020 is this record branch, which changes only documents and adds no test). 014-017 changes behavior-file lines and comments only (3,156 on each of 3.13, 3.14 and 3.15, also on its own branch after the fixes). 014-019 is the release-tool fix (T107): 3,164 on each of 3.13, 3.14 and 3.15 with 100% coverage. 014-018 is the release commit and adds no test. The feature ends at 3,164 tests (from 2,915): 249 more, the sum of the "Added" column minus the sum of the "Removed" column.
 
 ## 7. Release 0.6.0 record (T101)
 
