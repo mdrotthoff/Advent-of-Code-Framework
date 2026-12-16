@@ -43,8 +43,8 @@ max_occurrences = 1
 [[accepted]]
 kind = "puzzle material"
 path = "src/aoc/y2025/day_01.py"
-reason = "The owner read the file and it holds only a placeholder solution skeleton, no puzzle text or input."
-max_occurrences = 2
+reason = "The owner read the file and it holds only a placeholder solution skeleton, no puzzle text or input. The third occurrence is its deletion in the removal of src/aoc (feature 014); the earlier reading still holds."
+max_occurrences = 3
 
 [[accepted]]
 kind = "private term"
