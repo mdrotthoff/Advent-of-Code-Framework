@@ -232,11 +232,11 @@ No blocking prerequisite: every story starts from the tree and the documents of 
 - [x] T093 [US2] Add the Principle VI pointer sentence with `/speckit-constitution` in its own approved commit; decide the version (the next free one after the earlier amendments, MINOR or PATCH reasoned in the commit text) with the owner; Sync Impact Report in the commit text, committed after the documents (the pointer names them); (owner) at the merge confirm squash is off for M16. (FR-017) {016}
 - [x] T094 [US5] (owner decision 2026-12-15: its own branch `audit-a2`, created after M16 merges, so that A2 measures against the merged documents; the fixes are in that branch's merge request) Audit A2 against `PYTHON.md` and `LOGGING.md` and the skill checklists: repeat the A0 counts and judgment checks, fix the remaining findings in this branch before its merge request, repeat the by-hand portability check of FR-013, start the per-branch count table that T103 completes; write `specs/014-python-standards/audit-a2.md`; no open finding remains (every finding fixed, or accepted with a recorded reason); record this branch's collected-test count. (SC-005, SC-007) {016}
 - [x] T095 [US2] Run the gate on all versions; present the commits one at a time (the documents first, then the amendment of T093); commit each. {016}
-- [ ] T096 [US2] (owner) Run `/gl-mr` for M16; confirm squash is off; merge; `/gl-sync`; check that `git log main` shows the pointer amendment commit.
+- [x] T096 [US2] (owner) Run `/gl-mr` for M16; confirm squash is off; merge; `/gl-sync`; check that `git log main` shows the pointer amendment commit.
 
 ## Phase 9: User Story 6, version 0.6.0 is released (P3)
 
-- [ ] T097 [US6] Create the branch (`close-out`); plan. Run `/speckit-converge` to confirm nothing in the spec, plan or tasks is left unbuilt; the spec status stays as it is until T102. (FR-021) {017}
+- [x] T097 [US6] Create the branch (`close-out`); plan. Run `/speckit-converge` to confirm nothing in the spec, plan or tasks is left unbuilt; the spec status stays as it is until T102. (FR-021) {017}
 - [ ] T098 [US6] Run `uv run python -m tools.release --summary FILE` as a dry run and show the change-log entry (package changes: version floor, package logger, logger rename; repository-only changes: skills, plugins, removed folders, guards, documents); after approval run it with `--apply` (version in `_about.py` and `pyproject.toml`, `uv.lock`, `CHANGELOG.md`). (FR-020) {017}
 - [ ] T099 [US6] Run the gate on all versions (the version guard passes); present the commit; commit. {017}
 - [ ] T100 [US6] (owner) Run `/gl-mr` for M17; merge; `/gl-sync`.
