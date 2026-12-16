@@ -29,10 +29,10 @@ def hanging_uv(tmp_path: Path) -> str:
 
 
 @pytest.mark.unit
-def test_a_hanging_uv_lock_is_reported_as_timed_out(
+def test_a_hanging_lock_check_is_reported_as_timed_out(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Show that a hanging uv lock is reported as timed out, within the limit."""
+    """Show that a hanging lock check is reported as timed out, within the limit."""
     # Arrange
     program = hanging_uv(tmp_path)
     monkeypatch.setattr(release.shutil, "which", lambda *_args, **_kwargs: program)
@@ -40,6 +40,6 @@ def test_a_hanging_uv_lock_is_reported_as_timed_out(
     started = time.monotonic()
 
     # Act / Assert
-    with pytest.raises(release.ReleaseError, match="uv lock timed out"):
-        release.run_lock(repo=tmp_path)
+    with pytest.raises(release.ReleaseError, match="uv lock --check timed out"):
+        release.check_lock(repo=tmp_path)
     assert time.monotonic() - started < BOUND
