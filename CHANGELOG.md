@@ -11,6 +11,20 @@ New entries are made by `tools/release.py` in the close-out merge request of a f
 (`utils`) and the repository tools (`tools`) are not part of the package and are not
 listed here.
 
+## [0.6.0] - 2026-12-16
+
+### Changed
+
+- The package now supports Python 3.13, 3.14 and 3.15 (`requires-python` is `>=3.13`; it was 3.15 or later). The classifiers list 3.13 and 3.14 as well, and the test suite, the type check and the lint run on all three versions.
+- The package adds one `NullHandler` to the `aoc_framework` logger, so an application that has not configured logging sees nothing. The logger names are unchanged: they follow the module names, and no log level changed.
+- The module logger variable is now `logger` instead of `log` in seven modules (internal; the logger names are unchanged).
+- The package source is laid out with three commented import sections and a fixed class member order, and its docstrings gained the missing `Args:` and `Raises:` sections. No behavior changed.
+- Repository only, not in the wheel: the `python` and `pytest` skills for the assistant and the plugin switches in `.claude/settings.json`; the root standards `PYTHON.md` and `LOGGING.md`; constitution 4.3.0; the guards for newer syntax, import sections, class layout and library logging; the per-version CI jobs and coverage folders; timeouts and `Raises:` sections in `tools/`; and three audits of the code against the standards.
+
+### Removed
+
+- The repository folders `src/aoc` and `src/utils` (the solutions and helpers; they were never part of the package, which is built from `src/aoc_framework` only).
+
 ## [0.5.1] - 2026-12-05
 
 ### Changed
