@@ -50,7 +50,7 @@ def puzzle_at(
 
     def build(moment: dt.datetime) -> CachedPuzzle:
         time_machine.move_to(moment, tick=False)
-        return make_user(account_a).puzzle(year=YEAR, day=DAY)  # pyrefly: ignore[bad-return]
+        return make_user(account_a).puzzle(year=YEAR, day=DAY)  # pyrefly: ignore[bad-return]  # puzzle() is typed as aocd's Puzzle; the object is the cached subclass
 
     return build
 

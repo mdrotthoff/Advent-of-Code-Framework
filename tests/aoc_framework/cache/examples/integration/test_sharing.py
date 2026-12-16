@@ -47,13 +47,13 @@ def parser(mocker: MockerFixture) -> Mock:
 @pytest.fixture
 def puzzle_a(make_user: Callable[..., AocUser], account_a: FakeAccount) -> CachedPuzzle:
     """Return account A's puzzle (its state on the fake site is read lazily)."""
-    return make_user(account_a).puzzle(**YEAR_ARGS)  # pyrefly: ignore[bad-return]
+    return make_user(account_a).puzzle(**YEAR_ARGS)  # pyrefly: ignore[bad-return]  # puzzle() is typed as aocd's Puzzle; the object is the cached subclass
 
 
 @pytest.fixture
 def puzzle_b(make_user: Callable[..., AocUser], account_b: FakeAccount) -> CachedPuzzle:
     """Return account B's puzzle."""
-    return make_user(account_b).puzzle(**YEAR_ARGS)  # pyrefly: ignore[bad-return]
+    return make_user(account_b).puzzle(**YEAR_ARGS)  # pyrefly: ignore[bad-return]  # puzzle() is typed as aocd's Puzzle; the object is the cached subclass
 
 
 @pytest.mark.integration

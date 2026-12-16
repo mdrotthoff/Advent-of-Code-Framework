@@ -33,7 +33,7 @@ YEAR_ARGS = {"year": YEAR, "day": DAY}
 @pytest.fixture
 def puzzle(make_user: Callable[..., AocUser], account_a: FakeAccount) -> CachedPuzzle:
     """Return account A's puzzle for the test date, over the fake site."""
-    return make_user(account_a).puzzle(**YEAR_ARGS)  # pyrefly: ignore[bad-return]
+    return make_user(account_a).puzzle(**YEAR_ARGS)  # pyrefly: ignore[bad-return]  # puzzle() is typed as aocd's Puzzle; the object is the cached subclass
 
 
 def shared_page(puzzle: CachedPuzzle) -> Path:
@@ -173,7 +173,7 @@ def test_the_raw_page_never_reaches_a_shared_path(
 
     def spy(self: PrivatePath, data: str, *args: object, **kwargs: object) -> int:
         written.append((Path(self), data))
-        return real(self, data, *args, **kwargs)  # pyrefly: ignore[bad-argument-type]
+        return real(self, data, *args, **kwargs)  # pyrefly: ignore[bad-argument-type]  # the spy passes its arguments through untyped
 
     mocker.patch.object(PrivatePath, "write_text", spy)
     from aoc_framework.cache import puzzle as module  # noqa: PLC0415  # imported when the test runs
@@ -182,7 +182,7 @@ def test_the_raw_page_never_reaches_a_shared_path(
 
     def atomic_spy(*, path: Path, text: str, **kwargs: object) -> int:
         written.append((path, text))
-        return real_atomic(path=path, text=text, **kwargs)  # pyrefly: ignore[bad-argument-type]
+        return real_atomic(path=path, text=text, **kwargs)  # pyrefly: ignore[bad-argument-type]  # the spy passes its keyword arguments through untyped
 
     mocker.patch.object(module, "write_private_atomic", atomic_spy)
 

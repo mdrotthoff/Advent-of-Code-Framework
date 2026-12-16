@@ -37,7 +37,7 @@ def puzzle_of(
 
     def build(account: FakeAccount) -> CachedPuzzle:
         TokenStore(directory=configured_data_dir).add(name=account.name)
-        return make_user(account).puzzle(year=YEAR, day=DAY)  # pyrefly: ignore[bad-return]
+        return make_user(account).puzzle(year=YEAR, day=DAY)  # pyrefly: ignore[bad-return]  # puzzle() is typed as aocd's Puzzle; the object is the cached subclass
 
     return build
 

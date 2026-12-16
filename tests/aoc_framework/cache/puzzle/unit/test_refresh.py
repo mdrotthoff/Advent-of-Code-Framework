@@ -37,7 +37,7 @@ PAGE_PATH = f"/{YEAR}/day/{DAY}"
 @pytest.fixture
 def puzzle(make_user: Callable[..., AocUser], account_a: FakeAccount) -> CachedPuzzle:
     """Return account A's puzzle for the test date, over the fake site."""
-    return make_user(account_a).puzzle(**YEAR_ARGS)  # pyrefly: ignore[bad-return]
+    return make_user(account_a).puzzle(**YEAR_ARGS)  # pyrefly: ignore[bad-return]  # puzzle() is typed as aocd's Puzzle; the object is the cached subclass
 
 
 def private_files(puzzle: CachedPuzzle) -> dict[str, bytes]:
