@@ -84,12 +84,12 @@ Decided on 2026-12-15, one question per finding (the owner took the recommended 
 
 | Tree | Finding | Decision | Branch and commit |
 |---|---|---|---|
-| behavior files | A2-D01 `Source:` ranges | fix: resync by script, post-check 0 mismatches | 014-017, commit B |
-| tests | A2-X01 11 `# pyrefly: ignore` without a reason | fix: add the reasons | 014-017, commit C |
+| behavior files | A2-D01 `Source:` ranges | fix: resync by script, post-check 0 mismatches | 014-017, commit B (8821ffa) |
+| tests | A2-X01 11 `# pyrefly: ignore` without a reason | fix: add the reasons | 014-017, commit C (94a15f2) |
 | tests | A2-X02 `time.sleep(0.05)` bounded poll of a real child process | accept (reason in the row) | none |
 | documents | A2-D02 `uv python install --no-bin` | fix by exercising it: `uv python install 3.13 --install-dir <scratch> --no-bin` installed 3.13.18 into the scratch folder, the interpreter ran (`3.13.18`), and `~/.local/bin` held only `python3.15` before and after, so no link was added; the sentence in `PYTHON.md` is true as written | done in this commit, no document change |
 
-Counts: 3 findings fixed or verified (A2-D01 and A2-X01 by commits of this branch, A2-D02 by the check above), 1 accepted, 0 open. SC-005 holds once commits B and C are merged.
+Counts: 3 findings fixed or verified (A2-D01 and A2-X01 by commits of this branch, A2-D02 by the check above), 1 accepted, 0 open. SC-005 holds: after commits B and C the A0 script gives the same counts as in section 1, a scan of all 305 `# noqa`, `# type: ignore` and `# pyrefly: ignore` comments finds none without a reason, and all 314 `Source:` ranges lie inside their files and name the definition they cite (the script reports 0 changes on a second run; the error classes of `errors.py` and the event types of `history_audit.py` were set by hand).
 
 ## 6. Collected tests per branch
 
@@ -114,6 +114,7 @@ Method: for each merge commit of the feature on `main`, `pytest --collect-only -
 | 014-014 remediate-tools | 6842d42 | 3,131 | 6 | 0 | 3,137 |
 | 014-015 remediate-tests | ae2ae77 | 3,137 | 1 | 0 | 3,138 |
 | 014-016 documents | edf625f | 3,138 | 18 | 0 | 3,156 |
+| 014-017 audit-a2 | (this branch) | 3,156 | 0 | 0 | 3,156 |
 
 The 10 removed ids are all accounted for (none is a lost test):
 
@@ -121,4 +122,4 @@ The 10 removed ids are all accounted for (none is a lost test):
 - 014-003 and 014-007: `test_ci_publish_job.py` has one test that the manual jobs are the expected ones; it was renamed in 014-003 (`test_only_the_publish_and_image_check_jobs_are_manual`, because the spike added an image-check job) and renamed back in 014-007 (`test_only_the_publish_jobs_are_manual`, when that job was removed): one id removed and one added in each branch.
 - 014-006: seven parametrised ids of `test_newer_syntax.py::test_a_planted_violation_in_each_tree_is_reported` for the two narrower test trees, replaced by the ids for the whole `tests` tree (`[except-tests]`, `[future-tests]`, `[lazy-tests]`) when the guard grew to scan all of `tests/`.
 
-The close-out branches (014-017 audit-a2, close-out, record-close-out) add their rows at T103; this branch adds none while it changes no test (a fix decided at section 5 would add its tests here).
+The close-out branches (close-out and record-close-out) add their rows at T103. This branch adds no test: its fixes change behavior-file lines and comments only (the collected count was taken on `main` at `edf625f` and again on this branch after the fixes: 3,156 on each of 3.13, 3.14 and 3.15).
