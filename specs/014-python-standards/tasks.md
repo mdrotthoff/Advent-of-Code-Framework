@@ -244,6 +244,7 @@ No blocking prerequisite: every story starts from the tree and the documents of 
 - [ ] T102 [US6] Create the branch (`record-close-out`); record only the outcomes the owner reports for T101 (no outcome is invented); update `docs/user-acceptance-testing.md` only from the owner's reported cases; mark the spec status Implemented from the owner's report; tick this file; after T103 adds the count table, commit and merge request M18. {018}
 - [ ] T103 [US6] Complete the per-branch count table (before plus added minus removed, one row per branch) in the audit A2 file, which T094 started (a section "Collected tests per branch"), in the branch created by T102, and quote it in the merge request M18. (SC-007) {018}
 - [ ] T104 [US6] (owner) Run `/gl-mr` for M18; merge; `/gl-sync`.
+- [x] T107 [US6] Fix `tools/release.py`: the release `--apply` failed on `uv lock --offline` (the lock covers wheels that are not in the uv cache); the tool now edits only the `version` line of the project's own entry in `uv.lock` and confirms with `uv lock --check --offline`; tests first, behavior file re-run, README and working agreements updated; branch `release-lock` (014-019), stacked on `close-out`, merged before T098. (FR-020, FR-019) {019}
 
 ## Phase 10: Polish and cross-cutting
 
