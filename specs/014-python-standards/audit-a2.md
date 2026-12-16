@@ -123,3 +123,20 @@ The 10 removed ids are all accounted for (none is a lost test):
 - 014-006: seven parametrised ids of `test_newer_syntax.py::test_a_planted_violation_in_each_tree_is_reported` for the two narrower test trees, replaced by the ids for the whole `tests` tree (`[except-tests]`, `[future-tests]`, `[lazy-tests]`) when the guard grew to scan all of `tests/`.
 
 The close-out branches (close-out and record-close-out) add their rows at T103. This branch adds no test: its fixes change behavior-file lines and comments only (the collected count was taken on `main` at `edf625f` and again on this branch after the fixes: 3,156 on each of 3.13, 3.14 and 3.15).
+
+## 7. Release 0.6.0 record (T101)
+
+What happened, from the output of the steps; the owner approved each command that changes something outside the working tree. Dates are UTC.
+
+| Step | Result |
+|---|---|
+| Release applied (`tools.release --apply`, branch 014-018) | The first attempt failed on `uv lock --offline` ("Packages were unavailable because the network was disabled") and restored every file; the cause and fix are task T107 (branch 014-019, !92). The second attempt wrote four files; `uv.lock` changed in one line. |
+| History audit before the tag | Status 0 on `611ea9323592`: 388 commits, 0 findings, 102 accepted occurrences, 0 stale entries. An earlier staged audit had exited 1 on `main`: `src/aoc/y2025/day_01.py` was accepted with 2 occurrences and its deletion is the third; the limit became 3 (commit `2c4cae3`, reviewed by the owner). |
+| Tag | Lightweight tag `v0.6.0` on `611ea9323592`, pushed to `origin`; the audit again: status 0 on the same commit. |
+| Mirror push (`github`, never forced) | `main` `63713d7` to `611ea93`; tag `v0.6.0` new. `git ls-remote` shows `main` and the tag equal on both remotes. |
+| Pipelines | #269 (`main`, `lint` and `test` on 3.13, 3.14, 3.15) success; #270 (tag `v0.6.0`) success. |
+| `publish` job 1217 (manual) | Succeeded: the registry check found 0.6.0 absent; the wheel (103.2 KiB) and the sdist (93.4 KiB) were uploaded. The registry lists 0.3.0, 0.4.0, 0.5.0, 0.5.1, 0.6.0. |
+| Install check | The README "Installing" command with `advent-of-code-framework==0.6.0`, in a fresh environment outside the repository on 3.13, 3.14 and 3.15: each imported `aoc_framework` 0.6.0 from `site-packages`. |
+| GitHub Release files | `uv run python -m tools.release_files prepare` (the two files match the registry index), then `gh release create v0.6.0 --verify-tag` with the change-log entry as notes; `tools.release_files verify` reported that the release holds the two registry files. |
+| Second start of `publish` (it must fail at the registry check) | **Not done** (owner decision). Nothing is recorded as passed. |
+| M18 (this record) | The owner chose a final audit and an approved mirror push of the last `main` commit after its merge; recorded when done. |

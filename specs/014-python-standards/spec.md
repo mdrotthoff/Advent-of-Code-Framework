@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-13
 
-**Status**: Draft
+**Status**: Implemented (closed out 2026-12-16: release 0.6.0, audited HEAD 611ea9323592, mirrored to GitHub the same day)
 
 **Input**: User description: "Feature 014: Python standards, skills and cleanup. The framework runs on Python 3.13, 3.14 and 3.15; the project gets its own root `PYTHON.md` and `LOGGING.md`, enforced by guards; two project-agnostic skills (`python` and `pytest`) replace the old behavior skill and unneeded plugins are disabled; `src/aoc` and `src/utils` are removed; existing code and tests are audited against the new standards and remediated; one MINOR release 0.6.0."
 
