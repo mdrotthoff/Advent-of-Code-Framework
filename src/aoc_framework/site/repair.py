@@ -173,6 +173,9 @@ def _write_backup(directory: Path, content: bytes) -> str:
 
     The file is created with ``O_EXCL``, so an existing backup is never overwritten, and
     flushed to disk before the settings file is replaced.
+
+    Raises:
+        AssertionError: Never raised: the name generator never ends (A1-P12).
     """
     flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW
     for name in _backup_names(stamp=_stamp()):

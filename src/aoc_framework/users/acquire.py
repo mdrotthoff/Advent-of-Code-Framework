@@ -111,6 +111,10 @@ def _wait_for_session(
 
     Waiting time is counted from the poll intervals rather than a clock, so the loop is
     deterministic and tests need no real waiting.
+
+    Raises:
+        BrowserClosedError: If the window was closed before the cookie appeared.
+        LoginTimeoutError: If no cookie appeared within the login time.
     """
     waited = 0.0
     while True:

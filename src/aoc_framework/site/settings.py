@@ -304,7 +304,11 @@ def reload_settings() -> SiteSettings:
 
 
 def _read_raw_config(path: Path) -> dict[str, object]:
-    """Read ``config.json`` for a change: defaults when absent, an error if damaged."""
+    """Read ``config.json`` for a change: defaults when absent, an error if damaged.
+
+    Raises:
+        SettingsFileDamagedError: If the file exists but is damaged.
+    """
     try:
         raw = path.read_text(encoding="utf-8")
     except FileNotFoundError:
@@ -344,7 +348,11 @@ def _change_program_setting(
 
 
 def _checked_seconds(setting: str, value: object) -> float:
-    """Return ``value`` as a float, or raise for a number that is not usable."""
+    """Return ``value`` as a float, or raise for a number that is not usable.
+
+    Raises:
+        InvalidSettingError: If ``value`` is not a usable number of seconds.
+    """
     if not is_valid_seconds(value=value):
         raise InvalidSettingError(setting=setting, value=value)
     return float(cast("float", value))
@@ -409,7 +417,11 @@ def set_contact_email(address: str) -> None:
 
 
 def _change_account_limit(name: str, seconds: float | None) -> None:
-    """Write (or remove) one account's limit, then apply it in this program."""
+    """Write (or remove) one account's limit, then apply it in this program.
+
+    Raises:
+        UnknownUserError: If no such user is registered.
+    """
     known = registry.token_store().names()
     if name not in known:
         raise UnknownUserError(name=name, known=known)

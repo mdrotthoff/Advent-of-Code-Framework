@@ -115,7 +115,11 @@ def _reject(source: str, value: str, reason: str) -> DataFolderRejectedError:
 
 
 def _absolute(value: str, source: str) -> Path:
-    """Return ``value`` as a resolved absolute path, or refuse it."""
+    """Return ``value`` as a resolved absolute path, or refuse it.
+
+    Raises:
+        DataFolderRejectedError: If ``value`` is empty, relative or unresolvable.
+    """
     text = value.strip() if source == ENV_FRAMEWORK_DATA_DIR else value
     if not text or not Path(text).is_absolute():
         raise _reject(source=source, value=value, reason=NOT_ABSOLUTE)
@@ -163,7 +167,11 @@ def _is_json_object(path: Path) -> bool:
 def _check_folder(
     folder: Path, source: str, value: str, repairing: bool = False
 ) -> None:
-    """Refuse a chosen folder that cannot be used; create and change nothing."""
+    """Refuse a chosen folder that cannot be used; create and change nothing.
+
+    Raises:
+        DataFolderRejectedError: If the folder cannot be used; the reason says why.
+    """
     if folder == PACKAGE_DIR or PACKAGE_DIR in folder.parents:
         raise _reject(source=source, value=value, reason=INSIDE_PACKAGE)
     try:
@@ -266,6 +274,9 @@ def _create_private(directory: Path, source: str, value: str) -> None:
     Missing parents are made owner-only too; the leaf is created with ``mkdir`` that
     must not already exist, then opened without following links and checked to be a
     real directory owned by the user, so a folder planted in between is refused.
+
+    Raises:
+        DataFolderRejectedError: If the leaf is not a real directory or is not yours.
     """
     if directory.exists():
         ensure_private_dir(path=directory)

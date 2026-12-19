@@ -72,6 +72,7 @@ def derived_name_of(entries: Mapping[str, Entry], name: str) -> str:
     given an id suffix because another account holds the base name still matches.
 
     Raises:
+        NeedsSignInError: If the entry has no verified account.
         NameNotDerivableError: If the entry's provider cannot be used.
     """
     record = account_of(entry=entries[name])
@@ -263,7 +264,12 @@ class AccountBook:
         details: AccountDetails,
         token: str,
     ) -> tuple[str, Outcome]:
-        """Change ``entries`` as the plan says (or raise the refusal)."""
+        """Change ``entries`` as the plan says (or raise the refusal).
+
+        Raises:
+            UserError: The refused plan's error (``DuplicateTokenError``,
+                ``NameInUseError`` or ``NameNotDerivableError``).
+        """
         match plan:
             case Refuse(error=error):
                 raise error

@@ -1,4 +1,6 @@
-"""Errors raised by the site interaction (see ``contracts/python-api.md``).
+"""Errors raised by the site interaction.
+
+See ``specs/003-site-interaction/contracts/python-api.md``.
 
 Every error derives from :class:`SiteError`, which is a
 :class:`~aoc_framework.users.errors.UserError`, so the keyword arguments each error was

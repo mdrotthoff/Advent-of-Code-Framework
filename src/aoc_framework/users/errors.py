@@ -1,4 +1,6 @@
-"""Error taxonomy for multi-user support (see ``contracts/errors.md``).
+"""Error taxonomy for multi-user support.
+
+See ``specs/001-multi-user-support/contracts/errors.md``.
 
 Every error derives from :class:`UserError`. Messages state the user (when known),
 the cause, and the fix, and show a token only in its masked form.
@@ -271,7 +273,7 @@ class DamagedTokenFileError(UserError):
 
 
 class LockTimeoutError(UserError):
-    """The exclusive lock on the token files could not be taken in time."""
+    """The exclusive lock on the account files could not be taken in time."""
 
     # Initialization
     def __init__(self, path: str, seconds: float) -> None:
