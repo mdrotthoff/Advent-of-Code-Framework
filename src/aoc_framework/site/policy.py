@@ -23,7 +23,8 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, cast
 
 # Third-party packages
-# None
+import urllib3
+
 # Local application
 from aoc_framework.site.gate import RequestGate
 
@@ -33,6 +34,8 @@ if TYPE_CHECKING:
     from aoc_framework.site.settings import SiteSettings
 
 USER_AGENT = "User-Agent"
+CONNECT_TIMEOUT = 10.0  # seconds to open the connection
+READ_TIMEOUT = 30.0  # seconds to wait for the site's answer
 _MARK = "_site_policy_gate"
 
 
@@ -40,6 +43,7 @@ class _Pool:
     """The part of urllib3's pool manager the policy replaces."""
 
     headers: dict[str, str]
+    connection_pool_kw: dict[str, object]
 
 
 class _Client:
@@ -92,7 +96,9 @@ def install(
     """Put the policy on a client.
 
     Installing again with neither argument keeps the installation (and its gate) as it
-    is; passing a ``gate`` or a ``settings_source`` replaces it.
+    is; passing a ``gate`` or a ``settings_source`` replaces it. The client's pool also
+    gets a bounded connect and read timeout, so a site that never answers ends a request
+    with an error instead of holding it for ever.
 
     Args:
         client: aocd's HTTP client (or a stand-in with ``pool_manager.headers`` and a
@@ -112,6 +118,7 @@ def install(
     the_gate = gate or RequestGate(gap_provider=lambda: source().request_gap)
 
     def refresh(headers: dict[str, str]) -> None:
+        """Make the ``User-Agent`` of ``headers`` the current identification."""
         # Imported here: this module imports no site module at import time (R-08).
         from aoc_framework.site.identity import user_agent  # noqa: PLC0415  # R-08
 
@@ -120,10 +127,16 @@ def install(
             headers[USER_AGENT] = agent
 
     def limiter() -> None:
+        """Refresh the identification, then wait for the gate (aocd's one hook)."""
         refresh(target.pool_manager.headers)
         the_gate.wait()
 
     setattr(limiter, _MARK, the_gate)
+    # aocd's pool has no timeout: a site that never answers would hold a request for
+    # ever. Pools are made on the first request, after this, so they all get it.
+    target.pool_manager.connection_pool_kw["timeout"] = urllib3.Timeout(
+        connect=CONNECT_TIMEOUT, read=READ_TIMEOUT
+    )
     target.pool_manager.headers = IdentifiedHeaders(
         entries=target.pool_manager.headers, refresh=refresh
     )
