@@ -28,7 +28,7 @@ from tools import session_snapshot
 
 EXPECTED_DEPENDENCIES = {
     "advent-of-code-data>=2.2.1,<3",
-    "aocd-example-parser>=2026.12.4",
+    "aocd-example-parser>=2026.12.12",
     "urllib3>=2",
 }
 SDIST_FILES = {

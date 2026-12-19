@@ -29,7 +29,7 @@ REPOSITORY = HERE.parents[1]
 PACKAGE_DIR = REPOSITORY / "tests" / "aoc_framework" / "package"
 ROOT_CONFTEST = HERE.parent / "conftest.py"
 ROOT_VARIABLE = "REPOSITORY_ROOT"
-PINNED_UV = ((0, 13, 13), (0, 14, 0))
+PINNED_UV = ((0, 14, 0), (0, 15, 0))
 
 
 def load_by_path(*, name: str, path: Path) -> ModuleType:
@@ -108,7 +108,7 @@ def built(
     if not PINNED_UV[0] <= found < PINNED_UV[1]:
         pytest.fail(
             f"uv {'.'.join(map(str, found))} is outside the pinned uv_build range "
-            ">=0.13.13,<0.14; update [build-system] and the dev group together"
+            ">=0.14.0,<0.15; update [build-system] and the dev group together"
         )
     work = tmp_path_factory.mktemp("build")
     out = work / "dist"
