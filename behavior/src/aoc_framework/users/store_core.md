@@ -90,6 +90,22 @@ Source: docstring of `validate_name`, FR-004; `src/aoc_framework/users/store_cor
 | bad_character | `al ex`, `alex` + newline, `alex.sam`, `alexé` | raises `InvalidUserNameError` with reason "the name contains a character that is not allowed" | test_invalid_names_are_rejected_with_the_allowed_form | error |
 | invalid_never_touches_files | any invalid name | rejected; the file system is not touched | test_every_invalid_name_is_rejected_without_touching_the_filesystem | edge |
 
+## `RECORD_FIELDS` `(constant)`
+
+Source: `src/aoc_framework/users/store_core.py:46`.
+
+| case | expected | tests | note |
+| ---- | -------- | ----- | ---- |
+| value | the three account fields every record must hold: `provider`, `account_name`, `account_id` | test_check_record_rejects_anything_that_is_not_a_well_formed_record | boundary |
+
+## `OPTIONAL_RECORD_FIELDS` `(constant)`
+
+Source: `src/aoc_framework/users/store_core.py:47`.
+
+| case | expected | tests | note |
+| ---- | -------- | ----- | ---- |
+| value | the one optional record field: `wait_limit` | test_a_record_may_hold_a_wait_limit_of_any_json_type | boundary |
+
 ## `LockSettings (frozen dataclass)`
 
 How long to wait for the exclusive lock and how to measure and wait; the clock and sleep functions can be replaced so tests never wait.
@@ -113,6 +129,7 @@ Source: docstring of `exclusive_lock`, `src/aoc_framework/users/store_core.py:97
 | released_after_error | a lock file | defaults | after an error in the block the lock can be taken again and the error propagates | the descriptor is closed | test_the_lock_is_released_after_normal_exit_and_after_an_error | error |
 | held_lock_times_out | another holder keeps the lock | a fake clock and sleep, timeout 5.0 | raises `LockTimeoutError` naming the path and the seconds (message: see `errors.md`) | the sleep function is called with the poll interval until the clock passes the deadline; no real waiting | test_a_held_lock_times_out_with_a_clear_error_and_no_real_waiting | error |
 | lock_taken_after_a_wait | the lock is released while polling | a fake clock | the block runs | the sleep function was called at least once | test_a_lock_that_becomes_free_while_waiting_is_taken | edge |
+| dependency_ensure_private_dir_propagates | a lock file in a folder that cannot be made private | defaults | the `OSError` propagates and the block does not run | no lock file is created | test_a_folder_that_cannot_be_made_private_stops_the_lock_and_creates_no_file | error |
 
 ## `JsonStore.__init__(directory, filename, lock)`
 
@@ -171,7 +188,8 @@ Source: docstring of `JsonStore.write`, `src/aoc_framework/users/store_core.py:1
 | ---- | ---- | -------- | ------- | ----- | ---- |
 | first_write | a mapping | the file holds the mapping as JSON, indented by 2, keys sorted, ending in a newline | the folder (mode 0700) and file (mode 0600) are created owner-only | test_write_creates_an_owner_only_sorted_newline_terminated_file, test_written_json_is_valid_json | happy |
 | loose_permissions | an existing file or folder with looser modes | the same | the next write tightens the modes | test_the_next_write_tightens_looser_permissions | edge |
-| crash_before_replace | the replace fails | the error propagates | the original file stays; no temporary file is left | test_a_crash_before_the_replace_keeps_the_original_and_leaves_no_temp_file | error |
+| dependency_write_private_atomic_propagates | the replace fails | the error propagates | the original file stays; no temporary file is left | test_a_crash_before_the_replace_keeps_the_original_and_leaves_no_temp_file | error |
+| dependency_ensure_private_dir_propagates | a data folder that cannot be made private | the `OSError` propagates | nothing is written and no folder is created | test_a_folder_that_cannot_be_made_private_stops_the_write_and_creates_no_file | error |
 
 ## `JsonStore.locked()`
 

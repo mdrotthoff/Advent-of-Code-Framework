@@ -17,7 +17,11 @@ import pytest
 
 # Local application
 from aoc_framework.site import policy
-from aoc_framework.site.errors import InvalidSettingError, ProjectIdentityError
+from aoc_framework.site.errors import (
+    InvalidSettingError,
+    ProjectIdentityError,
+    SettingsFileDamagedError,
+)
 from aoc_framework.site.gate import RequestGate
 from aoc_framework.site.identity import DEFAULT_CONTACT_EMAIL, user_agent
 from aoc_framework.site.settings import (
@@ -332,3 +336,22 @@ def test_install_gives_the_pool_a_bounded_connect_and_read_timeout(
     assert timeout.connect_timeout == policy.CONNECT_TIMEOUT
     assert timeout.read_timeout == policy.READ_TIMEOUT
     assert 0 < policy.CONNECT_TIMEOUT <= policy.READ_TIMEOUT <= 120
+
+
+@pytest.mark.unit
+def test_a_damaged_settings_file_stops_the_request(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Show that a damaged settings file stops the request."""
+    # Arrange
+    client = FakeClient()
+    policy.install(client=client)
+
+    def damaged() -> None:
+        raise SettingsFileDamagedError(path="config.json")
+
+    monkeypatch.setattr("aoc_framework.site.settings.current_settings", damaged)
+
+    # Act / Assert
+    with pytest.raises(SettingsFileDamagedError):
+        client._limiter()

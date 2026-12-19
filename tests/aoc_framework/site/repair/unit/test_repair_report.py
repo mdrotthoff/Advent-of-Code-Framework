@@ -316,3 +316,43 @@ def test_a_folder_that_cannot_be_made_private_stops_the_repair_before_the_lock(
 
     assert (folder / "config.json").read_bytes() == DAMAGED
     assert names(folder) == ["config.json"]
+
+
+@pytest.mark.unit
+def test_a_failed_directory_sync_of_the_backup_reaches_the_caller(
+    folder: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Show that a failure to sync the backup's folder is raised, not hidden."""
+    # Arrange
+    (folder / "config.json").write_bytes(DAMAGED)
+
+    def refuse(**_kwargs: object) -> None:
+        message = "sync failed"
+        raise OSError(message)
+
+    monkeypatch.setattr(repair, "fsync_directory", refuse)
+
+    # Act / Assert
+    with pytest.raises(OSError, match="sync failed"):
+        repair_settings(dry_run=False)
+
+
+@pytest.mark.unit
+def test_a_failed_reload_after_the_repair_reaches_the_caller(
+    folder: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Show that a failure to reload the settings is raised after the repair."""
+    # Arrange
+    (folder / "config.json").write_bytes(DAMAGED)
+
+    def refuse() -> None:
+        message = "reload failed"
+        raise RuntimeError(message)
+
+    monkeypatch.setattr(settings, "reload_settings", refuse)
+
+    # Act / Assert
+    with pytest.raises(RuntimeError, match="reload failed"):
+        repair_settings(dry_run=False)
+
+    assert (folder / "config.json").read_bytes() != DAMAGED

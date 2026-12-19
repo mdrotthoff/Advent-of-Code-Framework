@@ -114,6 +114,8 @@ Source: docstring of `repair_settings`, `src/aoc_framework/site/repair.py:204-25
 | dry_run_unlockable | a folder that cannot be locked | `dry_run=True` | still works | none | test_a_dry_run_works_on_a_folder_it_cannot_lock | edge |
 | dependency_exclusive_lock_propagates | the lock cannot be taken | none | `LockTimeoutError`, nothing changes | none | test_a_repair_that_cannot_get_the_lock_changes_nothing | error |
 | dependency_ensure_private_dir_propagates | the folder cannot be made private | none | the `OSError` propagates before the lock is taken and nothing changes | none | test_a_folder_that_cannot_be_made_private_stops_the_repair_before_the_lock | error |
+| dependency_fsync_directory_propagates | the backup's folder cannot be synced | none | the `OSError` propagates | none | test_a_failed_directory_sync_of_the_backup_reaches_the_caller | error |
+| dependency_reload_settings_propagates | the reload after a repair fails | none | the error propagates; the repaired file is already written | none | test_a_failed_reload_after_the_repair_reaches_the_caller | error |
 | logged | a repair that changed the file | none | the actions are returned | one INFO record `repaired config.json: <kind> <subject>, ...` on the repair logger, then the settings reload; none for a dry run or a good file | test_a_repair_logs_one_info_record_naming_the_actions_and_a_dry_run_logs_none | edge |
 | reload | a repair or a dry run | both | a dry run does not reload, a repair does | reload | test_a_dry_run_does_not_reload_and_a_repair_does | edge |
 | reload_only_after_repair | process settings | none | reloaded after a repair only | reload | test_the_settings_of_the_process_are_reloaded_after_a_repair_only | edge |

@@ -34,6 +34,30 @@ Source: `tools/release.py:54`.
 | ---- | -------- | ----- | ---- |
 | value | one of the four files a bump edits | test_apply_edits_exactly_the_four_files | boundary |
 
+## `ABOUT_LINE` `(constant)`
+
+Source: `tools/release.py:61`.
+
+| case | expected | tests | note |
+| ---- | -------- | ----- | ---- |
+| value | matches the line `VERSION = "<x>"` of the about module | test_the_version_is_read_from_the_about_module, test_only_the_version_line_of_the_about_module_changes | boundary |
+
+## `PROJECT_LINE` `(constant)`
+
+Source: `tools/release.py:62`.
+
+| case | expected | tests | note |
+| ---- | -------- | ----- | ---- |
+| value | matches the line `version = "<x>"` of the project table | test_only_the_project_table_version_changes | boundary |
+
+## `LOCK_NAME_LINE` `(constant)`
+
+Source: `tools/release.py:63`.
+
+| case | expected | tests | note |
+| ---- | -------- | ----- | ---- |
+| value | matches the line `name = "<x>"` of a lock-file entry | test_only_the_project_entry_of_the_lock_file_changes | boundary |
+
 ## `BUMPS` `(constant)`
 
 Source: `tools/release.py:55`.

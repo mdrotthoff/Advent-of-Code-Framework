@@ -425,3 +425,26 @@ def test_a_setter_that_cannot_get_the_lock_raises_and_changes_nothing(
         set_request_gap(seconds=5)
 
     assert path.read_bytes() == before
+
+
+@pytest.mark.unit
+def test_a_setter_whose_folder_cannot_be_made_private_raises_and_changes_nothing(
+    configured_data_dir: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Show that a failure to make the folder private reaches the caller."""
+    # Arrange
+    path = config_path(configured_data_dir)
+    set_request_gap(seconds=1)
+    before = path.read_bytes()
+
+    def refuse(**_kwargs: object) -> None:
+        message = "read-only folder"
+        raise OSError(message)
+
+    monkeypatch.setattr(settings_module, "ensure_private_dir", refuse)
+
+    # Act / Assert
+    with pytest.raises(OSError, match="read-only folder"):
+        set_request_gap(seconds=5)
+
+    assert path.read_bytes() == before

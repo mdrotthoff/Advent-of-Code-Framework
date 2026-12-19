@@ -65,6 +65,7 @@ Source: docstring of `install`, `src/aoc_framework/site/policy.py:91-144`.
 | install_again | a second install, no arguments | none | the gate and the header mapping are kept | none | test_installing_again_without_arguments_keeps_the_gate_and_the_header_mapping | edge |
 | replace | a new gate or source | gate or source | the installation is replaced | none | test_installing_with_a_new_gate_or_source_replaces_the_installation | edge |
 | dependency_user_agent_propagates | an unusable contact or an unreadable project identity | none | the error from `user_agent` propagates and the request stops before the gate | none | test_an_unusable_contact_stops_the_request_before_the_gate, test_an_unreadable_project_file_stops_the_request | error |
+| dependency_current_settings_propagates | a damaged settings file (the default source) | none | `SettingsFileDamagedError` propagates and the request stops | none | test_a_damaged_settings_file_stops_the_request | error |
 | default_source | no source | none | the settings files decide the gap | none | test_the_default_source_is_the_settings_files_and_the_gap_comes_from_them | happy |
 | follows_setters | no source, a setter used | none | the next request follows the setter | none | test_the_default_source_follows_the_setters_on_the_next_request | edge |
 | every_request | every kind of request, two accounts | none | the same identification | none | test_every_kind_of_request_for_two_accounts_carries_the_same_identification | happy |

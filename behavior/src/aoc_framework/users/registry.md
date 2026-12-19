@@ -31,7 +31,7 @@ Source: docstrings of the three functions, `src/aoc_framework/users/registry.py:
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
 | configured_folder | a data folder is configured | a store over that folder | test_each_user_gets_its_own_token | happy |
-| no_folder | no data folder can be found | raises `DataFolderNotFoundError` (propagates from `paths.data_dir`) | test_the_openers_stop_when_no_data_folder_can_be_chosen | error |
+| dependency_data_dir_propagates | no data folder can be found | raises `DataFolderNotFoundError` (propagates from `paths.data_dir`) | test_the_openers_stop_when_no_data_folder_can_be_chosen | error |
 
 ## `get_user(name, owner_of)`
 

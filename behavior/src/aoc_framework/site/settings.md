@@ -136,6 +136,7 @@ Source: docstring of `set_request_gap`, `src/aoc_framework/site/settings.py:361-
 | invalid_number | an invalid number | not usable | `InvalidSettingError`, nothing touched | none | test_an_invalid_number_is_refused_and_nothing_is_touched | error |
 | damaged_config | a damaged file | any | `SettingsFileDamagedError`, left as it was | none | test_a_damaged_config_is_refused_and_left_as_it_was | error |
 | dependency_exclusive_lock_propagates | the lock cannot be taken | any | `LockTimeoutError`, the file is left as it was | none | test_a_setter_that_cannot_get_the_lock_raises_and_changes_nothing | error |
+| dependency_ensure_private_dir_propagates | the folder cannot be made private | any | the `OSError` propagates and the file is left as it was | none | test_a_setter_whose_folder_cannot_be_made_private_raises_and_changes_nothing | error |
 | round_trip | any valid number | any | round-trips | file | test_any_valid_number_round_trips | edge |
 | invalid_leaves_bytes | any invalid value | any | the file bytes are identical | none | test_any_invalid_value_leaves_the_file_bytes_identical | boundary |
 | two_keys_threads | two threads, different keys | any | both land | file | test_two_threads_setting_different_keys_both_land | edge |
@@ -154,6 +155,7 @@ Source: docstring of `set_default_wait_limit`, `src/aoc_framework/site/settings.
 | invalid_number | an invalid number | not usable | `InvalidSettingError`, nothing touched | none | test_an_invalid_number_is_refused_and_nothing_is_touched | error |
 | damaged_config | a damaged file | any | `SettingsFileDamagedError`, left as it was | none | test_a_damaged_config_is_refused_and_left_as_it_was | error |
 | dependency_exclusive_lock_propagates | the lock cannot be taken | any | `LockTimeoutError`, the file is left as it was | none | test_a_setter_that_cannot_get_the_lock_raises_and_changes_nothing | error |
+| dependency_ensure_private_dir_propagates | the folder cannot be made private | any | the `OSError` propagates and the file is left as it was | none | test_a_setter_whose_folder_cannot_be_made_private_raises_and_changes_nothing | error |
 | round_trip | any valid number | any | round-trips | file | test_any_valid_number_round_trips | edge |
 | invalid_leaves_bytes | any invalid value | any | the file bytes are identical | none | test_any_invalid_value_leaves_the_file_bytes_identical | boundary |
 | two_keys_threads | two threads, different keys | any | both land | file | test_two_threads_setting_different_keys_both_land | edge |
@@ -172,6 +174,7 @@ Source: docstring of `set_contact_email`, `src/aoc_framework/site/settings.py:39
 | invalid_contact | an invalid contact | not usable | `InvalidSettingError`, no file created | none | test_an_invalid_contact_is_refused_and_creates_no_file | error |
 | damaged_config | a damaged file | any | `SettingsFileDamagedError`, left as it was | none | test_a_damaged_config_is_refused_and_left_as_it_was | error |
 | dependency_exclusive_lock_propagates | the lock cannot be taken | any | `LockTimeoutError`, the file is left as it was | none | test_a_setter_that_cannot_get_the_lock_raises_and_changes_nothing | error |
+| dependency_ensure_private_dir_propagates | the folder cannot be made private | any | the `OSError` propagates and the file is left as it was | none | test_a_setter_whose_folder_cannot_be_made_private_raises_and_changes_nothing | error |
 | invalid_leaves_bytes | any invalid value | any | the file bytes are identical | none | test_any_invalid_value_leaves_the_file_bytes_identical | boundary |
 | two_keys_threads | two threads, different keys | any | both land | file | test_two_threads_setting_different_keys_both_land | edge |
 

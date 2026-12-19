@@ -2,6 +2,38 @@
 
 A read-only audit of the whole git history before anything is published. It is run from the project root by the owner only, never from CI or a background job. It reads every commit that every branch, tag and remote-tracking reference of the clone reaches (and `HEAD`) through two streamed git commands and reports four kinds of finding: token-like text, secret-bearing path, puzzle material and private term. A finding is a commit, a kind and a path, never the text that matched. Findings the owner reviewed are listed, each with a reason and a ceiling, in the data file `tools/history_audit.toml`; every other finding, every accepted entry over its ceiling and every stale entry fails the run. The script never writes to the repository, never fetches, and never reads the working tree except the data file. It uses the standard library and `tools.session_snapshot` only. Exit status: 0 clean, 1 findings or git/repository problems, 2 a bad argument or data file.
 
+## `TOKEN` `(constant)`
+
+Source: `tools/history_audit.py:39`.
+
+| case | expected | tests | note |
+| ---- | -------- | ----- | ---- |
+| value | the kind name `token-like text` | test_findings_are_listed_sorted_with_counts_and_exit_one | boundary |
+
+## `SECRET` `(constant)`
+
+Source: `tools/history_audit.py:40`.
+
+| case | expected | tests | note |
+| ---- | -------- | ----- | ---- |
+| value | the kind name `secret-bearing path` | test_findings_are_listed_sorted_with_counts_and_exit_one | boundary |
+
+## `PUZZLE` `(constant)`
+
+Source: `tools/history_audit.py:41`.
+
+| case | expected | tests | note |
+| ---- | -------- | ----- | ---- |
+| value | the kind name `puzzle material` | test_findings_are_listed_sorted_with_counts_and_exit_one | boundary |
+
+## `PRIVATE` `(constant)`
+
+Source: `tools/history_audit.py:42`.
+
+| case | expected | tests | note |
+| ---- | -------- | ----- | ---- |
+| value | the kind name `private term` | test_findings_are_listed_sorted_with_counts_and_exit_one | boundary |
+
 ## `KINDS` `(constant)`
 
 Source: `tools/history_audit.py:43`.
