@@ -11,6 +11,19 @@ New entries are made by `tools/release.py` in the close-out merge request of a f
 (`utils`) and the repository tools (`tools`) are not part of the package and are not
 listed here.
 
+## [0.6.1] - 2026-12-19
+
+### Fixed
+
+- Every request to adventofcode.com now has a 10 second connect and a 30 second read timeout, so a site that never answers no longer holds a request for ever. A timeout is a `urllib3` error, which `submit_answer` already reports as a `SubmissionRequestError`.
+
+### Changed
+
+- The package now requires `aocd-example-parser>=2026.12.12` (it was 2026.12.4); `advent-of-code-data` stays at 2.2.1 and the framework is unchanged against it.
+- The build backend is `uv_build>=0.14.0,<0.15` (uv 0.14.0), and the locked packages (`urllib3` 2.8.1 and the test and build tools) are at their latest releases.
+- The docstrings of thirteen modules in `cache`, `site` and `users` gained the missing documented errors and arguments. No behavior changed.
+- Repository only, not in the wheel: the behavior files under `behavior/` were resynced with the code, and the CI and skill pins are uv 0.14.0, ruff 0.17.8 and pyrefly 1.5.3.
+
 ## [0.6.0] - 2026-12-16
 
 ### Changed
