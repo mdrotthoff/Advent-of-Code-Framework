@@ -70,14 +70,20 @@ def test_all_matches_the_export_table_and_dir_lists_it() -> None:
     assert set(site.__all__) == set(site._EXPORTS)
     assert set(site.__all__) <= set(dir(site))
     assert dir(site) == sorted(dir(site))
+    assert "importlib" in dir(site)  # the module's own attributes are listed too
+    assert len(dir(site)) == len(set(dir(site)))
 
 
 @pytest.mark.unit
 def test_an_unknown_name_raises_attribute_error() -> None:
     """Show that an unknown name raises attribute error."""
     # Act / Assert
-    with pytest.raises(AttributeError, match="no_such_name"):
+    with pytest.raises(AttributeError) as caught:
         site.no_such_name
+
+    assert str(caught.value) == (
+        "module 'aoc_framework.site' has no attribute 'no_such_name'"
+    )
 
 
 @pytest.mark.unit
