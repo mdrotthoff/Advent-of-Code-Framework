@@ -16,7 +16,7 @@ import pytest
 # Local application
 # None
 
-BACKEND_RANGE = "uv_build>=0.13.13,<0.14"
+BACKEND_RANGE = "uv_build>=0.14.0,<0.15"
 CI_UV = re.compile(r"\buv==(\d+(?:\.\d+)*)")
 BOUNDS = re.compile(r">=(\d+(?:\.\d+)*),<(\d+(?:\.\d+)*)")
 LICENCE_LINE = "Copyright (c) 2026 David Rotthoff"
@@ -141,18 +141,18 @@ def test_ci_installs_a_uv_inside_the_backend_range(repository_root: Path) -> Non
 @pytest.mark.parametrize(
     ("ci", "expected"),
     [
-        ("  - pip install uv==0.13.13\n", []),
+        ("  - pip install uv==0.14.0\n", []),
         (
-            "  - pip install uv==0.13.7\n",
-            ["CI installs uv 0.13.7, outside x>=0.13.13,<0.14"],
+            "  - pip install uv==0.13.17\n",
+            ["CI installs uv 0.13.17, outside x>=0.14.0,<0.15"],
         ),
         (
-            "  - pip install uv==0.14.0\n",
-            ["CI installs uv 0.14.0, outside x>=0.13.13,<0.14"],
+            "  - pip install uv==0.15.0\n",
+            ["CI installs uv 0.15.0, outside x>=0.14.0,<0.15"],
         ),
         (
             "  - pip install uv\n",
-            ["need one uv==X in CI and a >=,< range: [], x>=0.13.13,<0.14"],
+            ["need one uv==X in CI and a >=,< range: [], x>=0.14.0,<0.15"],
         ),
     ],
 )
@@ -161,7 +161,7 @@ def test_ci_uv_problems_finds_a_uv_outside_the_range(
 ) -> None:
     """Show that ci uv problems finds a uv outside the range."""
     # Act / Assert
-    assert ci_uv_problems(ci=ci, requires="x>=0.13.13,<0.14") == expected
+    assert ci_uv_problems(ci=ci, requires="x>=0.14.0,<0.15") == expected
 
 
 @pytest.mark.infrastructure
