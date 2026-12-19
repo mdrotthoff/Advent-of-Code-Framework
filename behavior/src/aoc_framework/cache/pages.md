@@ -18,9 +18,17 @@ Source: `src/aoc_framework/cache/pages.py:59-72`.
 | ---- | -------- | ----- | ---- |
 | value | the fixed document: doctype, `html lang="en-us"`, UTF-8 meta, a title `Day <day> - Advent of Code <year>`, and the articles inside `main` | test_cleaning_an_initial_page_gives_the_fixed_template | boundary |
 
-## `ParagraphLike`, `ArticleLike` (protocols)
+## `ParagraphLike`
 
-Structural types of what the cleanup needs from a paragraph and an article (a `bs4.Tag` satisfies both), which keeps `bs4` out of the framework's own imports. Their methods (`decompose`, `get_text`, `find_all`) are the `bs4` ones and have no behavior of their own; `test_a_solved_page_loses_every_answer_paragraph` shows them at work.
+Source: `src/aoc_framework/cache/pages.py:32-42`.
+
+A structural type of what the cleanup needs from a paragraph (a `bs4.Tag` satisfies it), which keeps `bs4` out of the framework's own imports. Its methods (`decompose`, `get_text`) are the `bs4` ones and have no behavior of their own; `test_a_solved_page_loses_every_answer_paragraph` shows them at work.
+
+## `ArticleLike`
+
+Source: `src/aoc_framework/cache/pages.py:45-55`.
+
+A structural type of what the cleanup needs from an article (a `bs4.Tag` satisfies it). Its method (`find_all`) is the `bs4` one and has no behavior of its own; `test_a_solved_page_loses_every_answer_paragraph` shows it at work.
 
 ## `clean_initial_page(html, year, day)`
 

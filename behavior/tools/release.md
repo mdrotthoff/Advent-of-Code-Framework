@@ -66,6 +66,14 @@ Source: `tools/release.py:55`.
 | ---- | -------- | ----- | ---- |
 | value | `major`, `minor`, `patch` | test_each_bump_kind_is_applied | boundary |
 
+## `LOCK_TIMEOUT` `(constant)`
+
+Source: `tools/release.py:56`.
+
+| case | expected | tests | note |
+| ---- | -------- | ----- | ---- |
+| value | `120.0` seconds: a `uv lock --check` still running after that is given up and reported as timed out | test_a_hanging_lock_check_is_reported_as_timed_out | boundary |
+
 ## `HEADINGS` `(constant)`
 
 Source: `tools/release.py:57`.

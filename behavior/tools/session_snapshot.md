@@ -265,6 +265,18 @@ Source: `tools/session_snapshot.py:465-488`.
 | defaults | no options | the script's repository and the home Claude folder | test_the_defaults_come_from_the_script_and_the_home_folder | happy |
 | unknown | an unknown argument | exit status 2 | test_an_unknown_argument_exits_with_two | error |
 
+## `copy_text_file(source, target)`
+
+Copies one small text file, already checked by the caller, into the partial folder: the target's folder is made owner-only, then the text is written owner-only. Used by `copy_plans` and `copy_memory`.
+
+Source: `tools/session_snapshot.py:539-542`.
+
+| case | given | expected | tests | note |
+| ---- | ----- | -------- | ----- | ---- |
+| copied_owner_only | a readable text file and a new target folder | the target holds the text, the file is `0600` and its folder `0700` | test_a_copied_text_file_lands_owner_only_in_a_new_folder | happy |
+| dependency_make_private_dir_propagates | the target's folder cannot be made | the `OSError` reaches the caller and no file is written | test_a_copy_whose_folder_cannot_be_made_raises_and_writes_no_file | error |
+| dependency_write_private_propagates | the target already exists | the `FileExistsError` reaches the caller and the old file is kept | test_a_copy_onto_an_existing_file_raises_and_keeps_that_file | error |
+
 ## `check_inputs`, `read_notes`, `copy_plans`, `copy_memory`
 
 Before anything is copied, `check_inputs` refuses any given path that must never be read or written (`--repo`, `--out-root`, `--claude-dir`, `--notes`); `read_notes` refuses an unusable notes file or one that holds token-like text (named by pattern) before any copy; `copy_plans` copies the plan files listed in the notes, each of which must be below the Claude plans folder and readable; `copy_memory` copies the project's memory `*.md` files, none may be refused or unreadable. Every refusal is a `SnapshotError` naming the file.

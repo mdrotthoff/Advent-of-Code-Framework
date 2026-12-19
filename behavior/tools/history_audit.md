@@ -182,16 +182,88 @@ Source: `tools/history_audit.py:104-113`.
 | usage_error | a bad argument | status 2 | test_a_missing_message_file_is_a_bad_argument | error |
 | data_error | an invalid data file | one line, status 2 | test_an_invalid_or_missing_data_file_gives_exit_two_and_one_line | error |
 
-## Event, finding and result values
+## `CommitStart`
 
-`CommitStart`, `Message`, `PathTouched` and `AddedLine` are the events of the history stream (`Event` is their union). `Finding(commit, kind, path, where)` never holds the text that matched. `Entry(kind, path, reason, max_occurrences)` is one accepted entry; `DataFile(terms, entries)` holds the private terms and entries; `Result` holds the unaccepted, over-ceiling, stale and coverage lists; `RefRecord(object_id, object_type, contents)` is one reference. All but `Result` are frozen.
+One event of the history stream: a commit (or the staged changes) begins. Frozen dataclass with `commit` (the id); it has no behavior of its own.
 
-Source: `tools/history_audit.py:119-185`.
+Source: `tools/history_audit.py:119-123`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
-| events | a log record | the events of a commit, a message, paths and added lines | test_a_record_gives_a_commit_a_message_and_the_diff_events | happy |
+| commit_start | a log record | the first event holds the commit id | test_a_record_gives_a_commit_a_message_and_the_diff_events | happy |
+
+## `Message`
+
+One event of the history stream: the message of the commit that just began. Frozen dataclass with `text`.
+
+Source: `tools/history_audit.py:126-130`.
+
+| case | given | expected | tests | note |
+| ---- | ----- | -------- | ----- | ---- |
+| message | a log record | the second event holds the message text | test_a_record_gives_a_commit_a_message_and_the_diff_events | happy |
+
+## `PathTouched`
+
+One event of the history stream: a file appears in the diff of the current commit. Frozen dataclass with `path`.
+
+Source: `tools/history_audit.py:133-137`.
+
+| case | given | expected | tests | note |
+| ---- | ----- | -------- | ----- | ---- |
+| path_touched | a log record with a diff | one event per file in the diff | test_a_record_gives_a_commit_a_message_and_the_diff_events | happy |
+
+## `AddedLine`
+
+One event of the history stream: a line the current commit adds to the current file. Frozen dataclass with `text`.
+
+Source: `tools/history_audit.py:140-144`.
+
+| case | given | expected | tests | note |
+| ---- | ----- | -------- | ----- | ---- |
+| added_line | a log record with a diff | one event per added line | test_a_record_gives_a_commit_a_message_and_the_diff_events | happy |
+
+## `Event`
+
+Source: `tools/history_audit.py:147`.
+
+The union of `CommitStart`, `Message`, `PathTouched` and `AddedLine`; a type alias with no behavior of its own.
+
+## `Finding`
+
+One finding: `Finding(commit, kind, path, where)`. Frozen dataclass; it never holds the text that matched.
+
+Source: `tools/history_audit.py:150-157`.
+
+| case | given | expected | tests | note |
+| ---- | ----- | -------- | ----- | ---- |
 | finding_no_text | any finding | holds the commit, kind and path only | test_no_line_holds_a_term_a_token_or_matching_text | boundary |
+
+## `Entry`
+
+One accepted entry of the data file: `Entry(kind, path, reason, max_occurrences)`. Frozen dataclass built by `parse_entry` (see its section for the cases).
+
+Source: `tools/history_audit.py:160-167`.
+
+## `DataFile`
+
+The private terms and the accepted entries: `DataFile(terms, entries)`. Frozen dataclass built by `parse_document`.
+
+Source: `tools/history_audit.py:170-175`.
+
+## `Result`
+
+The outcome of matching the findings against the accepted entries: the lists `unaccepted`, `over`, `stale` and `coverage`. A mutable dataclass (the only one of the group) built by `apply_entries`.
+
+Source: `tools/history_audit.py:178-185`.
+
+## `RefRecord`
+
+One reference: `RefRecord(object_id, object_type, contents)`. Frozen dataclass built by `parse_ref_records`.
+
+Source: `tools/history_audit.py:188-194`.
+
+| case | given | expected | tests | note |
+| ---- | ----- | -------- | ----- | ---- |
 | ref_record | a reference | its id, type and contents | test_ref_records_are_split_with_multiline_contents | happy |
 
 ## `is_secret_path(path)`, `is_puzzle_path(path)`
@@ -220,39 +292,115 @@ Source: docstrings of the three functions, `tools/history_audit.py:223-236`.
 | lock_hash | a lock-file entry and a bare hash | the entry is not a token, the bare hash is | test_a_lock_file_entry_is_not_a_token_and_a_bare_hash_is | edge |
 | pattern | patterns with wildcards | full-match semantics | test_path_patterns_follow_full_match_semantics | happy |
 
-## The log parser: `c_unquote`, `take_quoted`, `strip_side`, `read_name`, `split_git_header`, `side_path`, `Parser`, `parse_stream`, `parse_ref_records`
+## `c_unquote`, `take_quoted`, `strip_side`, `read_name`, `split_git_header`, `side_path`, `parse_ref_records`
 
-A line-by-line state machine (`idle`, `message`, `header`, `hunk`) over the byte lines of `git log -p`, lazily, splitting on newline only. It yields the commit start, the message (ended by the first NUL byte), each touched path and each added line (in a combined hunk only a line added against every parent; an octopus hunk uses more prefix columns). A path is read exactly from `diff --git a/P b/P` (split in the middle even if the name holds spaces); when the halves differ or the header is unclear it is taken from the `+++` (or for a deleted file the `---`) line, and if no path line follows it is reported raw at the end. Quoted names are decoded including octal escapes. Non-UTF-8 content is decoded with replacement. `parse_ref_records` splits the output of `for-each-ref` into records.
+The pure helpers of the log parser. Quoted names are decoded including octal escapes; a path is read exactly from `diff --git a/P b/P` (split in the middle even if the name holds spaces) and taken from the `+++` (or for a deleted file the `---`) line when the halves differ. `parse_ref_records` splits the output of `for-each-ref` into records.
 
-Source: docstrings, `tools/history_audit.py:242-432`.
+Source: `tools/history_audit.py:242-310 and 419-434`.
+
+| case | given | expected | tests | note |
+| ---- | ----- | -------- | ----- | ---- |
+| octal | an octal escape in a quoted name | decoded | test_an_octal_escape_in_a_quoted_name_is_decoded | edge |
+| ref_records | a reference listing | split with multiline contents | test_ref_records_are_split_with_multiline_contents | happy |
+| no_refs | no references | no records | test_no_refs_gives_no_records | boundary |
+
+## `parse_stream(lines)`
+
+A lazy generator over the byte lines of `git log -p`, splitting on newline only. It yields the commit start, the message, each touched path and each added line. Non-UTF-8 content is decoded with replacement.
+
+Source: `tools/history_audit.py:404-416`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
 | record | a record | a commit, a message and the diff events | test_a_record_gives_a_commit_a_message_and_the_diff_events | happy |
-| empty_message_merge | an empty message and a clean merge | only the commit and the message | test_an_empty_message_and_a_clean_merge_give_only_the_commit_and_the_message | edge |
-| no_trailing_newline | a message without a trailing newline | still ends at the marker | test_a_message_without_a_trailing_newline_still_ends_at_the_marker | edge |
 | several_records | several records in a row | separated | test_several_records_in_a_row_are_separated | happy |
-| plus_plus_content | a content line that begins with `++` | is added text | test_a_content_line_beginning_with_plus_plus_is_added_text | edge |
-| not_added | removed, context and marker lines | are not added text | test_removed_context_and_marker_lines_are_not_added_text | edge |
-| header_path | a diff header | its path is read exactly | test_the_path_of_a_diff_header_is_read_exactly | happy |
-| unequal_halves | a header with unequal halves | the path comes from the `+++` header | test_a_path_with_unequal_halves_is_taken_from_the_plus_header | edge |
-| path_only | a deleted file, a mode change, an empty file | only the path | test_a_deleted_file_a_mode_change_and_an_empty_file_give_only_the_path | edge |
-| marker_in_binary | a record marker inside a binary hunk line | does not start a record | test_a_record_marker_inside_a_binary_hunk_line_does_not_start_a_record | edge |
 | newline_only | other line separators | only a newline splits a line | test_only_a_newline_splits_a_line | edge |
-| non_utf8 | non-UTF-8 content | decoded with replacement | test_non_utf8_content_is_decoded_with_replacement | edge |
-| long_line | a very long line | one added line | test_a_very_long_line_is_one_added_line | edge |
-| combined_hunk | a combined hunk | counts only lines added against every parent | test_a_combined_hunk_counts_only_lines_added_against_every_parent | edge |
-| octopus | an octopus hunk | three prefix columns | test_an_octopus_hunk_uses_three_prefix_columns | edge |
 | lazy | a stream | the parser is lazy | test_the_parser_is_lazy | boundary |
 | staged_shape | the staged diff | has no record header but the same shape | test_the_staged_diff_has_no_record_header_but_the_same_shape | edge |
-| ref_records | a reference listing | split with multiline contents | test_ref_records_are_split_with_multiline_contents | happy |
-| no_refs | no references | no records | test_no_refs_gives_no_records | boundary |
-| octal | an octal escape in a quoted name | decoded | test_an_octal_escape_in_a_quoted_name_is_decoded | edge |
+| agrees_with_git | generated histories | the parser agrees with git | test_the_parser_agrees_with_git_on_generated_histories | happy |
+
+## `Parser`
+
+A line-by-line state machine (`idle`, `message`, `header`, `hunk`) over the byte lines of the log stream. The methods have a section each below.
+
+Source: `tools/history_audit.py:313-401`.
+
+## `Parser.__init__()`
+
+Starts in the `idle` state with an empty message, one prefix column and no pending header; it has no behavior beyond that and is exercised by every parser test.
+
+Source: `tools/history_audit.py:322-328`.
+
+## `Parser.feed(raw)`
+
+Yields the events of one line: a record start flushes the pending header and starts a message; a `diff --git` or `diff --cc` line starts a diff; an `@@` line starts a hunk and counts its prefix columns; other lines go to the hunk or the header.
+
+Source: `tools/history_audit.py:331-349`.
+
+| case | given | expected | tests | note |
+| ---- | ----- | -------- | ----- | ---- |
+| record_start_and_hunk | a record with a diff | a commit, a message, a path and the added lines | test_a_record_gives_a_commit_a_message_and_the_diff_events | happy |
+| combined_hunk | a combined hunk | counts only lines added against every parent | test_a_combined_hunk_counts_only_lines_added_against_every_parent | edge |
+| octopus | an octopus hunk | three prefix columns | test_an_octopus_hunk_uses_three_prefix_columns | edge |
+
+## `Parser.feed_message(raw)`
+
+Collects a message line; the first NUL byte ends the message and the parser goes idle. Non-UTF-8 text is decoded with replacement.
+
+Source: `tools/history_audit.py:370-379`.
+
+| case | given | expected | tests | note |
+| ---- | ----- | -------- | ----- | ---- |
+| empty_message_merge | an empty message and a clean merge | only the commit and the message | test_an_empty_message_and_a_clean_merge_give_only_the_commit_and_the_message | edge |
+| no_trailing_newline | a message without a trailing newline | still ends at the marker | test_a_message_without_a_trailing_newline_still_ends_at_the_marker | edge |
+
+## `Parser.feed_hunk(raw)`
+
+Yields an added line when every prefix column is `+` (several in a merge); a line of any other kind is dropped.
+
+Source: `tools/history_audit.py:364-368`.
+
+| case | given | expected | tests | note |
+| ---- | ----- | -------- | ----- | ---- |
+| plus_plus_content | a content line that begins with `++` | is added text | test_a_content_line_beginning_with_plus_plus_is_added_text | edge |
+| not_added | removed, context and marker lines | are not added text | test_removed_context_and_marker_lines_are_not_added_text | edge |
+| non_utf8 | non-UTF-8 content | decoded with replacement | test_non_utf8_content_is_decoded_with_replacement | edge |
+| long_line | a very long line | one added line | test_a_very_long_line_is_one_added_line | edge |
+| marker_in_binary | a record marker inside a binary hunk line | does not start a record | test_a_record_marker_inside_a_binary_hunk_line_does_not_start_a_record | edge |
+
+## `Parser.start_diff(raw)`
+
+Begins the diff of one file: flushes a pending header, enters `header`, and yields the path at once when it is clear (`diff --cc` or an equal-halves `diff --git`); otherwise keeps the raw header as pending.
+
+Source: `tools/history_audit.py:387-401`.
+
+| case | given | expected | tests | note |
+| ---- | ----- | -------- | ----- | ---- |
+| header_path | a diff header | its path is read exactly | test_the_path_of_a_diff_header_is_read_exactly | happy |
+| path_only | a deleted file, a mode change, an empty file | only the path | test_a_deleted_file_a_mode_change_and_an_empty_file_give_only_the_path | edge |
+
+## `Parser.feed_header(raw)`
+
+Reads the `---` and `+++` lines of a header with no clear path yet; the `+++` path is chosen, or the `---` path for a deleted file.
+
+Source: `tools/history_audit.py:351-362`.
+
+| case | given | expected | tests | note |
+| ---- | ----- | -------- | ----- | ---- |
+| unequal_halves | a header with unequal halves | the path comes from the `+++` header | test_a_path_with_unequal_halves_is_taken_from_the_plus_header | edge |
 | unclear_plus | an unclear header with an index line | still finds the `+` path | test_an_unclear_header_with_an_index_line_still_finds_the_plus_path | edge |
 | unclear_deleted | an unclear header for a deleted file | uses the `-` path | test_an_unclear_header_for_a_deleted_file_uses_the_minus_path | edge |
-| unclear_raw | an unclear header with no path lines | reported raw at the end | test_an_unclear_header_with_no_path_lines_is_reported_raw_at_the_end | edge |
 | unclear_none | an unclear header with no path at all | gives no path | test_an_unclear_header_with_no_path_at_all_gives_no_path | edge |
-| agrees_with_git | generated histories | the parser agrees with git | test_the_parser_agrees_with_git_on_generated_histories | happy |
+
+## `Parser.flush()`
+
+Yields the best-effort path of a header whose path never became clear (the raw text, decoded with replacement) and clears it.
+
+Source: `tools/history_audit.py:381-385`.
+
+| case | given | expected | tests | note |
+| ---- | ----- | -------- | ----- | ---- |
+| unclear_raw | an unclear header with no path lines | reported raw at the end | test_an_unclear_header_with_no_path_lines_is_reported_raw_at_the_end | edge |
 
 ## `tag_message_findings`, `collect_findings`, `path_findings`, `text_findings`
 

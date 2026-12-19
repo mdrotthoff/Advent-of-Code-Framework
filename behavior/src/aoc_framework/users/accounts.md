@@ -34,6 +34,18 @@ Source: `src/aoc_framework/users/accounts.py:50`.
 | ---- | -------- | ----- | ---- |
 | value | `tokens.json and users.json`, used in a damaged-file message | test_the_content_is_the_wrapper_sorted_and_indented, test_a_damaged_old_token_file_stops_the_migration_and_creates_nothing | boundary |
 
+## `Entry`
+
+Source: `src/aoc_framework/users/accounts.py:53-64`.
+
+A typed dictionary for one stored account: the `token` and, once verified, the account fields `provider`, `account_name` and `account_id` (all three or none; none means the entry needs a sign-in) and an optional `wait_limit`. Any other key found in the file is kept unchanged when it is rewritten.
+
+| case | given | expected | tests | note |
+| ---- | ----- | -------- | ----- | ---- |
+| account_fields_together | only some of the three account fields | raises `DamagedTokenFileError` | test_a_damaged_file_is_reported_by_name_without_contents | error |
+| with_account | the token and the three account fields | the entry is verified | test_valid_entries_read_back_with_and_without_accounts | happy |
+| unknown_keys | entries with extra keys | the keys survive a read and a write | test_unknown_entry_keys_survive_a_read_and_write | edge |
+
 ## `is_verified(entry)`
 
 Returns whether the entry has a recorded Advent of Code account (the three record fields are all present).

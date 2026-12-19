@@ -32,15 +32,17 @@ Source: `src/aoc_framework/users/acquire.py:50`.
 | ---- | -------- | ----- | ---- |
 | value | `1.0` second | test_the_wait_ends_when_the_cookie_appears_and_honours_the_interval | boundary |
 
-## `DriverSession` and `DriverFactory`
+## `DriverSession`
 
-A protocol of the three browser operations the login uses (`get`, `get_cookie`, `quit`) and the type of a function that starts one. No behavior of its own: the methods are empty protocol stubs.
+Source: `src/aoc_framework/users/acquire.py:55-70`.
 
-Source: `src/aoc_framework/users/acquire.py:55-73`. `get_cookie` raises `BrowserGoneError` when the window is closed (see `behavior/src/aoc_framework/users/browser.md`).
+A protocol of the three browser operations the login uses (`get`, `get_cookie`, `quit`); the methods are empty protocol stubs and the fake drivers of the tests satisfy it. `get_cookie` raises `BrowserGoneError` when the window is closed (see `behavior/src/aoc_framework/users/browser.md`).
 
-| case | expected | tests | note |
-| ---- | -------- | ----- | ---- |
-| protocol_only | No behavior to document: structural types only; the fake drivers of the tests satisfy them | test_the_login_page_is_opened_and_the_token_is_stored | boundary |
+## `DriverFactory`
+
+Source: `src/aoc_framework/users/acquire.py:73`.
+
+The type of a function that starts a `DriverSession`; a type alias with no behavior of its own.
 
 ## `require_terminal(operation)`
 

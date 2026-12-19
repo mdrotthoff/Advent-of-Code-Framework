@@ -4,7 +4,7 @@
 
 Decides how to register a verified account and its token: create, replace the token, adopt a never-verified entry, record the account on such an entry, or refuse. It is a pure function: the entries are never changed and no file is touched.
 
-Source: docstring of `plan_registration`, feature 004, FR-005 to FR-011; `src/aoc_framework/users/registration.py:150-176`. The private `_holder_of_token`, `_holder_of_account` and `_plan_new_account` are folded into the rows: an empty token is held by no entry, an account is held by the entry whose recorded account id equals the verified one, and `derive_name` is called with the names of the verified entries as `taken` (see `behavior/src/aoc_framework/users/naming.md`). The result classes `Create`, `ReplaceToken`, `Adopt`, `RecordAccount`, `Refuse`, `Registration` and `AlignResult` are generated dataclasses and `Outcome` is an enum; they have no section of their own.
+Source: docstring of `plan_registration`, feature 004, FR-005 to FR-011; `src/aoc_framework/users/registration.py:150-176`. The private `_holder_of_token`, `_holder_of_account` and `_plan_new_account` are folded into the rows: an empty token is held by no entry, an account is held by the entry whose recorded account id equals the verified one, and `derive_name` is called with the names of the verified entries as `taken` (see `behavior/src/aoc_framework/users/naming.md`). The plan and result classes have a section each below.
 
 | case | entries | details | token | expected | effects | tests | note |
 | ---- | ------- | ------- | ----- | -------- | ------- | ----- | ---- |
@@ -25,19 +25,96 @@ Source: docstring of `plan_registration`, feature 004, FR-005 to FR-011; `src/ao
 | input_is_not_changed | an unverified and a verified entry | `github` / `octocat` / `1001` | the unverified entry's token | the entries equal their deep copy afterwards | none | test_the_decision_never_changes_its_input | edge |
 | never_acts_on_a_missing_entry | up to 4 unverified entries, any provider | `octocat` / `1001` | a new token or one held | `Create` names a free name; `Adopt` names an existing entry and a free or equal new name; `ReplaceToken` and `RecordAccount` name an existing entry; `Refuse` otherwise | none | test_a_plan_never_overwrites_an_unrelated_entry_or_acts_on_a_missing_one | edge |
 
-## Plan and result classes
+## `Create`
 
-`Create`, `ReplaceToken`, `Adopt`, `RecordAccount` and `Refuse` are the plans `plan_registration` returns; `Registration` is the result of `sign_in` and `enter_token`, `AlignResult` of `align_user_name`; `Outcome` names what a registration did.
+Source: `src/aoc_framework/users/registration.py:35-39`.
 
-Source: `src/aoc_framework/users/registration.py:35-109`.
+The plan for a new account: `Create(name)` holds the name the entry gets.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
-| create_plan | a new account | `Create(name)` holds the name the entry gets | test_a_new_account_is_created_under_its_derived_name | happy |
+| create_plan | a new account | `Create(name)` holds the derived name | test_a_new_account_is_created_under_its_derived_name | happy |
+
+
+## `ReplaceToken`
+
+Source: `src/aoc_framework/users/registration.py:42-46`.
+
+The plan for a registered account: `ReplaceToken(name)` holds the entry's own name.
+
+| case | given | expected | tests | note |
+| ---- | ----- | -------- | ----- | ---- |
 | replace_token_plan | a registered account | `ReplaceToken(name)` holds the entry's own name | test_a_registered_account_gets_its_token_replaced_under_its_own_name | happy |
+
+
+## `Adopt`
+
+Source: `src/aoc_framework/users/registration.py:49-54`.
+
+The plan for an unverified entry that holds the token: `Adopt(old_name, new_name)`.
+
+| case | given | expected | tests | note |
+| ---- | ----- | -------- | ----- | ---- |
 | adopt_plan | an unverified entry holds the token | `Adopt(old_name, new_name)` holds both names | test_an_unverified_entry_holding_the_token_is_adopted_and_renamed | happy |
+
+
+## `RecordAccount`
+
+Source: `src/aoc_framework/users/registration.py:57-61`.
+
+The plan for an unverified entry that already has the right name: `RecordAccount(name)`.
+
+| case | given | expected | tests | note |
+| ---- | ----- | -------- | ----- | ---- |
 | record_account_plan | an unverified entry has the right name | `RecordAccount(name)` holds that name | test_an_unverified_entry_already_named_as_derived_only_records_the_account | happy |
+
+
+## `Refuse`
+
+Source: `src/aoc_framework/users/registration.py:64-68`.
+
+The plan for a conflict: `Refuse(error)` holds the error to raise.
+
+| case | given | expected | tests | note |
+| ---- | ----- | -------- | ----- | ---- |
 | refuse_plan | a conflict | `Refuse(error)` holds the error to raise | test_a_registered_account_whose_token_is_held_by_another_entry_is_refused | error |
-| registration_result | a registered account | `Registration(name, account, outcome)`, with no token field and no token in its text | test_the_result_and_the_book_never_show_the_token | boundary |
-| align_result | an entry renamed or already matching | `AlignResult(old, new, changed)`, with `changed` true only for a rename | test_align_renames_in_one_write, test_a_name_that_already_matches_writes_nothing | edge |
+
+
+## `Plan`
+
+Source: `src/aoc_framework/users/registration.py:71`.
+
+The union of `Create`, `ReplaceToken`, `Adopt`, `RecordAccount` and `Refuse`, which `plan_registration` returns; a type alias with no behavior of its own.
+
+## `Outcome`
+
+Source: `src/aoc_framework/users/registration.py:74-79`.
+
+An enum naming what a registration did.
+
+| case | given | expected | tests | note |
+| ---- | ----- | -------- | ----- | ---- |
 | outcome_values | the `Outcome` enum | its members are `CREATED`, `TOKEN_REPLACED` and `ADOPTED` | test_outcomes_have_the_documented_values | boundary |
+
+
+## `Registration`
+
+Source: `src/aoc_framework/users/registration.py:82-94`.
+
+The result of `sign_in` and `enter_token`: `Registration(name, account, outcome)`.
+
+| case | given | expected | tests | note |
+| ---- | ----- | -------- | ----- | ---- |
+| registration_result | a registered account | has no token field and no token in its text | test_the_result_and_the_book_never_show_the_token | boundary |
+
+
+## `AlignResult`
+
+Source: `src/aoc_framework/users/registration.py:97-109`.
+
+The result of `align_user_name`: `AlignResult(old, new, changed)`.
+
+| case | given | expected | tests | note |
+| ---- | ----- | -------- | ----- | ---- |
+| align_result_renamed | an entry renamed | `changed` is true | test_align_renames_in_one_write | edge |
+| align_result_unchanged | a name that already matches | `changed` is false and nothing is written | test_a_name_that_already_matches_writes_nothing | edge |

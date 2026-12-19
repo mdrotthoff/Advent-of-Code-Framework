@@ -212,6 +212,16 @@ Source: docstring of `describe_record`, `src/aoc_framework/users/store_core.py:2
 | ---- | ------ | -------- | ----- | ---- |
 | provider_and_name | `github` / `octocat` / `1001` | `github/octocat` | test_describe_names_the_provider_and_account | happy |
 
+## `AccountRecord`
+
+Source: `src/aoc_framework/users/store_core.py:247-253`.
+
+A typed dictionary for what is recorded about an account, never a token: `provider`, `account_name`, `account_id` and an optional `wait_limit`, whose validity the site settings reader checks, so a bad value never makes the whole file damaged.
+
+| case | given | expected | tests | note |
+| ---- | ----- | -------- | ----- | ---- |
+| wait_limit_unchecked | a record with a `wait_limit` of any type | the value is kept as given | test_check_record_keeps_the_wait_limit_unvalidated | edge |
+
 ## `check_record(record)`
 
 Returns the record as an `AccountRecord`, or `None` when it is invalid; a `wait_limit` is kept without being checked.

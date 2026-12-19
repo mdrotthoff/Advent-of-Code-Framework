@@ -18,15 +18,17 @@ Source: `src/aoc_framework/cache/examples.py:32`.
 | ---- | -------- | ----- | ---- |
 | value | `("a", "b")`: any other part name is not trusted | test_a_damaged_file_reads_as_none_with_a_warning_that_quotes_no_content | boundary |
 
-## `Entry`, `SharedExamples` (typed dictionaries)
+## `Entry`
 
-`Entry` holds `input_data` and `answer` (text or `None`); `SharedExamples` holds `version` and `parts`. No behavior of their own.
+Source: `src/aoc_framework/cache/examples.py:35-39`.
 
-Source: `src/aoc_framework/cache/examples.py:35-46`.
+A typed dictionary for the stored part of one example: `input_data` and `answer` (text or `None`). No behavior of its own; `test_what_is_written_reads_back_identically` shows it round-tripping.
 
-| case | expected | tests | note |
-| ---- | -------- | ----- | ---- |
-| types_only | No behavior to document: typed dictionaries | test_what_is_written_reads_back_identically | boundary |
+## `SharedExamples`
+
+Source: `src/aoc_framework/cache/examples.py:42-46`.
+
+A typed dictionary for the shared examples file: `version` and `parts`. No behavior of its own; the readers and writers in this file give its rules.
 
 ## `empty_examples()`
 
