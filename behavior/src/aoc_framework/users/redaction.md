@@ -1,14 +1,32 @@
 # `src/aoc_framework/users/redaction.py`
 
-## `MASK_PREFIX, VISIBLE_CHARACTERS, AOCD_LOGGER_NAME (constants)`
+## `MASK_PREFIX` `(constant)`
 
 The constants that define how a token is shown and which logger is covered.
 
-Source: `src/aoc_framework/users/redaction.py:25-27`; FR-007.
+; FR-007.
+
+Source: `src/aoc_framework/users/redaction.py:25`.
 
 | case | expected | tests | note |
 | ---- | -------- | ----- | ---- |
-| values | `MASK_PREFIX` is `"..."`, `VISIBLE_CHARACTERS` is `4`, `AOCD_LOGGER_NAME` is `"aocd"` | test_mask_token_shows_at_most_the_last_four_characters, test_attaching_twice_adds_the_filter_once_to_each_logger | boundary |
+| value | `"..."` | test_mask_token_shows_at_most_the_last_four_characters, test_attaching_twice_adds_the_filter_once_to_each_logger | boundary |
+
+## `VISIBLE_CHARACTERS` `(constant)`
+
+Source: `src/aoc_framework/users/redaction.py:26`.
+
+| case | expected | tests | note |
+| ---- | -------- | ----- | ---- |
+| value | `4` | test_mask_token_shows_at_most_the_last_four_characters, test_attaching_twice_adds_the_filter_once_to_each_logger | boundary |
+
+## `AOCD_LOGGER_NAME` `(constant)`
+
+Source: `src/aoc_framework/users/redaction.py:27`.
+
+| case | expected | tests | note |
+| ---- | -------- | ----- | ---- |
+| value | `"aocd"` | test_mask_token_shows_at_most_the_last_four_characters, test_attaching_twice_adds_the_filter_once_to_each_logger | boundary |
 
 ## `mask_token(token)`
 
@@ -106,7 +124,7 @@ Source: docstring of `attach_to_aocd_loggers`, `src/aoc_framework/users/redactio
 | idempotent | called twice | the filter is on each logger once | `filters.count(TOKEN_FILTER)` is 1 | test_attaching_twice_adds_the_filter_once_to_each_logger | edge |
 | later_logger | a logger created after the call | it is not covered until the call is repeated; then it is | the filter is added by the second call | test_loggers_created_later_are_covered_only_after_attaching_again | edge |
 
-## `TOKEN_FILTER (constant)`
+## `TOKEN_FILTER` `(constant)`
 
 The one shared filter instance.
 

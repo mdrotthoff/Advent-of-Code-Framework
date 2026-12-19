@@ -9,13 +9,22 @@ Source: `src/aoc_framework/users/store.py:64-85`.
 | case | expected | tests | note |
 | ---- | -------- | ----- | ---- |
 | names_importable | every name in `__all__` can be imported from this module | test_the_token_rules_are_unchanged, test_the_account_rules_are_unchanged | boundary |
-| ACCOUNT_KEYS | `("provider", "account_name", "account_id", "wait_limit")`: the account fields of an entry, including the settings | test_recording_an_account_keeps_the_token_in_the_same_entry, test_it_sets_then_replaces_the_limit_keeping_everything_else | boundary |
+
+## `ACCOUNT_KEYS` `(constant)`
+
+The account fields of an entry, including the settings.
+
+Source: `src/aoc_framework/users/store.py:88`.
+
+| case | expected | tests | note |
+| ---- | -------- | ----- | ---- |
+| value | `("provider", "account_name", "account_id", "wait_limit")` | test_recording_an_account_keeps_the_token_in_the_same_entry, test_it_sets_then_replaces_the_limit_keeping_everything_else | boundary |
 
 ## `_AccountsView` (shared by `TokenStore`, `AccountStore`)
 
 The combined file and the shared lock; `__init__`, `__repr__`, `directory`, `path` and `locked`.
 
-Source: `src/aoc_framework/users/store.py:91-428`.
+Source: `src/aoc_framework/users/store.py:91-123`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -28,7 +37,7 @@ Source: `src/aoc_framework/users/store.py:91-428`.
 
 Account fields and the wait limit are cut off an entry; a replaced record keeps the old `wait_limit` unless it brings its own; an entry that does not exist gets an empty token.
 
-Source: `src/aoc_framework/users/store.py:126-428`, `src/aoc_framework/users/store.py:126-428`.
+Source: `src/aoc_framework/users/store.py:126-128`, `src/aoc_framework/users/store.py:242-251`, `src/aoc_framework/users/store.py:254-257`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -50,8 +59,6 @@ Source: `src/aoc_framework/users/store.py:174-180`.
 | sorted_names | several users | sorted names | test_add_and_read_back_tokens | edge |
 | redaction | a token is read | it is registered with `TOKEN_FILTER` | test_tokens_are_registered_with_the_redaction_filter_when_read | edge |
 | token_only_entry | an entry with only a token | no recorded account | test_a_token_only_entry_has_no_recorded_account | edge |
-| old_files | a folder with only the old files | the first read migrates them | test_the_first_read_migrates_a_folder_that_has_only_the_old_files | edge |
-| damaged | a damaged file | every operation stops; the file is never rewritten | test_a_damaged_token_file_stops_every_operation_and_is_never_rewritten, test_a_damaged_file_is_left_exactly_as_it_was | error |
 
 ## `TokenStore.token_for(name)`
 
@@ -74,12 +81,11 @@ Source: docstring of `TokenStore.add`, `src/aoc_framework/users/store.py:139-160
 | ---- | ----- | -------- | ------- | ----- | ---- |
 | with_token | a new valid name and a token | registered | one write; the token is registered for redaction | test_add_and_read_back_tokens, test_tokens_are_registered_with_the_redaction_filter_when_added | happy |
 | without_token | an empty token | registered without a token | one write | test_a_user_can_be_registered_without_a_token | edge |
+| empty_token_not_masked | an empty token | the redaction filter is not asked to register it | one write | test_adding_a_user_without_a_token_registers_nothing_for_redaction | edge |
 | empty_tokens_exempt | several users without a token | all registered | one write each | test_empty_tokens_are_exempt_from_the_uniqueness_rule | edge |
-| valid_names | any valid name | accepted unchanged, also after a round trip | one write | test_valid_names_are_accepted_and_returned_unchanged, test_every_valid_name_round_trips_through_the_store | edge |
-| invalid_name | a name that is not allowed | raises `InvalidUserNameError` with the allowed form; nothing is touched | none | test_invalid_names_are_rejected_with_the_allowed_form, test_every_invalid_name_is_rejected_without_touching_the_filesystem, test_an_invalid_name_touches_nothing, test_upper_case_names_are_never_converted | error |
+| dependency_validate_name_propagates | a name that is not allowed | raises `InvalidUserNameError` with the allowed form; nothing is touched | none | test_invalid_names_are_rejected_with_the_allowed_form, test_every_invalid_name_is_rejected_without_touching_the_filesystem, test_an_invalid_name_touches_nothing, test_upper_case_names_are_never_converted | error |
 | existing_name | the name exists | raises `UserExistsError` | nothing is written | test_adding_an_existing_name_is_refused | error |
-| token_held | another user holds the token | raises `DuplicateTokenError` | nothing is written | test_a_token_already_registered_under_another_name_is_refused | error |
-| concurrent | several processes add | no update is lost; modes stay owner-only | the lock serialises | test_concurrent_processes_lose_no_updates, test_modes_stay_owner_only_across_repeated_updates | edge |
+| dependency_require_unused_token_propagates | another user holds the token | raises `DuplicateTokenError` | nothing is written | test_a_token_already_registered_under_another_name_is_refused | error |
 
 ## `TokenStore.replace(name, token)`
 
@@ -93,10 +99,10 @@ Source: docstring of `TokenStore.replace`, `src/aoc_framework/users/store.py:198
 | keeps_account | a recorded account and wait limit | they stay | one write | test_replacing_the_token_keeps_the_account_and_the_wait_limit | edge |
 | tokenless | a user without a token | gets the token | one write | test_replace_can_give_a_tokenless_user_a_token | edge |
 | same_token | the same token for the same user | allowed | one write | test_replace_keeping_the_same_token_for_the_same_user_is_allowed | boundary |
-| empty_token | an empty token | raises `ValueError` | none | test_replace_with_an_empty_token_is_a_programming_error | error |
+| empty_token | an empty token | raises `ValueError` with the message "token must not be empty; use refresh_token to obtain one" | none | test_replace_with_an_empty_token_is_a_programming_error | error |
 | unknown | not registered | raises `UnknownUserError` | none | test_unknown_names_list_the_known_ones | error |
-| held | another user holds the token | raises `DuplicateTokenError` | nothing changes | test_replace_refuses_a_token_held_by_another_user, test_a_token_held_by_another_user_is_refused_without_changing_anything | error |
-| invalid_name | an invalid name | raises `InvalidUserNameError` | none | test_an_invalid_name_is_rejected_before_any_file_is_touched | error |
+| dependency_require_unused_token_propagates | another user holds the token | raises `DuplicateTokenError` | nothing changes | test_replace_refuses_a_token_held_by_another_user, test_a_token_held_by_another_user_is_refused_without_changing_anything | error |
+| dependency_validate_name_propagates | an invalid name | raises `InvalidUserNameError` | none | test_an_invalid_name_is_rejected_before_any_file_is_touched | error |
 
 ## `TokenStore.check_available(name, token)`
 
@@ -107,7 +113,7 @@ Source: docstring of `TokenStore.check_available`, `src/aoc_framework/users/stor
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
 | available | own, empty or unused token | returns | test_own_empty_and_unused_tokens_are_available | happy |
-| held | another user holds it | raises `DuplicateTokenError` | test_the_token_rules_are_unchanged | error |
+| dependency_require_unused_token_propagates | another user holds it | raises `DuplicateTokenError` | test_the_token_rules_are_unchanged | error |
 | missing_file | no file yet | fine, and nothing is created | test_check_available_on_a_missing_file_is_fine | boundary |
 
 ## `TokenStore.remove(name)`
@@ -146,9 +152,9 @@ Source: docstring of `AccountStore.set`, `src/aoc_framework/users/store.py:374-4
 | first_record | a new name | stored | one write | test_the_first_record_for_a_user_is_stored | happy |
 | replaces | an existing record | replaced | one write | test_set_replaces_an_existing_record | edge |
 | no_token_stored | any | the record stores no token | none | test_recording_an_account_stores_no_token | edge |
-| held_elsewhere | another name holds the account | raises `AccountAlreadyRegisteredError` | nothing is written | test_setting_an_account_that_another_name_holds_is_refused | error |
-| invalid_record | a malformed record | raises `ValueError` | nothing is written | test_setting_an_invalid_record_is_a_programming_error, test_the_strict_rules_for_the_account_fields_still_apply | error |
-| invalid_name | an invalid name | raises `InvalidUserNameError` | nothing is touched | test_an_invalid_record_or_name_changes_nothing | error |
+| dependency_require_free_account_propagates | another name holds the account | raises `AccountAlreadyRegisteredError` | nothing is written | test_setting_an_account_that_another_name_holds_is_refused | error |
+| invalid_record | a malformed record | raises `ValueError` with the message "invalid account record for `<name>`" (name shown with `repr`) | nothing is written | test_setting_an_invalid_record_is_a_programming_error, test_the_strict_rules_for_the_account_fields_still_apply | error |
+| dependency_validate_name_propagates | an invalid name | raises `InvalidUserNameError` | nothing is touched | test_an_invalid_record_or_name_changes_nothing | error |
 
 ## `AccountStore.set_wait_limit(name, seconds)`
 

@@ -1,14 +1,38 @@
 # `src/aoc_framework/users/accounts.py`
 
-## `FILENAME, FORMAT, TOP_LEVEL_KEYS, LEGACY_FILES (constants)`
+## `FILENAME` `(constant)`
 
 The file name `accounts.json`, the format number `1`, the two top-level keys and the names of the two old files used in a damaged-file message.
 
-Source: `src/aoc_framework/users/accounts.py:47-50`.
+Source: `src/aoc_framework/users/accounts.py:47`.
 
 | case | expected | tests | note |
 | ---- | -------- | ----- | ---- |
-| values | `FILENAME` is `accounts.json`, `FORMAT` is `1`, `TOP_LEVEL_KEYS` is `{"format", "accounts"}`, `LEGACY_FILES` is `tokens.json and users.json` | test_the_content_is_the_wrapper_sorted_and_indented, test_a_damaged_old_token_file_stops_the_migration_and_creates_nothing | boundary |
+| value | `accounts.json` | test_the_content_is_the_wrapper_sorted_and_indented, test_a_damaged_old_token_file_stops_the_migration_and_creates_nothing | boundary |
+
+## `FORMAT` `(constant)`
+
+Source: `src/aoc_framework/users/accounts.py:48`.
+
+| case | expected | tests | note |
+| ---- | -------- | ----- | ---- |
+| value | `1` | test_the_content_is_the_wrapper_sorted_and_indented, test_a_damaged_old_token_file_stops_the_migration_and_creates_nothing | boundary |
+
+## `TOP_LEVEL_KEYS` `(constant)`
+
+Source: `src/aoc_framework/users/accounts.py:49`.
+
+| case | expected | tests | note |
+| ---- | -------- | ----- | ---- |
+| value | `{"format", "accounts"}` | test_the_content_is_the_wrapper_sorted_and_indented, test_a_damaged_old_token_file_stops_the_migration_and_creates_nothing | boundary |
+
+## `LEGACY_FILES` `(constant)`
+
+Source: `src/aoc_framework/users/accounts.py:50`.
+
+| case | expected | tests | note |
+| ---- | -------- | ----- | ---- |
+| value | `tokens.json and users.json`, used in a damaged-file message | test_the_content_is_the_wrapper_sorted_and_indented, test_a_damaged_old_token_file_stops_the_migration_and_creates_nothing | boundary |
 
 ## `is_verified(entry)`
 
@@ -114,12 +138,11 @@ Source: docstring of `AccountsFile.read`, `src/aoc_framework/users/accounts.py:1
 | only_accounts | only `users.json` | `{}` | an empty combined file is created | test_only_the_account_file_gives_an_empty_combined_file | edge |
 | second_read | already migrated | the same entries | nothing changes | test_a_second_read_changes_nothing | edge |
 | combined_wins | the combined file and different old files | the combined file's entries | the old files are ignored | test_an_existing_combined_file_wins_over_different_old_files, test_later_reads_ignore_changes_to_the_old_files | edge |
-| damaged_old_tokens | a damaged `tokens.json` | raises `DamagedTokenFileError` | no combined file is created | test_a_damaged_old_token_file_stops_the_migration_and_creates_nothing | error |
-| damaged_old_accounts | a damaged `users.json` | raises `DamagedTokenFileError` | no combined file is created | test_a_damaged_old_account_file_stops_the_migration_and_creates_nothing | error |
-| old_entries_share_an_account | two old entries hold one account | raises `DamagedTokenFileError` naming `tokens.json and users.json` (from `_require_combinable`) | no combined file is created | test_two_old_entries_holding_one_account_stop_the_migration | error |
-| read_back_differs | the written file reads back different | the old entries are served and one warning is logged naming `accounts.json` and no value | the new file is removed | test_a_read_back_that_differs_removes_the_new_file_and_uses_the_old_ones | error |
-| lock_busy | the lock is held by another | the old entries are served; the next read migrates | none | test_a_busy_lock_uses_the_old_files_and_the_next_read_migrates | edge |
-| folder_unwritable | the folder cannot be written | the old entries are served and one warning is logged | no file is created | test_an_unwritable_folder_uses_the_old_files_and_warns_once | error |
+| dependency_legacy_read_propagates | a damaged `tokens.json` or `users.json` | raises `DamagedTokenFileError` | no combined file is created | test_a_damaged_old_token_file_stops_the_migration_and_creates_nothing, test_a_damaged_old_account_file_stops_the_migration_and_creates_nothing | error |
+| dependency_require_combinable_converted | two old entries hold one account | raises `DamagedTokenFileError` naming `tokens.json and users.json` (from `_require_combinable`) | no combined file is created | test_two_old_entries_holding_one_account_stop_the_migration | error |
+| dependency_read_back_swallowed | the written file reads back different | the old entries are served and one warning is logged naming `accounts.json` and no value | the new file is removed | test_a_read_back_that_differs_removes_the_new_file_and_uses_the_old_ones | error |
+| dependency_lock_swallowed | the lock is held by another | the old entries are served; the next read migrates | none | test_a_busy_lock_uses_the_old_files_and_the_next_read_migrates | edge |
+| dependency_write_swallowed | the folder cannot be written | the old entries are served and one warning is logged | no file is created | test_an_unwritable_folder_uses_the_old_files_and_warns_once | error |
 | first_reads_at_once | two first reads at the same time | each returns the entries | one complete file is left | test_two_first_reads_at_once_leave_one_complete_file | edge |
 | other_program_migrated | another program creates the file while this one waits | the existing file is read | no second migration | test_a_file_made_by_another_program_meanwhile_is_read_not_migrated | edge |
 
@@ -136,11 +159,26 @@ Source: `AccountsFile._document`, `src/aoc_framework/users/accounts.py:205-207`;
 | failed_replace | the replace fails | the error propagates | the old file is kept; no temporary file is left | test_a_failed_replace_keeps_the_old_file_and_leaves_no_temporary_file | error |
 | failed_first_write | the first write fails | the error propagates | no file is left | test_a_failed_first_write_leaves_no_file | error |
 
-## `AccountsFile._validate(raw)`
+## `module level` (boundaries of the file)
+
+Only this module and `legacy.py` name the stored files; only this module reads the old files.
+
+Source: guard tests of feature 004.
+
+| case | given | expected | tests | note |
+| ---- | ----- | -------- | ----- | ---- |
+| file_names_in_two_modules | the framework source | the stored file names appear only in the two owning modules | test_the_stored_file_names_appear_only_in_the_two_owning_modules, test_the_scanner_sees_a_string_in_code_but_not_in_a_docstring | boundary |
+| only_one_reader | the framework source | only the combined-file module reads the old files | test_only_the_combined_file_module_reads_the_old_files | boundary |
+| readers_never_write | `legacy.py` | no write call | test_the_old_file_readers_never_write | boundary |
+| no_ambient_user | the framework source | no code uses an ambient user | test_no_code_uses_an_ambient_user | boundary |
+
+## Shared helpers (private)
+
+### `AccountsFile._validate(raw)`
 
 Private; called by `JsonStore.read` with the decoded document. Checks the top-level keys, the format number and every entry, and keeps unknown keys.
 
-Source: `src/aoc_framework/users/accounts.py:264-280`; `_check_entry` and `_require_unique` are folded into the rows.
+Source: `src/aoc_framework/users/accounts.py:276-296`; `_check_entry` and `_require_unique` are folded into the rows.
 
 | case | raw | expected | tests | note |
 | ---- | --- | -------- | ----- | ---- |
@@ -156,16 +194,3 @@ Source: `src/aoc_framework/users/accounts.py:264-280`; `_check_entry` and `_requ
 | duplicate_token | two entries with the same non-empty token | raises `DamagedTokenFileError` | test_a_damaged_file_is_reported_by_name_without_contents | error |
 | duplicate_account | two entries with the same account id | raises `DamagedTokenFileError` | test_a_damaged_file_is_reported_by_name_without_contents | error |
 | empty_tokens_allowed | two entries with an empty token | accepted | test_two_entries_without_a_token_do_not_conflict | boundary |
-
-## `module level` (boundaries of the file)
-
-Only this module and `legacy.py` name the stored files; only this module reads the old files.
-
-Source: guard tests of feature 004.
-
-| case | given | expected | tests | note |
-| ---- | ----- | -------- | ----- | ---- |
-| file_names_in_two_modules | the framework source | the stored file names appear only in the two owning modules | test_the_stored_file_names_appear_only_in_the_two_owning_modules, test_the_scanner_sees_a_string_in_code_but_not_in_a_docstring | boundary |
-| only_one_reader | the framework source | only the combined-file module reads the old files | test_only_the_combined_file_module_reads_the_old_files | boundary |
-| readers_never_write | `legacy.py` | no write call | test_the_old_file_readers_never_write | boundary |
-| no_ambient_user | the framework source | no code uses an ambient user | test_no_code_uses_an_ambient_user | boundary |

@@ -1,36 +1,107 @@
 # `src/aoc_framework/users/plain_browser.py`
 
-## Constants `(constant)`
+## `SESSION_COOKIE` `(constant)`
 
-Source: `src/aoc_framework/users/plain_browser.py:43-59`.
-
-| case | expected | tests | note |
-| ---- | -------- | ----- | ---- |
-| SESSION_COOKIE | `session`: the only cookie name that can be asked for | test_only_the_session_cookie_can_be_asked_for | boundary |
-| COOKIE_FILE | `cookies.sqlite` | test_the_cookie_is_read_from_the_profile_it_created | boundary |
-| COOKIE_HOSTS | `adventofcode.com` and `.adventofcode.com` | test_both_host_spellings_are_accepted | boundary |
-| COOKIE_QUERY | one fixed statement that selects only the `value` of the newest matching cookie | test_cookies_of_other_names_and_other_sites_are_never_returned, test_the_most_recently_used_session_cookie_wins | boundary |
-| DEFAULT_GRACE_SECONDS | `60.0` seconds for the owner to close the window | test_the_wait_is_bounded_and_the_profile_is_kept_owner_only | boundary |
-| TERMINATE_WAIT_SECONDS | `3.0` seconds for Firefox to close before the owner is asked | test_the_owner_is_asked_only_after_the_quick_wait_fails | boundary |
-| START_FAILURE_SECONDS | `2.0`: an exit sooner than this is a failed start | test_an_exit_just_inside_the_start_window_counts_as_a_start_failure, test_an_exit_at_the_start_window_limit_is_a_closed_window | boundary |
-| START_LOG | `firefox-start.log`, kept inside the profile | test_the_start_log_is_given_to_firefox_and_deleted_with_the_profile | boundary |
-| CLOSE_POLL_SECONDS | `1.0` second between exit checks | test_the_wait_is_bounded_and_the_profile_is_kept_owner_only | boundary |
-| SQLITE_TIMEOUT_SECONDS | `0.5` second for the database connection | test_the_cookie_database_is_opened_with_the_half_second_timeout | boundary |
-| PROFILE_PREFIX, SNAPSHOT_PREFIX | the folder-name prefixes `aoc-firefox-` and `aoc-cookies-` | test_each_session_gets_its_own_profile, test_the_snapshot_is_private | boundary |
-
-## `Popen` (type)
-
-The type of a function that starts a process. No behavior of its own.
+Source: `src/aoc_framework/users/plain_browser.py:43`.
 
 | case | expected | tests | note |
 | ---- | -------- | ----- | ---- |
-| alias_only | No behavior to document: a type alias | test_get_starts_firefox_with_a_new_owner_only_profile | boundary |
+| value | `session`: the only cookie name that can be asked for | test_only_the_session_cookie_can_be_asked_for | boundary |
+
+## `COOKIE_FILE` `(constant)`
+
+Source: `src/aoc_framework/users/plain_browser.py:44`.
+
+| case | expected | tests | note |
+| ---- | -------- | ----- | ---- |
+| value | `cookies.sqlite` | test_the_cookie_is_read_from_the_profile_it_created | boundary |
+
+## `COOKIE_HOSTS` `(constant)`
+
+Source: `src/aoc_framework/users/plain_browser.py:45`.
+
+| case | expected | tests | note |
+| ---- | -------- | ----- | ---- |
+| value | `adventofcode.com` and `.adventofcode.com` | test_both_host_spellings_are_accepted | boundary |
+
+## `COOKIE_QUERY` `(constant)`
+
+Source: `src/aoc_framework/users/plain_browser.py:55-59`.
+
+| case | expected | tests | note |
+| ---- | -------- | ----- | ---- |
+| value | one fixed statement that selects only the `value` of the newest matching cookie | test_cookies_of_other_names_and_other_sites_are_never_returned, test_the_most_recently_used_session_cookie_wins | boundary |
+
+## `DEFAULT_GRACE_SECONDS` `(constant)`
+
+Source: `src/aoc_framework/users/plain_browser.py:46`.
+
+| case | expected | tests | note |
+| ---- | -------- | ----- | ---- |
+| value | `60.0` seconds for the owner to close the window | test_the_wait_is_bounded_and_the_profile_is_kept_owner_only | boundary |
+
+## `TERMINATE_WAIT_SECONDS` `(constant)`
+
+Source: `src/aoc_framework/users/plain_browser.py:47`.
+
+| case | expected | tests | note |
+| ---- | -------- | ----- | ---- |
+| value | `3.0` seconds for Firefox to close before the owner is asked | test_the_owner_is_asked_only_after_the_quick_wait_fails | boundary |
+
+## `START_FAILURE_SECONDS` `(constant)`
+
+Source: `src/aoc_framework/users/plain_browser.py:48`.
+
+| case | expected | tests | note |
+| ---- | -------- | ----- | ---- |
+| value | `2.0`: an exit sooner than this is a failed start | test_an_exit_just_inside_the_start_window_counts_as_a_start_failure, test_an_exit_at_the_start_window_limit_is_a_closed_window | boundary |
+
+## `START_LOG` `(constant)`
+
+Source: `src/aoc_framework/users/plain_browser.py:49`.
+
+| case | expected | tests | note |
+| ---- | -------- | ----- | ---- |
+| value | `firefox-start.log`, kept inside the profile | test_the_start_log_is_given_to_firefox_and_deleted_with_the_profile | boundary |
+
+## `CLOSE_POLL_SECONDS` `(constant)`
+
+Source: `src/aoc_framework/users/plain_browser.py:50`.
+
+| case | expected | tests | note |
+| ---- | -------- | ----- | ---- |
+| value | `1.0` second between exit checks | test_the_wait_is_bounded_and_the_profile_is_kept_owner_only | boundary |
+
+## `SQLITE_TIMEOUT_SECONDS` `(constant)`
+
+Source: `src/aoc_framework/users/plain_browser.py:51`.
+
+| case | expected | tests | note |
+| ---- | -------- | ----- | ---- |
+| value | `0.5` second for the database connection | test_the_cookie_database_is_opened_with_the_half_second_timeout | boundary |
+
+## `PROFILE_PREFIX` `(constant)`
+
+Source: `src/aoc_framework/users/plain_browser.py:52`.
+
+| case | expected | tests | note |
+| ---- | -------- | ----- | ---- |
+| value | the folder-name prefixes `aoc-firefox-` and `aoc-cookies-` | test_each_session_gets_its_own_profile, test_the_snapshot_is_private | boundary |
+
+## `SNAPSHOT_PREFIX` `(constant)`
+
+Source: `src/aoc_framework/users/plain_browser.py:53`.
+
+| case | expected | tests | note |
+| ---- | -------- | ----- | ---- |
+| value | the folder-name prefixes `aoc-firefox-` and `aoc-cookies-` | test_each_session_gets_its_own_profile, test_the_snapshot_is_private | boundary |
+
 
 ## `read_session_cookie(profile)`
 
 Reads the Advent of Code session cookie from a copy of the profile's cookie file (and its write-ahead log); the profile itself is only read. The private `_query_cookie` is folded in.
 
-Source: docstring of `read_session_cookie`, `src/aoc_framework/users/plain_browser.py:64-94`.
+Source: docstring of `read_session_cookie`, `src/aoc_framework/users/plain_browser.py:64-107`.
 
 | case | given | expected | effects | tests | note |
 | ---- | ----- | -------- | ------- | ----- | ---- |
@@ -72,7 +143,7 @@ Source: docstring of `choose_profile_parent`, `src/aoc_framework/users/plain_bro
 | other_firefox | any other program | `None` | test_another_firefox_uses_the_default_temporary_folder, test_an_ordinary_program_ignores_an_installed_snap | edge |
 | default_home | `home` is omitted | the current user's home is used | test_home_and_temp_are_throwaway_folders_in_these_tests | boundary |
 
-## `PlainFirefoxSession.__init__(...)`
+## `PlainFirefoxSession.__init__(firefox, parent, grace_seconds, terminate_wait_seconds, popen, sleep, monotonic, start_failure_seconds)`
 
 Remembers how to start Firefox; nothing is started.
 
@@ -130,11 +201,11 @@ Source: docstring of `PlainFirefoxSession.quit`, `src/aoc_framework/users/plain_
 | real_process | a real process signs in | the cookie is read and the profile is removed | folder removed | test_a_real_process_signs_in_and_the_profile_is_removed, test_a_locked_database_is_read_and_the_window_is_closed_by_the_tool | happy |
 | real_exit | a real process exits unsigned | the window counts as gone | none | test_a_real_process_that_exits_without_signing_in_is_gone | error |
 
-## `plain_firefox_factory(...)`
+## `plain_firefox_factory(firefox, profile_parent, grace_seconds, terminate_wait_seconds, popen, sleep, which, monotonic, start_failure_seconds)`
 
 Prepares a plain Firefox sign-in; the default `driver_factory`. The private `_default_parent` is folded in.
 
-Source: docstring of `plain_firefox_factory` and `_default_parent`, `src/aoc_framework/users/plain_browser.py:332-391`.
+Source: docstring of `plain_firefox_factory` and `_default_parent`, `src/aoc_framework/users/plain_browser.py:332-383`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |

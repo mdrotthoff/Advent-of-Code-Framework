@@ -19,14 +19,25 @@ Source: docstring of `plan_registration`, feature 004, FR-005 to FR-011; `src/ao
 | verified_holder_of_unregistered_account | a verified entry for another account holds the token | `github` / `octocat` / `1001` | that token | `Refuse` with a `DuplicateTokenError` | none | test_a_verified_entry_holding_the_token_of_an_unregistered_account_is_refused | error |
 | derived_name_used_by_unverified | an unverified entry named `github-octocat` holds another token | `github` / `octocat` / `1001` | a new token | `Refuse` with a `NameInUseError` whose text names `github-octocat` (no suffix is tried) | none | test_a_derived_name_used_by_an_unverified_entry_is_refused_without_a_suffix | error |
 | derived_name_used_by_other_account | a verified entry `github-octocat` for account `9999` | `github` / `octocat` / `1001` | a new token | `Create(name="github-octocat-1001")` | none | test_a_different_verified_account_holding_the_name_gives_the_suffixed_name | edge |
-| unusable_provider | none | provider `unknown` or `mastodon` | any | `Refuse` with a `NameNotDerivableError` (checked first) | none | test_an_unusable_provider_is_refused | error |
+| dependency_derive_name_propagates | none | provider `unknown` or `mastodon` | any | `Refuse` with a `NameNotDerivableError` (checked first) | none | test_an_unusable_provider_is_refused | error |
 | empty_token_is_never_held | two entries with empty tokens | `github` / `octocat` / `1001` | empty | `Create(name="github-octocat")` | none | test_an_empty_token_is_never_held_by_anyone | boundary |
 | tokenless_entries_do_not_conflict | two entries with empty tokens | `github` / `octocat` / `1001` | a new token | `Create(name="github-octocat")` | none | test_two_entries_without_a_token_do_not_conflict_with_a_new_token | edge |
 | input_is_not_changed | an unverified and a verified entry | `github` / `octocat` / `1001` | the unverified entry's token | the entries equal their deep copy afterwards | none | test_the_decision_never_changes_its_input | edge |
 | never_acts_on_a_missing_entry | up to 4 unverified entries, any provider | `octocat` / `1001` | a new token or one held | `Create` names a free name; `Adopt` names an existing entry and a free or equal new name; `ReplaceToken` and `RecordAccount` name an existing entry; `Refuse` otherwise | none | test_a_plan_never_overwrites_an_unrelated_entry_or_acts_on_a_missing_one | edge |
-| outcome_values | the `Outcome` enum | any | any | its members are `CREATED`, `TOKEN_REPLACED` and `ADOPTED` | none | test_outcomes_have_the_documented_values | boundary |
-| plan_applied_create | a plan `Create` applied by the account book | any | any | one new entry is written | one atomic write of `accounts.json` | test_create_writes_one_new_entry | edge |
-| plan_applied_replace | a plan `ReplaceToken` applied | any | any | only the token and the account details change | one atomic write | test_replace_token_changes_only_the_token_and_the_account_details | edge |
-| plan_applied_adopt | a plan `Adopt` applied | any | any | the entry is renamed and the account recorded | one atomic write | test_adopt_renames_the_entry_and_records_the_account | edge |
-| plan_applied_record | a plan `RecordAccount` applied | any | any | the name is kept and the account recorded | one atomic write | test_record_account_keeps_the_name | edge |
-| plan_applied_refuse | a plan `Refuse` applied | any | any | the error is raised | the file is byte for byte as before | test_a_refusal_leaves_the_file_byte_for_byte | error |
+
+## Plan and result classes
+
+`Create`, `ReplaceToken`, `Adopt`, `RecordAccount` and `Refuse` are the plans `plan_registration` returns; `Registration` is the result of `sign_in` and `enter_token`, `AlignResult` of `align_user_name`; `Outcome` names what a registration did.
+
+Source: `src/aoc_framework/users/registration.py:35-109`.
+
+| case | given | expected | tests | note |
+| ---- | ----- | -------- | ----- | ---- |
+| create_plan | a new account | `Create(name)` holds the name the entry gets | test_a_new_account_is_created_under_its_derived_name | happy |
+| replace_token_plan | a registered account | `ReplaceToken(name)` holds the entry's own name | test_a_registered_account_gets_its_token_replaced_under_its_own_name | happy |
+| adopt_plan | an unverified entry holds the token | `Adopt(old_name, new_name)` holds both names | test_an_unverified_entry_holding_the_token_is_adopted_and_renamed | happy |
+| record_account_plan | an unverified entry has the right name | `RecordAccount(name)` holds that name | test_an_unverified_entry_already_named_as_derived_only_records_the_account | happy |
+| refuse_plan | a conflict | `Refuse(error)` holds the error to raise | test_a_registered_account_whose_token_is_held_by_another_entry_is_refused | error |
+| registration_result | a registered account | `Registration(name, account, outcome)`, with no token field and no token in its text | test_the_result_and_the_book_never_show_the_token | boundary |
+| align_result | an entry renamed or already matching | `AlignResult(old, new, changed)`, with `changed` true only for a rename | test_align_renames_in_one_write, test_a_name_that_already_matches_writes_nothing | edge |
+| outcome_values | the `Outcome` enum | its members are `CREATED`, `TOKEN_REPLACED` and `ADOPTED` | test_outcomes_have_the_documented_values | boundary |

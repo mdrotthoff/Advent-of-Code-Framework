@@ -1,18 +1,78 @@
 # `src/aoc_framework/users/store_core.py`
 
-## `TOKENS_FILENAME, ACCOUNTS_FILENAME, LOCK_FILENAME, MAX_NAME_LENGTH, NAME_PATTERN, ACCOUNT_ID_PATTERN, PROVIDERS, RECORD_FIELDS, OPTIONAL_RECORD_FIELDS, DEFAULT_LOCK_TIMEOUT, DEFAULT_POLL_INTERVAL (constants)`
+## `TOKENS_FILENAME` `(constant)`
 
 The shared names and limits of the user stores.
 
-Source: `src/aoc_framework/users/store_core.py:39-49`.
+Source: `src/aoc_framework/users/store_core.py:39`.
 
 | case | expected | tests | note |
 | ---- | -------- | ----- | ---- |
-| file_names | `tokens.json`, `users.json` and the lock file `.tokens.lock` | test_the_lock_file_is_owner_only, test_a_damaged_old_token_file_stops_the_migration_and_creates_nothing | boundary |
-| name_rule | names are 1 to 32 characters matching `[a-z][a-z0-9_-]{0,31}` | test_valid_names_are_accepted_and_returned_unchanged | boundary |
-| account_id_rule | an account id is ASCII digits only | test_check_record_rejects_anything_that_is_not_a_well_formed_record | boundary |
-| providers | `github`, `google`, `twitter`, `reddit`, `unknown` | test_check_record_rejects_anything_that_is_not_a_well_formed_record | boundary |
-| lock_defaults | the lock waits 5.0 seconds and polls every 0.05 seconds | test_the_default_lock_settings_wait_five_seconds | boundary |
+| value | `tokens.json` | test_the_lock_file_is_owner_only, test_a_damaged_old_token_file_stops_the_migration_and_creates_nothing | boundary |
+
+## `ACCOUNTS_FILENAME` `(constant)`
+
+Source: `src/aoc_framework/users/store_core.py:40`.
+
+| case | expected | tests | note |
+| ---- | -------- | ----- | ---- |
+| value | `users.json` | test_the_lock_file_is_owner_only, test_a_damaged_old_token_file_stops_the_migration_and_creates_nothing | boundary |
+
+## `LOCK_FILENAME` `(constant)`
+
+Source: `src/aoc_framework/users/store_core.py:41`.
+
+| case | expected | tests | note |
+| ---- | -------- | ----- | ---- |
+| value | the lock file `.tokens.lock` | test_the_lock_file_is_owner_only, test_a_damaged_old_token_file_stops_the_migration_and_creates_nothing | boundary |
+
+## `MAX_NAME_LENGTH` `(constant)`
+
+Source: `src/aoc_framework/users/store_core.py:42`.
+
+| case | expected | tests | note |
+| ---- | -------- | ----- | ---- |
+| value | `32` | test_valid_names_are_accepted_and_returned_unchanged | boundary |
+
+## `NAME_PATTERN` `(constant)`
+
+Source: `src/aoc_framework/users/store_core.py:43`.
+
+| case | expected | tests | note |
+| ---- | -------- | ----- | ---- |
+| value | names match `[a-z][a-z0-9_-]{0,31}` | test_valid_names_are_accepted_and_returned_unchanged | boundary |
+
+## `ACCOUNT_ID_PATTERN` `(constant)`
+
+Source: `src/aoc_framework/users/store_core.py:44`.
+
+| case | expected | tests | note |
+| ---- | -------- | ----- | ---- |
+| value | an account id is ASCII digits only | test_check_record_rejects_anything_that_is_not_a_well_formed_record | boundary |
+
+## `PROVIDERS` `(constant)`
+
+Source: `src/aoc_framework/users/store_core.py:45`.
+
+| case | expected | tests | note |
+| ---- | -------- | ----- | ---- |
+| value | `github`, `google`, `twitter`, `reddit`, `unknown` | test_check_record_rejects_anything_that_is_not_a_well_formed_record | boundary |
+
+## `DEFAULT_LOCK_TIMEOUT` `(constant)`
+
+Source: `src/aoc_framework/users/store_core.py:48`.
+
+| case | expected | tests | note |
+| ---- | -------- | ----- | ---- |
+| value | the lock waits 5.0 seconds | test_the_default_lock_settings_wait_five_seconds | boundary |
+
+## `DEFAULT_POLL_INTERVAL` `(constant)`
+
+Source: `src/aoc_framework/users/store_core.py:49`.
+
+| case | expected | tests | note |
+| ---- | -------- | ----- | ---- |
+| value | the lock polls every 0.05 seconds | test_the_default_lock_settings_wait_five_seconds | boundary |
 
 ## `validate_name(name)`
 
@@ -85,16 +145,6 @@ Source: docstring of `JsonStore.__repr__`, `src/aoc_framework/users/store_core.p
 | ---- | -------- | ----- | ---- |
 | path_only | `<ClassName>(path='<path>')` without any content | test_repr_never_shows_the_contents | happy |
 
-## `JsonStore._validate(raw)`
-
-Private; the hook a subclass overrides. The default returns the decoded object unchanged.
-
-Source: docstring of `JsonStore._validate`, `src/aoc_framework/users/store_core.py:227-239`.
-
-| case | raw | expected | tests | note |
-| ---- | --- | -------- | ----- | ---- |
-| default | any decoded object | the same object | test_written_json_is_valid_json | happy |
-
 ## `JsonStore.read()`
 
 Reads the file; a missing file reads as empty and a damaged file is reported by path and left untouched.
@@ -110,17 +160,6 @@ Source: docstring of `JsonStore.read`, `src/aoc_framework/users/store_core.py:16
 | directory_instead_of_file | a directory at the path | raises `DamagedTokenFileError` (the `OSError` is wrapped) | none | test_a_directory_in_place_of_the_file_counts_as_damaged | error |
 | not_utf8 | bytes that are not UTF-8 | raises `DamagedTokenFileError` (the `UnicodeDecodeError` is wrapped) | none | test_a_file_that_is_not_utf8_is_damaged | error |
 | valid_object | a JSON object | the validated contents | none | test_the_document_hook_changes_what_is_written_and_read_back | happy |
-
-## `JsonStore._document(data)`
-
-Private; what is written for `data`. The default is `data` itself; a subclass overrides it to wrap the entries.
-
-Source: docstring of `JsonStore._document`, `src/aoc_framework/users/store_core.py:219-225`.
-
-| case | data | expected | tests | note |
-| ---- | ---- | -------- | ----- | ---- |
-| default | any mapping | the same mapping | test_written_json_is_valid_json | happy |
-| overridden | a subclass that wraps the entries in a format number | the wrapper is written and read back | test_the_document_hook_changes_what_is_written_and_read_back | edge |
 
 ## `JsonStore.write(data)`
 
@@ -183,3 +222,26 @@ Source: module docstring.
 | case | expected | tests | note |
 | ---- | -------- | ----- | ---- |
 | same_objects | each re-exported name is the same object in `store` and `store_core` and is in `store.__all__` | test_store_re_exports_the_shared_helpers_as_the_same_objects | boundary |
+
+## Shared helpers (private)
+
+### `JsonStore._validate(raw)`
+
+Private; the hook a subclass overrides. The default returns the decoded object unchanged.
+
+Source: docstring of `JsonStore._validate`, `src/aoc_framework/users/store_core.py:227-239`.
+
+| case | raw | expected | tests | note |
+| ---- | --- | -------- | ----- | ---- |
+| default | any decoded object | the same object | test_written_json_is_valid_json | happy |
+
+### `JsonStore._document(data)`
+
+Private; what is written for `data`. The default is `data` itself; a subclass overrides it to wrap the entries.
+
+Source: docstring of `JsonStore._document`, `src/aoc_framework/users/store_core.py:219-225`.
+
+| case | data | expected | tests | note |
+| ---- | ---- | -------- | ----- | ---- |
+| default | any mapping | the same mapping | test_written_json_is_valid_json | happy |
+| overridden | a subclass that wraps the entries in a format number | the wrapper is written and read back | test_the_document_hook_changes_what_is_written_and_read_back | edge |

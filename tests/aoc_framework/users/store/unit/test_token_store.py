@@ -25,6 +25,8 @@ from aoc_framework.users.store import TokenStore
 if TYPE_CHECKING:
     from pathlib import Path
 
+    from pytest_mock import MockerFixture
+
 FIRST = "aaaa1111bbbb2222"
 SECOND = "cccc3333dddd4444"
 
@@ -287,6 +289,22 @@ def test_tokens_are_registered_with_the_redaction_filter_when_added(
         )
         TOKEN_FILTER.filter(record)
         assert token not in record.getMessage()
+
+
+@pytest.mark.unit
+def test_adding_a_user_without_a_token_registers_nothing_for_redaction(
+    tmp_path: Path, mocker: MockerFixture
+) -> None:
+    """Show that adding a user with an empty token does not touch the filter."""
+    # Arrange
+    store = make_store(tmp_path)
+    register = mocker.spy(TOKEN_FILTER, "register")
+
+    # Act
+    store.add(name="alex", token="")
+
+    # Assert
+    register.assert_not_called()
 
 
 @pytest.mark.unit

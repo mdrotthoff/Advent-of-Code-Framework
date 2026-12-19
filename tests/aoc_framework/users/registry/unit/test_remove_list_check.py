@@ -4,6 +4,7 @@ from __future__ import annotations
 
 # Standard libraries
 import json
+import shutil
 from typing import TYPE_CHECKING
 
 # Third-party packages
@@ -340,3 +341,25 @@ def test_check_token_needs_a_known_user_with_a_token(
 
     assert fake_owner_of.calls == []
     assert TokenStore(directory=configured_data_dir).names() == ["alex"]
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("kind", ["missing", "plain_file"])
+def test_purge_data_skips_an_account_folder_that_is_missing_or_not_a_directory(
+    configured_data_dir: Path, kind: str
+) -> None:
+    """Show that purging an unusable account folder removes the user and no more."""
+    # Arrange
+    two_users_with_data(directory=configured_data_dir)
+    folder = configured_data_dir / "123456"
+    shutil.rmtree(folder)
+    if kind == "plain_file":
+        folder.write_text("not a folder", encoding="utf-8")
+
+    # Act
+    remove_user(name="alex", purge_data=True)
+
+    # Assert
+    assert [item.name for item in list_users()] == ["sam"]
+    assert (configured_data_dir / "777" / "2025_01_input.txt").exists()
+    assert folder.exists() is (kind == "plain_file")
