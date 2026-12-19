@@ -2,30 +2,141 @@
 
 A read-only audit of the whole git history before anything is published. It is run from the project root by the owner only, never from CI or a background job. It reads every commit that every branch, tag and remote-tracking reference of the clone reaches (and `HEAD`) through two streamed git commands and reports four kinds of finding: token-like text, secret-bearing path, puzzle material and private term. A finding is a commit, a kind and a path, never the text that matched. Findings the owner reviewed are listed, each with a reason and a ceiling, in the data file `tools/history_audit.toml`; every other finding, every accepted entry over its ceiling and every stale entry fails the run. The script never writes to the repository, never fetches, and never reads the working tree except the data file. It uses the standard library and `tools.session_snapshot` only. Exit status: 0 clean, 1 findings or git/repository problems, 2 a bad argument or data file.
 
-## `TOKEN`, `SECRET`, `PUZZLE`, `PRIVATE`, `KINDS`, `PATH_KINDS` `(constant)`
+## `KINDS` `(constant)`
 
-Source: `tools/history_audit.py:39-44`.
-
-| case | expected | tests | note |
-| ---- | -------- | ----- | ---- |
-| kinds | the four kind names in report order: token-like text, secret-bearing path, puzzle material, private term | test_findings_are_listed_sorted_with_counts_and_exit_one | boundary |
-| PATH_KINDS | secret-bearing path and puzzle material are the kinds of a path alone | test_a_secret_path_and_puzzle_path_are_findings_even_without_added_lines | boundary |
-
-## `DEFAULT_DATA`, `STAGED`, `FRAMEWORK_SOURCE`, `SECRET_FOLDERS`, `SECRET_FILES`, `PUZZLE_NAMES`, `HTML_FREE_FOLDERS`, `WILDCARDS`, `PROBE_PATHS`, `PINS`, `DIFF_FLAGS`, `RECORD_START`, `REF_FORMAT`, `ESCAPES`, `UNQUOTE` `(constant)`
-
-Source: `tools/history_audit.py:45-101`.
+Source: `tools/history_audit.py:43`.
 
 | case | expected | tests | note |
 | ---- | -------- | ----- | ---- |
-| DEFAULT_DATA | the default data file is `tools/history_audit.toml` | test_the_data_file_inside_the_repository_may_hold_the_private_terms | boundary |
-| STAGED | the staged changes are one more commit named `STAGED` | test_the_staged_mode_audits_the_commit_about_to_be_made | boundary |
-| FRAMEWORK_SOURCE | a private term under `src/aoc_framework/` is never accepted | test_a_private_term_under_the_framework_source_is_never_accepted | boundary |
-| SECRET_FOLDERS, SECRET_FILES | the data and local folders and the account files are places where a credential is kept | test_a_secret_bearing_path_is_recognised | boundary |
-| PUZZLE_NAMES, HTML_FREE_FOLDERS | names of puzzle inputs and html files outside `docs`, `tests`, `specs` are puzzle material | test_puzzle_material_is_recognised_by_its_path | boundary |
-| WILDCARDS, PROBE_PATHS | a pattern that matches a probe path would accept every path and is refused | test_path_patterns_follow_full_match_semantics | boundary |
-| PINS, DIFF_FLAGS | the host's git configuration cannot change the shape of the diff | test_the_hostile_configuration_is_really_read_by_plain_git, test_the_audit_asks_for_the_isolated_configuration | boundary |
-| RECORD_START, REF_FORMAT | the record and reference formats of the streamed commands | test_the_parser_agrees_with_git_on_generated_histories, test_ref_records_are_split_with_multiline_contents | boundary |
-| ESCAPES, UNQUOTE | how quoted and unprintable path characters are written and read | test_unusual_characters_in_a_path_are_escaped, test_an_octal_escape_in_a_quoted_name_is_decoded | boundary |
+| value | the four kind names in report order: token-like text, secret-bearing path, puzzle material, private term | test_findings_are_listed_sorted_with_counts_and_exit_one | boundary |
+
+## `PATH_KINDS` `(constant)`
+
+Source: `tools/history_audit.py:44`.
+
+| case | expected | tests | note |
+| ---- | -------- | ----- | ---- |
+| value | secret-bearing path and puzzle material are the kinds of a path alone | test_a_secret_path_and_puzzle_path_are_findings_even_without_added_lines | boundary |
+
+## `DEFAULT_DATA` `(constant)`
+
+Source: `tools/history_audit.py:45`.
+
+| case | expected | tests | note |
+| ---- | -------- | ----- | ---- |
+| value | the default data file is `tools/history_audit.toml` | test_the_data_file_inside_the_repository_may_hold_the_private_terms | boundary |
+
+## `STAGED` `(constant)`
+
+Source: `tools/history_audit.py:46`.
+
+| case | expected | tests | note |
+| ---- | -------- | ----- | ---- |
+| value | the staged changes are one more commit named `STAGED` | test_the_staged_mode_audits_the_commit_about_to_be_made | boundary |
+
+## `FRAMEWORK_SOURCE` `(constant)`
+
+Source: `tools/history_audit.py:47`.
+
+| case | expected | tests | note |
+| ---- | -------- | ----- | ---- |
+| value | a private term under `src/aoc_framework/` is never accepted | test_a_private_term_under_the_framework_source_is_never_accepted | boundary |
+
+## `SECRET_FOLDERS` `(constant)`
+
+Source: `tools/history_audit.py:48`.
+
+| case | expected | tests | note |
+| ---- | -------- | ----- | ---- |
+| value | the data and local folders and the account files are places where a credential is kept | test_a_secret_bearing_path_is_recognised | boundary |
+
+## `SECRET_FILES` `(constant)`
+
+Source: `tools/history_audit.py:49`.
+
+| case | expected | tests | note |
+| ---- | -------- | ----- | ---- |
+| value | the data and local folders and the account files are places where a credential is kept | test_a_secret_bearing_path_is_recognised | boundary |
+
+## `PUZZLE_NAMES` `(constant)`
+
+Source: `tools/history_audit.py:50`.
+
+| case | expected | tests | note |
+| ---- | -------- | ----- | ---- |
+| value | names of puzzle inputs and html files outside `docs`, `tests`, `specs` are puzzle material | test_puzzle_material_is_recognised_by_its_path | boundary |
+
+## `HTML_FREE_FOLDERS` `(constant)`
+
+Source: `tools/history_audit.py:51`.
+
+| case | expected | tests | note |
+| ---- | -------- | ----- | ---- |
+| value | names of puzzle inputs and html files outside `docs`, `tests`, `specs` are puzzle material | test_puzzle_material_is_recognised_by_its_path | boundary |
+
+## `WILDCARDS` `(constant)`
+
+Source: `tools/history_audit.py:52`.
+
+| case | expected | tests | note |
+| ---- | -------- | ----- | ---- |
+| value | a pattern that matches a probe path would accept every path and is refused | test_path_patterns_follow_full_match_semantics | boundary |
+
+## `PROBE_PATHS` `(constant)`
+
+Source: `tools/history_audit.py:53-65`.
+
+| case | expected | tests | note |
+| ---- | -------- | ----- | ---- |
+| value | a pattern that matches a probe path would accept every path and is refused | test_path_patterns_follow_full_match_semantics | boundary |
+
+## `PINS` `(constant)`
+
+Source: `tools/history_audit.py:68-79`.
+
+| case | expected | tests | note |
+| ---- | -------- | ----- | ---- |
+| value | the host's git configuration cannot change the shape of the diff | test_the_hostile_configuration_is_really_read_by_plain_git, test_the_audit_asks_for_the_isolated_configuration | boundary |
+
+## `DIFF_FLAGS` `(constant)`
+
+Source: `tools/history_audit.py:80-89`.
+
+| case | expected | tests | note |
+| ---- | -------- | ----- | ---- |
+| value | the host's git configuration cannot change the shape of the diff | test_the_hostile_configuration_is_really_read_by_plain_git, test_the_audit_asks_for_the_isolated_configuration | boundary |
+
+## `RECORD_START` `(constant)`
+
+Source: `tools/history_audit.py:90`.
+
+| case | expected | tests | note |
+| ---- | -------- | ----- | ---- |
+| value | the record and reference formats of the streamed commands | test_the_parser_agrees_with_git_on_generated_histories, test_ref_records_are_split_with_multiline_contents | boundary |
+
+## `REF_FORMAT` `(constant)`
+
+Source: `tools/history_audit.py:91`.
+
+| case | expected | tests | note |
+| ---- | -------- | ----- | ---- |
+| value | the record and reference formats of the streamed commands | test_the_parser_agrees_with_git_on_generated_histories, test_ref_records_are_split_with_multiline_contents | boundary |
+
+## `ESCAPES` `(constant)`
+
+Source: `tools/history_audit.py:92`.
+
+| case | expected | tests | note |
+| ---- | -------- | ----- | ---- |
+| value | how quoted and unprintable path characters are written and read | test_unusual_characters_in_a_path_are_escaped, test_an_octal_escape_in_a_quoted_name_is_decoded | boundary |
+
+## `UNQUOTE` `(constant)`
+
+Source: `tools/history_audit.py:93-101`.
+
+| case | expected | tests | note |
+| ---- | -------- | ----- | ---- |
+| value | how quoted and unprintable path characters are written and read | test_unusual_characters_in_a_path_are_escaped, test_an_octal_escape_in_a_quoted_name_is_decoded | boundary |
 
 ## `AuditError`, `UsageError`, `DataFileError`
 
