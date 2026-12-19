@@ -49,7 +49,11 @@ class LegacyTokens(JsonStore[str]):
 
     # Private methods
     def _validate(self, raw: dict[str, object]) -> dict[str, str]:
-        """Require valid names mapped to string tokens, and mask those tokens."""
+        """Require valid names mapped to string tokens, and mask those tokens.
+
+        Raises:
+            DamagedTokenFileError: If a name is not valid or a token is not a string.
+        """
         tokens: dict[str, str] = {}
         for name, token in raw.items():
             if NAME_PATTERN.fullmatch(name) is None or not isinstance(token, str):
@@ -75,7 +79,11 @@ class LegacyAccounts(JsonStore[AccountRecord]):
 
     # Private methods
     def _validate(self, raw: dict[str, object]) -> dict[str, AccountRecord]:
-        """Require valid names mapped to well-formed account records."""
+        """Require valid names mapped to well-formed account records.
+
+        Raises:
+            DamagedTokenFileError: If a name or a record is not valid.
+        """
         records: dict[str, AccountRecord] = {}
         for name, value in raw.items():
             record = check_record(record=value)

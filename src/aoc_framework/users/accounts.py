@@ -183,7 +183,11 @@ class AccountsFile(JsonStore[Entry]):
 
     # Private methods
     def _check_entry(self, name: str, value: object) -> Entry:
-        """Return one entry if it is well formed, else raise the damaged-file error."""
+        """Return one entry if it is well formed, else raise the damaged-file error.
+
+        Raises:
+            DamagedTokenFileError: If the entry is not well formed.
+        """
         if NAME_PATTERN.fullmatch(name) is None or not isinstance(value, dict):
             raise self._damaged()
         token = value.get("token")
@@ -237,14 +241,22 @@ class AccountsFile(JsonStore[Entry]):
         )
 
     def _require_combinable(self, entries: Mapping[str, Entry]) -> None:
-        """Refuse old files whose merge would not make a valid combined file."""
+        """Refuse old files whose merge would not make a valid combined file.
+
+        Raises:
+            DamagedTokenFileError: If the old files cannot be merged into a valid file.
+        """
         try:
             self._validate(raw=cast("dict[str, object]", self._document(data=entries)))
         except DamagedTokenFileError:
             raise DamagedTokenFileError(path=LEGACY_FILES) from None
 
     def _require_unique(self, entries: Mapping[str, Entry]) -> None:
-        """Refuse a file in which two entries share an account id or a token."""
+        """Refuse a file in which two entries share an account id or a token.
+
+        Raises:
+            DamagedTokenFileError: If two entries share an account id or a token.
+        """
         account_ids: set[str] = set()
         tokens: set[str] = set()
         for entry in entries.values():
@@ -262,7 +274,11 @@ class AccountsFile(JsonStore[Entry]):
         return self._warn_and_use(entries=self._old_entries())
 
     def _validate(self, raw: dict[str, object]) -> dict[str, Entry]:
-        """Check the document and return its entries with unknown keys kept."""
+        """Check the document and return its entries with unknown keys kept.
+
+        Raises:
+            DamagedTokenFileError: If the document or an entry is not valid.
+        """
         format_number = raw.get("format")
         entries = raw.get("accounts")
         if (

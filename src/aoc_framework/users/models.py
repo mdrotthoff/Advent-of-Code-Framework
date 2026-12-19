@@ -255,7 +255,11 @@ class AocUser:
 
     # Private methods
     def _ensure_account(self) -> AccountDetails:
-        """Return the recorded account, verifying and recording it on first use."""
+        """Return the recorded account, verifying and recording it on first use.
+
+        Raises:
+            AccountNotRecordedError: If the verified account cannot be determined.
+        """
         recorded = self.account
         if recorded is not None:
             return recorded

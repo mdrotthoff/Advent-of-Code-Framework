@@ -1,4 +1,6 @@
-"""Errors raised by the page cache (see ``contracts/python-api.md``).
+"""Errors raised by the page cache.
+
+See ``specs/002-page-caching/contracts/python-api.md``.
 
 Every error derives from :class:`CacheError`, which is a
 :class:`~aoc_framework.users.errors.UserError`, so the keyword arguments each error was

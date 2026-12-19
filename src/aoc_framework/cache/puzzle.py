@@ -195,7 +195,7 @@ class CachedPuzzle(Puzzle):
         One authenticated request is made first, so a part solved on the website is
         saved as the account's solved page and its examples are picked up. Parts the
         page does not supply stay as stored. A failed request raises and leaves the
-        stored data as it was; so does a parser that finds nothing.
+        stored data as it was; a parser that fails or finds nothing also leaves it.
 
         Args:
             parser_name: The example parser plugin to use.
@@ -204,6 +204,8 @@ class CachedPuzzle(Puzzle):
             The examples now stored, possibly none.
 
         Raises:
+            PuzzleNotUnlockedError: If the puzzle has not opened (no request is made).
+            PageNotRecognisedError: If the fetched initial page cannot be cleaned.
             AocdError: If the page could not be fetched (aocd's own error).
         """
         self._request_puzzle_page()
@@ -464,7 +466,11 @@ class CachedPuzzle(Puzzle):
         part_one_known: bool,
         sleeper: Callable[[float], None],
     ) -> SubmitResult:
-        """Post an answer, wait out "too soon" replies within the limit, and judge."""
+        """Post an answer, wait out "too soon" replies within the limit, and judge.
+
+        Raises:
+            SubmissionTooSoonError: If a "too soon" wait is beyond the limit.
+        """
         waited = 0.0
         limit: float | None = None
         while True:
