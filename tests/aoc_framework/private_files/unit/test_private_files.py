@@ -315,6 +315,21 @@ def test_private_path_write_text_defaults_to_utf8(tmp_path: Path) -> None:
 
 
 @pytest.mark.unit
+def test_private_path_write_text_treats_an_empty_encoding_and_errors_as_omitted(
+    tmp_path: Path,
+) -> None:
+    """Show that an empty encoding and error handler fall back to the defaults."""
+    # Arrange
+    path = private_path(path=tmp_path / "empty.txt")
+
+    # Act
+    path.write_text("☃", encoding="", errors="")
+
+    # Assert
+    assert path.read_bytes() == "☃".encode()
+
+
+@pytest.mark.unit
 def test_private_path_write_text_honours_encoding_and_errors(tmp_path: Path) -> None:
     """Show that a private path honours the encoding and the error handler."""
     # Arrange

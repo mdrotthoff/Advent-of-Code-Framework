@@ -2,16 +2,109 @@
 
 Bumps the package version and adds the change-log entry in one step. It is run from the project root, in the close-out merge request of a feature, never on the assistant's own initiative. Each feature is one MINOR release (`minor` is the default, `patch` is for a fix-only release, `major` must be named). Without `--apply` it is a dry run: it prints the plan and the new entry and writes nothing. With `--apply` it writes four files all or nothing: `src/aoc_framework/_about.py` (`VERSION`, the one source of the version), `pyproject.toml` (`[project].version`), `CHANGELOG.md` (a new `## [X.Y.Z] - YYYY-MM-DD` entry above the newest) and `uv.lock` (the project's own `version` line, then `uv lock --check --offline`). Each write is atomic and a failing step restores every file already written. It only reads git state; it never commits, tags, pushes or switches branches. It refuses on `main` or a detached head, with uncommitted changes to tracked files, when the three versions disagree (guard V1), when the change log's newest entry is not the current version (guard V2), and when the date is not an ISO date or is before the newest entry. Exit status: 0 success, 1 a refusal or a failure (one line names the problem), 2 a bad argument.
 
-## `ABOUT`, `PROJECT_FILE`, `LOCK_FILE`, `CHANGELOG`, `BUMPS`, `HEADINGS`, `VERSION_TEXT`, `DATE_TEXT`, `ENTRY_HEADING`, `ABOUT_LINE`, `PROJECT_LINE`, `LOCK_NAME_LINE` `(constant)`
+## `ABOUT` `(constant)`
 
-Source: `tools/release.py:51-63`.
+Source: `tools/release.py:51`.
 
 | case | expected | tests | note |
 | ---- | -------- | ----- | ---- |
-| files | the four files are those above | test_apply_edits_exactly_the_four_files | boundary |
-| BUMPS | `major`, `minor`, `patch` | test_each_bump_kind_is_applied | boundary |
-| HEADINGS | the Keep a Changelog headings `Added`, `Changed`, `Deprecated`, `Removed`, `Fixed`, `Security` | test_a_summary_that_breaks_the_layout_is_refused | boundary |
-| patterns | a version is three numbers without leading zeros; a date is `YYYY-MM-DD`; an entry heading is `## [X.Y.Z] - date` | test_a_malformed_entry_heading_is_refused | boundary |
+| value | one of the four files a bump edits | test_apply_edits_exactly_the_four_files | boundary |
+
+## `PROJECT_FILE` `(constant)`
+
+Source: `tools/release.py:52`.
+
+| case | expected | tests | note |
+| ---- | -------- | ----- | ---- |
+| value | one of the four files a bump edits | test_apply_edits_exactly_the_four_files | boundary |
+
+## `LOCK_FILE` `(constant)`
+
+Source: `tools/release.py:53`.
+
+| case | expected | tests | note |
+| ---- | -------- | ----- | ---- |
+| value | one of the four files a bump edits | test_apply_edits_exactly_the_four_files | boundary |
+
+## `CHANGELOG` `(constant)`
+
+Source: `tools/release.py:54`.
+
+| case | expected | tests | note |
+| ---- | -------- | ----- | ---- |
+| value | one of the four files a bump edits | test_apply_edits_exactly_the_four_files | boundary |
+
+## `ABOUT_LINE` `(constant)`
+
+Source: `tools/release.py:61`.
+
+| case | expected | tests | note |
+| ---- | -------- | ----- | ---- |
+| value | matches the line `VERSION = "<x>"` of the about module | test_the_version_is_read_from_the_about_module, test_only_the_version_line_of_the_about_module_changes | boundary |
+
+## `PROJECT_LINE` `(constant)`
+
+Source: `tools/release.py:62`.
+
+| case | expected | tests | note |
+| ---- | -------- | ----- | ---- |
+| value | matches the line `version = "<x>"` of the project table | test_only_the_project_table_version_changes | boundary |
+
+## `LOCK_NAME_LINE` `(constant)`
+
+Source: `tools/release.py:63`.
+
+| case | expected | tests | note |
+| ---- | -------- | ----- | ---- |
+| value | matches the line `name = "<x>"` of a lock-file entry | test_only_the_project_entry_of_the_lock_file_changes | boundary |
+
+## `BUMPS` `(constant)`
+
+Source: `tools/release.py:55`.
+
+| case | expected | tests | note |
+| ---- | -------- | ----- | ---- |
+| value | `major`, `minor`, `patch` | test_each_bump_kind_is_applied | boundary |
+
+## `LOCK_TIMEOUT` `(constant)`
+
+Source: `tools/release.py:56`.
+
+| case | expected | tests | note |
+| ---- | -------- | ----- | ---- |
+| value | `120.0` seconds: a `uv lock --check` still running after that is given up and reported as timed out | test_a_hanging_lock_check_is_reported_as_timed_out | boundary |
+
+## `HEADINGS` `(constant)`
+
+Source: `tools/release.py:57`.
+
+| case | expected | tests | note |
+| ---- | -------- | ----- | ---- |
+| value | the Keep a Changelog headings `Added`, `Changed`, `Deprecated`, `Removed`, `Fixed`, `Security` | test_a_summary_that_breaks_the_layout_is_refused | boundary |
+
+## `VERSION_TEXT` `(constant)`
+
+Source: `tools/release.py:58`.
+
+| case | expected | tests | note |
+| ---- | -------- | ----- | ---- |
+| value | a version is three numbers without leading zeros | test_a_malformed_entry_heading_is_refused | boundary |
+
+## `DATE_TEXT` `(constant)`
+
+Source: `tools/release.py:59`.
+
+| case | expected | tests | note |
+| ---- | -------- | ----- | ---- |
+| value | a date is `YYYY-MM-DD` | test_a_malformed_entry_heading_is_refused | boundary |
+
+## `ENTRY_HEADING` `(constant)`
+
+Source: `tools/release.py:60`.
+
+| case | expected | tests | note |
+| ---- | -------- | ----- | ---- |
+| value | an entry heading is `## [X.Y.Z] - date` | test_a_malformed_entry_heading_is_refused | boundary |
 
 ## `ReleaseError`
 

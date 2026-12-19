@@ -464,6 +464,69 @@ def test_a_private_file_is_never_overwritten(tmp_path: Path) -> None:
 
 
 @pytest.mark.unit
+def test_a_copied_text_file_lands_owner_only_in_a_new_folder(tmp_path: Path) -> None:
+    """Show that a copied text file keeps its text and lands owner only."""
+    # Arrange
+    source = tmp_path / "source.md"
+    source.write_text("plan text", encoding="utf-8")
+    target = tmp_path / "partial" / "plan" / "copy.md"
+    old = os.umask(0)
+
+    # Act
+    try:
+        snap.copy_text_file(source=source, target=target)
+    finally:
+        os.umask(old)
+
+    # Assert
+    assert target.read_text(encoding="utf-8") == "plan text"
+    assert stat.S_IMODE(target.stat().st_mode) == 0o600
+    assert stat.S_IMODE(target.parent.stat().st_mode) == 0o700
+
+
+@pytest.mark.unit
+def test_a_copy_whose_folder_cannot_be_made_raises_and_writes_no_file(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Show that a folder that cannot be made stops the copy before any file."""
+    # Arrange
+    source = tmp_path / "source.md"
+    source.write_text("plan text", encoding="utf-8")
+    target = tmp_path / "partial" / "copy.md"
+
+    def refuse(*, path: Path) -> None:
+        """Fail the way a full or read-only disk does."""
+        message = f"cannot make {path}"
+        raise OSError(message)
+
+    monkeypatch.setattr(snap, "make_private_dir", refuse)
+
+    # Act / Assert
+    with pytest.raises(OSError, match="cannot make"):
+        snap.copy_text_file(source=source, target=target)
+
+    assert not target.exists()
+
+
+@pytest.mark.unit
+def test_a_copy_onto_an_existing_file_raises_and_keeps_that_file(
+    tmp_path: Path,
+) -> None:
+    """Show that a failed private write reaches the caller and keeps the old file."""
+    # Arrange
+    source = tmp_path / "source.md"
+    source.write_text("new text", encoding="utf-8")
+    target = tmp_path / "copy.md"
+    target.write_text("old text", encoding="utf-8")
+
+    # Act / Assert
+    with pytest.raises(FileExistsError):
+        snap.copy_text_file(source=source, target=target)
+
+    assert target.read_text(encoding="utf-8") == "old text"
+
+
+@pytest.mark.unit
 def test_the_latest_marker_is_replaced_atomically(tmp_path: Path) -> None:
     """Show that the latest marker is replaced atomically."""
     # Act

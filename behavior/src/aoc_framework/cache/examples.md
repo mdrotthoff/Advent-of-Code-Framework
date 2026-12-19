@@ -2,24 +2,33 @@
 
 The shared example store: one JSON file per puzzle, shared by every account, holding only example inputs and expected answers for part `a` and part `b`. It never holds page text, an account's real input or answer, a name, an id or a token, and `Example.extra` is not stored. A file that does not have exactly the expected shape counts as missing.
 
-## `VERSION`, `PARTS` `(constant)`
+## `VERSION` `(constant)`
 
-Source: `src/aoc_framework/cache/examples.py:31-32`.
-
-| case | expected | tests | note |
-| ---- | -------- | ----- | ---- |
-| VERSION | `1`: any other version is not trusted | test_a_damaged_file_reads_as_none_with_a_warning_that_quotes_no_content | boundary |
-| PARTS | `("a", "b")`: any other part name is not trusted | test_a_damaged_file_reads_as_none_with_a_warning_that_quotes_no_content | boundary |
-
-## `Entry`, `SharedExamples` (typed dictionaries)
-
-`Entry` holds `input_data` and `answer` (text or `None`); `SharedExamples` holds `version` and `parts`. No behavior of their own.
-
-Source: `src/aoc_framework/cache/examples.py:35-46`.
+Source: `src/aoc_framework/cache/examples.py:31`.
 
 | case | expected | tests | note |
 | ---- | -------- | ----- | ---- |
-| types_only | No behavior to document: typed dictionaries | test_what_is_written_reads_back_identically | boundary |
+| value | `1`: any other version is not trusted | test_a_damaged_file_reads_as_none_with_a_warning_that_quotes_no_content | boundary |
+
+## `PARTS` `(constant)`
+
+Source: `src/aoc_framework/cache/examples.py:32`.
+
+| case | expected | tests | note |
+| ---- | -------- | ----- | ---- |
+| value | `("a", "b")`: any other part name is not trusted | test_a_damaged_file_reads_as_none_with_a_warning_that_quotes_no_content | boundary |
+
+## `Entry`
+
+Source: `src/aoc_framework/cache/examples.py:35-39`.
+
+A typed dictionary for the stored part of one example: `input_data` and `answer` (text or `None`). No behavior of its own; `test_what_is_written_reads_back_identically` shows it round-tripping.
+
+## `SharedExamples`
+
+Source: `src/aoc_framework/cache/examples.py:42-46`.
+
+A typed dictionary for the shared examples file: `version` and `parts`. No behavior of its own; the readers and writers in this file give its rules.
 
 ## `empty_examples()`
 
@@ -43,7 +52,7 @@ Source: docstring of `read_shared_examples`, `src/aoc_framework/cache/examples.p
 | missing_file | no file | `None` | no warning | test_a_missing_file_reads_as_none_without_a_warning | boundary |
 | damaged_file | a file that is not JSON, not UTF-8, or has a wrong shape (version not 1 or not an int, no parts, parts not an object, an unknown part, a part not a list, an entry without text input, an answer that is neither text nor `None`, or no answer) | `None` | a warning that names the file and quotes no content | test_a_damaged_file_reads_as_none_with_a_warning_that_quotes_no_content | error |
 | damaged_is_rebuilt | a damaged shared file and a later fetch | the file is rebuilt | file rewritten | test_a_damaged_shared_file_is_rebuilt | edge |
-| unreadable_file | a file that exists but cannot be read (`OSError`) | `None` with the same warning | none | test_a_file_that_cannot_be_read_reads_as_none_with_a_warning | error |
+| dependency_read_unreadable_is_none | a file that exists but cannot be read (`OSError`) | `None` with the same warning, no error | none | test_a_file_that_cannot_be_read_reads_as_none_with_a_warning | error |
 
 ## `from_examples(examples)`
 
@@ -53,7 +62,11 @@ Source: docstring of `from_examples`, `src/aoc_framework/cache/examples.py:103-1
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
-| split_by_part | examples with `answer_a`, `answer_b`, both and neither | the entries are split as above and `extra` is dropped | test_from_examples_splits_by_part_drops_extra_and_keeps_answerless_under_a | happy |
+| answer_a_only | an example with only `answer_a` | one entry under `a`, none under `b` | test_from_examples_splits_by_part_drops_extra_and_keeps_answerless_under_a | happy |
+| answer_b_only | an example with only `answer_b` | one entry under `b`, none under `a` | test_from_examples_splits_by_part_drops_extra_and_keeps_answerless_under_a | happy |
+| both_answers | an example with both answers | one entry under each part, with the matching answer | test_from_examples_splits_by_part_drops_extra_and_keeps_answerless_under_a | happy |
+| no_answer | an example with neither answer | one entry under `a` with a null answer, none under `b` | test_from_examples_splits_by_part_drops_extra_and_keeps_answerless_under_a | edge |
+| extra_dropped | an example with `extra` | `extra` is not stored | test_from_examples_splits_by_part_drops_extra_and_keeps_answerless_under_a | boundary |
 | none_given | an empty list | no part is present | test_from_no_examples_supplies_no_part | boundary |
 
 ## `merge_parts(stored, extracted)` and `replace_parts(stored, extracted)`
@@ -89,21 +102,6 @@ Source: docstring of `write_shared_examples`, `src/aoc_framework/cache/examples.
 | ---- | ----- | -------- | ------- | ----- | ---- |
 | private_sorted_file | data | a private file with sorted keys, a final newline and private folders | file and folders written | test_write_makes_a_private_sorted_file_with_a_newline_and_private_folders | happy |
 | round_trip | written data | reads back identically | none | test_what_is_written_reads_back_identically | edge |
-| failed_write | the write fails | the old file stays | none | test_a_failed_write_leaves_the_old_file | error |
+| dependency_write_private_atomic_propagates | the write fails | the error propagates and the old file stays, with no temporary file | none | test_a_failed_write_leaves_the_old_file | error |
+| dependency_ensure_private_tree_propagates | the folders cannot be made private | the `OSError` propagates and no file is written | none | test_a_folder_that_cannot_be_made_private_raises_and_writes_nothing | error |
 | two_threads | two threads write one file | one valid file is left | file written | test_two_threads_writing_one_file_leave_one_valid_file | edge |
-
-## Sharing between accounts (module level)
-
-How the store behaves when accounts of one owner use it through `CachedPuzzle`.
-
-Source: `src/aoc_framework/cache/examples.py:1-11`.
-
-| case | given | expected | effects | tests | note |
-| ---- | ----- | -------- | ------- | ----- | ---- |
-| first_writes_second_reuses | two accounts, one puzzle | the first writes the file, the second reuses it | one file | test_the_first_account_writes_the_file_and_the_second_reuses_it | happy |
-| part_two_later | part one stored, part two found later | part two is added, part one stays as stored | file rewritten | test_part_two_is_added_later_and_part_one_stays_as_stored | edge |
-| both_parts_stored | both parts stored | no page is read and no parser runs | none | test_with_both_parts_stored_no_page_is_read_and_no_parser_runs | edge |
-| later_differs | a later extraction differs | nothing changes | none | test_a_later_differing_extraction_changes_nothing | edge |
-| no_own_solved_page | an account has no solved page of its own | it never reparses for part two | none | test_an_account_without_its_own_solved_page_never_reparses_for_part_two | edge |
-| no_examples | the parser finds no example | nothing is written | none | test_no_example_data_writes_nothing | boundary |
-| nothing_private | any use | nothing account-specific reaches the shared folders | none | test_nothing_account_specific_reaches_the_shared_folders | boundary |

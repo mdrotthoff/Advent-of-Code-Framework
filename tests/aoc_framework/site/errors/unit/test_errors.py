@@ -193,6 +193,12 @@ def test_the_request_error_exposes_status_and_reason() -> None:
         (timedelta(minutes=1, seconds=30), "1 min 30 s"),
         (timedelta(hours=2, minutes=5), "2 h 05 min 00 s"),
         (timedelta(days=3, hours=4, minutes=5, seconds=6), "3 d 04 h 05 min 06 s"),
+        (timedelta(seconds=59), "59 s"),
+        (timedelta(seconds=60), "1 min 00 s"),
+        (timedelta(seconds=3599), "59 min 59 s"),
+        (timedelta(seconds=3600), "1 h 00 min 00 s"),
+        (timedelta(seconds=86399), "23 h 59 min 59 s"),
+        (timedelta(seconds=86400), "1 d 00 h 00 min 00 s"),
     ],
 )
 def test_the_remaining_time_is_shown_in_its_largest_units(

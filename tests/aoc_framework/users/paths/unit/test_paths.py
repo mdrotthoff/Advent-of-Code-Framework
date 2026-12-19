@@ -221,6 +221,18 @@ def test_an_empty_or_blank_variable_is_ignored(
 
 
 @pytest.mark.unit
+def test_a_variable_with_spaces_around_the_folder_is_stripped(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Show that spaces around the variable's folder are ignored."""
+    # Act
+    monkeypatch.setenv(VARIABLE, f"  {tmp_path / 'chosen'}\t ")
+
+    # Assert
+    assert resolve_data_dir() == tmp_path / "chosen"
+
+
+@pytest.mark.unit
 @pytest.mark.usefixtures("no_data_folder")
 def test_with_nothing_chosen_the_error_is_lazy_and_creates_nothing(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
@@ -619,6 +631,50 @@ def test_configure_aocd_refuses_a_leaf_that_turns_out_to_be_a_symlink(
         source="argument",
         reason=NOT_A_DIRECTORY,
     )
+
+
+@pytest.mark.unit
+def test_a_folder_that_cannot_be_tightened_raises_and_redirects_nothing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Show that a failed tightening raises and redirects nothing."""
+    # Arrange
+    target = tmp_path / "data"
+    target.mkdir()
+    monkeypatch.delenv("AOCD_DIR", raising=False)
+
+    def refused(path: Path) -> Path:
+        message = f"cannot tighten {path}"
+        raise PermissionError(message)
+
+    monkeypatch.setattr(paths, "ensure_private_dir", refused)
+
+    # Act / Assert
+    with pytest.raises(PermissionError, match="cannot tighten"):
+        configure_aocd(data_dir=target)
+    assert "AOCD_DIR" not in os.environ
+
+
+@pytest.mark.unit
+def test_parents_that_cannot_be_made_private_raise_and_leave_no_folder(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Show that failing parents raise and the folder itself is never made."""
+    # Arrange
+    target = tmp_path / "one" / "aoc-data"
+    monkeypatch.delenv("AOCD_DIR", raising=False)
+
+    def refused(root: Path, path: Path) -> Path:
+        message = f"cannot make {path} private under {root}"
+        raise PermissionError(message)
+
+    monkeypatch.setattr(paths, "ensure_private_tree", refused)
+
+    # Act / Assert
+    with pytest.raises(PermissionError, match="cannot make"):
+        configure_aocd(data_dir=target)
+    assert not target.exists()
+    assert "AOCD_DIR" not in os.environ
 
 
 @pytest.mark.unit

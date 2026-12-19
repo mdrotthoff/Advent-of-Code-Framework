@@ -2,16 +2,37 @@
 
 Checks the project's package registry before a version is published. It is run by the manual `publish` job (and `registry_probe`) of the pipeline, never on its own. It fails closed: any answer that cannot be trusted refuses the upload. It writes no file and uses the standard library only. No credential, header or repository address (which carries a token in CI) is ever printed; an error is reported by its status code or class name only. Exit status: 0 allowed, 1 refused or not checkable (one line names the reason), 2 a bad argument.
 
-## `TIMEOUT`, `MAX_PAGES`, `PER_PAGE`, `ALTERNATIVE_TOKEN` `(constant)`
+## `TIMEOUT` `(constant)`
 
-Source: `tools/registry_check.py:46-49`.
+Source: `tools/registry_check.py:46`.
 
 | case | expected | tests | note |
 | ---- | -------- | ----- | ---- |
-| TIMEOUT | a request or git call is given up after 20 seconds | test_a_server_that_never_answers_is_given_up_on, test_a_hung_git_is_stopped_by_the_timeout | boundary |
-| MAX_PAGES | at most 20 pages are followed | test_too_many_pages_cannot_be_checked | boundary |
-| PER_PAGE | 100 entries are asked for per page | test_the_next_page_is_followed_with_100_per_page | boundary |
-| ALTERNATIVE_TOKEN | the variable `REGISTRY_CHECK_TOKEN` names an alternative credential | test_the_alternative_token_wins_and_is_sent_as_private_token | boundary |
+| value | a request or git call is given up after 20 seconds | test_a_server_that_never_answers_is_given_up_on, test_a_hung_git_is_stopped_by_the_timeout | boundary |
+
+## `MAX_PAGES` `(constant)`
+
+Source: `tools/registry_check.py:47`.
+
+| case | expected | tests | note |
+| ---- | -------- | ----- | ---- |
+| value | at most 20 pages are followed | test_too_many_pages_cannot_be_checked | boundary |
+
+## `PER_PAGE` `(constant)`
+
+Source: `tools/registry_check.py:48`.
+
+| case | expected | tests | note |
+| ---- | -------- | ----- | ---- |
+| value | 100 entries are asked for per page | test_the_next_page_is_followed_with_100_per_page | boundary |
+
+## `ALTERNATIVE_TOKEN` `(constant)`
+
+Source: `tools/registry_check.py:49`.
+
+| case | expected | tests | note |
+| ---- | -------- | ----- | ---- |
+| value | the variable `REGISTRY_CHECK_TOKEN` names an alternative credential | test_the_alternative_token_wins_and_is_sent_as_private_token | boundary |
 
 ## `CheckError`
 

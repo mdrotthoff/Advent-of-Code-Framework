@@ -269,3 +269,90 @@ def test_the_repair_module_is_the_one_that_holds_the_names() -> None:
     # Act / Assert
     assert repair.repair_settings is repair_settings
     assert RepairReport.__module__ == "aoc_framework.site.repair"
+
+
+@pytest.mark.unit
+def test_a_repair_logs_one_info_record_naming_the_actions_and_a_dry_run_logs_none(
+    folder: Path, caplog: pytest.LogCaptureFixture
+) -> None:
+    """Show that a repair logs one INFO record and a dry run or a good file none."""
+    # Arrange
+    (folder / "config.json").write_bytes(DAMAGED)
+    caplog.set_level(logging.INFO, logger=repair.logger.name)
+
+    # Act
+    repair_settings(dry_run=True)
+    after_dry_run = list(caplog.records)
+    report = repair_settings(dry_run=False)
+    after_repair = list(caplog.records)
+    repair_settings(dry_run=False)  # now a good file
+
+    # Assert
+    shown = ", ".join(f"{action.kind} {action.subject}" for action in report.actions)
+    assert after_dry_run == []
+    assert [(r.levelno, r.getMessage()) for r in after_repair] == [
+        (logging.INFO, f"repaired config.json: {shown}")
+    ]
+    assert len(caplog.records) == 1
+
+
+@pytest.mark.unit
+def test_a_folder_that_cannot_be_made_private_stops_the_repair_before_the_lock(
+    folder: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Show that a failure to make the folder private reaches the caller."""
+    # Arrange
+    (folder / "config.json").write_bytes(DAMAGED)
+
+    def refuse(**_kwargs: object) -> None:
+        message = "read-only folder"
+        raise OSError(message)
+
+    monkeypatch.setattr(repair, "ensure_private_dir", refuse)
+
+    # Act / Assert
+    with pytest.raises(OSError, match="read-only folder"):
+        repair_settings(dry_run=False)
+
+    assert (folder / "config.json").read_bytes() == DAMAGED
+    assert names(folder) == ["config.json"]
+
+
+@pytest.mark.unit
+def test_a_failed_directory_sync_of_the_backup_reaches_the_caller(
+    folder: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Show that a failure to sync the backup's folder is raised, not hidden."""
+    # Arrange
+    (folder / "config.json").write_bytes(DAMAGED)
+
+    def refuse(**_kwargs: object) -> None:
+        message = "sync failed"
+        raise OSError(message)
+
+    monkeypatch.setattr(repair, "fsync_directory", refuse)
+
+    # Act / Assert
+    with pytest.raises(OSError, match="sync failed"):
+        repair_settings(dry_run=False)
+
+
+@pytest.mark.unit
+def test_a_failed_reload_after_the_repair_reaches_the_caller(
+    folder: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Show that a failure to reload the settings is raised after the repair."""
+    # Arrange
+    (folder / "config.json").write_bytes(DAMAGED)
+
+    def refuse() -> None:
+        message = "reload failed"
+        raise RuntimeError(message)
+
+    monkeypatch.setattr(settings, "reload_settings", refuse)
+
+    # Act / Assert
+    with pytest.raises(RuntimeError, match="reload failed"):
+        repair_settings(dry_run=False)
+
+    assert (folder / "config.json").read_bytes() != DAMAGED

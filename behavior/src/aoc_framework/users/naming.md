@@ -1,6 +1,6 @@
 # `src/aoc_framework/users/naming.py`
 
-## `SUPPORTED_PROVIDERS (constant)`
+## `SUPPORTED_PROVIDERS` `(constant)`
 
 The providers a local name can be derived for: the known providers without `unknown`.
 
@@ -9,6 +9,36 @@ Source: `src/aoc_framework/users/naming.py:20`.
 | case | expected | tests | note |
 | ---- | -------- | ----- | ---- |
 | value | `PROVIDERS - {"unknown"}`: `github`, `google`, `twitter`, `reddit` | test_an_unsupported_provider_raises_name_not_derivable | boundary |
+
+## `GENERIC_SLUG` `(constant)`
+
+The name part used when the account name folds to nothing.
+
+Source: `src/aoc_framework/users/naming.py:21`.
+
+| case | expected | tests | note |
+| ---- | -------- | ----- | ---- |
+| value | `"account"` (the name then always takes the digit suffix) | test_an_empty_slug_becomes_account_and_always_takes_a_suffix | boundary |
+
+## `FIRST_SUFFIX_DIGITS` `(constant)`
+
+How many trailing digits of the account id the first suffix has.
+
+Source: `src/aoc_framework/users/naming.py:22`.
+
+| case | expected | tests | note |
+| ---- | -------- | ----- | ---- |
+| value | `4` | test_a_taken_name_gets_the_last_four_digits_of_the_account_id | boundary |
+
+## `NON_NAME_RUN` `(constant)`
+
+The runs of characters that become one hyphen when an account name is folded.
+
+Source: `src/aoc_framework/users/naming.py:23`.
+
+| case | expected | tests | note |
+| ---- | -------- | ----- | ---- |
+| value | a run of anything but `a-z` and `0-9` | test_derive_name_folds_the_account_name | boundary |
 
 ## `derive_name(details, taken)`
 

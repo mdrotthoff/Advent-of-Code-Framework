@@ -1,5 +1,55 @@
 # `src/aoc_framework/users/browser.py`
 
+## `SNAP_ROOT` `(constant)`
+
+The folder below which a snap package's programs live.
+
+Source: `src/aoc_framework/users/browser.py:21`.
+
+| case | expected | tests | note |
+| ---- | -------- | ----- | ---- |
+| value | `Path("/snap")` | test_the_snap_defaults_are_used_when_no_folders_are_given | boundary |
+
+## `SNAPD` `(constant)`
+
+The snap launcher that `/snap/bin/<program>` links resolve to.
+
+Source: `src/aoc_framework/users/browser.py:22`.
+
+| case | expected | tests | note |
+| ---- | -------- | ----- | ---- |
+| value | `Path("/usr/lib/snapd/snapd")` | test_the_snap_defaults_are_used_when_no_folders_are_given | boundary |
+
+## `SNAP_FIREFOX_BINARY` `(constant)`
+
+The binary of the snap-packaged Firefox, used to tell that a launcher script starts it.
+
+Source: `src/aoc_framework/users/browser.py:23`.
+
+| case | expected | tests | note |
+| ---- | -------- | ----- | ---- |
+| value | `Path("/snap/firefox/current/usr/lib/firefox/firefox")` | test_a_launcher_script_on_the_path_puts_the_profile_in_the_snap_folder | boundary |
+
+## `LAUNCHER_HEADER` `(constant)`
+
+The first bytes of a launcher (shell) script.
+
+Source: `src/aoc_framework/users/browser.py:24`.
+
+| case | expected | tests | note |
+| ---- | -------- | ----- | ---- |
+| value | `b"#!"` | test_a_shell_script_is_a_launcher_script | boundary |
+
+## `START_FAILURE_LIMIT` `(constant)`
+
+The default longest summary of a start failure.
+
+Source: `src/aoc_framework/users/browser.py:25`.
+
+| case | expected | tests | note |
+| ---- | -------- | ----- | ---- |
+| value | `200` characters | test_the_summary_is_always_one_short_line | boundary |
+
 ## `BrowserGoneError.__init__(message)`
 
 The error a driver session raises when its browser window is gone.

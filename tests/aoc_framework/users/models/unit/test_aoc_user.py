@@ -10,10 +10,13 @@ from typing import TYPE_CHECKING
 import pytest
 
 # Local application
+from aoc_framework.cache.errors import InvalidPuzzleDateError
 from aoc_framework.cache.puzzle import CachedPuzzle
 from aoc_framework.users._aocd import Puzzle
 from aoc_framework.users.errors import (
+    AccountAlreadyRegisteredError,
     AccountNotRecordedError,
+    DamagedTokenFileError,
     ExpiredTokenError,
     VerificationUnavailableError,
 )
@@ -255,3 +258,63 @@ def test_expired_error_names_the_user_and_masks_the_token(
     assert "alex" in str(error)
     assert "...cdef" in str(error)
     assert TOKEN not in str(error)
+
+
+@pytest.mark.unit
+def test_a_puzzle_of_an_invalid_date_raises_after_the_account_is_recorded(
+    configured_data_dir: Path, fake_owner_of: OwnerFake
+) -> None:
+    """Show that building the puzzle fails on a bad date once the account is known."""
+    # Arrange
+    fake_owner_of.owners[TOKEN] = OWNER
+    user, accounts = make_user(directory=configured_data_dir, owner_of=fake_owner_of)
+
+    # Act / Assert
+    with pytest.raises(InvalidPuzzleDateError):
+        user.puzzle(year=1999, day=1)
+
+    assert accounts.get(name="alex") is not None
+
+
+@pytest.mark.unit
+def test_an_account_held_by_another_user_stops_the_puzzle_and_records_nothing(
+    configured_data_dir: Path, fake_owner_of: OwnerFake
+) -> None:
+    """Show that an account held by another local user stops the first puzzle."""
+    # Arrange
+    fake_owner_of.owners[TOKEN] = OWNER
+    user, accounts = make_user(directory=configured_data_dir, owner_of=fake_owner_of)
+    accounts.record_verified(
+        name="sam",
+        record={
+            "provider": "github",
+            "account_name": "octocat",
+            "account_id": "123456",
+        },
+    )
+
+    # Act / Assert
+    with pytest.raises(AccountAlreadyRegisteredError):
+        user.puzzle(year=2025, day=1)
+
+    assert accounts.get(name="alex") is None
+    assert not (configured_data_dir / "123456" / "2025").exists()
+
+
+@pytest.mark.unit
+def test_a_damaged_accounts_file_stops_the_account_and_the_data_folder(
+    configured_data_dir: Path, fake_owner_of: OwnerFake
+) -> None:
+    """Show that a damaged accounts file reaches the caller and is left alone."""
+    # Arrange
+    user, _accounts = make_user(directory=configured_data_dir, owner_of=fake_owner_of)
+    path = configured_data_dir / "accounts.json"
+    path.write_bytes(b"{broken")
+
+    # Act / Assert
+    with pytest.raises(DamagedTokenFileError):
+        user.account  # the property read is the call under test
+    with pytest.raises(DamagedTokenFileError):
+        user.data_dir  # the property read is the call under test
+
+    assert path.read_bytes() == b"{broken"

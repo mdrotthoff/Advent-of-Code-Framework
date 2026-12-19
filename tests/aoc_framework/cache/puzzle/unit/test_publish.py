@@ -10,6 +10,7 @@ from typing import TYPE_CHECKING
 import pytest
 
 # Local application
+from aoc_framework.cache import puzzle as puzzle_module
 from aoc_framework.cache.errors import PageNotRecognisedError
 from aoc_framework.cache.pages import clean_initial_page
 from aoc_framework.private_files import PrivatePath
@@ -197,3 +198,21 @@ def test_the_raw_page_never_reaches_a_shared_path(
     assert not any(account_a.display_name in text for text in shared)
     staged = [text for path, text in written if path == puzzle.prose0_path]
     assert staged  # the raw page was written, but only to the private staging path
+
+
+@pytest.mark.unit
+def test_a_failed_shared_write_raises_and_keeps_the_staging_file(
+    puzzle: CachedPuzzle, mocker: MockerFixture
+) -> None:
+    """Show that a failed write of the shared page reaches the caller."""
+    # Arrange
+    mocker.patch.object(
+        puzzle_module, "write_private_atomic", side_effect=OSError("disk full")
+    )
+
+    # Act / Assert
+    with pytest.raises(OSError, match="disk full"):
+        puzzle._request_puzzle_page()
+
+    assert not shared_page(puzzle).exists()
+    assert puzzle.prose0_path.is_file()

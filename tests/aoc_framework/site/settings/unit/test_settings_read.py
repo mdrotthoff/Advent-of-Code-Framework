@@ -15,6 +15,7 @@ from hypothesis import given
 from hypothesis import strategies as st
 
 # Local application
+from aoc_framework.site import settings as settings_module
 from aoc_framework.site.identity import DEFAULT_CONTACT_EMAIL
 from aoc_framework.site.settings import (
     CONFIG_FILENAME,
@@ -26,6 +27,9 @@ from aoc_framework.site.settings import (
     reset_settings_cache,
     wait_limit_for,
 )
+from aoc_framework.users import paths
+from aoc_framework.users.errors import DataFolderNotFoundError
+from aoc_framework.users.store import LOCK_FILENAME, LockSettings, exclusive_lock
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -381,3 +385,43 @@ def test_creating_the_defaults_never_writes_over_a_file_that_appeared_meanwhile(
 
     # Assert
     assert path.read_text(encoding="utf-8") == "created by another program\n"
+
+
+@pytest.mark.unit
+def test_a_held_lock_while_creating_the_defaults_warns_and_uses_them(
+    configured_data_dir: Path,
+    caplog: pytest.LogCaptureFixture,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Show that a lock that cannot be taken while creating the defaults is no error."""
+    # Arrange
+    short = LockSettings(timeout=0.05, poll_interval=0.01)
+    monkeypatch.setattr(settings_module, "LOCK_SETTINGS", short)
+    held = exclusive_lock(path=configured_data_dir / LOCK_FILENAME, settings=short)
+
+    # Act
+    with held, caplog.at_level(logging.WARNING):
+        settings = current_settings()
+
+    # Assert
+    assert settings == DEFAULTS
+    assert not (configured_data_dir / CONFIG_FILENAME).exists()
+    assert any("could not create" in text for text in messages(caplog))
+
+
+@pytest.mark.unit
+def test_reading_the_settings_with_no_data_folder_raises_and_creates_nothing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Show that no data folder stops the settings read."""
+    # Arrange
+    monkeypatch.setattr(paths, "_CONFIGURED", None)
+    monkeypatch.delenv(paths.ENV_FRAMEWORK_DATA_DIR, raising=False)
+    monkeypatch.setattr(paths, "find_checkout_root", lambda _start=None: None)
+    before = sorted(tmp_path.rglob("*"))
+
+    # Act / Assert
+    with pytest.raises(DataFolderNotFoundError):
+        current_settings()
+
+    assert sorted(tmp_path.rglob("*")) == before

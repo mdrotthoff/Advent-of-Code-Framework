@@ -12,9 +12,11 @@ from typing import TYPE_CHECKING
 import pytest
 
 # Local application
-from aoc_framework.site.errors import SubmissionTooSoonError
+from aoc_framework.cache import puzzle as puzzle_module
+from aoc_framework.site.errors import SettingsFileDamagedError, SubmissionTooSoonError
 from aoc_framework.site.submission import SubmitKind
 from aoc_framework.users._aocd import http
+from aoc_framework.users.errors import LockTimeoutError
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -278,3 +280,56 @@ def test_the_last_day_done_submission_waits_through_the_same_sleeper(  # noqa: P
     assert result.second_star is not None
     assert result.second_star.kind is SubmitKind.CORRECT
     assert fake_sleeper.waits == [31.0]
+
+
+@pytest.mark.unit
+def test_a_held_lock_ends_a_judged_submission_with_a_timeout(
+    build_puzzle: Callable[..., CachedPuzzle],
+    account_a: FakeAccount,
+    post: MagicMock,
+    replies: ReplyBuilders,
+    mocker: MockerFixture,
+) -> None:
+    """Show that a lock timeout while recording a judged reply reaches the caller."""
+    # Arrange
+    puzzle = build_puzzle(account_a, year=YEAR, day=DAY)
+    post.side_effect = [canned(replies.right())]
+    mocker.patch.object(
+        puzzle_module,
+        "exclusive_lock",
+        side_effect=LockTimeoutError(path="the-lock", seconds=1.0),
+    )
+
+    # Act / Assert
+    with pytest.raises(LockTimeoutError):
+        puzzle.submit_answer(part="a", value=ANSWER)
+
+    assert memory(puzzle) == []
+    assert not puzzle.answer_a_path.exists()
+
+
+@pytest.mark.unit
+def test_a_damaged_settings_file_stops_a_too_soon_wait_without_sleeping(  # noqa: PLR0913, PLR0917  # many fixtures
+    build_puzzle: Callable[..., CachedPuzzle],
+    account_a: FakeAccount,
+    post: MagicMock,
+    replies: ReplyBuilders,
+    fake_sleeper: FakeSleeper,
+    mocker: MockerFixture,
+) -> None:
+    """Show that a settings error while finding the wait limit reaches the caller."""
+    # Arrange
+    puzzle = build_puzzle(account_a, year=YEAR, day=DAY)
+    post.side_effect = [canned(replies.too_soon(seconds=30))]
+    mocker.patch.object(
+        puzzle_module,
+        "current_settings",
+        side_effect=SettingsFileDamagedError(path="config.json"),
+    )
+
+    # Act / Assert
+    with pytest.raises(SettingsFileDamagedError):
+        puzzle.submit_answer(part="a", value=ANSWER, sleep=fake_sleeper)
+
+    assert fake_sleeper.waits == []
+    assert memory(puzzle) == []

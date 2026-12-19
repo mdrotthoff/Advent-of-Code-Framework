@@ -15,6 +15,7 @@ from hypothesis import settings as hyp_settings
 from hypothesis import strategies as st
 
 # Local application
+from aoc_framework.site import settings as settings_module
 from aoc_framework.site.errors import InvalidSettingError, SettingsFileDamagedError
 from aoc_framework.site.identity import DEFAULT_CONTACT_EMAIL
 from aoc_framework.site.settings import (
@@ -31,9 +32,15 @@ from aoc_framework.site.settings import (
 from aoc_framework.users.errors import (
     AccountNotRecordedError,
     DamagedTokenFileError,
+    LockTimeoutError,
     UnknownUserError,
 )
-from aoc_framework.users.store import TokenStore
+from aoc_framework.users.store import (
+    LOCK_FILENAME,
+    LockSettings,
+    TokenStore,
+    exclusive_lock,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -398,3 +405,46 @@ def test_any_invalid_value_leaves_the_file_bytes_identical(
         set_request_gap(seconds=value)  # type: ignore[arg-type]  # a wrong argument on purpose
 
     assert path.read_bytes() == b'{"request_gap": 3.0}\n'
+
+
+@pytest.mark.unit
+def test_a_setter_that_cannot_get_the_lock_raises_and_changes_nothing(
+    configured_data_dir: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Show that a setter whose lock times out raises and leaves the file alone."""
+    # Arrange
+    path = config_path(configured_data_dir)
+    set_request_gap(seconds=1)
+    before = path.read_bytes()
+    short = LockSettings(timeout=0.05, poll_interval=0.01)
+    monkeypatch.setattr(settings_module, "LOCK_SETTINGS", short)
+    held = exclusive_lock(path=configured_data_dir / LOCK_FILENAME, settings=short)
+
+    # Act / Assert
+    with held, pytest.raises(LockTimeoutError):
+        set_request_gap(seconds=5)
+
+    assert path.read_bytes() == before
+
+
+@pytest.mark.unit
+def test_a_setter_whose_folder_cannot_be_made_private_raises_and_changes_nothing(
+    configured_data_dir: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Show that a failure to make the folder private reaches the caller."""
+    # Arrange
+    path = config_path(configured_data_dir)
+    set_request_gap(seconds=1)
+    before = path.read_bytes()
+
+    def refuse(**_kwargs: object) -> None:
+        message = "read-only folder"
+        raise OSError(message)
+
+    monkeypatch.setattr(settings_module, "ensure_private_dir", refuse)
+
+    # Act / Assert
+    with pytest.raises(OSError, match="read-only folder"):
+        set_request_gap(seconds=5)
+
+    assert path.read_bytes() == before

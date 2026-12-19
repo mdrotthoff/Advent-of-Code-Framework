@@ -251,3 +251,48 @@ def test_written_json_is_valid_json(tmp_path: Path) -> None:
     assert json.loads(store.path.read_text(encoding="utf-8")) == {
         "a": [1, 2, {"b": None}]
     }
+
+
+@pytest.mark.unit
+def test_a_folder_that_cannot_be_made_private_stops_the_lock_and_creates_no_file(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Show that a failure to make the lock's folder private reaches the caller."""
+    # Arrange
+    lock_path = tmp_path / "aoc-data" / ".tokens.lock"
+
+    def refuse(**_kwargs: object) -> None:
+        message = "read-only folder"
+        raise OSError(message)
+
+    monkeypatch.setattr("aoc_framework.users.store_core.ensure_private_dir", refuse)
+
+    # Act / Assert
+    with (
+        pytest.raises(OSError, match="read-only folder"),
+        exclusive_lock(path=lock_path, settings=LockSettings()),
+    ):
+        pytest.fail("the block must not run")
+
+    assert not lock_path.exists()
+
+
+@pytest.mark.unit
+def test_a_folder_that_cannot_be_made_private_stops_the_write_and_creates_no_file(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Show that a failure to make the data folder private stops the write."""
+    # Arrange
+    store = make_store(tmp_path)
+
+    def refuse(**_kwargs: object) -> None:
+        message = "read-only folder"
+        raise OSError(message)
+
+    monkeypatch.setattr("aoc_framework.users.store_core.ensure_private_dir", refuse)
+
+    # Act / Assert
+    with pytest.raises(OSError, match="read-only folder"):
+        store.write({"alex": "made-up"})
+
+    assert not (tmp_path / "aoc-data").exists()

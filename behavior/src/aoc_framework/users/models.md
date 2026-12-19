@@ -1,14 +1,38 @@
 # `src/aoc_framework/users/models.py`
 
-## `UNKNOWN, UNDETERMINED_ID, FORBIDDEN_NAME_CHARACTERS, OWNER_PARTS (constants)`
+## `UNKNOWN` `(constant)`
 
 The values that stand for an unknown provider or name (`unknown`), an undetermined account id (`0`), the characters an account name may not hold, and the pattern that splits an owner string.
 
-Source: `src/aoc_framework/users/models.py:40-43`.
+Source: `src/aoc_framework/users/models.py:40`.
 
 | case | expected | tests | note |
 | ---- | -------- | ----- | ---- |
-| values | `UNKNOWN` is `"unknown"`, `UNDETERMINED_ID` is `"0"`, forbidden characters are `/`, `\` and NUL (U+0000), `OWNER_PARTS` splits at the first and the last dot | test_parse_splits_the_owner_string | boundary |
+| value | `"unknown"` | test_parse_splits_the_owner_string | boundary |
+
+## `UNDETERMINED_ID` `(constant)`
+
+Source: `src/aoc_framework/users/models.py:41`.
+
+| case | expected | tests | note |
+| ---- | -------- | ----- | ---- |
+| value | `"0"` | test_parse_splits_the_owner_string | boundary |
+
+## `FORBIDDEN_NAME_CHARACTERS` `(constant)`
+
+Source: `src/aoc_framework/users/models.py:42`.
+
+| case | expected | tests | note |
+| ---- | -------- | ----- | ---- |
+| value | `/`, `\` and NUL (U+0000) | test_parse_splits_the_owner_string | boundary |
+
+## `OWNER_PARTS` `(constant)`
+
+Source: `src/aoc_framework/users/models.py:43`.
+
+| case | expected | tests | note |
+| ---- | -------- | ----- | ---- |
+| value | splits an owner string at the first and the last dot | test_parse_splits_the_owner_string | boundary |
 
 ## `AccountDetails.parse(owner)`
 
@@ -97,9 +121,9 @@ Source: docstring of `verify_token`, `src/aoc_framework/users/models.py:128-150`
 | case | name | owner_of | expected | effects | tests | note |
 | ---- | ---- | -------- | -------- | ------- | ----- | ---- |
 | live_token | `alex` | returns `github.octocat.123456` | `AccountDetails.parse(owner="github.octocat.123456")` | the lookup is called once with the token | test_a_live_token_yields_parsed_account_details | happy |
-| dead_token | `alex` | raises aocd's `DeadTokenError` | raises `ExpiredTokenError` naming `alex`, showing the token as `...cdef`, never the token, and the remedy `refresh_token(name='alex')` | the `DeadTokenError` is the cause | test_a_dead_token_becomes_an_expired_token_error | error |
-| network_down | `alex` | raises `OSError` or urllib3's `ProtocolError` | raises `VerificationUnavailableError` naming `alex`, never the token | the original error is the cause | test_network_failures_become_verification_unavailable | error |
-| other_failure | `alex` | raises `KeyError` | the `KeyError` propagates unchanged | none | test_other_failures_are_not_disguised | error |
+| dependency_owner_of_dead_token_converted | `alex` | raises aocd's `DeadTokenError` | raises `ExpiredTokenError` naming `alex`, showing the token as `...cdef`, never the token, and the remedy `refresh_token(name='alex')` | the `DeadTokenError` is the cause | test_a_dead_token_becomes_an_expired_token_error | error |
+| dependency_owner_of_network_error_converted | `alex` | raises `OSError` or urllib3's `ProtocolError` | raises `VerificationUnavailableError` naming `alex`, never the token | the original error is the cause | test_network_failures_become_verification_unavailable | error |
+| dependency_owner_of_other_propagates | `alex` | raises `KeyError` | the `KeyError` propagates unchanged | none | test_other_failures_are_not_disguised | error |
 | no_name | `None` | raises `DeadTokenError` | raises `ExpiredTokenError` that names `sign_in() or enter_token()`, never `refresh_token` | none | test_a_dead_token_without_a_name_names_the_sign_in_steps | edge |
 
 ## `AocUser.__init__(name, token, accounts, owner_of)`
@@ -116,7 +140,7 @@ Source: docstring of `AocUser.__init__`, `src/aoc_framework/users/models.py:177-
 
 Shows only the name, never the token.
 
-Source: docstring of `AocUser.__repr__`, FR-007; `src/aoc_framework/users/models.py:271-273`.
+Source: docstring of `AocUser.__repr__`, FR-007; `src/aoc_framework/users/models.py:275-277`.
 
 | case | expected | tests | note |
 | ---- | -------- | ----- | ---- |
@@ -131,6 +155,7 @@ Source: docstring of `AocUser.account`, `src/aoc_framework/users/models.py:238-2
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
 | not_yet_verified | no record for the name | `None` | test_puzzle_records_the_account_once_and_builds_the_cache_path | boundary |
+| dependency_account_store_get_propagates | a damaged accounts file | raises `DamagedTokenFileError` from the account store, also for `data_dir`; the file is left as it was | test_a_damaged_accounts_file_stops_the_account_and_the_data_folder | error |
 | recorded | the record exists | `AccountDetails` of the record | test_puzzle_records_the_account_once_and_builds_the_cache_path | happy |
 
 ## `AocUser.data_dir (property)`
@@ -169,8 +194,9 @@ Source: docstring of `AocUser.puzzle`, `src/aoc_framework/users/models.py:202-23
 | own_token | `AOC_SESSION` is set in the environment | `puzzle.user.token` is this user's token | the environment variable is ignored | test_the_puzzle_carries_this_users_token_and_ignores_the_environment | edge |
 | local_name | the token is live | `puzzle.user_name` is the user's name; the signature is `(self, year, day)`, all positional-or-keyword | none | test_the_puzzle_knows_its_users_local_name_and_the_signature_is_unchanged | boundary |
 | no_default_user | aocd's `default_user` raises if called | a puzzle is built | `default_user` is never called | test_aocds_default_user_is_never_called | edge |
-| dead_token | the site calls the token dead | raises `ExpiredTokenError` | nothing is recorded | test_a_dead_token_raises_an_expired_token_error | error |
-| site_unreachable | the lookup raises `OSError` | raises `VerificationUnavailableError` | nothing is recorded; `accounts.json` is not created | test_an_unreachable_site_records_nothing | error |
+| dependency_verify_token_propagates | the site calls the token dead, or the lookup raises `OSError` | raises `ExpiredTokenError` or `VerificationUnavailableError` from `verify_token` unchanged | nothing is recorded; `accounts.json` is not created | test_a_dead_token_raises_an_expired_token_error, test_an_unreachable_site_records_nothing | error |
+| dependency_record_verified_propagates | another local user holds the account | raises `AccountAlreadyRegisteredError` from `record_verified`; no puzzle is built | nothing is recorded | test_an_account_held_by_another_user_stops_the_puzzle_and_records_nothing | error |
+| dependency_cached_puzzle_propagates | an invalid year or day | raises `InvalidPuzzleDateError` from `CachedPuzzle`; the account was recorded first and stays | the account is recorded | test_a_puzzle_of_an_invalid_date_raises_after_the_account_is_recorded | error |
 | account_undeterminable | the owner is `unknown.unknown.0` | raises `AccountNotRecordedError` | nothing is recorded; `accounts.json` is not created | test_an_undeterminable_account_is_not_recorded | error |
 | separate_users | two registered users | each puzzle caches under its own account folder | the inputs are separate files | test_two_users_get_separate_cached_inputs_for_the_same_puzzle | edge |
 | own_request_token | two users | each request carries only its own token | the cookies on the requests are the two tokens in order, and neither request holds the other's token | test_each_request_carries_only_its_own_token | edge |

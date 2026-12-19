@@ -137,6 +137,19 @@ def test_an_unsafe_version_stops_the_identification_before_any_request(
 
 
 @pytest.mark.unit
+def test_the_contact_is_checked_before_the_project_identity(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Show that an invalid contact is reported even when the version is unsafe."""
+    # Arrange
+    monkeypatch.setattr(_about, "VERSION", "1 (x)")
+
+    # Act / Assert
+    with pytest.raises(InvalidSettingError):
+        user_agent(contact_email="a b@c.org")
+
+
+@pytest.mark.unit
 @pytest.mark.usefixtures("demo_package")
 def test_an_invalid_contact_is_refused_before_it_can_reach_a_header() -> None:
     """Show that an invalid contact is refused before it can reach a header."""

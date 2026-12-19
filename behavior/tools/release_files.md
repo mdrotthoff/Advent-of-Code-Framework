@@ -2,16 +2,61 @@
 
 Copies a published version's files from the project's package registry for its GitHub Release, and checks the release. It is run from the project root, by hand, after the manual `publish` job and the install check (never from CI). `prepare` reads the registry's simple index, picks exactly one wheel and one source distribution of the version, downloads them, checks each sha256 against the index and the version inside the wheel, requires the tag `vX.Y.Z` on the remote, writes the change-log entry as `notes.md` and prints the upload command; it uploads, tags and pushes nothing. `verify` reads GitHub's public answer for the release of the tag and checks it holds exactly the two files with the same names and sha256 as the local copies. Both read anonymously: no token is read, sent or printed. Exit status: 0 success, 1 a refusal or a mismatch (one line names each problem), 2 a bad argument.
 
-## `TIMEOUT`, `GITHUB_HOST`, `GITHUB_API`, `USER_AGENT`, `VERSION_TEXT`, `NEXT_ENTRY`, `PREFIX` `(constant)`
+## `GITHUB_HOST` `(constant)`
 
-Source: `tools/release_files.py:57-63`.
+Source: `tools/release_files.py:58`.
 
 | case | expected | tests | note |
 | ---- | -------- | ----- | ---- |
-| GITHUB_HOST | only `github.com` addresses are repositories | test_repository_slug_refuses_what_is_not_a_github_repository | boundary |
-| VERSION_TEXT | a version is exactly `X.Y.Z` | test_a_bad_argument_exits_with_two | boundary |
-| PREFIX | every message starts with `release_files: ` | test_prepare_downloads_checks_and_prints_the_upload_command | boundary |
-| TIMEOUT, GITHUB_API, USER_AGENT, NEXT_ENTRY | the request timeout (30 s), the default GitHub API address, the descriptive client name, and the start of a change-log entry | test_verify_accepts_a_release_with_the_same_two_files | boundary |
+| value | only `github.com` addresses are repositories | test_repository_slug_refuses_what_is_not_a_github_repository | boundary |
+
+## `VERSION_TEXT` `(constant)`
+
+Source: `tools/release_files.py:61`.
+
+| case | expected | tests | note |
+| ---- | -------- | ----- | ---- |
+| value | a version is exactly `X.Y.Z` | test_a_bad_argument_exits_with_two | boundary |
+
+## `PREFIX` `(constant)`
+
+Source: `tools/release_files.py:63`.
+
+| case | expected | tests | note |
+| ---- | -------- | ----- | ---- |
+| value | every message starts with `release_files: ` | test_prepare_downloads_checks_and_prints_the_upload_command | boundary |
+
+## `TIMEOUT` `(constant)`
+
+Source: `tools/release_files.py:57`.
+
+| case | expected | tests | note |
+| ---- | -------- | ----- | ---- |
+| value | the request timeout (30 s), the default GitHub API address, the descriptive client name, and the start of a change-log entry | test_verify_accepts_a_release_with_the_same_two_files | boundary |
+
+## `GITHUB_API` `(constant)`
+
+Source: `tools/release_files.py:59`.
+
+| case | expected | tests | note |
+| ---- | -------- | ----- | ---- |
+| value | the request timeout (30 s), the default GitHub API address, the descriptive client name, and the start of a change-log entry | test_verify_accepts_a_release_with_the_same_two_files | boundary |
+
+## `USER_AGENT` `(constant)`
+
+Source: `tools/release_files.py:60`.
+
+| case | expected | tests | note |
+| ---- | -------- | ----- | ---- |
+| value | the request timeout (30 s), the default GitHub API address, the descriptive client name, and the start of a change-log entry | test_verify_accepts_a_release_with_the_same_two_files | boundary |
+
+## `NEXT_ENTRY` `(constant)`
+
+Source: `tools/release_files.py:62`.
+
+| case | expected | tests | note |
+| ---- | -------- | ----- | ---- |
+| value | the request timeout (30 s), the default GitHub API address, the descriptive client name, and the start of a change-log entry | test_verify_accepts_a_release_with_the_same_two_files | boundary |
 
 ## `ReleaseFilesError`
 

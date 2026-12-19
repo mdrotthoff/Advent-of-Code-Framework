@@ -461,3 +461,16 @@ def test_a_too_soon_reply_without_a_wait_is_unrecognised_and_not_recorded(
     # Assert
     assert result.kind is SubmitKind.UNRECOGNISED
     assert memory(puzzle) == []
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("part", ["c", 3, "", None])
+def test_a_bad_part_is_refused_before_any_request(
+    puzzle: CachedPuzzle, post: MagicMock, part: object
+) -> None:
+    """Show that a bad part is refused before any request."""
+    # Act / Assert
+    with pytest.raises(SubmissionRejectedError):
+        puzzle.submit_answer(part=part, value="100")
+
+    post.assert_not_called()

@@ -2,22 +2,117 @@
 
 Writes the shutdown snapshot of `docs/session-handoff.md`. It is run from the project root on the owner's words "shut down", never on the assistant's own initiative. The snapshot is built aside in `<UTC timestamp>.partial`, scanned in full for token-like text, and renamed to `<UTC timestamp>` only when it is clean; then `LATEST` is replaced. It uses the standard library only, calls only `git`, never changes the repository, and never reads `aoc-data/`, the glab configuration, `.env*` files or conversation transcripts. Exit status: 0 success (the snapshot path is printed), 1 a finding, an existing folder or an unreadable file (one line names the problem), 2 a bad argument.
 
-## Module constants `(constant)`
+## `SESSION_STATE` `(constant)`
 
-Source: `tools/session_snapshot.py:40-99`.
+Source: `tools/session_snapshot.py:40`.
 
 | case | expected | tests | note |
 | ---- | -------- | ----- | ---- |
-| SESSION_STATE, STAMP_FORMAT | snapshots go to `local/session-state/<YYYYMMDDTHHMMSSZ>` | test_the_folder_names_come_from_the_parsed_timestamp | boundary |
-| MAX_BYTES | a file over 1 MiB is not copied | test_a_file_that_is_too_big_or_not_text_is_not_readable | boundary |
-| NOT_SUPPLIED, SECTIONS | the four sections `decisions`, `todo`, `gitlab`, `plans`; a missing one reads `not supplied` | test_a_missing_or_empty_section_is_not_supplied | boundary |
-| COPY_SUFFIXES | only `.py`, `.md`, `.toml`, `.feature`, `.yml`, `.yaml`, `.txt` untracked files are copied | test_only_the_listed_suffixes_of_untracked_files_are_copied | boundary |
-| REFUSED_NAMES | files named like the account files, config, token map, token lock or credentials file are never read or copied | test_a_forbidden_path_is_refused | boundary |
-| DATA_FOLDER_VARIABLE | the variable `AOC_FRAMEWORK_DATA_DIR` names a folder that is never read | test_the_data_folder_variable_is_read_resolved | boundary |
-| PRIVATE_DIR_MODE, PRIVATE_FILE_MODE | folders 0700, files 0600 | test_the_modes_are_owner_only | boundary |
-| GIT_TIMEOUT, STREAM_TIMEOUT | a single git command may run 120 s, a streamed one 300 s | test_a_hanging_git_command_is_reported_as_timed_out | boundary |
-| PATTERNS | the six scan patterns: session cookie, GitLab token, GitHub token, private key, URL credentials, long hex string | test_each_pattern_matches_its_case | boundary |
-| EXPIRING | the text of `expiring.md`: what expires and how to reload it, with no secret | test_a_run_writes_the_layout_of_the_handoff_document | boundary |
+| value | snapshots go to `local/session-state/<YYYYMMDDTHHMMSSZ>` | test_the_folder_names_come_from_the_parsed_timestamp | boundary |
+
+## `STAMP_FORMAT` `(constant)`
+
+Source: `tools/session_snapshot.py:41`.
+
+| case | expected | tests | note |
+| ---- | -------- | ----- | ---- |
+| value | snapshots go to `local/session-state/<YYYYMMDDTHHMMSSZ>` | test_the_folder_names_come_from_the_parsed_timestamp | boundary |
+
+## `MAX_BYTES` `(constant)`
+
+Source: `tools/session_snapshot.py:42`.
+
+| case | expected | tests | note |
+| ---- | -------- | ----- | ---- |
+| value | a file over 1 MiB is not copied | test_a_file_that_is_too_big_or_not_text_is_not_readable | boundary |
+
+## `NOT_SUPPLIED` `(constant)`
+
+Source: `tools/session_snapshot.py:43`.
+
+| case | expected | tests | note |
+| ---- | -------- | ----- | ---- |
+| value | the four sections `decisions`, `todo`, `gitlab`, `plans`; a missing one reads `not supplied` | test_a_missing_or_empty_section_is_not_supplied | boundary |
+
+## `SECTIONS` `(constant)`
+
+Source: `tools/session_snapshot.py:44`.
+
+| case | expected | tests | note |
+| ---- | -------- | ----- | ---- |
+| value | the four sections `decisions`, `todo`, `gitlab`, `plans`; a missing one reads `not supplied` | test_a_missing_or_empty_section_is_not_supplied | boundary |
+
+## `COPY_SUFFIXES` `(constant)`
+
+Source: `tools/session_snapshot.py:45`.
+
+| case | expected | tests | note |
+| ---- | -------- | ----- | ---- |
+| value | only `.py`, `.md`, `.toml`, `.feature`, `.yml`, `.yaml`, `.txt` untracked files are copied | test_only_the_listed_suffixes_of_untracked_files_are_copied | boundary |
+
+## `REFUSED_NAMES` `(constant)`
+
+Source: `tools/session_snapshot.py:46-56`.
+
+| case | expected | tests | note |
+| ---- | -------- | ----- | ---- |
+| value | files named like the account files, config, token map, token lock or credentials file are never read or copied | test_a_forbidden_path_is_refused | boundary |
+
+## `DATA_FOLDER_VARIABLE` `(constant)`
+
+Source: `tools/session_snapshot.py:57`.
+
+| case | expected | tests | note |
+| ---- | -------- | ----- | ---- |
+| value | the variable `AOC_FRAMEWORK_DATA_DIR` names a folder that is never read | test_the_data_folder_variable_is_read_resolved | boundary |
+
+## `PRIVATE_DIR_MODE` `(constant)`
+
+Source: `tools/session_snapshot.py:58`.
+
+| case | expected | tests | note |
+| ---- | -------- | ----- | ---- |
+| value | folders 0700, files 0600 | test_the_modes_are_owner_only | boundary |
+
+## `PRIVATE_FILE_MODE` `(constant)`
+
+Source: `tools/session_snapshot.py:59`.
+
+| case | expected | tests | note |
+| ---- | -------- | ----- | ---- |
+| value | folders 0700, files 0600 | test_the_modes_are_owner_only | boundary |
+
+## `GIT_TIMEOUT` `(constant)`
+
+Source: `tools/session_snapshot.py:60`.
+
+| case | expected | tests | note |
+| ---- | -------- | ----- | ---- |
+| value | a single git command may run 120 s, a streamed one 300 s | test_a_hanging_git_command_is_reported_as_timed_out | boundary |
+
+## `STREAM_TIMEOUT` `(constant)`
+
+Source: `tools/session_snapshot.py:61`.
+
+| case | expected | tests | note |
+| ---- | -------- | ----- | ---- |
+| value | a single git command may run 120 s, a streamed one 300 s | test_a_hanging_git_command_is_reported_as_timed_out | boundary |
+
+## `PATTERNS` `(constant)`
+
+Source: `tools/session_snapshot.py:68-75`.
+
+| case | expected | tests | note |
+| ---- | -------- | ----- | ---- |
+| value | the six scan patterns: session cookie, GitLab token, GitHub token, private key, URL credentials, long hex string | test_each_pattern_matches_its_case | boundary |
+
+## `EXPIRING` `(constant)`
+
+Source: `tools/session_snapshot.py:76-99`.
+
+| case | expected | tests | note |
+| ---- | -------- | ----- | ---- |
+| value | the text of `expiring.md`: what expires and how to reload it, with no secret | test_a_run_writes_the_layout_of_the_handoff_document | boundary |
 
 ## `SnapshotError`
 
@@ -169,6 +264,18 @@ Source: `tools/session_snapshot.py:465-488`.
 | ---- | ----- | -------- | ----- | ---- |
 | defaults | no options | the script's repository and the home Claude folder | test_the_defaults_come_from_the_script_and_the_home_folder | happy |
 | unknown | an unknown argument | exit status 2 | test_an_unknown_argument_exits_with_two | error |
+
+## `copy_text_file(source, target)`
+
+Copies one small text file, already checked by the caller, into the partial folder: the target's folder is made owner-only, then the text is written owner-only. Used by `copy_plans` and `copy_memory`.
+
+Source: `tools/session_snapshot.py:539-542`.
+
+| case | given | expected | tests | note |
+| ---- | ----- | -------- | ----- | ---- |
+| copied_owner_only | a readable text file and a new target folder | the target holds the text, the file is `0600` and its folder `0700` | test_a_copied_text_file_lands_owner_only_in_a_new_folder | happy |
+| dependency_make_private_dir_propagates | the target's folder cannot be made | the `OSError` reaches the caller and no file is written | test_a_copy_whose_folder_cannot_be_made_raises_and_writes_no_file | error |
+| dependency_write_private_propagates | the target already exists | the `FileExistsError` reaches the caller and the old file is kept | test_a_copy_onto_an_existing_file_raises_and_keeps_that_file | error |
 
 ## `check_inputs`, `read_notes`, `copy_plans`, `copy_memory`
 
