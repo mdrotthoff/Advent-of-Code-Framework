@@ -42,7 +42,9 @@ class FakeClient:
 
     def __init__(self) -> None:
         """Start with the upstream header and an upstream limiter."""
-        self.pool_manager = SimpleNamespace(headers={"User-Agent": UPSTREAM})
+        self.pool_manager = SimpleNamespace(
+            headers={"User-Agent": UPSTREAM}, connection_pool_kw={}
+        )
         self.limited = 0
         self._limiter = self._upstream_limiter
 
@@ -315,3 +317,18 @@ def test_the_default_source_follows_the_setters_on_the_next_request(
     # the patched sleep returns at once, so the second slot is 2 s + 7 s after the first
     assert 8.0 < recorded[1] <= 9.0
     assert (configured_data_dir / "config.json").exists()
+
+
+@pytest.mark.unit
+def test_install_gives_the_pool_a_bounded_connect_and_read_timeout(
+    fake_clock: FakeClock, fake_sleeper: FakeSleeper
+) -> None:
+    """Show that `install` bounds both the connect and the read time of a request."""
+    # Act
+    client, _, _, _ = installed(fake_clock=fake_clock, fake_sleeper=fake_sleeper)
+
+    # Assert
+    timeout = client.pool_manager.connection_pool_kw["timeout"]
+    assert timeout.connect_timeout == policy.CONNECT_TIMEOUT
+    assert timeout.read_timeout == policy.READ_TIMEOUT
+    assert 0 < policy.CONNECT_TIMEOUT <= policy.READ_TIMEOUT <= 120
