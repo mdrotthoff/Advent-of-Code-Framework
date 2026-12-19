@@ -2,30 +2,31 @@
 
 Turns raw puzzle pages into the safe forms the cache stores: the shared initial page and the answer-free copy of an account's solved page. Both are the same fixed, valid HTML document built from the parsed `<article>` tags; nothing is sliced textually. The error belongs to `behavior/src/aoc_framework/cache/errors.md`.
 
-## `ANSWER_PREFIX`, `TEMPLATE` `(constant)`
+## `ANSWER_PREFIX` `(constant)`
 
-Source: `src/aoc_framework/cache/pages.py:58-72`.
+Source: `src/aoc_framework/cache/pages.py:58`.
 
 | case | expected | tests | note |
 | ---- | -------- | ----- | ---- |
-| ANSWER_PREFIX | a paragraph starting with "Your puzzle answer was" is an answer paragraph | test_a_solved_page_loses_every_answer_paragraph | boundary |
-| TEMPLATE | the fixed document: doctype, `html lang="en-us"`, UTF-8 meta, a title `Day <day> - Advent of Code <year>`, and the articles inside `main` | test_cleaning_an_initial_page_gives_the_fixed_template | boundary |
+| value | a paragraph starting with "Your puzzle answer was" is an answer paragraph | test_a_solved_page_loses_every_answer_paragraph | boundary |
+
+## `TEMPLATE` `(constant)`
+
+Source: `src/aoc_framework/cache/pages.py:59-72`.
+
+| case | expected | tests | note |
+| ---- | -------- | ----- | ---- |
+| value | the fixed document: doctype, `html lang="en-us"`, UTF-8 meta, a title `Day <day> - Advent of Code <year>`, and the articles inside `main` | test_cleaning_an_initial_page_gives_the_fixed_template | boundary |
 
 ## `ParagraphLike`, `ArticleLike` (protocols)
 
-Structural types of what the cleanup needs from a paragraph and an article (a `bs4.Tag` satisfies both), which keeps `bs4` out of the framework's own imports.
-
-Source: `src/aoc_framework/cache/pages.py:32-55`.
-
-| case | expected | tests | note |
-| ---- | -------- | ----- | ---- |
-| protocol_only | No behavior to document: structural types only | test_a_solved_page_loses_every_answer_paragraph | boundary |
+Structural types of what the cleanup needs from a paragraph and an article (a `bs4.Tag` satisfies both), which keeps `bs4` out of the framework's own imports. Their methods (`decompose`, `get_text`, `find_all`) are the `bs4` ones and have no behavior of their own; `test_a_solved_page_loses_every_answer_paragraph` shows them at work.
 
 ## `clean_initial_page(html, year, day)`
 
 Builds the shareable copy of a puzzle's initial page (fetched while part one is unsolved); the private `_build_page` and `_drop_answer_paragraphs` are folded in.
 
-Source: docstring of `clean_initial_page`, `src/aoc_framework/cache/pages.py:116-130`; `_build_page` at `src/aoc_framework/cache/pages.py:116-130`.
+Source: docstring of `clean_initial_page`, `src/aoc_framework/cache/pages.py:116-130`; `_build_page` at `src/aoc_framework/cache/pages.py:75-106`.
 
 | case | given | expected | tests | note |
 | ---- | ----- | -------- | ----- | ---- |
@@ -33,8 +34,10 @@ Source: docstring of `clean_initial_page`, `src/aoc_framework/cache/pages.py:116
 | account_data_dropped | a page with a display name, star count and navigation | only the puzzle text stays | test_cleaning_keeps_the_puzzle_text_and_drops_everything_about_the_account | edge |
 | idempotent | an already cleaned page | the result is the same | test_cleaning_is_idempotent | edge |
 | title_rebuilt | any page of this puzzle | the title is rebuilt from the requested year and day | test_the_title_is_rebuilt_from_the_requested_puzzle | edge |
+| one_article | an initial page with only the part-one article (a final day) | a document holding that single article | test_cleaning_an_initial_page_with_one_article_keeps_only_that_article | boundary |
 | markup_kept | nested markup and multi-line blocks, or any text inside an article | they survive as valid HTML, unchanged | test_nested_markup_and_multi_line_blocks_survive, test_any_text_inside_an_article_stays_valid_html_and_unchanged | edge |
-| unreadable | a page with no title or no article | raises `PageNotRecognisedError` naming the puzzle and quoting nothing | test_an_unreadable_page_names_the_puzzle_and_quotes_nothing | error |
+| dependency_page_from_raw_converted | a page aocd cannot parse (no title, or no article) | raises `PageNotRecognisedError` naming the puzzle and quoting nothing; the `AttributeError` or `ExampleParserError` of `Page.from_raw` is its cause | test_an_unreadable_page_names_the_puzzle_and_quotes_nothing | error |
+| three_articles | a page with three articles (`Page.from_raw` refuses it) | raises `PageNotRecognisedError` | test_an_unreadable_page_names_the_puzzle_and_quotes_nothing | error |
 | other_puzzle | a page for another year or day | raises `PageNotRecognisedError` | test_the_title_is_rebuilt_from_the_requested_puzzle | error |
 | aocd_reads | the result is read by aocd | aocd finds the title, the examples and the eggs | test_aocd_reads_title_examples_and_eggs_from_a_cleaned_initial_page | edge |
 

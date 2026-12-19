@@ -2,15 +2,45 @@
 
 Owner-only folders and all-or-nothing file writes, shared by the user store and the page cache.
 
-## Constants `(constant)`
+## `PRIVATE_DIR_MODE` `(constant)`
 
-Source: `src/aoc_framework/private_files.py:31-35`.
+Source: `src/aoc_framework/private_files.py:31`.
 
 | case | expected | tests | note |
 | ---- | -------- | ----- | ---- |
-| PRIVATE_DIR_MODE, PRIVATE_FILE_MODE | `0o700` for folders and `0o600` for files | test_the_modes_are_owner_only | boundary |
-| DEFAULT_ENCODING, DEFAULT_ERRORS | `utf-8` and `strict` | test_private_path_write_text_defaults_to_utf8 | boundary |
-| PLAIN_NEWLINES | `None`, the empty string and `"\n"` leave newlines alone | test_private_path_write_text_applies_the_newline_rule | boundary |
+| value | `0o700` for folders and `0o600` for files | test_the_modes_are_owner_only | boundary |
+
+## `PRIVATE_FILE_MODE` `(constant)`
+
+Source: `src/aoc_framework/private_files.py:32`.
+
+| case | expected | tests | note |
+| ---- | -------- | ----- | ---- |
+| value | `0o700` for folders and `0o600` for files | test_the_modes_are_owner_only | boundary |
+
+## `DEFAULT_ENCODING` `(constant)`
+
+Source: `src/aoc_framework/private_files.py:33`.
+
+| case | expected | tests | note |
+| ---- | -------- | ----- | ---- |
+| value | `utf-8` and `strict` | test_private_path_write_text_defaults_to_utf8 | boundary |
+
+## `DEFAULT_ERRORS` `(constant)`
+
+Source: `src/aoc_framework/private_files.py:34`.
+
+| case | expected | tests | note |
+| ---- | -------- | ----- | ---- |
+| value | `utf-8` and `strict` | test_private_path_write_text_defaults_to_utf8 | boundary |
+
+## `PLAIN_NEWLINES` `(constant)`
+
+Source: `src/aoc_framework/private_files.py:35`.
+
+| case | expected | tests | note |
+| ---- | -------- | ----- | ---- |
+| value | `None`, the empty string and `"\n"` leave newlines alone | test_private_path_write_text_applies_the_newline_rule | boundary |
 
 ## `ensure_private_dir(path)`
 
@@ -34,7 +64,7 @@ Source: docstring of `ensure_private_tree`, `src/aoc_framework/private_files.py:
 | new_levels | a path several levels below `root` | each new level is owner-only; `path` is returned | folders created | test_every_new_level_below_the_root_is_owner_only | happy |
 | looser_level | an existing looser level | it is tightened, `root` is left as it is | mode changed | test_an_existing_looser_level_is_tightened_but_the_root_is_left_alone | edge |
 | root_itself | `path` equals `root` | accepted, nothing is changed | none | test_the_root_itself_is_accepted | boundary |
-| outside_root | `path` is not inside `root` | raises `ValueError` | nothing is created | test_a_path_outside_the_root_is_refused_and_nothing_is_created | error |
+| outside_root | `path` is not inside `root` | raises `ValueError` with the message "`<path>` is not inside `<root>`" | nothing is created | test_a_path_outside_the_root_is_refused_and_nothing_is_created | error |
 
 ## `fsync_directory(path)`
 
@@ -59,6 +89,7 @@ Source: docstring of `write_private_atomic`, `src/aoc_framework/private_files.py
 | non_ascii | text with non-ASCII characters | it reads back unchanged | file written | test_write_private_atomic_round_trips_non_ascii_text | edge |
 | replaces | an existing file | the file holds only the new text | file replaced | test_write_private_atomic_replaces_an_existing_file | happy |
 | missing_parent | the folder does not exist | it is created owner-only | folder created | test_write_private_atomic_creates_a_missing_parent_owner_only | edge |
+| empty_encoding | `encoding` or `errors` is the empty string | the defaults are used, as if omitted | file written | test_private_path_write_text_treats_an_empty_encoding_and_errors_as_omitted | boundary |
 | encoding | `encoding` and `errors` given | they are used to encode the text | file written | test_write_private_atomic_honours_encoding_and_errors | edge |
 | failed_rename | the rename fails | the old file is kept, no temporary file is left, the error is raised, the folder is not synced | none | test_a_failed_rename_keeps_the_old_file_and_leaves_no_temporary_file, test_the_folder_is_not_synced_when_the_rename_fails | error |
 | failed_flush | the flush fails | the old file is kept and no temporary file is left | none | test_a_failed_flush_keeps_the_old_file_and_leaves_no_temporary_file | error |

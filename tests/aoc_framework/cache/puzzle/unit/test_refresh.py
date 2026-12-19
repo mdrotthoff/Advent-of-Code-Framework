@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 # Standard libraries
+import datetime as dt
 import json
 from typing import TYPE_CHECKING
 
@@ -11,11 +12,13 @@ import pytest
 from aocd.exceptions import AocdError
 
 # Local application
+from aoc_framework.cache import puzzle as puzzle_module
 from aoc_framework.cache.errors import (
     InitialPageUnavailableError,
     PageNotRecognisedError,
 )
 from aoc_framework.cache.pages import clean_initial_page
+from aoc_framework.site.errors import PuzzleNotUnlockedError
 from aoc_framework.users._aocd import Example, Puzzle
 
 if TYPE_CHECKING:
@@ -23,6 +26,7 @@ if TYPE_CHECKING:
     from pathlib import Path
 
     from pytest_mock import MockerFixture
+    from time_machine import TimeMachineFixture
 
     from aoc_framework.cache import CachedPuzzle
     from aoc_framework.users.models import AocUser
@@ -296,3 +300,42 @@ def test_an_unchanged_extraction_does_not_rewrite_the_file(
 
     # Assert
     assert path.stat().st_mtime_ns == first
+
+
+@pytest.mark.unit
+def test_refresh_initial_page_on_a_locked_puzzle_raises_before_any_request(
+    make_user: Callable[..., AocUser],
+    account_a: FakeAccount,
+    fake_advent: FakeAdvent,
+    time_machine: TimeMachineFixture,
+) -> None:
+    """Show that `refresh_initial_page` of a locked puzzle makes no request."""
+    # Arrange
+    opening = dt.datetime(2025, 12, 3, 5, 0, tzinfo=dt.UTC)
+    time_machine.move_to(opening - dt.timedelta(hours=1), tick=False)
+    locked = make_user(account_a).puzzle(year=2025, day=3)
+    before = len(fake_advent.requests)
+
+    # Act / Assert
+    with pytest.raises(PuzzleNotUnlockedError):
+        locked.refresh_initial_page()  # pyrefly: ignore[missing-attribute]  # typed as aocd's Puzzle; the object is the cached subclass
+
+    assert len(fake_advent.requests) == before
+
+
+@pytest.mark.unit
+def test_a_failed_examples_write_raises_and_leaves_the_stored_examples(
+    puzzle: CachedPuzzle, mocker: MockerFixture
+) -> None:
+    """Show that a failed write of the examples reaches the caller."""
+    # Arrange
+    before = seed_examples(puzzle, {"a": [{"input_data": "OLD", "answer": "0"}]})
+    mocker.patch.object(
+        puzzle_module, "write_shared_examples", side_effect=OSError("disk full")
+    )
+
+    # Act / Assert
+    with pytest.raises(OSError, match="disk full"):
+        puzzle.refresh_examples()
+
+    assert puzzle._paths.shared_examples.read_bytes() == before

@@ -339,3 +339,50 @@ def test_an_unreadable_page_gives_an_empty_list_and_a_warning_without_page_text(
         assert puzzle._get_examples() == []
     assert warnings_of(caplog)
     assert not any("SECRET-PAGE-TEXT" in message for message in warnings_of(caplog))
+
+
+def seed_stored_examples(puzzle: CachedPuzzle) -> bytes:
+    """Store part one only, in a form the writer would never produce, and return it."""
+    path = puzzle._paths.shared_examples
+    put(path, '{"version":1,"parts":{"a":[{"input_data":"in","answer":"a"}]}}')
+    return path.read_bytes()
+
+
+@pytest.mark.unit
+def test_part_one_stored_without_an_own_solved_page_touches_neither_parser_nor_site(
+    puzzle: CachedPuzzle, request_page: MagicMock, parser: Mock
+) -> None:
+    """Show that stored part one with no solved page of this account adds nothing."""
+    # Arrange
+    seed_stored_examples(puzzle)
+
+    # Act
+    found = puzzle._get_examples()
+
+    # Assert
+    assert found == [Example("in", "a", None)]
+    parser.assert_not_called()
+    request_page.assert_not_called()
+
+
+@pytest.mark.unit
+@pytest.mark.usefixtures("request_page")  # no request may reach the network
+def test_an_extraction_that_changes_nothing_does_not_rewrite_the_stored_examples(
+    puzzle: CachedPuzzle,
+    parser: Mock,
+    pages: PageBuilders,
+    account_a: FakeAccount,
+) -> None:
+    """Show that `_get_examples` writes the file only when the merge changed it."""
+    # Arrange
+    before = seed_stored_examples(puzzle)
+    put(puzzle.prose1_path, pages.part_one_solved(account_a, **YEAR_ARGS))
+    parser.return_value = [Example("in", "a", None)]
+
+    # Act
+    found = puzzle._get_examples()
+
+    # Assert
+    parser.assert_called_once()
+    assert found == [Example("in", "a", None)]
+    assert puzzle._paths.shared_examples.read_bytes() == before

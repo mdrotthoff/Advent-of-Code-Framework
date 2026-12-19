@@ -13,6 +13,7 @@ from hypothesis import given
 from hypothesis import strategies as st
 
 # Local application
+from aoc_framework.cache import examples as examples_module
 from aoc_framework.cache.examples import (
     Entry,
     SharedExamples,
@@ -248,6 +249,24 @@ def test_a_failed_write_leaves_the_old_file(tmp_path: Path) -> None:
 
     assert path.read_bytes() == before
     assert [p.name for p in path.parent.iterdir()] == [path.name]
+
+
+@pytest.mark.unit
+def test_a_folder_that_cannot_be_made_private_raises_and_writes_nothing(
+    tmp_path: Path,
+) -> None:
+    """Show that a failure to make the folders private reaches the caller."""
+    # Arrange
+    path = tmp_path / "examples" / "2016" / "2016_06_examples.json"
+
+    # Act / Assert
+    with (
+        patch.object(examples_module, "ensure_private_tree", side_effect=OSError("no")),
+        pytest.raises(OSError, match="no"),
+    ):
+        write_shared_examples(root=tmp_path, path=path, data=data(a=[entry("x", "1")]))
+
+    assert not path.exists()
 
 
 texts = st.text(max_size=30)

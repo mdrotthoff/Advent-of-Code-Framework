@@ -330,3 +330,75 @@ def test_two_threads_submitting_different_values_both_land_in_the_memory(
         records = json.loads(first.submit_results_path.read_text(encoding="utf-8"))
         assert sorted(r["value"] for r in records) == ["111", "222"]
     assert len(fake_advent.posted) == 40
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize(("year", "day", "stars"), [(2024, 25, 50), (2025, 12, 24)])
+@pytest.mark.usefixtures("real_policy")  # the real gate, with fake time
+def test_the_last_day_with_every_other_star_found_returns_the_result_unchanged(  # noqa: PLR0913, PLR0917  # a parametrised case of three values plus fixtures
+    open_puzzle: Callable[..., CachedPuzzle],
+    account_a: FakeAccount,
+    fake_advent: FakeAdvent,
+    replies: ReplyBuilders,
+    fake_clock: FakeClock,
+    year: int,
+    day: int,
+    stars: int,
+) -> None:
+    """Show that a last day with no star missing gives the result unchanged."""
+    # Arrange
+    fake_advent.clock = fake_clock.now
+    puzzle = open_puzzle(year=year, day=day)
+    fake_advent.set_stars(account_a, year=year, stars=stars)
+    fake_advent.script_answers(replies.right())
+
+    # Act
+    result = puzzle.submit_answer(part="a", value=ANSWER)
+
+    # Assert
+    assert result.kind is SubmitKind.CORRECT
+    assert result.second_star is None
+    assert result.stars_missing is None
+    assert posted_values(fake_advent) == [ANSWER]
+
+
+@pytest.mark.integration
+def test_a_reply_page_without_an_article_gives_an_empty_message_and_is_unrecognised(
+    open_puzzle: Callable[..., CachedPuzzle],
+    fake_advent: FakeAdvent,
+    replies: ReplyBuilders,
+) -> None:
+    """Show that a reply page with no article has an empty message."""
+    # Arrange
+    puzzle = open_puzzle()
+    no_article = "<html><body><main><p>Nothing here.</p></main></body></html>"
+    fake_advent.script_answers(type(replies.right())(200, no_article))
+
+    # Act
+    result = puzzle.submit_answer(part="a", value=ANSWER)
+
+    # Assert
+    assert result.kind is SubmitKind.UNRECOGNISED
+    assert result.message == ""
+
+
+@pytest.mark.integration
+def test_a_submission_logs_one_info_record_with_the_kind_and_never_the_answer(
+    open_puzzle: Callable[..., CachedPuzzle],
+    fake_advent: FakeAdvent,
+    replies: ReplyBuilders,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """Show that a submission logs one INFO record naming the kind, not the answer."""
+    # Arrange
+    puzzle = open_puzzle()
+    fake_advent.script_answers(replies.right())
+    caplog.set_level(logging.INFO, logger=puzzle_module.logger.name)
+
+    # Act
+    puzzle.submit_answer(part="a", value=ANSWER)
+
+    # Assert
+    ours = [r for r in caplog.records if r.name == puzzle_module.logger.name]
+    records = [(r.levelno, r.getMessage()) for r in ours]
+    assert records == [(logging.INFO, f"submitted {YEAR}/{DAY:02d} part a: correct")]

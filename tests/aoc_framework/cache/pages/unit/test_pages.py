@@ -146,6 +146,19 @@ def test_the_example_parser_gets_the_example_not_the_real_answers(
 
 
 @pytest.mark.unit
+def test_cleaning_an_initial_page_with_one_article_keeps_only_that_article() -> None:
+    """Show that an initial page with one article gives a document with one article."""
+    # Arrange
+    raw = shell(articles="<article><p>Only part one.</p></article>")
+
+    # Act
+    cleaned = clean_initial_page(html=raw, year=YEAR, day=DAY)
+
+    # Assert
+    assert cleaned == f"{HEAD}<article><p>Only part one.</p></article>{TAIL}"
+
+
+@pytest.mark.unit
 @pytest.mark.parametrize(("year", "day"), [(2024, 25), (2025, 12)])
 def test_a_final_day_keeps_its_single_article(
     pages: PageBuilders, account_a: FakeAccount, year: int, day: int

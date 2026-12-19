@@ -15,7 +15,9 @@ import pytest
 from aoc_framework.cache.errors import CacheDirectoryError, InvalidPuzzleDateError
 from aoc_framework.cache.layout import CacheLayout
 from aoc_framework.private_files import PrivatePath
+from aoc_framework.users import paths
 from aoc_framework.users._aocd import Puzzle
+from aoc_framework.users.errors import DataFolderNotFoundError
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterator
@@ -335,3 +337,24 @@ def test_an_unreadable_private_file_is_left_alone(
 
     # Assert
     assert locked.read_text(encoding="utf-8") == "data"
+
+
+@pytest.mark.unit
+def test_building_a_puzzle_with_no_data_folder_raises_before_anything_exists(
+    build_puzzle: Callable[..., CachedPuzzle],
+    account_a: FakeAccount,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Show that a missing data folder stops the build before any file exists."""
+    # Arrange
+    monkeypatch.setattr(paths, "_CONFIGURED", None)
+    monkeypatch.delenv(paths.ENV_FRAMEWORK_DATA_DIR, raising=False)
+    monkeypatch.setattr(paths, "find_checkout_root", lambda _start=None: None)
+    root = tmp_path / "cache"
+
+    # Act / Assert
+    with pytest.raises(DataFolderNotFoundError):
+        build_puzzle(account_a, root=root)
+
+    assert not root.exists()

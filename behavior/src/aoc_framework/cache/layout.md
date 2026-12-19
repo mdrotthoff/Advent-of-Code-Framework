@@ -2,15 +2,45 @@
 
 Pure functions and values: nothing here reads, creates or resolves a path. The error messages belong to `behavior/src/aoc_framework/cache/errors.md`.
 
-## Constants `(constant)`
+## `MIN_YEAR` `(constant)`
 
-Source: `src/aoc_framework/cache/layout.py:20-24`.
+Source: `src/aoc_framework/cache/layout.py:20`.
 
 | case | expected | tests | note |
 | ---- | -------- | ----- | ---- |
-| MIN_YEAR | `2015` | test_the_bounds_are_accepted | boundary |
-| FIRST_DAY, LAST_DAY | `1` and `25` | test_the_bounds_are_accepted | boundary |
-| PROSE_FOLDER, EXAMPLES_FOLDER | `prose` and `examples`, the two shared folders | test_the_shared_paths_need_no_account | boundary |
+| value | `2015` | test_the_bounds_are_accepted | boundary |
+
+## `FIRST_DAY` `(constant)`
+
+Source: `src/aoc_framework/cache/layout.py:21`.
+
+| case | expected | tests | note |
+| ---- | -------- | ----- | ---- |
+| value | `1` and `25` | test_the_bounds_are_accepted | boundary |
+
+## `LAST_DAY` `(constant)`
+
+Source: `src/aoc_framework/cache/layout.py:22`.
+
+| case | expected | tests | note |
+| ---- | -------- | ----- | ---- |
+| value | `1` and `25` | test_the_bounds_are_accepted | boundary |
+
+## `PROSE_FOLDER` `(constant)`
+
+Source: `src/aoc_framework/cache/layout.py:23`.
+
+| case | expected | tests | note |
+| ---- | -------- | ----- | ---- |
+| value | `prose` and `examples`, the two shared folders | test_the_shared_paths_need_no_account | boundary |
+
+## `EXAMPLES_FOLDER` `(constant)`
+
+Source: `src/aoc_framework/cache/layout.py:24`.
+
+| case | expected | tests | note |
+| ---- | -------- | ----- | ---- |
+| value | `prose` and `examples`, the two shared folders | test_the_shared_paths_need_no_account | boundary |
 
 ## `validate_puzzle_date(year, day)`
 
@@ -70,7 +100,7 @@ Source: docstring of `CacheLayout.for_puzzle`, `src/aoc_framework/cache/layout.p
 
 | case | given | expected | effects | tests | note |
 | ---- | ----- | -------- | ------- | ----- | ---- |
-| private_paths | a valid date | the private files are directly in `<root>/<account id>/<year>/` under aocd's names (`_input.txt`, `a_answer.txt`, `b_answer.txt`, `_post.json`, `_prose.1.html`, `_prose.2.html`, `_prose.0.html` for the staging page) | none | test_every_valid_puzzle_has_the_documented_paths, test_the_private_paths_are_directly_in_the_account_year_folder | happy |
+| private_paths | a valid date | the private files are directly in `<root>/<account id>/<year>/` under aocd's names (with the prefix `<year>_<DD>`: `<year>_<DD>_input.txt`, `<year>_<DD>a_answer.txt`, `<year>_<DD>b_answer.txt`, `<year>_<DD>_post.json`, `<year>_<DD>_prose.1.html`, `<year>_<DD>_prose.2.html`, and `<year>_<DD>_prose.0.html` for the staging page) | none | test_every_valid_puzzle_has_the_documented_paths, test_the_private_paths_are_directly_in_the_account_year_folder | happy |
 | inside_root | any valid account and date | every path stays inside the root and never climbs | none | test_every_path_stays_inside_the_root_and_never_climbs | boundary |
 | on_disk | files written at each path | exactly the documented tree appears | files written by the test | test_writing_at_every_path_makes_exactly_the_documented_tree | edge |
 | invalid_date | an invalid year or day | raises `InvalidPuzzleDateError` | none | test_an_invalid_year_is_rejected, test_an_invalid_day_is_rejected | error |
